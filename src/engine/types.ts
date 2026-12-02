@@ -30,6 +30,8 @@ interface DefBase {
   unique?: boolean;
   /** The card names its mythology as a trait: only a pantheon of that mythology can use it. */
   requiresPantheon?: boolean;
+  /** Card text, shown only in the full card view. */
+  text?: string;
 }
 
 export interface PantheonDef extends DefBase {

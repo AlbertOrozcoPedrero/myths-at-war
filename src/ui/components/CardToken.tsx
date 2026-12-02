@@ -10,13 +10,17 @@ interface Props {
   height: number;
   /** Side color: who owns it. */
   sideColor: string;
+  /** Something can be done with it right now. */
+  highlight?: boolean;
+  /** Chosen to go to battle. */
+  assigned?: boolean;
 }
 
 /**
  * A card on the board: art, ATTACK and POWER only. Card text never shows here.
  * Shows less as it gets smaller (see detailFor).
  */
-export function CardToken({ state, id, width, height, sideColor }: Props) {
+export function CardToken({ state, id, width, height, sideColor, highlight, assigned }: Props) {
   const c = state.cards[id];
   const def = state.defs[c.defId];
   const detail = detailFor(width);
@@ -27,7 +31,7 @@ export function CardToken({ state, id, width, height, sideColor }: Props) {
     <View
       style={[
         styles.card,
-        { width, height, borderColor: sideColor },
+        { width, height, borderColor: highlight ? COLORS.gold : sideColor },
         c.tired && styles.tired,
       ]}
     >
@@ -58,6 +62,11 @@ export function CardToken({ state, id, width, height, sideColor }: Props) {
         </View>
       )}
       {detail === 'small' && isCharacter && c.power > 0 && <View style={styles.powerPip} />}
+      {assigned && (
+        <View style={styles.assigned}>
+          <Text style={styles.assignedText}>⚔</Text>
+        </View>
+      )}
     </View>
   );
 }
@@ -73,5 +82,7 @@ const styles = StyleSheet.create({
   kind: { color: COLORS.muted, fontSize: 9, textAlign: 'center' },
   badge: { position: 'absolute', top: 2, right: 2, backgroundColor: COLORS.bg, paddingHorizontal: 2 },
   badgeText: { color: COLORS.gold, fontSize: 9 },
+  assigned: { position: 'absolute', top: 2, left: 2, backgroundColor: COLORS.gold, paddingHorizontal: 3 },
+  assignedText: { color: COLORS.bg, fontSize: 10, fontWeight: 'bold' },
   powerPip: { position: 'absolute', bottom: 3, right: 3, width: 5, height: 5, backgroundColor: COLORS.gold },
 });

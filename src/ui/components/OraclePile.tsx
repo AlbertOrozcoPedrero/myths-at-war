@@ -9,10 +9,11 @@ interface Props {
   width: number;
   height: number;
   sideColor: string;
+  highlight?: boolean;
 }
 
 /** One oracle: the face-up top card (with POWER / COST) or a face-down back, plus a depth edge and count. */
-export function OraclePile({ state, oracle, width, height, sideColor }: Props) {
+export function OraclePile({ state, oracle, width, height, sideColor, highlight }: Props) {
   const detail = detailFor(width);
   const depth = Math.min(3, oracle.cards.length - 1);
   const edge = 2;
@@ -31,7 +32,7 @@ export function OraclePile({ state, oracle, width, height, sideColor }: Props) {
           style={[styles.edge, { width: cardW, height: cardH, left: (depth - i) * edge, top: (depth - i) * edge }]}
         />
       ))}
-      <View style={[styles.card, { width: cardW, height: cardH, borderColor: sideColor }]}>
+      <View style={[styles.card, { width: cardW, height: cardH, borderColor: highlight ? COLORS.gold : sideColor }]}>
         {oracle.revealed && top && def ? (
           <>
             <View style={[styles.art, { backgroundColor: MYTHOLOGY_COLORS[def.mythology] }]}>

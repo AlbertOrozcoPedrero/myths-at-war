@@ -1,26 +1,46 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CONFIG } from '../../config';
-import { armyAttack, other, type GameState, type Oracle, type PlayerId } from '../../engine';
+import { armyAttack, other, type Oracle, type PlayerId } from '../../engine';
+import { useGame } from '../../store/gameStore';
+import { activeCards, cardActions, handTargets, oracleAction } from '../interactions';
 import type { SceneId } from '../scenes';
 import { COLORS } from '../theme';
 import { CardToken } from './CardToken';
 import { FitGrid } from './FitGrid';
 import { OraclePile } from './OraclePile';
 
-interface Props {
-  state: GameState;
-  me: PlayerId;
-  scene: SceneId;
-}
+const LONG_PRESS_MS = 300;
 
 /** One full-screen scene: opponent on top, you on the bottom. */
-export function Scene({ state, me, scene }: Props) {
+export function Scene({ scene }: { scene: SceneId }) {
+  const state = useGame((s) => s.game);
+  const me = useGame((s) => s.me);
+  const selectedHand = useGame((s) => s.selectedHand);
+  const { dispatch, openMenu, inspect, selectHand } = useGame.getState();
+
   const opp = other(me);
   const max = CONFIG.ui.maxCardWidth[scene];
   const side = (p: PlayerId) => (p === me ? COLORS.me : COLORS.opponent);
-
+  const active = activeCards(state, me, selectedHand);
   const key = (p: PlayerId) => `${scene}-${p === me ? 'me' : 'opp'}`;
+
+  const pressCard = (id: string) => {
+    if (selectedHand) {
+      if (handTargets(state, me, selectedHand).includes(id)) dispatch({ type: 'equip', player: me, card: selectedHand, target: id });
+      else selectHand(null);
+      return;
+    }
+    if (cardActions(state, me, id).length > 0) openMenu(id);
+    else inspect(id);
+  };
+
+  const pressOracle = (p: PlayerId, i: number, o: Oracle) => {
+    const action = p === me ? oracleAction(state, me, i) : null;
+    if (action) dispatch(action);
+    else if (o.revealed && o.cards[0]) inspect(o.cards[0]);
+  };
+
   const cards = (p: PlayerId, ids: string[], empty: string) => (
     <FitGrid
       layoutKey={key(p)}
@@ -28,9 +48,21 @@ export function Scene({ state, me, scene }: Props) {
       keyOf={(id) => id}
       maxCardWidth={max}
       emptyLabel={empty}
-      renderItem={(id, size) => <CardToken state={state} id={id} sideColor={side(p)} {...size} />}
+      renderItem={(id, size) => (
+        <Pressable onPress={() => pressCard(id)} onLongPress={() => inspect(id)} delayLongPress={LONG_PRESS_MS}>
+          <CardToken
+            state={state}
+            id={id}
+            sideColor={side(p)}
+            highlight={active.has(id)}
+            assigned={state.phase === 'assignment' && state.assigned.includes(id)}
+            {...size}
+          />
+        </Pressable>
+      )}
     />
   );
+
   const oracles = (p: PlayerId) => (
     <FitGrid
       layoutKey={key(p)}
@@ -38,7 +70,15 @@ export function Scene({ state, me, scene }: Props) {
       keyOf={({ i }) => String(i)}
       maxCardWidth={max}
       emptyLabel="No oracles left"
-      renderItem={({ o }: { o: Oracle }, size) => <OraclePile state={state} oracle={o} sideColor={side(p)} {...size} />}
+      renderItem={({ o, i }: { o: Oracle; i: number }, size) => (
+        <Pressable
+          onPress={() => pressOracle(p, i, o)}
+          onLongPress={() => o.revealed && o.cards[0] && inspect(o.cards[0])}
+          delayLongPress={LONG_PRESS_MS}
+        >
+          <OraclePile state={state} oracle={o} sideColor={side(p)} highlight={p === me && !!oracleAction(state, me, i)} {...size} />
+        </Pressable>
+      )}
     />
   );
 

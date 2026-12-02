@@ -69,6 +69,10 @@ export const CONFIG = {
     swipeThreshold: 60,
     /** Fixed so the scene above never changes size between phases. */
     handShelfHeight: 52,
+    /** Pause before each bot move, so you can follow what it does. */
+    botDelayMs: 650,
+    /** How long an error message stays on screen. */
+    toastMs: 2200,
   },
 } as const;
 
