@@ -1,12 +1,22 @@
-import { create } from 'zustand';
-import { CONFIG } from '../config';
-import { CATALOG } from '../data/catalog';
-import { DEFAULT_DECKS, toDeck, type DeckList } from '../data/decks';
-import { actingPlayers, applyAction, createGame, EngineError, other, type Action, type GameState, type PlayerId } from '../engine';
-import { chooseBotAction } from '../engine/bot';
-import { homeScene, type SceneId } from '../ui/scenes';
+import { create } from "zustand";
+import { CONFIG } from "../config";
+import { CATALOG } from "../data/catalog";
+import { DEFAULT_DECKS, toDeck, type DeckList } from "../data/decks";
+import {
+  actingPlayers,
+  applyAction,
+  createGame,
+  EngineError,
+  other,
+  type Action,
+  type GameState,
+  type PlayerId,
+} from "../engine";
+import { chooseBotAction } from "../engine/bot";
+import { choiceScenes } from "../ui/interactions";
+import { homeScene, type SceneId } from "../ui/scenes";
 
-export type Opponent = 'bot';
+export type Opponent = "bot";
 
 export interface GameSetup {
   opponent: Opponent;
@@ -51,25 +61,48 @@ let errorTimer: ReturnType<typeof setTimeout> | null = null;
 const randomSeed = () => Date.now() % 2147483647;
 
 function buildGame(setup: GameSetup, seed: number): GameState {
-  return createGame({ seed, catalog: CATALOG, decks: [toDeck(setup.myDeck), toDeck(setup.opponentDeck)] });
+  return createGame({
+    seed,
+    catalog: CATALOG,
+    decks: [toDeck(setup.myDeck), toDeck(setup.opponentDeck)],
+  });
 }
 
 /** Whether moving from one state to another should bring the board back to the phase's scene. */
 function phaseMoved(a: GameState, b: GameState) {
-  return a.phase !== b.phase || a.turn !== b.turn || a.oracleStep?.player !== b.oracleStep?.player;
+  return (
+    a.phase !== b.phase ||
+    a.turn !== b.turn ||
+    a.oracleStep?.player !== b.oracleStep?.player
+  );
 }
 
-const DEFAULT_SETUP: GameSetup = { opponent: 'bot', myDeck: DEFAULT_DECKS[0], opponentDeck: DEFAULT_DECKS[1] };
+const DEFAULT_SETUP: GameSetup = {
+  opponent: "bot",
+  myDeck: DEFAULT_DECKS[0],
+  opponentDeck: DEFAULT_DECKS[1],
+};
 
 export const useGame = create<GameStore>()((set, get) => {
   /** Stores a new engine state, resets per-phase UI and lets the bot act if it's its turn. */
   const commit = (next: GameState, botRng = get().botRng) => {
     const prev = get().game;
     const reset = phaseMoved(prev, next);
+    // A new choice for you: travel to where the options are. When it ends, come back.
+    const me = get().me;
+    const asked =
+      next.pending?.player === me &&
+      JSON.stringify(next.pending) !== JSON.stringify(prev.pending);
+    const answered = prev.pending?.player === me && !next.pending;
+    const travel = asked ? choiceScenes(next, me) : [];
+    const view = travel.includes(get().view) ? get().view : travel[0];
     set({
       game: next,
       botRng,
-      ...(reset ? { view: homeScene(next.phase), selectedHand: null, menuCard: null } : {}),
+      ...(reset || answered
+        ? { view: homeScene(next.phase), selectedHand: null, menuCard: null }
+        : {}),
+      ...(view ? { view, selectedHand: null, menuCard: null } : {}),
     });
     scheduleBot();
   };
@@ -78,7 +111,7 @@ export const useGame = create<GameStore>()((set, get) => {
     if (botTimer) clearTimeout(botTimer);
     botTimer = null;
     const { game, me, setup } = get();
-    if (setup.opponent !== 'bot') return;
+    if (setup.opponent !== "bot") return;
     const bot = other(me);
     if (!actingPlayers(game).includes(bot)) return;
     botTimer = setTimeout(() => {
@@ -99,7 +132,16 @@ export const useGame = create<GameStore>()((set, get) => {
   const start = (setup: GameSetup, seed: number) => {
     if (botTimer) clearTimeout(botTimer);
     const g = buildGame(setup, seed);
-    set({ game: g, setup, botRng: seed ^ 0x5bd1e995, view: homeScene(g.phase), selectedHand: null, menuCard: null, inspecting: null, error: null });
+    set({
+      game: g,
+      setup,
+      botRng: seed ^ 0x5bd1e995,
+      view: homeScene(g.phase),
+      selectedHand: null,
+      menuCard: null,
+      inspecting: null,
+      error: null,
+    });
     scheduleBot();
   };
 

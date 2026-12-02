@@ -1,33 +1,109 @@
-import { CONFIG } from '../config';
-import { legalActions, type Action, type GameState, type PlayerId } from '../engine';
+import { CONFIG } from "../config";
+import {
+  legalActions,
+  locate,
+  type Action,
+  type GameState,
+  type PlayerId,
+} from "../engine";
+import type { SceneId } from "./scenes";
 
 /**
  * Turns legal engine actions into what the board offers on each tap.
  * Nothing here knows about specific cards: everything comes from legalActions.
  */
 
-/** Actions you can take with a card on the board (meditate, assign…). Equip is offered from the hand. */
-export function cardActions(state: GameState, me: PlayerId, cardId: string): Action[] {
-  return legalActions(state, me).filter((a) => 'card' in a && a.card === cardId && a.type !== 'equip');
+/**
+ * Actions you can take with a card on the board (meditate, assign, abilities…),
+ * including the abilities of the equipment and summons it carries.
+ * Equip is offered from the hand.
+ */
+export function cardActions(
+  state: GameState,
+  me: PlayerId,
+  cardId: string,
+): Action[] {
+  const own = new Set([cardId, ...(state.cards[cardId]?.attachments ?? [])]);
+  return legalActions(state, me).filter(
+    (a) => "card" in a && own.has(a.card) && a.type !== "equip",
+  );
+}
+
+/** The card ids you may pick for the choice you're making now (empty if none). */
+export function choiceOptions(state: GameState, me: PlayerId): Set<string> {
+  return new Set(
+    state.pending?.player === me ? (state.pending.options ?? []) : [],
+  );
+}
+
+/** The scene where a card is shown (equipment shows on its carrier). */
+export function sceneOf(state: GameState, id: string): SceneId | null {
+  const at = locate(state, id);
+  switch (at.zone) {
+    case "oracle":
+      return "oracles";
+    case "pantheon":
+      return "pantheon";
+    case "battlefield":
+      return "battle";
+    case "attached":
+      return sceneOf(state, at.carrier);
+    default:
+      return null;
+  }
+}
+
+/** Scenes holding cards you may pick now. */
+export function choiceScenes(state: GameState, me: PlayerId): SceneId[] {
+  const scenes: SceneId[] = [];
+  for (const id of choiceOptions(state, me)) {
+    const sc = sceneOf(state, id);
+    if (sc && !scenes.includes(sc)) scenes.push(sc);
+  }
+  return scenes;
 }
 
 /** Cards a hand card can be played on right now. */
-export function handTargets(state: GameState, me: PlayerId, handId: string): string[] {
+export function handTargets(
+  state: GameState,
+  me: PlayerId,
+  handId: string,
+): string[] {
   return legalActions(state, me)
-    .filter((a): a is Extract<Action, { type: 'equip' }> => a.type === 'equip' && a.card === handId)
+    .filter(
+      (a): a is Extract<Action, { type: "equip" }> =>
+        a.type === "equip" && a.card === handId,
+    )
     .map((a) => a.target);
 }
 
 /** The move for tapping one of your oracles, if any. */
-export function oracleAction(state: GameState, me: PlayerId, oracle: number): Action | null {
-  return legalActions(state, me).find((a) => a.type === 'distribute' && a.oracle === oracle) ?? null;
+export function oracleAction(
+  state: GameState,
+  me: PlayerId,
+  oracle: number,
+): Action | null {
+  return (
+    legalActions(state, me).find(
+      (a) => a.type === "distribute" && a.oracle === oracle,
+    ) ?? null
+  );
 }
 
 /** Every card id that has something to do right now (to highlight it). */
-export function activeCards(state: GameState, me: PlayerId, selectedHand: string | null): Set<string> {
+export function activeCards(
+  state: GameState,
+  me: PlayerId,
+  selectedHand: string | null,
+): Set<string> {
+  if (state.pending) return choiceOptions(state, me);
   if (selectedHand) return new Set(handTargets(state, me, selectedHand));
   const ids = new Set<string>();
-  for (const a of legalActions(state, me)) if ('card' in a && a.type !== 'equip') ids.add(a.card);
+  for (const a of legalActions(state, me)) {
+    if (!("card" in a) || a.type === "equip") continue;
+    const at = locate(state, a.card);
+    ids.add(at.zone === "attached" ? at.carrier : a.card);
+  }
   return ids;
 }
 
@@ -41,30 +117,49 @@ export interface MainButton {
 /** What the big button in the bottom bar does. */
 export function mainButton(state: GameState, me: PlayerId): MainButton {
   const legal = legalActions(state, me);
-  const find = (t: Action['type']) => legal.find((a) => a.type === t) ?? null;
+  if (state.pending) {
+    if (state.pending.player !== me)
+      return { label: "Opponent…", action: null, waiting: true };
+    const cancel = legal.find((a) => a.type === "cancel");
+    return cancel
+      ? { label: "Cancel", action: cancel }
+      : { label: "Choose", action: null, waiting: true };
+  }
+  const find = (t: Action["type"]) => legal.find((a) => a.type === t) ?? null;
   switch (state.phase) {
-    case 'oracle':
-      return find('confirmDistribution') ? { label: 'Confirm', action: find('confirmDistribution') } : { label: 'Opponent…', action: null, waiting: true };
-    case 'influence':
-    case 'assignment':
-    case 'confrontation':
-      return find('pass') ? { label: 'Pass', action: find('pass') } : { label: 'Opponent…', action: null, waiting: true };
+    case "oracle":
+      return find("confirmDistribution")
+        ? { label: "Confirm", action: find("confirmDistribution") }
+        : { label: "Opponent…", action: null, waiting: true };
+    case "influence":
+    case "assignment":
+    case "confrontation":
+      return find("pass")
+        ? { label: "Pass", action: find("pass") }
+        : { label: "Opponent…", action: null, waiting: true };
     default:
-      return { label: '…', action: null, waiting: true };
+      return { label: "…", action: null, waiting: true };
   }
 }
 
 /** Short menu label for an action. */
-export function actionLabel(action: Action): string {
+export function actionLabel(action: Action, state?: GameState): string {
   switch (action.type) {
-    case 'meditate':
+    case "useAbility": {
+      const def = state?.defs[state.cards[action.card].defId];
+      const text =
+        def?.abilities?.[action.ability]?.text ??
+        `Ability ${action.ability + 1}`;
+      return def && def.kind === "equipment" ? `${def.name} · ${text}` : text;
+    }
+    case "meditate":
       return `Meditate · tire, +${CONFIG.meditatePower} POWER`;
-    case 'assign':
+    case "assign":
       return `Send to battle · pays ${CONFIG.assignmentCost} POWER`;
-    case 'equip':
-      return 'Equip';
-    case 'distribute':
-      return 'Add 1 POWER';
+    case "equip":
+      return "Equip";
+    case "distribute":
+      return "Add 1 POWER";
     default:
       return action.type;
   }
