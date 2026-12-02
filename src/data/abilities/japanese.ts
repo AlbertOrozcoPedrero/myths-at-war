@@ -1,4 +1,4 @@
-import { all, carrier, choose, confrontation, influence, it, pay, payer, reveal, self, tire, type CardAbilities } from './helpers';
+import { all, carrier, choose, confrontation, destroyCost, influence, it, pay, payer, reveal, self, tire, type CardAbilities } from './helpers';
 
 /**
  * Japanese abilities, aligned with each card's printed abilities.
@@ -134,4 +134,51 @@ export const JAPANESE: Record<string, CardAbilities> = {
 
   // HINAMATSURI — Gain 3 POWER.
   JE003: [reveal([{ type: 'gainReserve', player: 'you', amount: 3 }])],
+
+  // ---- CONFRONTATION abilities (characters use them while fighting) ----
+
+  // HACHIMAN — Destroy one of your mortals: destroy an enemy mortal.
+  JC002: [
+    confrontation(
+      [destroyCost(choose('Choose your mortal to destroy', { who: 'you', mortal: true }))],
+      [{ type: 'destroy', target: choose('Choose an enemy mortal to destroy', { who: 'enemy', mortal: true }) }],
+    ),
+  ],
+
+  // AJI-SUKI-TAKA-HI-KONE — Tire Aji-suki-taka-hi-kone: tire two enemy characters.
+  JC003: [
+    confrontation(
+      [tire(self)],
+      [
+        { type: 'tire', target: choose('Choose an enemy to tire (1 of 2)', { who: 'enemy' }, 'first') },
+        { type: 'tire', target: choose('Choose an enemy to tire (2 of 2)', { who: 'enemy', not: ['first'] }) },
+      ],
+    ),
+  ],
+
+  // AME-NO-MI-KURAMI — Remove 1 POWER from Ame-no-mi-Kurami: move an enemy back to its pantheon.
+  JC004: [confrontation([pay(1, self)], [{ type: 'moveToPantheon', target: choose('Choose an enemy to send back', { who: 'enemy' }) }])],
+
+  // AME-NO-OSHIDO-MIMI — Give -2 ATTACK to an enemy character.
+  JC005: [confrontation([], [{ type: 'modify', attack: -2, target: choose('Choose an enemy character', { who: 'enemy' }) }])],
+
+  // SUSANOO — Remove 1 POWER from Susanoo: gain +1 ATTACK. (Twice per turn.)
+  JC014: [confrontation([pay(1, self)], [{ type: 'modify', attack: 1, target: self }], { usesPerTurn: 2 })],
+
+  // YASUTAKI — Remove 2 POWER from Yasutaki: gain 2 POWER on your Japanese character in an oracle.
+  JC011: [
+    confrontation(
+      [pay(2, self)],
+      [{ type: 'addPower', amount: 2, target: choose('Choose your Japanese character in an oracle', { who: 'you', zones: ['oracle'], mythology: 'japanese' }) }],
+    ),
+  ],
+
+  // YOROI — Gain 1 POWER on this character.
+  JQ002: [confrontation([], [{ type: 'addPower', amount: 1, target: carrier }])],
+
+  // WATER TALISMAN — Remove 1 POWER from this character: you may use its ability again.
+  JQ010: [null, confrontation([pay(1, carrier)], [{ type: 'resetUses', target: carrier }])],
+
+  // BAKE-KUJIRA — Remove 1 POWER from your summoner: tire an enemy character.
+  JS002: [confrontation([pay(1, carrier)], [{ type: 'tire', target: choose('Choose an enemy to tire', { who: 'enemy' }) }])],
 };

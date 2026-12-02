@@ -476,6 +476,106 @@ describe('events', () => {
   });
 });
 
+describe('CONFRONTATION abilities', () => {
+  const confront = () => {
+    const s = influence();
+    s.phase = 'confrontation';
+    return s;
+  };
+
+  it('characters use them only while fighting; resources from the pantheon', () => {
+    let s = confront();
+    const heimdall = put(s, 0, 'NC015', 3);
+    expect(validate(s, { type: 'useAbility', player: 0, card: heimdall, ability: 0 })).toBe('Only while fighting');
+    s.players[0].pantheon.pop();
+    s.players[0].battlefield.push(heimdall);
+    const reserve = s.players[0].reserve;
+    s = use(s, heimdall);
+    expect(s.players[0].reserve).toBe(reserve + 3);
+    expect(s.cards[heimdall].power).toBe(1);
+
+    s.priority = 0;
+    const monument = put(s, 0, 'NR004');
+    s = use(s, monument);
+    expect(s.pending?.options).toEqual([heimdall]); // "your character" = a fighter
+  });
+
+  it('INFLUENCE abilities are not offered during the confrontation', () => {
+    const s = confront();
+    const thor = put(s, 0, 'NC002', 5, 'battlefield');
+    put(s, 1, 'JC009', 1, 'battlefield');
+    const offered = legalActions(s, 0).filter((a) => a.type === 'useAbility' && a.card === thor);
+    expect(offered).toEqual([{ type: 'useAbility', player: 0, card: thor, ability: 1 }]);
+  });
+
+  it('Sigrun destroys a drained mortal on the battlefield, yours included', () => {
+    let s = confront();
+    const sigrun = put(s, 0, 'NC009', 2, 'battlefield');
+    const mine = put(s, 0, 'NC011', 0, 'battlefield');
+    const theirs = put(s, 1, 'JC009', 0, 'battlefield');
+    put(s, 1, 'JC013', 1, 'battlefield'); // has POWER: not drained
+    put(s, 1, 'JC001', 0, 'battlefield'); // a goddess: not a mortal
+    s = use(s, sigrun);
+    expect(s.pending?.options?.sort()).toEqual([mine, theirs].sort());
+    s = choose(s, theirs);
+    expect(s.players[1].godsDiscard).toContain(theirs);
+    expect(s.players[1].battlefield).not.toContain(theirs);
+  });
+
+  it('Hachiman destroys one of your mortals to destroy an enemy mortal', () => {
+    let s = confront();
+    s.priority = 1;
+    const hachiman = put(s, 1, 'JC002', 3, 'battlefield');
+    const mine = put(s, 1, 'JC009', 1, 'battlefield');
+    const enemy = put(s, 0, 'NC011', 2, 'battlefield');
+    s = use(s, hachiman, 0, 1);
+    expect(s.pending).toMatchObject({ options: [mine], cancellable: true });
+    s = choose(s, mine, 1);
+    s = choose(s, enemy, 1);
+    expect(s.players[1].godsDiscard).toContain(mine);
+    expect(s.players[0].godsDiscard).toContain(enemy);
+  });
+
+  it('Sleipnir brings a mortal back from the discard with 0 POWER; Eis sends an enemy back', () => {
+    let s = confront();
+    const rider = put(s, 0, 'NC011', 2, 'battlefield');
+    const sleipnir = attach(s, rider, 'NQ007');
+    const dead = `x${n++}`;
+    s.cards[dead] = { id: dead, defId: 'NC012', owner: 0, power: 3, tired: true, attachments: [] };
+    s.players[0].godsDiscard.push(dead);
+    s = use(s, sleipnir);
+    s = choose(s, dead);
+    expect(s.players[0].battlefield).toContain(dead);
+    expect(s.cards[dead]).toMatchObject({ power: 0, tired: false });
+
+    s.priority = 0;
+    const eir = put(s, 0, 'NC005', 2, 'battlefield');
+    const eis = attach(s, eir, 'NS002');
+    const enemy = put(s, 1, 'JC009', 2, 'battlefield');
+    s = use(s, eis);
+    s = choose(s, enemy);
+    expect(s.players[1].pantheon).toContain(enemy);
+    expect(s.players[1].battlefield).not.toContain(enemy);
+  });
+
+  it('Susanoo can use his ability twice per turn; Water Talisman lets it go again', () => {
+    let s = confront();
+    s.priority = 1;
+    const susanoo = put(s, 1, 'JC014', 4, 'battlefield');
+    const base = attackOf(s, susanoo);
+    s = use(s, susanoo, 0, 1);
+    s.priority = 1;
+    s = use(s, susanoo, 0, 1);
+    s.priority = 1;
+    expect(attackOf(s, susanoo)).toBe(base + 2);
+    expect(validate(s, { type: 'useAbility', player: 1, card: susanoo, ability: 0 })).toBe('Already used this turn');
+    const talisman = attach(s, susanoo, 'JQ010');
+    s = use(s, talisman, 1, 1);
+    s.priority = 1;
+    expect(validate(s, { type: 'useAbility', player: 1, card: susanoo, ability: 0 })).toBeNull();
+  });
+});
+
 describe('bot-vs-bot with abilities', () => {
   it('60 games with the starter decks all finish and use abilities', () => {
     const decks = [toDeck(DEFAULT_DECKS[0]), toDeck(DEFAULT_DECKS[1])] as const;

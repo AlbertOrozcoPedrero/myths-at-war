@@ -11,8 +11,12 @@ export const NORSE: Record<string, CardAbilities> = {
   // ODIN — INFLUENCE: Ready your Norse character.
   NC001: [influence([], [{ type: 'ready', target: choose('Choose your tired Norse character', { who: 'you', mythology: 'norse', tired: true }) }])],
 
-  // THOR — INFLUENCE: Tire Thor: search your design deck for "Mjolnir" and equip it. (CONFRONTATION later.)
-  NC002: [influence([tire(self)], [{ type: 'searchEquip', name: 'MJOLNIR', target: self }]), null],
+  // THOR — INFLUENCE: Tire Thor: search your design deck for "Mjolnir" and equip it.
+  //        CONFRONTATION: Tire an enemy character.
+  NC002: [
+    influence([tire(self)], [{ type: 'searchEquip', name: 'MJOLNIR', target: self }]),
+    confrontation([], [{ type: 'tire', target: choose('Choose an enemy to tire', { who: 'enemy' }) }]),
+  ],
 
   // EIR — INFLUENCE: Gain 1 POWER on your character.
   NC005: [influence([], [{ type: 'addPower', amount: 1, target: choose('Choose your character', { who: 'you' }) }])],
@@ -93,4 +97,44 @@ export const NORSE: Record<string, CardAbilities> = {
 
   // UP HELLY AA — Give +1 ATTACK to all your warriors until end of turn.
   NE002: [reveal([{ type: 'modify', attack: 1, target: all({ who: 'you', traits: ['WARRIOR'] }) }])],
+
+  // ---- CONFRONTATION abilities (characters use them while fighting) ----
+
+  // TYR — Give +1 ATTACK to each of your warriors.
+  NC004: [confrontation([], [{ type: 'modify', attack: 1, target: all({ who: 'you', traits: ['WARRIOR'] }) }])],
+
+  // HEIMDALL — Remove 2 POWER from Heimdall: gain 3 POWER in your central reserve.
+  NC015: [confrontation([pay(2, self)], [{ type: 'gainReserve', player: 'you', amount: 3 }])],
+
+  // BALDR — Remove 1 POWER from Baldr: move your character to the battlefield.
+  NC006: [confrontation([pay(1, self)], [{ type: 'moveToBattlefield', target: choose('Choose your character to send to battle', { who: 'you', zones: ['pantheon'] }) }])],
+
+  // SIGRUN — Destroy a drained mortal (0 POWER, anyone's).
+  NC009: [confrontation([], [{ type: 'destroy', target: choose('Choose a drained mortal to destroy', { mortal: true, drained: true }) }])],
+
+  // YMIR — Tire an enemy.
+  NC007: [confrontation([], [{ type: 'tire', target: choose('Choose an enemy to tire', { who: 'enemy' }) }])],
+
+  // MONUMENT — Tire Monument: give +1 ATTACK to one of your characters.
+  NR004: [confrontation([tire(self)], [{ type: 'modify', attack: 1, target: choose('Choose your character', { who: 'you' }) }])],
+
+  // TORCH — Remove 1 POWER from an enemy character if it does not have the trait FIRE.
+  NQ002: [confrontation([], [{ type: 'removePower', amount: 1, target: choose('Choose an enemy without FIRE', { who: 'enemy', withoutTraits: ['FIRE'] }) }])],
+
+  // KINNEVY AMULET — Tire Kinnevy Amulet: ready this character.
+  NQ004: [confrontation([tire(self)], [{ type: 'ready', target: carrier }])],
+
+  // SLEIPNIR — Remove 1 POWER from this character: move a mortal from your discard pile to the battlefield (with 0 POWER).
+  NQ007: [confrontation([pay(1, carrier)], [{ type: 'moveToBattlefield', target: choose('Choose a mortal in your discard', { who: 'you', zones: ['discard'], mortal: true }) }])],
+
+  // EIS — Remove 1 POWER from your summoner: choose an enemy character; move it back to its pantheon.
+  NS002: [confrontation([pay(1, carrier)], [{ type: 'moveToPantheon', target: choose('Choose an enemy to send back', { who: 'enemy' }) }])],
+
+  // MANNAZ — Move your mortal to your pantheon: gain 1 POWER.
+  NS003: [
+    confrontation(
+      [{ type: 'select', target: choose('Choose your mortal to move back', { who: 'you', mortal: true }, 'mortal') }],
+      [{ type: 'moveToPantheon', target: it('mortal') }, { type: 'gainReserve', player: 'you', amount: 1 }],
+    ),
+  ],
 };
