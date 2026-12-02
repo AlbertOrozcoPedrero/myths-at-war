@@ -57,7 +57,7 @@ This document is the rules spec the engine (pure TypeScript `applyAction` reduce
 3. Each player draws **5 cards** from their design deck.
 4. **Who starts — the POWER offer:**
    - Both players secretly offer **1–4 POWER**. Each offer is **added to the opponent's reserve**.
-   - The higher offer **chooses who plays first**.
+   - The higher offer **chooses to play first or second**.
    - On a tie, the pantheon with the higher starting reserve plays first. If that is also tied, the first player is random (seeded RNG).
 
 ---
@@ -71,6 +71,7 @@ Each turn has an **active player**. The roles swap every turn.
 The active player goes first, then the opponent. Each player does three steps:
 
 1. **Reveal.** Flip the top face-down card of each oracle, left to right, one at a time.
+   - An oracle whose top card is already face-up (waiting from an earlier turn) reveals nothing; that card can receive more POWER this turn.
    - An **event** stays face-up in its oracle and resolves right away (its owner makes any choices). It then goes to the owner's **gods discard**.
    - That oracle reveals nothing more this turn; the reveal moves on to the next oracle.
    - Events that say "after revealing your oracles" (e.g. Northern Lights, Peret) wait until every oracle is revealed, then resolve.
@@ -84,6 +85,7 @@ The active player goes first, then the opponent. Each player does three steps:
 
    Moves can be undone (RESET) until you confirm.
 3. **Confirm.** Every revealed card whose POWER ≥ its COST enters your pantheon, **keeping its POWER**. Resources lose their POWER. Foreign characters lose 1.
+   - A card that doesn't reach its COST **stays face-up in its oracle and keeps its POWER** for later turns.
 
 ### Phase 2 — Influence
 
@@ -116,7 +118,7 @@ Possible actions:
 1. **Army ATTACK** is the sum of the ATTACK of each fighter, except:
    - A fighter with **0 POWER adds nothing**.
    - A **tired** fighter adds **half** its ATTACK (rounded down).
-2. The higher total wins. The **loser's central reserve loses the difference** (margin of victory). On a tie, nothing happens.
+2. The higher total wins. The **loser's central reserve loses the difference** (margin of victory), stopping at 0. A reserve can never go below 0. On a tie, nothing happens.
 3. Some cards change the resolution (battle modes), e.g.:
    - destroy an enemy character with MAX POWER ≤ the margin (The Fall of Baldr);
    - steal POWER or a resource equal to the margin;
