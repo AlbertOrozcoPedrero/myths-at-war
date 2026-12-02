@@ -1,4 +1,4 @@
-import { all, carrier, choose, confrontation, influence, it, pay, payer, self, tire, type CardAbilities } from './helpers';
+import { all, carrier, choose, confrontation, influence, it, pay, payer, reveal, self, tire, type CardAbilities } from './helpers';
 
 /**
  * Norse abilities, aligned with each card's printed abilities.
@@ -85,4 +85,12 @@ export const NORSE: Record<string, CardAbilities> = {
 
   // TIME LEAP — INFLUENCE: You become the starting player.
   NA006: [influence([], [{ type: 'becomeActive' }])],
+
+  // ---- Events (resolve when revealed) ----
+
+  // NORTHERN LIGHTS — After revealing your oracles, gain 2 POWER on your character in an oracle.
+  NE001: [reveal([{ type: 'addPower', amount: 2, target: choose('Choose your character in an oracle', { who: 'you', zones: ['oracle'] }) }], { afterReveal: true })],
+
+  // UP HELLY AA — Give +1 ATTACK to all your warriors until end of turn.
+  NE002: [reveal([{ type: 'modify', attack: 1, target: all({ who: 'you', traits: ['WARRIOR'] }) }])],
 };

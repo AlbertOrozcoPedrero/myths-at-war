@@ -425,6 +425,57 @@ describe('action cards', () => {
   });
 });
 
+describe('events', () => {
+  /** P0 about to reveal: the given event on top of oracle 0, face down. */
+  function aboutToReveal(eventDef: string, extra?: (s: GameState) => void) {
+    const s = createGame({ seed: 1, catalog: CATALOG, decks: [toDeck(DEFAULT_DECKS[0]), toDeck(DEFAULT_DECKS[1])] });
+    const ev = `ev${n++}`;
+    s.cards[ev] = { id: ev, defId: eventDef, owner: 0, power: 0, tired: false, attachments: [] };
+    s.players[0].oracles[0].cards.unshift(ev);
+    s.players[0].oracles.forEach((o) => (o.revealed = false));
+    extra?.(s);
+    let g = applyAction(s, { type: 'offer', player: 0, amount: 4 });
+    g = applyAction(g, { type: 'offer', player: 1, amount: 1 });
+    return { s: applyAction(g, { type: 'chooseFirst', player: 0, goFirst: true }), ev };
+  }
+
+  it('Hinamatsuri: gain 3 POWER right away, then it goes to the gods discard', () => {
+    const { s, ev } = aboutToReveal('JE003');
+    expect(s.players[0].reserve).toBe(18 + 1 + 3);
+    expect(s.players[0].godsDiscard).toContain(ev);
+    expect(s.players[0].oracles[0]).toMatchObject({ revealed: false });
+    expect(s.phase).toBe('oracle');
+  });
+
+  it('Up Helly Aa: +1 ATTACK to your warriors until end of turn', () => {
+    let warrior = '';
+    const { s } = aboutToReveal('NE002', (g) => {
+      warrior = `w${n++}`;
+      g.cards[warrior] = { id: warrior, defId: 'NC011', owner: 0, power: 1, tired: false, attachments: [] };
+      g.players[0].pantheon.push(warrior);
+    });
+    expect(attackOf(s, warrior)).toBe(attackOf({ ...s, modifiers: [] }, warrior) + 1);
+  });
+
+  it('Northern Lights waits for every oracle, then its owner picks a character in an oracle', () => {
+    const { s, ev } = aboutToReveal('NE001');
+    const revealedChars = s.players[0].oracles.filter((o) => o.revealed && s.defs[s.cards[o.cards[0]].defId].kind === 'character');
+    expect(revealedChars.length).toBeGreaterThan(0); // this seed reveals characters
+    if (revealedChars.length === 0) {
+      expect(s.pending).toBeNull(); // nothing to target: it fizzles
+      return;
+    }
+    expect(s.pending).toMatchObject({ player: 0, source: ev });
+    expect(s.players[0].oracles.slice(1).every((o) => o.revealed || o.cards.length === 0)).toBe(true);
+    const target = s.pending!.options![0];
+    const after = choose(s, target);
+    expect(after.cards[target].power).toBe(2);
+    expect(after.players[0].godsDiscard).toContain(ev);
+    expect(after.pending).toBeNull();
+    expect(after.oracleStep?.player).toBe(0); // distribution goes on
+  });
+});
+
 describe('bot-vs-bot with abilities', () => {
   it('60 games with the starter decks all finish and use abilities', () => {
     const decks = [toDeck(DEFAULT_DECKS[0]), toDeck(DEFAULT_DECKS[1])] as const;

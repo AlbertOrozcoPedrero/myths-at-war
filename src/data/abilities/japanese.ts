@@ -1,4 +1,4 @@
-import { all, carrier, choose, confrontation, influence, it, pay, payer, self, tire, type CardAbilities } from './helpers';
+import { all, carrier, choose, confrontation, influence, it, pay, payer, reveal, self, tire, type CardAbilities } from './helpers';
 
 /**
  * Japanese abilities, aligned with each card's printed abilities.
@@ -129,4 +129,9 @@ export const JAPANESE: Record<string, CardAbilities> = {
       [{ type: 'tire', target: all({ who: 'any', maxPowerVs: { var: 'god', cmp: 'lt' } }) }],
     ),
   ],
+
+  // ---- Events (resolve when revealed) ----
+
+  // HINAMATSURI — Gain 3 POWER.
+  JE003: [reveal([{ type: 'gainReserve', player: 'you', amount: 3 }])],
 };
