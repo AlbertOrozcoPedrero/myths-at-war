@@ -1,10 +1,11 @@
 import { CONFIG } from '../config';
+import { DEFAULT_DECKS } from '../data/decks';
 import { useGame } from './gameStore';
 
 describe('game store', () => {
   beforeEach(() => {
     jest.useFakeTimers();
-    useGame.getState().newGame(11);
+    useGame.getState().startGame({ opponent: 'bot', myDeck: DEFAULT_DECKS[0], opponentDeck: DEFAULT_DECKS[1] }, 11);
   });
   afterEach(() => jest.useRealTimers());
 

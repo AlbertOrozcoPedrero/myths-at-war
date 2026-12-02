@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { other, type GameState, type PlayerId } from '../../engine';
 import { COLORS, PIXEL_BORDER } from '../theme';
@@ -12,6 +13,9 @@ export function TopBar({ state, me }: { state: GameState; me: PlayerId }) {
   const pl = state.players[opp];
   return (
     <View style={styles.bar}>
+      <Pressable onPress={() => router.replace('/')} hitSlop={8} style={styles.leave}>
+        <Text style={styles.leaveText}>✕</Text>
+      </Pressable>
       <Text style={[styles.side, { color: COLORS.opponent }]} numberOfLines={1}>
         {pantheonName(state, opp)}
       </Text>
@@ -64,6 +68,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     backgroundColor: COLORS.panel,
   },
+  leave: { paddingHorizontal: 4 },
+  leaveText: { color: COLORS.muted, fontSize: 16 },
   side: { fontSize: 13, fontWeight: 'bold', maxWidth: 120 },
   reserve: { color: COLORS.gold, fontSize: 18, fontWeight: 'bold', minWidth: 28 },
   info: { color: COLORS.muted, fontSize: 12, marginLeft: 'auto' },

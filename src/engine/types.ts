@@ -19,6 +19,26 @@ export type Mythology =
 // Card definitions (static card data)
 // ---------------------------------------------------------------------------
 
+export type AbilityTiming = 'influence' | 'confrontation' | 'reveal' | 'static';
+
+export interface AbilityText {
+  timing: AbilityTiming;
+  text: string;
+  /** Original Spanish wording. */
+  original?: string;
+}
+
+export interface CardInfo {
+  printedCode?: string;
+  nameEs?: string;
+  flavor?: string;
+  artist?: string;
+  /** Printing variant (e.g. a 2014 second printing). */
+  variant?: string;
+  /** Data-quality note from the card scan, if anything needs checking. */
+  verify?: string;
+}
+
 interface DefBase {
   id: string;
   name: string;
@@ -30,8 +50,10 @@ interface DefBase {
   unique?: boolean;
   /** The card names its mythology as a trait: only a pantheon of that mythology can use it. */
   requiresPantheon?: boolean;
-  /** Card text, shown only in the full card view. */
-  text?: string;
+  /** Printed abilities as text (shown only in the full card view). Structured effects come later. */
+  abilities?: AbilityText[];
+  /** Extra printed details, for the collection and card view. */
+  info?: CardInfo;
 }
 
 export interface PantheonDef extends DefBase {
@@ -71,11 +93,13 @@ export interface EquipmentDef extends DefBase {
   maxPower: number;
 }
 
-export type ActionTiming = 'influence' | 'confrontation' | 'battle';
+export type ActionTiming = 'influence' | 'confrontation';
 
 export interface ActionDef extends DefBase {
   kind: 'action';
   timing: ActionTiming;
+  /** BATTLE actions change this turn's battle resolution. */
+  battle?: boolean;
   cost: number;
 }
 

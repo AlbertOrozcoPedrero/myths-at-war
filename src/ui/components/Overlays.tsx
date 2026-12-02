@@ -1,12 +1,15 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
 import { CONFIG } from '../../config';
 import { attackOf, maxPowerOf } from '../../engine';
 import { useGame } from '../../store/gameStore';
 import { actionLabel, cardActions } from '../interactions';
-import { COLORS, MYTHOLOGY_COLORS, PIXEL_BORDER } from '../theme';
+import { COLORS, PIXEL_BORDER } from '../theme';
+import { CardDetails } from './CardDetails';
+import { PixelButton } from './PixelButton';
 
 /** Dimmed layer that closes on tap outside its content. */
-function Scrim({ onClose, children, align = 'center' }: { onClose: () => void; children: React.ReactNode; align?: 'center' | 'flex-end' }) {
+export function Scrim({ onClose, children, align = 'center' }: { onClose: () => void; children: React.ReactNode; align?: 'center' | 'flex-end' }) {
   return (
     <Pressable style={[styles.scrim, { justifyContent: align }]} onPress={onClose}>
       <Pressable onPress={() => {}} style={align === 'flex-end' ? styles.sheet : styles.dialog}>
@@ -16,13 +19,7 @@ function Scrim({ onClose, children, align = 'center' }: { onClose: () => void; c
   );
 }
 
-function Button({ label, onPress, primary }: { label: string; onPress: () => void; primary?: boolean }) {
-  return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.button, primary && styles.primary, pressed && styles.pressed]}>
-      <Text style={[styles.buttonText, primary && styles.primaryText]}>{label}</Text>
-    </Pressable>
-  );
-}
+const Button = PixelButton;
 
 /** Options for a card you tapped (built from legal actions). */
 export function ActionMenu() {
@@ -52,55 +49,22 @@ export function CardView() {
   if (!id) return null;
   const c = state.cards[id];
   const def = state.defs[c.defId];
-
-  const stats: [string, string | number][] = [];
-  if (def.kind === 'character') {
-    stats.push(['ATTACK', attackOf(state, id)], ['POWER', `${c.power} / ${maxPowerOf(state, id)}`], ['COST', def.cost]);
-  } else if (def.kind === 'resource') stats.push(['COST', def.cost]);
-  else if (def.kind === 'equipment') {
-    stats.push(['COST', def.cost], ['ATTACK', `${def.attack >= 0 ? '+' : ''}${def.attack}`], ['MAX POWER', `${def.maxPower >= 0 ? '+' : ''}${def.maxPower}`]);
-  } else if (def.kind === 'action') stats.push(['COST', def.cost], ['TIMING', def.timing]);
-  else if (def.kind === 'pantheon') stats.push(['RESERVE', def.startingReserve]);
-
-  const notes = [
-    def.kind === 'equipment' && def.slot !== 'other' ? def.slot : null,
-    def.kind === 'equipment' && def.summon ? 'summon · SUMMONERs only' : null,
-    def.kind === 'equipment' && def.godsOnly ? 'gods only' : null,
-    def.unique ? 'unique' : null,
-    c.tired ? 'tired' : null,
-  ].filter(Boolean);
-
+  const live =
+    def.kind === 'character'
+      ? {
+          attack: attackOf(state, id),
+          power: c.power,
+          maxPower: maxPowerOf(state, id),
+          tired: c.tired,
+          attachments: c.attachments.map((a) => {
+            const ad = state.defs[state.cards[a].defId];
+            return { name: ad.name, detail: ad.kind === 'equipment' ? `(ATK ${ad.attack >= 0 ? '+' : ''}${ad.attack}, MAX ${ad.maxPower >= 0 ? '+' : ''}${ad.maxPower})` : '' };
+          }),
+        }
+      : undefined;
   return (
     <Scrim onClose={() => inspect(null)}>
-      <View style={[styles.bigArt, { backgroundColor: MYTHOLOGY_COLORS[def.mythology] }]}>
-        <Text style={styles.bigInitial}>{def.name[0]}</Text>
-      </View>
-      <Text style={styles.title}>{def.name}</Text>
-      <Text style={styles.meta}>
-        {def.kind} · {def.mythology} · ERA {def.era}
-      </Text>
-      {def.traits.length > 0 && <Text style={styles.traits}>{def.traits.join(' · ')}</Text>}
-      <View style={styles.stats}>
-        {stats.map(([k, v]) => (
-          <View key={k} style={styles.stat}>
-            <Text style={styles.statKey}>{k}</Text>
-            <Text style={styles.statValue}>{v}</Text>
-          </View>
-        ))}
-      </View>
-      {notes.length > 0 && <Text style={styles.meta}>{notes.join(' · ')}</Text>}
-      <ScrollView style={styles.textBox}>
-        <Text style={styles.text}>{def.text ?? 'No card text.'}</Text>
-        {c.attachments.map((a) => {
-          const ad = state.defs[state.cards[a].defId];
-          return (
-            <Text key={a} style={styles.attachment}>
-              + {ad.name}
-              {ad.kind === 'equipment' ? `  (ATK ${ad.attack >= 0 ? '+' : ''}${ad.attack}, MAX ${ad.maxPower >= 0 ? '+' : ''}${ad.maxPower})` : ''}
-            </Text>
-          );
-        })}
-      </ScrollView>
+      <CardDetails def={def} live={live} />
       <Button label="Close" onPress={() => inspect(null)} />
     </Scrim>
   );
@@ -110,7 +74,7 @@ export function CardView() {
 export function PhasePrompt() {
   const state = useGame((s) => s.game);
   const me = useGame((s) => s.me);
-  const { dispatch, newGame } = useGame.getState();
+  const { dispatch, rematch } = useGame.getState();
 
   if (state.phase === 'offer') {
     const offered = state.offers[me] !== null;
@@ -155,7 +119,10 @@ export function PhasePrompt() {
     return (
       <View style={styles.inline}>
         <Text style={[styles.title, { fontSize: 28, color: state.winner === me ? COLORS.gold : COLORS.text }]}>{text}</Text>
-        <Button label="New game" onPress={() => newGame()} primary />
+        <View style={styles.row}>
+          <Button label="Rematch" onPress={() => rematch()} primary />
+          <Button label="Main menu" onPress={() => router.replace('/')} />
+        </View>
       </View>
     );
   }

@@ -1,9 +1,18 @@
 import { create } from 'zustand';
 import { CONFIG } from '../config';
+import { CATALOG } from '../data/catalog';
+import { DEFAULT_DECKS, toDeck, type DeckList } from '../data/decks';
 import { actingPlayers, applyAction, createGame, EngineError, other, type Action, type GameState, type PlayerId } from '../engine';
 import { chooseBotAction } from '../engine/bot';
-import { TEST_CATALOG, testDeck } from '../engine/testCards';
 import { homeScene, type SceneId } from '../ui/scenes';
+
+export type Opponent = 'bot';
+
+export interface GameSetup {
+  opponent: Opponent;
+  myDeck: DeckList;
+  opponentDeck: DeckList;
+}
 
 /**
  * The app's single game store. The engine owns the rules; this store only
@@ -12,6 +21,7 @@ import { homeScene, type SceneId } from '../ui/scenes';
  */
 export interface GameStore {
   game: GameState;
+  setup: GameSetup;
   me: PlayerId;
   botRng: number;
 
@@ -25,7 +35,8 @@ export interface GameStore {
   inspecting: string | null;
   error: string | null;
 
-  newGame: (seed?: number) => void;
+  startGame: (setup: GameSetup, seed?: number) => void;
+  rematch: () => void;
   dispatch: (action: Action) => boolean;
   setView: (view: SceneId) => void;
   selectHand: (id: string | null) => void;
@@ -37,14 +48,18 @@ export interface GameStore {
 let botTimer: ReturnType<typeof setTimeout> | null = null;
 let errorTimer: ReturnType<typeof setTimeout> | null = null;
 
-function freshGame(seed: number): GameState {
-  return createGame({ seed, catalog: TEST_CATALOG, decks: [testDeck('t-pan-norse'), testDeck('t-pan-greek')] });
+const randomSeed = () => Date.now() % 2147483647;
+
+function buildGame(setup: GameSetup, seed: number): GameState {
+  return createGame({ seed, catalog: CATALOG, decks: [toDeck(setup.myDeck), toDeck(setup.opponentDeck)] });
 }
 
 /** Whether moving from one state to another should bring the board back to the phase's scene. */
 function phaseMoved(a: GameState, b: GameState) {
   return a.phase !== b.phase || a.turn !== b.turn || a.oracleStep?.player !== b.oracleStep?.player;
 }
+
+const DEFAULT_SETUP: GameSetup = { opponent: 'bot', myDeck: DEFAULT_DECKS[0], opponentDeck: DEFAULT_DECKS[1] };
 
 export const useGame = create<GameStore>()((set, get) => {
   /** Stores a new engine state, resets per-phase UI and lets the bot act if it's its turn. */
@@ -62,7 +77,8 @@ export const useGame = create<GameStore>()((set, get) => {
   const scheduleBot = () => {
     if (botTimer) clearTimeout(botTimer);
     botTimer = null;
-    const { game, me } = get();
+    const { game, me, setup } = get();
+    if (setup.opponent !== 'bot') return;
     const bot = other(me);
     if (!actingPlayers(game).includes(bot)) return;
     botTimer = setTimeout(() => {
@@ -80,27 +96,29 @@ export const useGame = create<GameStore>()((set, get) => {
     errorTimer = setTimeout(() => set({ error: null }), CONFIG.ui.toastMs);
   };
 
-  const seed = Date.now() % 2147483647;
-  const game = freshGame(seed);
-  // The bot may need to act at once (its secret POWER offer).
-  setTimeout(scheduleBot, 0);
+  const start = (setup: GameSetup, seed: number) => {
+    if (botTimer) clearTimeout(botTimer);
+    const g = buildGame(setup, seed);
+    set({ game: g, setup, botRng: seed ^ 0x5bd1e995, view: homeScene(g.phase), selectedHand: null, menuCard: null, inspecting: null, error: null });
+    scheduleBot();
+  };
+
+  // A placeholder game until one is started from the Play screen. The bot stays idle.
+  const initialGame = buildGame(DEFAULT_SETUP, 1);
 
   return {
-    game,
+    game: initialGame,
+    setup: DEFAULT_SETUP,
     me: 0,
-    botRng: seed ^ 0x5bd1e995,
-    view: homeScene(game.phase),
+    botRng: 1,
+    view: homeScene(initialGame.phase),
     selectedHand: null,
     menuCard: null,
     inspecting: null,
     error: null,
 
-    newGame: (s = Date.now() % 2147483647) => {
-      if (botTimer) clearTimeout(botTimer);
-      const g = freshGame(s);
-      set({ game: g, botRng: s ^ 0x5bd1e995, view: homeScene(g.phase), selectedHand: null, menuCard: null, inspecting: null, error: null });
-      scheduleBot();
-    },
+    startGame: (setup, seed = randomSeed()) => start(setup, seed),
+    rematch: () => start(get().setup, randomSeed()),
 
     dispatch: (action) => {
       try {
