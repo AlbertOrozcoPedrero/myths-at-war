@@ -1,0 +1,45 @@
+import { useState, type ReactNode } from 'react';
+import { StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { CONFIG } from '../../config';
+import { fitGrid } from '../fit';
+import { COLORS } from '../theme';
+
+interface Props<T> {
+  items: T[];
+  maxCardWidth: number;
+  renderItem: (item: T, size: { width: number; height: number }) => ReactNode;
+  keyOf: (item: T) => string;
+  emptyLabel?: string;
+}
+
+/** Lays out cards with the fit rule: as big as possible, any count, never overflowing. */
+export function FitGrid<T>({ items, maxCardWidth, renderItem, keyOf, emptyLabel = 'Empty' }: Props<T>) {
+  const [area, setArea] = useState({ width: 0, height: 0 });
+  const onLayout = (e: LayoutChangeEvent) => {
+    const { width, height } = e.nativeEvent.layout;
+    if (width !== area.width || height !== area.height) setArea({ width, height });
+  };
+  const fit = fitGrid(area.width, area.height, items.length, maxCardWidth);
+  const gap = CONFIG.ui.gridGap;
+
+  return (
+    <View style={styles.area} onLayout={onLayout}>
+      {items.length === 0 ? (
+        <Text style={styles.empty}>{emptyLabel}</Text>
+      ) : fit.cardWidth > 0 ? (
+        <View style={{ width: fit.cols * fit.cardWidth + (fit.cols - 1) * gap, flexDirection: 'row', flexWrap: 'wrap', gap }}>
+          {items.map((item) => (
+            <View key={keyOf(item)} style={{ width: fit.cardWidth, height: fit.cardHeight }}>
+              {renderItem(item, { width: fit.cardWidth, height: fit.cardHeight })}
+            </View>
+          ))}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  area: { flex: 1, alignItems: 'center', justifyContent: 'center', alignSelf: 'stretch' },
+  empty: { color: COLORS.muted, fontSize: 12 },
+});

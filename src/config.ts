@@ -53,6 +53,22 @@ export const CONFIG = {
 
   /** Reserve POWER that wins the game during reorganization ("GOD OF GODS"). */
   winPower: 30,
+
+  /** Board layout (docs/portrait-layout.md). Sizes are in density-independent pixels. */
+  ui: {
+    /** Card height ÷ width. */
+    cardAspect: 1.4,
+    gridGap: 6,
+    /** Fit rule: accept cards this fraction of the largest possible size to get fewer rows. */
+    fewerRowsTolerance: 0.85,
+    /** Largest card width per scene, so a few cards don't become huge. */
+    maxCardWidth: { oracles: 88, pantheon: 76, battle: 88 },
+    /** Minimum card width for each detail level (below medium = small). */
+    detailMinWidth: { large: 60, medium: 38 },
+    /** Horizontal swipe distance that switches scenes. */
+    swipeThreshold: 60,
+    handShelfHeight: { playable: 58, idle: 34 },
+  },
 } as const;
 
 export type Config = typeof CONFIG;
