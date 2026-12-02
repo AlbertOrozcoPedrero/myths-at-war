@@ -1,6 +1,6 @@
 # Board layout (portrait first)
 
-The board is built for one hand on a phone. The guiding rule: **the screen shows the scene the current phase is about, full screen, and nothing else competes for space.** Everything else is one tap or swipe away.
+The board is built for one hand on a phone. The guiding rule: **the screen shows the scene the current phase is about, full screen, and nothing else competes for space.** Everything else is one tap away.
 
 ## Frame
 
@@ -45,7 +45,7 @@ Later: a **Records** scene (discards, deck counts, log).
 ### Navigation
 
 - The current phase sets the **home scene**; the board shows it automatically when the phase changes.
-- The scene switcher (tap) or a horizontal swipe moves to another scene to look around.
+- The scene switcher (tap) moves to another scene to look around. (No swipe: it got in the way while playing.)
 - Away from home, the main button becomes **Back** and returns to the home scene.
 
 ### Targeting

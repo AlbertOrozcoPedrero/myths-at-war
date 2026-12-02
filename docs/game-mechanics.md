@@ -162,6 +162,8 @@ Possible actions:
 
 - **God:** a character with the trait GOD or GODDESS. "Your god", "a God" and "gods only" include goddesses.
 - **Mortal:** any character that is not a GOD or GODDESS (demons, creatures and Great Old Ones included). No card prints a MORTAL trait.
+- **Removing POWER:** an *effect* that removes more POWER than a card or reserve has removes whatever is there (Mitsudomoe on an enemy with 1 POWER removes 1). A *cost* (the part before ":") must be paid in full: Heimdall with 1 POWER can't use "Remove 2 POWER from Heimdall: …".
+- **POWER on oracle cards:** an effect that adds POWER to a card waiting in an oracle (Asgard, Yasutaki) never brings it into play by itself. The card enters at its owner's next Confirm, if it has enough POWER then.
 - **Duration:** a change to ATTACK, MAX POWER or traits lasts **until the end of the turn**, unless the card says "permanently" / "(permanent)".
 - **Timing keywords:** INFLUENCE and CONFRONTATION.
 - **Event traits:** FESTIVAL and PLAGUE.

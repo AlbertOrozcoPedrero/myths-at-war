@@ -65,8 +65,6 @@ export const CONFIG = {
     maxCardWidth: { oracles: 88, pantheon: 76, battle: 88 },
     /** Minimum card width for each detail level (below medium = small). */
     detailMinWidth: { large: 60, medium: 38 },
-    /** Horizontal swipe distance that switches scenes. */
-    swipeThreshold: 60,
     /** Fixed so the scene above never changes size between phases. */
     handShelfHeight: 52,
     /** Pause before each bot move, so you can follow what it does. */

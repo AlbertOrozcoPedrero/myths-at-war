@@ -20,9 +20,3 @@ export function homeScene(phase: Phase): SceneId {
       return 'pantheon';
   }
 }
-
-/** The scene next to `scene` in a swipe direction (clamped at the ends). */
-export function neighbourScene(scene: SceneId, direction: -1 | 1): SceneId {
-  const i = SCENES.findIndex((s) => s.id === scene);
-  return SCENES[Math.min(SCENES.length - 1, Math.max(0, i + direction))].id;
-}

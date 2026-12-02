@@ -1,5 +1,5 @@
 import { detailFor, fitGrid } from './fit';
-import { homeScene, neighbourScene } from './scenes';
+import { homeScene } from './scenes';
 
 describe('fitGrid', () => {
   it('puts a few cards in one row at max size', () => {
@@ -34,10 +34,5 @@ describe('scenes', () => {
     expect(homeScene('influence')).toBe('pantheon');
     expect(homeScene('assignment')).toBe('pantheon');
     expect(homeScene('confrontation')).toBe('battle');
-  });
-
-  it('swipes to neighbours and stops at the ends', () => {
-    expect(neighbourScene('pantheon', 1)).toBe('battle');
-    expect(neighbourScene('oracles', -1)).toBe('oracles');
   });
 });
