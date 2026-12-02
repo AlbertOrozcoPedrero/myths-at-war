@@ -576,6 +576,59 @@ describe('CONFRONTATION abilities', () => {
   });
 });
 
+describe('BATTLE actions', () => {
+  /** Influence with fighters ready to go: P0 strong (Thor 4 ATK), P1 weak. */
+  function battle(mode: string, player: PlayerId) {
+    let s = influence();
+    const strong = put(s, 0, 'NC002', 5);
+    const weak = put(s, 1, 'JC009', 3);
+    const bystander = put(s, 1, 'JC013', 1); // stays in the pantheon
+    const card = put(s, player, mode, 0, 'hand');
+    s.priority = player;
+    s = applyAction(s, { type: 'playCard', player, card });
+    s = applyAction(s, { type: 'pass', player: s.priority });
+    s = applyAction(s, { type: 'pass', player: s.priority });
+    s = applyAction(s, { type: 'assign', player: s.priority, card: s.priority === 0 ? strong : weak });
+    s = applyAction(s, { type: 'assign', player: s.priority, card: s.priority === 0 ? strong : weak });
+    s = applyAction(s, { type: 'pass', player: s.priority });
+    s = applyAction(s, { type: 'pass', player: s.priority });
+    expect(s.phase).toBe('confrontation');
+    s = applyAction(s, { type: 'pass', player: s.priority });
+    s = applyAction(s, { type: 'pass', player: s.priority });
+    return { s, strong, weak, bystander };
+  }
+
+  it('The Fall of Baldr: the winner destroys a loser\'s character in play with MAX POWER ≤ margin, no reserve loss', () => {
+    const before = influence().players[1].reserve;
+    const { s, bystander } = battle('NA001', 0);
+    expect(s.lastBattle).toMatchObject({ winner: 0 });
+    const margin = s.lastBattle!.margin;
+    expect(s.pending).toMatchObject({ player: 0 });
+    expect(s.pending!.options!.every((id) => maxPowerOf(s, id) <= margin)).toBe(true);
+    expect(s.pending!.options).toContain(bystander); // any in play, not only fighters
+    const victim = s.pending!.options![0];
+    const after = choose(s, victim);
+    expect(after.players[1].godsDiscard).toContain(victim);
+    expect(after.players[1].reserve).toBe(before);
+    expect(after.turn).toBe(3);
+  });
+
+  it('it can backfire: when its player loses, the winner uses it', () => {
+    const { s } = battle('NA001', 1);
+    expect(s.lastBattle).toMatchObject({ winner: 0 });
+    expect(s.pending).toMatchObject({ player: 0 });
+  });
+
+  it('Butterfly and Warrior: the winner gains the margin instead', () => {
+    const start = influence().players.map((p) => p.reserve);
+    const { s } = battle('JA015', 1);
+    expect(s.lastBattle).toMatchObject({ winner: 0 });
+    expect(s.players[0].reserve).toBe(start[0] + s.lastBattle!.margin);
+    expect(s.players[1].reserve).toBe(start[1]);
+    expect(s.battleMode).toBeNull(); // the rule ends with the turn
+  });
+});
+
 describe('bot-vs-bot with abilities', () => {
   it('60 games with the starter decks all finish and use abilities', () => {
     const decks = [toDeck(DEFAULT_DECKS[0]), toDeck(DEFAULT_DECKS[1])] as const;

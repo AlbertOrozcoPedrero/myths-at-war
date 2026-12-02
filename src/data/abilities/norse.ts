@@ -90,6 +90,9 @@ export const NORSE: Record<string, CardAbilities> = {
   // TIME LEAP — INFLUENCE: You become the starting player.
   NA006: [influence([], [{ type: 'becomeActive' }])],
 
+  // THE FALL OF BALDR — BATTLE, INFLUENCE: the battle winner destroys an enemy character with MAX POWER ≤ the margin (no reserve loss).
+  NA001: [influence([], [{ type: 'battleMode', mode: 'destroyUpToMargin' }])],
+
   // ---- Events (resolve when revealed) ----
 
   // NORTHERN LIGHTS — After revealing your oracles, gain 2 POWER on your character in an oracle.

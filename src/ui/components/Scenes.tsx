@@ -116,6 +116,10 @@ export function Scene({ scene }: { scene: SceneId }) {
           <Text style={styles.last}>
             {!last ? ' ' : last.winner === null ? 'last battle: tie' : last.winner === me ? `last battle: won by ${last.margin}` : `last battle: lost ${last.margin}`}
           </Text>
+          {/* Always rendered so the halves never change size. */}
+          <Text style={[styles.last, styles.rule]} numberOfLines={1}>
+            {state.battleMode ? `battle rule: ${state.defs[state.cards[state.battleMode.card].defId].name}` : ' '}
+          </Text>
         </View>
       );
       break;
@@ -138,5 +142,6 @@ const styles = StyleSheet.create({
   versus: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 10, paddingVertical: 4, flexWrap: 'wrap' },
   total: { fontSize: 22, fontWeight: 'bold' },
   vs: { color: COLORS.muted, fontSize: 12 },
+  rule: { color: COLORS.gold },
   last: { color: COLORS.muted, fontSize: 11, width: '100%', textAlign: 'center' },
 });

@@ -130,6 +130,9 @@ export const JAPANESE: Record<string, CardAbilities> = {
     ),
   ],
 
+  // BUTTERFLY AND WARRIOR — BATTLE, INFLUENCE: the player with more ATTACK gains POWER equal to the margin (no reserve loss).
+  JA015: [influence([], [{ type: 'battleMode', mode: 'winnerGainsMargin' }])],
+
   // ---- Events (resolve when revealed) ----
 
   // HINAMATSURI — Gain 3 POWER.
