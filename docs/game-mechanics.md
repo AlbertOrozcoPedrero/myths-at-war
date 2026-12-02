@@ -109,9 +109,10 @@ Possible actions:
 ### Phase 4 — Confrontation
 
 - Players alternate playing **CONFRONTATION actions** and abilities. Two passes in a row end the phase.
-- A confrontation action is **played and paid by one of your characters in battle**, with its own POWER. That character is also its target unless the card says otherwise.
+- A confrontation action is **played and paid by one of your characters in battle**, with its own POWER. That character is also its target unless the card says otherwise, so it must be a valid target (Runic Power, "gain 2 POWER on your God", must be paid by a God). A cost-0 confrontation action still needs one of your characters in battle to play it.
+- **ENVIRONMENT** confrontation actions don't target the payer: their cost can be split between your characters in battle (cost 2 = 2 from one character, or 1 + 1 from two).
 - A card that moves one of your characters from the pantheon to the battlefield (e.g. Reinforce the Lines) can be paid by that character. The move itself is free and the character fights.
-- **BATTLE actions** replace this turn's resolution rule; if several are played, the last one applies.
+- **BATTLE actions** replace this turn's resolution rule; if several are played, the last one applies. The replaced rule includes the normal margin loss: with The Fall of Baldr, the loser's reserve loses nothing; the battle action's effect happens instead.
 
 ### Phase 5 — Resolution
 
@@ -159,6 +160,9 @@ Possible actions:
 | **Destroy** | The card goes to its owner's discard. Tokens vanish. |
 | **All players** | Both players (the game is always 1 vs 1). |
 
+- **God:** a character with the trait GOD or GODDESS. "Your god", "a God" and "gods only" include goddesses.
+- **Mortal:** any character that is not a GOD or GODDESS (demons, creatures and Great Old Ones included). No card prints a MORTAL trait.
+- **Duration:** a change to ATTACK, MAX POWER or traits lasts **until the end of the turn**, unless the card says "permanently" / "(permanent)".
 - **Timing keywords:** INFLUENCE and CONFRONTATION.
 - **Event traits:** FESTIVAL and PLAGUE.
 - **Search (e.g. Thor finds Mjolnir):** the found card is equipped normally, so the character pays its cost.
@@ -168,7 +172,8 @@ Possible actions:
 
 ### Deferred or simplified (first version)
 
-- **Deferred:** War Tactics (an extra confrontation), Yoni (name a card), Rivers of Power.
+- **Deferred:** War Tactics (an extra confrontation), Yoni (name a card), Rivers of Power, and cards that copy abilities or take control of cards (e.g. Loki's Apples, Byakko, Konibori, Puk, Huitzilopochtli).
+- **Printing variants:** when a card has two printings, only the newest one is in the game.
 - **Simplified:** a few "the controller decides the army" cards keep characters in their owner's army.
 - **Simplified:** some POWER splits are made even, or put on a single character.
 

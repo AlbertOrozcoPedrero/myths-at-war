@@ -117,7 +117,13 @@ export function toCardDef(c: RawCard): CardDef {
   }
 }
 
-export const RAW_CARDS: RawCard[] = (raw as { cards: RawCard[] }).cards;
+const ALL_PRINTINGS: RawCard[] = (raw as { cards: RawCard[] }).cards;
+
+/**
+ * Only the newest printing of a card is in the game: a later printing has the
+ * same id plus "B" (e.g. NC013 → NC013B), and replaces the original.
+ */
+export const RAW_CARDS: RawCard[] = ALL_PRINTINGS.filter((c) => !ALL_PRINTINGS.some((o) => o.id === `${c.id}B`));
 
 export const CATALOG: CardCatalog = Object.fromEntries(RAW_CARDS.map((c) => [c.id, toCardDef(c)]));
 

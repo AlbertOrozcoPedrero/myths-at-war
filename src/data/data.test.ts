@@ -6,7 +6,7 @@ import { DEFAULT_DECKS, toDeck } from './decks';
 describe('catalog', () => {
   it('builds every card from the JSON', () => {
     expect(ALL_CARDS).toHaveLength(RAW_CARDS.length);
-    expect(ALL_CARDS.length).toBeGreaterThan(380);
+    expect(ALL_CARDS.length).toBe(383);
   });
 
   it('maps card types and stats', () => {
@@ -22,6 +22,12 @@ describe('catalog', () => {
     expect(CATALOG.NC010.unique).toBe(true);
     expect(CATALOG.NQ005).toMatchObject({ requiresPantheon: true, godsOnly: true, unique: true });
     expect(CATALOG.NQ001.requiresPantheon).toBeUndefined();
+  });
+
+  it('keeps only the newest printing of a card', () => {
+    expect(CATALOG.NC013).toBeUndefined();
+    expect(CATALOG.NC013B).toMatchObject({ name: 'SURTUR', traits: ['GIANT'] });
+    expect(ALL_CARDS.filter((d) => d.name === 'O-TENGU')).toHaveLength(1);
   });
 
   it('treats neutral and unknown cards as gray', () => {
