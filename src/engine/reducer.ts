@@ -12,7 +12,20 @@ import {
   maxPowerOf,
   other,
 } from './selectors';
-import { abilityProblem, answerChoice, answerOption, cancelAbility, endOfTurnCleanup, startAbility } from './effects/engine';
+import {
+  abilityAt,
+  abilityProblem,
+  answerChoice,
+  answerOption,
+  cancelAbility,
+  destroy,
+  endOfTurnCleanup,
+  playProblem,
+  startAbility,
+  startBattleStep,
+  startEvent,
+  startPlayCard,
+} from './effects/engine';
 import type { Action, GameState, PlayerId } from './types';
 
 export class EngineError extends Error {}
@@ -98,6 +111,7 @@ export function validate(state: GameState, action: Action): string | null {
       if (!me.pantheon.includes(action.card) || !characterDef(state, action.card))
         return 'Must be one of your characters in the pantheon';
       if (state.assigned.includes(action.card)) return 'Already assigned';
+      if (state.cantAssign.includes(action.card)) return "Can't be assigned this turn";
       const c = card(state, action.card);
       if (c.tired) return 'Tired characters cannot be assigned';
       if (c.power <= 0) return 'Characters need POWER to fight';
@@ -111,6 +125,9 @@ export function validate(state: GameState, action: Action): string | null {
 
     case 'useAbility':
       return abilityProblem(state, action.player, action.card, action.ability);
+
+    case 'playCard':
+      return playProblem(state, action.player, action.card);
 
     case 'choose':
     case 'chooseOption':
@@ -147,6 +164,7 @@ export function legalActions(state: GameState, player: PlayerId): Action[] {
       for (const h of me.hand)
         for (const t of me.pantheon) candidates.push({ type: 'equip', player, card: h, target: t });
       candidates.push(...abilityActions(state, player));
+      for (const h of me.hand) candidates.push({ type: 'playCard', player, card: h });
       candidates.push({ type: 'pass', player });
       break;
     case 'assignment':
@@ -155,6 +173,7 @@ export function legalActions(state: GameState, player: PlayerId): Action[] {
       break;
     case 'confrontation':
       candidates.push(...abilityActions(state, player));
+      for (const h of me.hand) candidates.push({ type: 'playCard', player, card: h });
       candidates.push({ type: 'pass', player });
       break;
     case 'gameOver':
@@ -171,7 +190,7 @@ function abilityActions(state: GameState, player: PlayerId): Action[] {
   const out: Action[] = [];
   for (const card of sources) {
     const effects = state.defs[state.cards[card].defId].effects ?? [];
-    effects.forEach((e, ability) => e && out.push({ type: 'useAbility', player, card, ability }));
+    effects.forEach((e, ability) => e && e.timing === state.phase && out.push({ type: 'useAbility', player, card, ability }));
   }
   return out;
 }
@@ -264,13 +283,17 @@ export function applyAction(state: GameState, action: Action): GameState {
       if (startAbility(s, p, action.card, action.ability) === 'done') afterAlternatingAction(s);
       break;
 
-    case 'choose':
-      if (answerChoice(s, action.cards) === 'done') afterAlternatingAction(s);
+    case 'playCard':
+      if (startPlayCard(s, p, action.card) === 'done') afterAlternatingAction(s);
       break;
 
-    case 'chooseOption':
-      if (answerOption(s, action.option) === 'done') afterAlternatingAction(s);
+    case 'choose':
+    case 'chooseOption': {
+      const { then, source } = s.resolving!;
+      const result = action.type === 'choose' ? answerChoice(s, action.cards) : answerOption(s, action.option);
+      if (result === 'done') afterResolved(s, then, source);
       break;
+    }
 
     case 'cancel':
       cancelAbility(s);
@@ -282,6 +305,15 @@ export function applyAction(state: GameState, action: Action): GameState {
 // ---------------------------------------------------------------------------
 // Phase steps (all mutate the cloned state)
 // ---------------------------------------------------------------------------
+
+/** Continues the game after something that stopped for a choice has resolved. */
+function afterResolved(s: GameState, then: 'alternate' | 'reveal' | 'battle', source: string) {
+  if (then === 'alternate') afterAlternatingAction(s);
+  else if (then === 'reveal') {
+    discardEvent(s, source);
+    continueReveal(s);
+  } else finishBattle(s);
+}
 
 function resolveOffers(s: GameState) {
   const [o0, o1] = s.offers as [number, number];
@@ -327,22 +359,53 @@ function startOracleStep(s: GameState, p: PlayerId) {
     player: p,
     movesLeft: movesForTurn(s.turn, p === s.active),
     placed: me.oracles.map(() => 0),
+    revealNext: 0,
+    afterReveal: [],
   };
+  continueReveal(s);
+}
 
-  for (const oracle of me.oracles) {
+/**
+ * Reveals the oracles left to right. An event resolves right away (or after
+ * every oracle is revealed, if it says so), then goes to the gods discard.
+ * Stops while an event waits for its owner's choice; afterResolved resumes it.
+ */
+function continueReveal(s: GameState) {
+  const step = s.oracleStep!;
+  const p = step.player;
+  const me = s.players[p];
+  while (step.revealNext < me.oracles.length) {
+    const oracle = me.oracles[step.revealNext++];
     // An oracle whose top card is still waiting for POWER reveals nothing.
     if (oracle.cards.length === 0 || oracle.revealed) continue;
     oracle.revealed = true;
     const top = oracle.cards[0];
     const d = defOf(s, top);
     s.log.push(`P${p} reveals ${d.name}`);
-    if (d.kind === 'event') {
-      // Event effects come with the ability system; for now it just resolves.
-      s.log.push(`${d.name} resolves`);
-      oracle.cards.shift();
-      oracle.revealed = false;
-      me.godsDiscard.push(top);
+    if (d.kind !== 'event') continue;
+    if (abilityAt(s, top, 0)?.afterReveal) {
+      step.afterReveal.push(top);
+      continue;
     }
+    if (startEvent(s, p, top) === 'waiting') return;
+    discardEvent(s, top);
+  }
+  while (step.afterReveal.length > 0) {
+    const ev = step.afterReveal.shift()!;
+    if (startEvent(s, p, ev) === 'waiting') return;
+    discardEvent(s, ev);
+  }
+}
+
+/** A resolved event leaves its oracle for the gods discard; that oracle reveals nothing more this turn. */
+function discardEvent(s: GameState, id: string) {
+  const owner = s.players[s.cards[id].owner];
+  for (const oracle of owner.oracles) {
+    if (oracle.cards[0] !== id) continue;
+    oracle.cards.shift();
+    oracle.revealed = false;
+    owner.godsDiscard.push(id);
+    return;
   }
 }
 
@@ -390,7 +453,6 @@ function endAlternatingPhase(s: GameState) {
       break;
     case 'confrontation':
       resolveBattle(s);
-      if (s.winner === null) reorganize(s);
       break;
   }
 }
@@ -411,18 +473,43 @@ function resolveBattle(s: GameState) {
   const attack: [number, number] = [armyAttack(s, 0), armyAttack(s, 1)];
   const margin = Math.abs(attack[0] - attack[1]);
   const winner: PlayerId | null = attack[0] === attack[1] ? null : attack[0] > attack[1] ? 0 : 1;
-  if (winner !== null) {
-    const loser = s.players[other(winner)];
-    loser.reserve = Math.max(0, loser.reserve - margin);
-  }
   s.lastBattle = { turn: s.turn, attack, winner, margin };
   s.log.push(`Battle ${attack[0]}–${attack[1]}` + (winner === null ? ', tie' : `, P${winner} wins by ${margin}`));
 
+  if (winner !== null) {
+    const mode = s.battleMode;
+    if (!mode) {
+      const loser = s.players[other(winner)];
+      loser.reserve = Math.max(0, loser.reserve - margin);
+    } else if (mode.mode === 'winnerGainsMargin') {
+      s.players[winner].reserve += margin;
+      s.log.push(`P${winner} gains ${margin} POWER`);
+    } else if (mode.mode === 'destroyUpToMargin') {
+      // The winner destroys a loser's character in play with MAX POWER ≤ the margin.
+      const effect = {
+        type: 'destroy' as const,
+        target: {
+          choose: { who: 'enemy' as const, zones: ['pantheon' as const, 'battlefield' as const], maxMaxPower: margin },
+          prompt: `Destroy an enemy character with MAX POWER ≤ ${margin}`,
+        },
+      };
+      if (startBattleStep(s, winner, mode.card, [effect]) === 'waiting') return;
+    }
+  }
+  finishBattle(s);
+}
+
+/** After the resolution: cards marked to die after the battle are destroyed, then the winner check and reorganization. */
+function finishBattle(s: GameState) {
+  for (const id of s.afterBattleDestroy) destroy(s, id);
+  s.afterBattleDestroy = [];
   const empty = s.players.map((pl) => pl.reserve <= 0);
   if (empty[0] || empty[1]) {
     s.winner = empty[0] && empty[1] ? 'draw' : empty[0] ? 1 : 0;
     s.phase = 'gameOver';
+    return;
   }
+  reorganize(s);
 }
 
 function reorganize(s: GameState) {
@@ -432,6 +519,7 @@ function reorganize(s: GameState) {
     for (const id of pl.pantheon) {
       const c = s.cards[id];
       c.tired = false;
+      for (const a of c.attachments) s.cards[a].tired = false;
       if (characterDef(s, id)) c.power = Math.min(c.power, maxPowerOf(s, id));
     }
     pl.oracles = pl.oracles.filter((o) => o.cards.length > 0);

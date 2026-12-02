@@ -1,4 +1,4 @@
-import type { AbilityDef, Effect, Cost } from './effects/types';
+import type { AbilityDef, BattleMode, Effect, Cost } from './effects/types';
 
 /**
  * Core data types for the engine. Everything in GameState is plain JSON so a
@@ -181,6 +181,10 @@ export interface OracleStep {
   movesLeft: number;
   /** POWER placed on each oracle this step (so RESET can undo it). */
   placed: number[];
+  /** Next oracle to reveal (revealing can stop for an event's choice). */
+  revealNext: number;
+  /** Events waiting for "after revealing your oracles". */
+  afterReveal: string[];
 }
 
 export interface BattleResult {
@@ -213,8 +217,11 @@ export interface Resolving {
   choosingCosts: boolean;
   /** Choices made so far, by name. */
   vars: Record<string, string[]>;
-  /** What happens when it finishes: in alternating phases, play passes to the other player. */
-  then: 'alternate';
+  /**
+   * What happens when it finishes: in alternating phases play passes to the other player;
+   * `reveal` continues revealing oracles; `battle` finishes the battle.
+   */
+  then: 'alternate' | 'reveal' | 'battle';
 }
 
 /** A choice the engine is waiting for. */
@@ -264,6 +271,12 @@ export interface GameState {
   nextId: number;
   /** Cards destroyed at the end of this turn (e.g. Aosaginobi's character). */
   endOfTurnDestroy: string[];
+  /** Cards destroyed right after this turn's battle (Last Breath). */
+  afterBattleDestroy: string[];
+  /** Characters that can't be assigned to battle this turn (Obstacles). */
+  cantAssign: string[];
+  /** A BATTLE action replacing this turn's resolution (the last one played wins). */
+  battleMode: { mode: BattleMode; card: string } | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -281,6 +294,8 @@ export type Action =
   | { type: 'assign'; player: PlayerId; card: string }
   | { type: 'pass'; player: PlayerId }
   | { type: 'useAbility'; player: PlayerId; card: string; ability: number }
+  /** Play an action card from your hand. */
+  | { type: 'playCard'; player: PlayerId; card: string }
   | { type: 'choose'; player: PlayerId; cards: string[] }
   | { type: 'chooseOption'; player: PlayerId; option: number }
   | { type: 'cancel'; player: PlayerId };

@@ -2,7 +2,7 @@ import { applyAction, createGame, type GameState } from '../engine';
 import { TEST_CATALOG, testDeck } from '../engine/testCards';
 import { CATALOG } from '../data/catalog';
 import { DEFAULT_DECKS, toDeck } from '../data/decks';
-import { actionLabel, activeCards, cardActions, choiceScenes, handTargets, mainButton, oracleAction } from './interactions';
+import { actionLabel, activeCards, canPlay, cardActions, choiceScenes, handTargets, mainButton, oracleAction } from './interactions';
 
 function influence(): GameState {
   let s = createGame({ seed: 1, catalog: TEST_CATALOG, decks: [testDeck('t-pan-norse'), testDeck('t-pan-greek')] });
@@ -88,5 +88,16 @@ describe('abilities on the board', () => {
     expect([...activeCards(s, 0, null)]).toEqual(['thor']);
     expect(mainButton(s, 0)).toMatchObject({ label: 'Choose', waiting: true });
     expect(mainButton(s, 1)).toMatchObject({ label: 'Opponent…', waiting: true });
+  });
+
+  it('an action card in hand offers Play with its printed text', () => {
+    const s = real();
+    s.cards.peace = { id: 'peace', defId: 'JA016', owner: 0, power: 0, tired: false, attachments: [] };
+    s.players[0].hand.push('peace');
+    s.cards.enemy = { id: 'enemy', defId: 'JC009', owner: 1, power: 2, tired: false, attachments: [] };
+    s.players[1].pantheon.push('enemy');
+    expect(canPlay(s, 0, 'peace')).toBe(true);
+    const [play] = cardActions(s, 0, 'peace');
+    expect(actionLabel(play, s)).toBe('Play · Remove 1 POWER from an enemy character.');
   });
 });

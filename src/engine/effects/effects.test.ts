@@ -14,7 +14,7 @@ function influence(): GameState {
   return s;
 }
 let n = 0;
-function put(s: GameState, p: PlayerId, defId: string, power = 0, zone: 'pantheon' | 'hand' = 'pantheon') {
+function put(s: GameState, p: PlayerId, defId: string, power = 0, zone: 'pantheon' | 'hand' | 'battlefield' = 'pantheon') {
   const id = `x${n++}`;
   s.cards[id] = { id, defId, owner: p, power, tired: false, attachments: [] };
   s.players[p][zone].push(id);
@@ -279,6 +279,149 @@ describe('rules answers (Thor, Kirin, tired carriers, Aosaginobi)', () => {
     expect(s.cards[token]).toBeUndefined();
     expect(s.players[1].pantheon).not.toContain(token);
     expect(s.endOfTurnDestroy).toEqual([]);
+  });
+});
+
+describe('action cards', () => {
+  const confront = () => {
+    const s = influence();
+    s.phase = 'confrontation';
+    return s;
+  };
+  const play = (s: GameState, card: string, player: PlayerId = 0) => applyAction(s, { type: 'playCard', player, card });
+
+  it('INFLUENCE actions are paid from the reserve and go to the discard', () => {
+    let s = influence();
+    const peace = put(s, 0, 'JA016', 0, 'hand');
+    const enemy = put(s, 1, 'JC009', 2);
+    s = play(s, peace);
+    s = choose(s, enemy);
+    expect(s.cards[enemy].power).toBe(1);
+    expect(s.players[0].hand).not.toContain(peace);
+    expect(s.players[0].designDiscard).toContain(peace);
+    expect(s.priority).toBe(1);
+
+    s.priority = 0;
+    const prep = put(s, 0, 'NA002', 0, 'hand');
+    s.players[0].reserve = 1;
+    expect(validate(s, { type: 'playCard', player: 0, card: prep })).toBe("Can't pay the cost");
+  });
+
+  it('CONFRONTATION actions need a fighter, who pays and is "your character"', () => {
+    let s = confront();
+    const runic = put(s, 0, 'NA004', 0, 'hand');
+    expect(validate(s, { type: 'playCard', player: 0, card: runic })).toBe('You need a fighter to play it');
+    const mortal = put(s, 0, 'NC011', 2, 'battlefield');
+    expect(validate(s, { type: 'playCard', player: 0, card: runic })).toBe("Can't pay the cost"); // Runic Power needs a god
+    const baldr = put(s, 0, 'NC006', 2, 'battlefield');
+    s = play(s, runic);
+    expect(s.pending).toMatchObject({ options: [baldr], cancellable: true });
+    s = choose(s, baldr);
+    expect(s.cards[baldr].power).toBe(4);
+    expect(s.cards[mortal].power).toBe(2);
+
+    s.priority = 0;
+    const healing = put(s, 0, 'JA002', 0, 'hand'); // Mitsudomoe, cost 1
+    const enemy = put(s, 1, 'JC009', 1, 'battlefield');
+    s = play(s, healing);
+    s = choose(s, mortal);
+    s = choose(s, enemy);
+    expect(s.cards[mortal].power).toBe(2 - 1 + 2);
+    expect(s.cards[enemy].power).toBe(0); // removes what is there
+  });
+
+  it('cancelling a card keeps it in the hand', () => {
+    let s = confront();
+    put(s, 0, 'NC011', 2, 'battlefield');
+    const adrenaline = put(s, 0, 'NA009', 0, 'hand');
+    s = play(s, adrenaline);
+    s = applyAction(s, { type: 'cancel', player: 0 });
+    expect(s.players[0].hand).toContain(adrenaline);
+    expect(s.priority).toBe(0);
+  });
+
+  it('ENVIRONMENT costs can be split among fighters (Weakening Mist, cost 1; Namazu, cost 2)', () => {
+    let s = confront();
+    const a = put(s, 0, 'NC011', 1, 'battlefield');
+    const b = put(s, 0, 'NC001', 3, 'battlefield'); // Odin, MAX 10
+    const enemy = put(s, 1, 'JC009', 2, 'battlefield');
+    const namazu = put(s, 0, 'JA003', 0, 'hand');
+    s = play(s, namazu);
+    expect(s.pending?.options?.sort()).toEqual([a, b].sort()); // 1st POWER
+    s = choose(s, a);
+    expect(s.pending?.options).toEqual([b]); // a has no POWER left to give
+    s = choose(s, b);
+    expect(s.pending?.options).toEqual([b]); // tire your god: Odin
+    s = choose(s, b);
+    expect(s.cards[a].power).toBe(0);
+    expect(s.cards[b]).toMatchObject({ power: 2, tired: true });
+    expect(s.cards[enemy].tired).toBe(true); // Karasu Tengu MAX < Odin MAX
+    expect(s.cards[a].tired).toBe(true); // all characters, yours too
+  });
+
+  it('Reinforce the Lines is paid by the character that moves in', () => {
+    let s = confront();
+    put(s, 0, 'NC011', 1, 'battlefield');
+    const groa = put(s, 0, 'NC012', 2);
+    const card = put(s, 0, 'NA005', 0, 'hand');
+    s = play(s, card);
+    expect(s.pending?.options).toEqual([groa]);
+    s = choose(s, groa);
+    expect(s.players[0].battlefield).toContain(groa);
+    expect(s.cards[groa].power).toBe(1);
+  });
+
+  it('Last Breath: +3 ATTACK, destroyed after the battle', () => {
+    let s = confront();
+    const harald = put(s, 0, 'NC011', 2, 'battlefield');
+    const card = put(s, 0, 'NA010', 0, 'hand');
+    const before = attackOf(s, harald);
+    s = play(s, card);
+    s = choose(s, harald);
+    expect(attackOf(s, harald)).toBe(before + 3);
+    s = applyAction(s, { type: 'pass', player: 1 });
+    s = applyAction(s, { type: 'pass', player: 0 });
+    expect(s.players[0].godsDiscard).toContain(harald);
+  });
+
+  it('Obstacles: tire your god; a weaker enemy cannot be assigned this turn', () => {
+    let s = influence();
+    s.priority = 1;
+    const god = put(s, 1, 'JC001', 3); // Amaterasu MAX 9
+    const enemy = put(s, 0, 'NC011', 2);
+    const card = put(s, 1, 'JA005', 0, 'hand');
+    s = play(s, card, 1);
+    s = choose(s, god, 1);
+    s = choose(s, enemy, 1);
+    s = applyAction(applyAction(s, { type: 'pass', player: 0 }), { type: 'pass', player: 1 });
+    expect(s.phase).toBe('assignment');
+    expect(validate(s, { type: 'assign', player: 0, card: enemy })).toBe("Can't be assigned this turn");
+  });
+
+  it('Time Leap makes you the active player now; next turn the roles swap', () => {
+    let s = influence();
+    s.priority = 1;
+    const card = put(s, 1, 'NA006', 0, 'hand');
+    s = play(s, card, 1);
+    expect(s.active).toBe(1);
+    s = applyAction(applyAction(s, { type: 'pass', player: 0 }), { type: 'pass', player: 1 });
+    expect(s.priority).toBe(1); // assignment starts with the active player
+    for (let i = 0; i < 2; i++) s = applyAction(applyAction(s, { type: 'pass', player: s.priority }), { type: 'pass', player: s.priority === 0 ? 1 : 0 });
+    expect(s.turn).toBe(3);
+    expect(s.active).toBe(0);
+  });
+
+  it('Lost Luggage destroys an equipment on the battlefield (to its owner\'s design discard)', () => {
+    let s = confront();
+    put(s, 0, 'NC011', 1, 'battlefield');
+    const enemy = put(s, 1, 'JC009', 1, 'battlefield');
+    const yoroi = attach(s, enemy, 'JQ002');
+    const card = put(s, 0, 'NA003', 0, 'hand');
+    s = play(s, card);
+    s = choose(s, s.pending!.options![0]); // payer
+    s = choose(s, yoroi);
+    expect(s.cards[enemy].attachments).toEqual([]);
+    expect(s.players[1].designDiscard).toContain(yoroi);
   });
 });
 

@@ -19,3 +19,18 @@ export const it = (name: string): Target => ({ var: name });
 
 export const tire = (target: Target): Cost => ({ type: 'tire', target });
 export const pay = (amount: number, target: Target): Cost => ({ type: 'removePower', target, amount });
+
+export const confrontation = (costs: Cost[], effects: Effect[], extra: Partial<AbilityDef> = {}): AbilityDef => ({
+  timing: 'confrontation',
+  costs,
+  effects,
+  ...extra,
+});
+
+/** Events: resolve when revealed in an oracle. */
+export const reveal = (effects: Effect[], extra: Partial<AbilityDef> = {}): AbilityDef => ({ timing: 'reveal', costs: [], effects, ...extra });
+
+/** The fighter that played a CONFRONTATION action ("your character"). */
+export const payer: Target = { ref: 'payer' };
+
+export const destroyCost = (target: Target): Cost => ({ type: 'destroy', target });

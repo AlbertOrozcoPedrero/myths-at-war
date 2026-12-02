@@ -12,11 +12,15 @@ import type { EquipmentSlot, Mythology } from '../types';
 /** Whose cards, seen from the player using the ability. */
 export type Who = 'you' | 'enemy' | 'any';
 
-export type Zone = 'pantheon' | 'battlefield' | 'oracle';
+/** `discard` = your gods discard pile. */
+export type Zone = 'pantheon' | 'battlefield' | 'oracle' | 'discard';
 
 export interface CardFilter {
   who?: Who;
-  /** Where the card must be. Oracle means a face-up top card of an oracle. Default: pantheon and battlefield. */
+  /**
+   * Where the card must be. Oracle means a face-up top card of an oracle.
+   * Default: the battlefield for CONFRONTATION abilities, otherwise the pantheon and battlefield.
+   */
   zones?: Zone[];
   kinds?: ('character' | 'resource' | 'equipment')[];
   /** Has at least one of these traits. */
@@ -32,6 +36,20 @@ export interface CardFilter {
   maxCost?: number;
   /** Has at least this much POWER (used for costs). */
   minPower?: number;
+  /** MAX POWER is at most this (The Fall of Baldr: ≤ the margin). */
+  maxMaxPower?: number;
+  /** Has 0 POWER. */
+  drained?: boolean;
+  /** Has none of these traits. */
+  withoutTraits?: string[];
+  /** Carries an equipment of this slot, or a summon. */
+  carries?: EquipmentSlot | 'summon';
+  /** POWER on it is more than half its MAX POWER (Preparation). */
+  moreThanHalfMax?: boolean;
+  /** Compare MAX POWER with a card chosen earlier: lt = less, le = equal or less. */
+  maxPowerVs?: { var: string; cmp: 'lt' | 'le' };
+  /** Not one of the cards chosen earlier under these names. */
+  not?: string[];
 }
 
 export type Target =
@@ -39,6 +57,8 @@ export type Target =
   | { ref: 'self' }
   /** The character carrying this equipment or summon ("this character", "your summoner"). */
   | { ref: 'carrier' }
+  /** The character that played this action card ("your character" on CONFRONTATION actions). */
+  | { ref: 'payer' }
   /** Chosen by the player. `as` names the choice so later steps can use it ("it"). */
   | { choose: CardFilter; prompt: string; as?: string }
   /** Every card matching the filter. */
@@ -55,7 +75,11 @@ export type Cost =
   | { type: 'removePower'; target: Target; amount: number }
   | { type: 'reserve'; amount: number }
   /** A choice made before the ":" that costs nothing by itself ("Choose your mortal in an oracle and …:"). */
-  | { type: 'select'; target: Target };
+  | { type: 'select'; target: Target }
+  /** Destroy a card as a cost (Hachiman: "Destroy one of your mortals: …"). */
+  | { type: 'destroy'; target: Target }
+  /** ENVIRONMENT cost: X POWER split as you like among your fighters, one POWER per pick. */
+  | { type: 'split'; amount: number; picks?: string[] };
 
 /** A card created by an effect (tokens vanish when destroyed). */
 export interface TokenSpec {
@@ -96,9 +120,33 @@ export type Effect =
   /** Move a card from the top of an oracle to its owner's pantheon, keeping its POWER (no foreign penalty). */
   | { type: 'moveToPantheon'; target: Target }
   /** Create a character in your pantheon, ready. */
-  | { type: 'createCharacter'; token: CharacterTokenSpec; destroyAtEndOfTurn?: boolean };
+  | { type: 'createCharacter'; token: CharacterTokenSpec; destroyAtEndOfTurn?: boolean }
+  /** Destroy: to the discard (tokens vanish); a character's equipment goes with it. */
+  | { type: 'destroy'; target: Target }
+  /** Destroy after this turn's battle resolves (Last Breath). */
+  | { type: 'destroyAfterBattle'; target: Target }
+  /** Move a character from the pantheon (or your gods discard, with 0 POWER) to the battlefield. */
+  | { type: 'moveToBattlefield'; target: Target }
+  /** The card's abilities can be used again this turn. */
+  | { type: 'resetUses'; target: Target }
+  /** POWER goes up to MAX POWER. */
+  | { type: 'fillPower'; target: Target }
+  /** Can't be assigned to the battlefield this turn. */
+  | { type: 'preventAssign'; target: Target }
+  /** You become the active player for the rest of this turn. */
+  | { type: 'becomeActive' }
+  /** BATTLE actions: replace this turn's battle resolution. The battle winner applies it. */
+  | { type: 'battleMode'; mode: BattleMode };
 
-export type AbilityTiming = 'influence' | 'confrontation';
+/**
+ * Battle resolutions that replace the normal margin loss.
+ * destroyUpToMargin: the winner destroys a loser's character in play with MAX POWER ≤ the margin.
+ * winnerGainsMargin: the winner gains POWER equal to the margin.
+ */
+export type BattleMode = 'destroyUpToMargin' | 'winnerGainsMargin';
+
+/** `reveal` = an event resolving when revealed in an oracle. */
+export type AbilityTiming = 'influence' | 'confrontation' | 'reveal';
 
 /** A usable ability, aligned with the card's printed ability text. */
 export interface AbilityDef {
@@ -109,4 +157,11 @@ export interface AbilityDef {
   usesPerTurn?: number;
   /** Can be used while the card is tired. */
   whileTired?: boolean;
+  /**
+   * Action cards: who may play and pay for it. CONFRONTATION actions are paid by one of
+   * your fighters, who is also "your character" ({ ref: 'payer' }). Default: any of your fighters.
+   */
+  payer?: CardFilter;
+  /** Events: wait until every oracle is revealed ("After revealing your oracles…"). */
+  afterReveal?: boolean;
 }

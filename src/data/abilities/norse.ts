@@ -1,4 +1,4 @@
-import { carrier, choose, influence, self, tire, pay, type CardAbilities } from './helpers';
+import { all, carrier, choose, confrontation, influence, it, pay, payer, self, tire, type CardAbilities } from './helpers';
 
 /**
  * Norse abilities, aligned with each card's printed abilities.
@@ -54,4 +54,35 @@ export const NORSE: Record<string, CardAbilities> = {
 
   // FEHU — INFLUENCE: Give the trait WARRIOR to a character.
   NS005: [influence([], [{ type: 'modify', addTraits: ['WARRIOR'], target: choose('Choose a character to become a WARRIOR', {}) }])],
+
+  // ---- Action cards (played from the hand) ----
+
+  // RUNIC POWER — CONFRONTATION: Gain 2 POWER on your God.
+  NA004: [confrontation([], [{ type: 'addPower', amount: 2, target: payer }], { payer: { god: true } })],
+
+  // ADRENALINE — CONFRONTATION: Give +2 ATTACK to your character in the confrontation.
+  NA009: [confrontation([], [{ type: 'modify', attack: 2, target: payer }])],
+
+  // REINFORCE THE LINES — CONFRONTATION: Move your character to the battlefield. (Paid by the character that moves.)
+  NA005: [confrontation([], [{ type: 'moveToBattlefield', target: payer }], { payer: { zones: ['pantheon'] } })],
+
+  // LOST LUGGAGE — CONFRONTATION: Destroy an equipment.
+  NA003: [confrontation([], [{ type: 'destroy', target: choose('Choose an equipment to destroy', { kinds: ['equipment'] }) }])],
+
+  // PREPARATION — INFLUENCE: Choose a god in your oracle with more than half its MAX POWER: move it to your pantheon.
+  NA002: [
+    influence(
+      [{ type: 'select', target: choose('Choose your god in an oracle', { who: 'you', zones: ['oracle'], god: true, moreThanHalfMax: true }, 'god') }],
+      [{ type: 'moveToPantheon', target: it('god') }],
+    ),
+  ],
+
+  // FIRESTORM — ENVIRONMENT, CONFRONTATION: Tire your god: give -1 ATTACK to each enemy character.
+  NA007: [confrontation([tire(choose('Choose your god to tire', { who: 'you', god: true }))], [{ type: 'modify', attack: -1, target: all({ who: 'enemy' }) }])],
+
+  // LAST BREATH — CONFRONTATION: Give +3 ATTACK to your character; destroy it after the confrontation resolves.
+  NA010: [confrontation([], [{ type: 'modify', attack: 3, target: payer }, { type: 'destroyAfterBattle', target: payer }])],
+
+  // TIME LEAP — INFLUENCE: You become the starting player.
+  NA006: [influence([], [{ type: 'becomeActive' }])],
 };

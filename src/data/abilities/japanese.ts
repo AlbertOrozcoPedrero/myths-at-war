@@ -1,4 +1,4 @@
-import { all, carrier, choose, influence, it, self, tire, pay, type CardAbilities } from './helpers';
+import { all, carrier, choose, confrontation, influence, it, pay, payer, self, tire, type CardAbilities } from './helpers';
 
 /**
  * Japanese abilities, aligned with each card's printed abilities.
@@ -71,6 +71,62 @@ export const JAPANESE: Record<string, CardAbilities> = {
     influence(
       [pay(1, carrier)],
       [{ type: 'createCharacter', token: { key: 'aosaginobi-flame', name: 'AOSAGINOBI FLAME', attack: 2, power: 2, maxPower: 2 }, destroyAtEndOfTurn: true }],
+    ),
+  ],
+
+  // ---- Action cards (played from the hand) ----
+
+  // MIRACULOUS HEALING — CONFRONTATION: Gain 1 POWER on your character.
+  JA001: [confrontation([], [{ type: 'addPower', amount: 1, target: payer }])],
+
+  // MITSUDOMOE — CONFRONTATION: Gain 2 POWER on your character and remove 2 POWER from an enemy character.
+  JA002: [
+    confrontation([], [
+      { type: 'addPower', amount: 2, target: payer },
+      { type: 'removePower', amount: 2, target: choose('Choose an enemy character', { who: 'enemy' }) },
+    ]),
+  ],
+
+  // WEAKENING MIST — ENVIRONMENT, CONFRONTATION: Give -2 ATTACK to each character on the battlefield.
+  JA004: [confrontation([], [{ type: 'modify', attack: -2, target: all({ who: 'any' }) }])],
+
+  // ENFORCED PEACE — INFLUENCE: Remove 1 POWER from an enemy character.
+  JA016: [influence([], [{ type: 'removePower', amount: 1, target: choose('Choose an enemy character', { who: 'enemy' }) }])],
+
+  // YARIJUTSU — CONFRONTATION: Your character with a weapon equipped gains 2 POWER.
+  JA010: [confrontation([], [{ type: 'addPower', amount: 2, target: payer }], { payer: { carries: 'weapon' } })],
+
+  // INSPIRATION — CONFRONTATION: Your mortal character gains as much POWER as needed to reach its MAX POWER.
+  JA017: [confrontation([], [{ type: 'fillPower', target: payer }], { payer: { mortal: true } })],
+
+  // SONG OF THE HEAVENS — CONFRONTATION: Tire your character: tire two enemy characters with equal or less MAX POWER.
+  JA012: [
+    confrontation(
+      [tire(payer)],
+      [
+        { type: 'tire', target: choose('Choose an enemy to tire (1 of 2)', { who: 'enemy', maxPowerVs: { var: 'payer', cmp: 'le' } }, 'first') },
+        { type: 'tire', target: choose('Choose an enemy to tire (2 of 2)', { who: 'enemy', maxPowerVs: { var: 'payer', cmp: 'le' }, not: ['first'] }) },
+      ],
+      { payer: { tired: false } },
+    ),
+  ],
+
+  // SUSANOO'S BLESSING — CONFRONTATION: Your character with a summon equipped gains 2 POWER.
+  JA013: [confrontation([], [{ type: 'addPower', amount: 2, target: payer }], { payer: { carries: 'summon' } })],
+
+  // OBSTACLES — INFLUENCE: Tire your god and choose an enemy character with less MAX POWER; it can't be assigned to the battlefield this turn.
+  JA005: [
+    influence(
+      [tire(choose('Choose your god to tire', { who: 'you', god: true }, 'god'))],
+      [{ type: 'preventAssign', target: choose('Choose an enemy with less MAX POWER', { who: 'enemy', maxPowerVs: { var: 'god', cmp: 'lt' } }) }],
+    ),
+  ],
+
+  // NAMAZU — ENVIRONMENT, CONFRONTATION: Tire your god: tire all characters with less MAX POWER.
+  JA003: [
+    confrontation(
+      [tire(choose('Choose your god to tire', { who: 'you', god: true }, 'god'))],
+      [{ type: 'tire', target: all({ who: 'any', maxPowerVs: { var: 'god', cmp: 'lt' } }) }],
     ),
   ],
 };

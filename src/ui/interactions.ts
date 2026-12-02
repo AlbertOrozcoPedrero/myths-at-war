@@ -49,6 +49,11 @@ export function choiceScenes(state: GameState, me: PlayerId): SceneId[] {
   return scenes;
 }
 
+/** Whether an action card in your hand can be played right now. */
+export function canPlay(state: GameState, me: PlayerId, handId: string): boolean {
+  return legalActions(state, me).some((a) => a.type === 'playCard' && a.card === handId);
+}
+
 /** Cards a hand card can be played on right now. */
 export function handTargets(state: GameState, me: PlayerId, handId: string): string[] {
   return legalActions(state, me)
@@ -67,7 +72,7 @@ export function activeCards(state: GameState, me: PlayerId, selectedHand: string
   if (selectedHand) return new Set(handTargets(state, me, selectedHand));
   const ids = new Set<string>();
   for (const a of legalActions(state, me)) {
-    if (!('card' in a) || a.type === 'equip') continue;
+    if (!('card' in a) || a.type === 'equip' || a.type === 'playCard') continue;
     const at = locate(state, a.card);
     ids.add(at.zone === 'attached' ? at.carrier : a.card);
   }
@@ -105,6 +110,11 @@ export function mainButton(state: GameState, me: PlayerId): MainButton {
 /** Short menu label for an action. */
 export function actionLabel(action: Action, state?: GameState): string {
   switch (action.type) {
+    case 'playCard': {
+      const def = state?.defs[state.cards[action.card].defId];
+      const text = def?.abilities?.[0]?.text;
+      return text ? `Play · ${text}` : 'Play';
+    }
     case 'useAbility': {
       const def = state?.defs[state.cards[action.card].defId];
       const text = def?.abilities?.[action.ability]?.text ?? `Ability ${action.ability + 1}`;

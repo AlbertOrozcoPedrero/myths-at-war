@@ -1,18 +1,18 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CONFIG } from '../../config';
 import { useGame } from '../../store/gameStore';
-import { handTargets } from '../interactions';
+import { canPlay, handTargets } from '../interactions';
 import { COLORS, MYTHOLOGY_COLORS, PIXEL_BORDER } from '../theme';
 
 /**
- * Your hand as a fanned row of card tops. Tap a playable card to pick it
- * (the board travels to its targets); long press to read it.
+ * Your hand as a fanned row of card tops. Tap a playable equipment to pick it
+ * (the board travels to its targets) or an action card to play it; long press to read it.
  */
 export function HandShelf() {
   const state = useGame((s) => s.game);
   const me = useGame((s) => s.me);
   const selected = useGame((s) => s.selectedHand);
-  const { selectHand, inspect, setView } = useGame.getState();
+  const { selectHand, inspect, setView, openMenu } = useGame.getState();
 
   const hand = state.players[me].hand;
   const height = CONFIG.ui.handShelfHeight;
@@ -20,6 +20,7 @@ export function HandShelf() {
 
   const press = (id: string) => {
     if (selected === id) return selectHand(null);
+    if (canPlay(state, me, id)) return openMenu(id); // action cards: Play / View
     if (handTargets(state, me, id).length === 0) return inspect(id);
     selectHand(id);
     setView('pantheon'); // equipment targets live in your pantheon
@@ -29,7 +30,7 @@ export function HandShelf() {
     <View style={[styles.shelf, { height }]}>
       {hand.map((id, i) => {
         const def = state.defs[state.cards[id].defId];
-        const playable = handTargets(state, me, id).length > 0;
+        const playable = handTargets(state, me, id).length > 0 || canPlay(state, me, id);
         const isSelected = selected === id;
         return (
           <Pressable

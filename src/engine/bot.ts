@@ -49,7 +49,7 @@ export function chooseBotAction(state: GameState, player: PlayerId, rng: number)
     }
 
     case 'influence': {
-      const useful = [...of('equip'), ...of('meditate'), ...of('useAbility'), ...of('useAbility')];
+      const useful = [...of('equip'), ...of('meditate'), ...of('useAbility'), ...of('useAbility'), ...of('playCard')];
       if (useful.length > 0 && roll() < 0.6) return done(pick(useful));
       return done(of('pass')[0]);
     }
