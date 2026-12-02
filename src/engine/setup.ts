@@ -48,11 +48,15 @@ export function createGame({ seed, catalog, decks }: NewGameOptions): GameState 
     }));
     gods.items.forEach((id, i) => oracles[i % oracles.length].cards.push(id));
 
+    const pantheonId = `p${p}-pantheon`;
+    cards[pantheonId] = { id: pantheonId, defId: deck.pantheon, owner: p, power: 0, tired: false, attachments: [] };
+
     const designDeck = design.items;
     const hand = designDeck.splice(0, CONFIG.setup.openingHandSize);
 
     return {
       pantheonCard: deck.pantheon,
+      pantheonId,
       mythology: pantheon.mythology,
       reserve: pantheon.startingReserve,
       oracles,
@@ -84,5 +88,10 @@ export function createGame({ seed, catalog, decks }: NewGameOptions): GameState 
     lastBattle: null,
     winner: null,
     log: [],
+    used: {},
+    modifiers: [],
+    resolving: null,
+    pending: null,
+    nextId: 0,
   };
 }

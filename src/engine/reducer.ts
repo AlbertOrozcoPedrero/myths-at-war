@@ -11,6 +11,7 @@ import {
   maxPowerOf,
   other,
 } from './selectors';
+import { abilityProblem, answerChoice, answerOption, cancelAbility, endOfTurnCleanup, startAbility } from './effects/engine';
 import type { Action, GameState, PlayerId } from './types';
 
 export class EngineError extends Error {}
@@ -24,6 +25,26 @@ export function validate(state: GameState, action: Action): string | null {
   if (state.phase === 'gameOver') return 'The game is over';
   if (!actingPlayers(state).includes(action.player)) return 'Not your turn to act';
   const me = state.players[action.player];
+
+  // While a choice is pending, only answering it (or cancelling) is allowed.
+  const pending = state.pending;
+  if (pending) {
+    switch (action.type) {
+      case 'choose': {
+        if (!pending.options) return 'Pick one of the options';
+        const ok = action.cards.every((c) => pending.options!.includes(c)) && new Set(action.cards).size === action.cards.length;
+        if (!ok) return 'Not a valid choice';
+        if (action.cards.length < (pending.min ?? 1) || action.cards.length > (pending.max ?? 1)) return 'Wrong number of cards';
+        return null;
+      }
+      case 'chooseOption':
+        return pending.labels && action.option >= 0 && action.option < pending.labels.length ? null : 'Not a valid option';
+      case 'cancel':
+        return pending.cancellable ? null : "This can't be cancelled now";
+      default:
+        return 'Finish the current choice first';
+    }
+  }
 
   switch (action.type) {
     case 'offer': {
@@ -98,6 +119,14 @@ export function validate(state: GameState, action: Action): string | null {
       return ['influence', 'assignment', 'confrontation'].includes(state.phase)
         ? null
         : 'Cannot pass now';
+
+    case 'useAbility':
+      return abilityProblem(state, action.player, action.card, action.ability);
+
+    case 'choose':
+    case 'chooseOption':
+    case 'cancel':
+      return 'Nothing to choose';
   }
 }
 
@@ -105,6 +134,13 @@ export function validate(state: GameState, action: Action): string | null {
 export function legalActions(state: GameState, player: PlayerId): Action[] {
   const me = state.players[player];
   const candidates: Action[] = [];
+  if (state.pending) {
+    if (state.pending.player !== player) return [];
+    for (const c of state.pending.options ?? []) candidates.push({ type: 'choose', player, cards: [c] });
+    (state.pending.labels ?? []).forEach((_, i) => candidates.push({ type: 'chooseOption', player, option: i }));
+    if (state.pending.cancellable) candidates.push({ type: 'cancel', player });
+    return candidates.filter((a) => validate(state, a) === null);
+  }
   switch (state.phase) {
     case 'offer':
       for (let a = CONFIG.setup.offerMin; a <= CONFIG.setup.offerMax; a++)
@@ -121,6 +157,7 @@ export function legalActions(state: GameState, player: PlayerId): Action[] {
       for (const id of me.pantheon) candidates.push({ type: 'meditate', player, card: id });
       for (const h of me.hand)
         for (const t of me.pantheon) candidates.push({ type: 'equip', player, card: h, target: t });
+      candidates.push(...abilityActions(state, player));
       candidates.push({ type: 'pass', player });
       break;
     case 'assignment':
@@ -128,12 +165,26 @@ export function legalActions(state: GameState, player: PlayerId): Action[] {
       candidates.push({ type: 'pass', player });
       break;
     case 'confrontation':
+      candidates.push(...abilityActions(state, player));
       candidates.push({ type: 'pass', player });
       break;
     case 'gameOver':
       break;
   }
   return candidates.filter((a) => validate(state, a) === null);
+}
+
+/** Every ability of a player's cards in play (and their pantheon card), legal or not. */
+function abilityActions(state: GameState, player: PlayerId): Action[] {
+  const pl = state.players[player];
+  const sources = [pl.pantheonId];
+  for (const id of [...pl.pantheon, ...pl.battlefield]) sources.push(id, ...state.cards[id].attachments);
+  const out: Action[] = [];
+  for (const card of sources) {
+    const effects = state.defs[state.cards[card].defId].effects ?? [];
+    effects.forEach((e, ability) => e && out.push({ type: 'useAbility', player, card, ability }));
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------------------
@@ -218,6 +269,22 @@ export function applyAction(state: GameState, action: Action): GameState {
       s.passes += 1;
       if (s.passes >= CONFIG.passesToEndPhase) endAlternatingPhase(s);
       else s.priority = other(s.priority);
+      break;
+
+    case 'useAbility':
+      if (startAbility(s, p, action.card, action.ability) === 'done') afterAlternatingAction(s);
+      break;
+
+    case 'choose':
+      if (answerChoice(s, action.cards) === 'done') afterAlternatingAction(s);
+      break;
+
+    case 'chooseOption':
+      if (answerOption(s, action.option) === 'done') afterAlternatingAction(s);
+      break;
+
+    case 'cancel':
+      cancelAbility(s);
       break;
   }
   return s;
@@ -382,6 +449,9 @@ function reorganize(s: GameState) {
     const drawn = pl.designDeck.splice(0, CONFIG.drawPerTurn);
     pl.hand.push(...drawn);
   }
+
+  // After POWER is trimmed to MAX: "until end of turn" effects end and uses reset.
+  endOfTurnCleanup(s);
 
   // GOD OF GODS
   const [r0, r1] = [s.players[0].reserve, s.players[1].reserve];

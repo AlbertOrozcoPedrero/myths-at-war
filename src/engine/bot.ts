@@ -21,6 +21,12 @@ export function chooseBotAction(state: GameState, player: PlayerId, rng: number)
   const of = <K extends Action['type']>(type: K) => actions.filter((a): a is Extract<Action, { type: K }> => a.type === type);
   const done = (action: Action) => ({ action, rng: r });
 
+  // Answer choices: pick something valid (never cancel).
+  if (state.pending) {
+    const answers = actions.filter((a) => a.type !== 'cancel');
+    return done(pick(answers.length ? answers : actions));
+  }
+
   switch (state.phase) {
     case 'offer':
     case 'chooseFirst':
@@ -43,7 +49,7 @@ export function chooseBotAction(state: GameState, player: PlayerId, rng: number)
     }
 
     case 'influence': {
-      const useful = [...of('equip'), ...of('meditate')];
+      const useful = [...of('equip'), ...of('meditate'), ...of('useAbility'), ...of('useAbility')];
       if (useful.length > 0 && roll() < 0.6) return done(pick(useful));
       return done(of('pass')[0]);
     }

@@ -1,3 +1,5 @@
+import type { AbilityDef, Effect, Cost } from './effects/types';
+
 /**
  * Core data types for the engine. Everything in GameState is plain JSON so a
  * game can be saved, sent over the network or replayed.
@@ -52,6 +54,13 @@ interface DefBase {
   requiresPantheon?: boolean;
   /** Printed abilities as text (shown only in the full card view). Structured effects come later. */
   abilities?: AbilityText[];
+  /**
+   * Structured, playable abilities, aligned with `abilities` (same index).
+   * null = that printed ability isn't implemented yet.
+   */
+  effects?: (AbilityDef | null)[];
+  /** Created by an effect; vanishes when destroyed. */
+  token?: boolean;
   /** Extra printed details, for the collection and card view. */
   info?: CardInfo;
 }
@@ -139,6 +148,8 @@ export interface Oracle {
 
 export interface PlayerState {
   pantheonCard: string;
+  /** Instance id of the pantheon card (it has an ability). */
+  pantheonId: string;
   mythology: Mythology;
   reserve: number;
   oracles: Oracle[];
@@ -174,6 +185,51 @@ export interface BattleResult {
   margin: number;
 }
 
+/** A temporary or permanent change to a card's numbers or traits. */
+export interface Modifier {
+  card: string;
+  attack?: number;
+  maxPower?: number;
+  addTraits?: string[];
+  permanent?: boolean;
+}
+
+/** One step of an ability being resolved. */
+export type ResolveStep = { kind: 'cost'; cost: Cost } | { kind: 'effect'; effect: Effect };
+
+/** An ability in the middle of resolving (it may be waiting for a choice). */
+export interface Resolving {
+  controller: PlayerId;
+  source: string;
+  ability: number;
+  /** Cost and effect steps still to do. */
+  steps: ResolveStep[];
+  /** True while choosing cost targets: nothing is paid yet, so it can be cancelled. */
+  choosingCosts: boolean;
+  /** Choices made so far, by name. */
+  vars: Record<string, string[]>;
+  /** What happens when it finishes: in alternating phases, play passes to the other player. */
+  then: 'alternate';
+}
+
+/** A choice the engine is waiting for. */
+export interface PendingChoice {
+  player: PlayerId;
+  source: string;
+  prompt: string;
+  /** Pick cards: the valid card ids. */
+  options?: string[];
+  min?: number;
+  max?: number;
+  /** Pick one labeled option instead of cards. */
+  labels?: string[];
+  /** Cards only the choosing player may see (e.g. the top of their deck). */
+  reveal?: string[];
+  cancellable: boolean;
+  /** Where the answer goes: a variable name, or a special handler. */
+  into: string;
+}
+
 export interface GameState {
   rng: number;
   defs: CardCatalog;
@@ -194,6 +250,13 @@ export interface GameState {
   lastBattle: BattleResult | null;
   winner: PlayerId | 'draw' | null;
   log: string[];
+  /** Ability uses this turn, by "cardId:abilityIndex". */
+  used: Record<string, number>;
+  modifiers: Modifier[];
+  resolving: Resolving | null;
+  pending: PendingChoice | null;
+  /** Counter for ids of created cards (tokens). */
+  nextId: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -209,4 +272,8 @@ export type Action =
   | { type: 'meditate'; player: PlayerId; card: string }
   | { type: 'equip'; player: PlayerId; card: string; target: string }
   | { type: 'assign'; player: PlayerId; card: string }
-  | { type: 'pass'; player: PlayerId };
+  | { type: 'pass'; player: PlayerId }
+  | { type: 'useAbility'; player: PlayerId; card: string; ability: number }
+  | { type: 'choose'; player: PlayerId; cards: string[] }
+  | { type: 'chooseOption'; player: PlayerId; option: number }
+  | { type: 'cancel'; player: PlayerId };

@@ -10,6 +10,7 @@ function checkInvariants(s: GameState) {
   for (const [p, pl] of s.players.entries()) {
     expect(pl.reserve).toBeGreaterThanOrEqual(0);
     const zones = [
+      pl.pantheonId,
       ...pl.oracles.flatMap((o) => o.cards),
       ...pl.pantheon,
       ...pl.battlefield,

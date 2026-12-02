@@ -11,6 +11,7 @@ import type {
   EquipmentSlot,
   Mythology,
 } from '../engine';
+import { ABILITIES } from './abilities';
 import raw from './cards.json';
 
 export interface RawCard {
@@ -79,6 +80,7 @@ export function toCardDef(c: RawCard): CardDef {
     unique: c.traits.includes('UNIQUE') || undefined,
     requiresPantheon: (lock !== undefined && lock === mythology) || undefined,
     abilities,
+    effects: ABILITIES[c.id],
     info,
   };
   const n = (v: number | null | undefined) => v ?? 0;

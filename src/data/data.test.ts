@@ -49,3 +49,17 @@ describe('default decks', () => {
     }
   });
 });
+
+describe('structured abilities', () => {
+  it('line up with the printed abilities of each card', () => {
+    for (const def of ALL_CARDS) {
+      if (!def.effects) continue;
+      expect([def.id, def.effects.length]).toEqual([def.id, (def.abilities ?? []).length]);
+      def.effects.forEach((e, i) => {
+        if (!e) return;
+        const printed = def.abilities![i].timing;
+        expect([def.id, i, printed]).toEqual([def.id, i, e.timing]);
+      });
+    }
+  });
+});
