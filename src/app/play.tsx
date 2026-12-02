@@ -73,7 +73,7 @@ export default function PlaySetup() {
           <DeckRow key={d.id} deck={d} selected={d.id === myDeck.id} onPress={() => setMyDeck(d)} />
         ))}
 
-        <Text style={styles.section}>Bot's deck</Text>
+        <Text style={styles.section}>Bot’s deck</Text>
         {DEFAULT_DECKS.map((d) => (
           <DeckRow key={d.id} deck={d} selected={d.id === botDeck.id} onPress={() => setBotDeck(d)} />
         ))}

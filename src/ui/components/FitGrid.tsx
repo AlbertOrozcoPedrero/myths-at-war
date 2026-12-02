@@ -1,8 +1,8 @@
-import { useState, type ReactNode } from "react";
-import { StyleSheet, Text, View, type LayoutChangeEvent } from "react-native";
-import { CONFIG } from "../../config";
-import { fitGrid } from "../fit";
-import { COLORS } from "../theme";
+import { useState, type ReactNode } from 'react';
+import { StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { CONFIG } from '../../config';
+import { fitGrid } from '../fit';
+import { COLORS } from '../theme';
 
 /** Last measured size of each grid, so a scene that re-mounts lays out at once instead of popping in. */
 const measured = new Map<string, { width: number; height: number }>();
@@ -18,23 +18,13 @@ interface Props<T> {
 }
 
 /** Lays out cards with the fit rule: as big as possible, any count, never overflowing. */
-export function FitGrid<T>({
-  layoutKey,
-  items,
-  maxCardWidth,
-  renderItem,
-  keyOf,
-  emptyLabel = "Empty",
-}: Props<T>) {
-  const [area, setArea] = useState(
-    () => measured.get(layoutKey) ?? { width: 0, height: 0 },
-  );
+export function FitGrid<T>({ layoutKey, items, maxCardWidth, renderItem, keyOf, emptyLabel = 'Empty' }: Props<T>) {
+  const [area, setArea] = useState(() => measured.get(layoutKey) ?? { width: 0, height: 0 });
   const onLayout = (e: LayoutChangeEvent) => {
     const width = Math.round(e.nativeEvent.layout.width);
     const height = Math.round(e.nativeEvent.layout.height);
     measured.set(layoutKey, { width, height });
-    if (width !== area.width || height !== area.height)
-      setArea({ width, height });
+    if (width !== area.width || height !== area.height) setArea({ width, height });
   };
   const fit = fitGrid(area.width, area.height, items.length, maxCardWidth);
   const gap = CONFIG.ui.gridGap;
@@ -44,23 +34,10 @@ export function FitGrid<T>({
       {items.length === 0 ? (
         <Text style={styles.empty}>{emptyLabel}</Text>
       ) : fit.cardWidth > 0 ? (
-        <View
-          style={{
-            width: fit.cols * fit.cardWidth + (fit.cols - 1) * gap,
-            flexDirection: "row",
-            flexWrap: "wrap",
-            gap,
-          }}
-        >
+        <View style={{ width: fit.cols * fit.cardWidth + (fit.cols - 1) * gap, flexDirection: 'row', flexWrap: 'wrap', gap }}>
           {items.map((item) => (
-            <View
-              key={keyOf(item)}
-              style={{ width: fit.cardWidth, height: fit.cardHeight }}
-            >
-              {renderItem(item, {
-                width: fit.cardWidth,
-                height: fit.cardHeight,
-              })}
+            <View key={keyOf(item)} style={{ width: fit.cardWidth, height: fit.cardHeight }}>
+              {renderItem(item, { width: fit.cardWidth, height: fit.cardHeight })}
             </View>
           ))}
         </View>
@@ -70,11 +47,6 @@ export function FitGrid<T>({
 }
 
 const styles = StyleSheet.create({
-  area: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    alignSelf: "stretch",
-  },
+  area: { flex: 1, alignItems: 'center', justifyContent: 'center', alignSelf: 'stretch' },
   empty: { color: COLORS.muted, fontSize: 12 },
 });

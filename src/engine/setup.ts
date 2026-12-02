@@ -17,7 +17,7 @@ export function createGame({ seed, catalog, decks }: NewGameOptions): GameState 
   const cards: Record<string, CardInstance> = {};
   const defs: CardCatalog = {};
 
-  const useDef = (defId: string) => {
+  const defFor = (defId: string) => {
     const d = catalog[defId];
     if (!d) throw new Error(`Unknown card definition ${defId}`);
     defs[defId] = d;
@@ -26,12 +26,12 @@ export function createGame({ seed, catalog, decks }: NewGameOptions): GameState 
 
   const makePlayer = (p: PlayerId): PlayerState => {
     const deck = decks[p];
-    const pantheon = useDef(deck.pantheon);
+    const pantheon = defFor(deck.pantheon);
     if (pantheon.kind !== 'pantheon') throw new Error(`${deck.pantheon} is not a pantheon card`);
 
     const instances = (defIds: string[], prefix: string) =>
       defIds.map((defId, i) => {
-        useDef(defId);
+        defFor(defId);
         const id = `p${p}-${prefix}${i}`;
         cards[id] = { id, defId, owner: p, power: 0, tired: false, attachments: [] };
         return id;

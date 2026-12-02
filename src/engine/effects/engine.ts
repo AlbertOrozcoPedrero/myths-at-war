@@ -19,7 +19,7 @@ interface Ctx {
 
 const otherPlayer = (p: PlayerId): PlayerId => (p === 0 ? 1 : 0);
 const playerOf = (ctx: Ctx, ref: PlayerRef) => (ref === 'you' ? ctx.controller : otherPlayer(ctx.controller));
-const useKey = (card: string, ability: number) => `${card}:${ability}`;
+const usageKey = (card: string, ability: number) => `${card}:${ability}`;
 
 export function abilityAt(state: GameState, card: string, index: number): AbilityDef | null {
   return defOf(state, card).effects?.[index] ?? null;
@@ -130,7 +130,7 @@ export function abilityProblem(state: GameState, player: PlayerId, card: string,
   if (owner !== player) return 'Only your cards in play can use abilities';
   if (state.cards[card].tired && !ability.whileTired) return 'Card is tired';
 
-  const uses = state.used[useKey(card, index)] ?? 0;
+  const uses = state.used[usageKey(card, index)] ?? 0;
   if (uses >= (ability.usesPerTurn ?? 1)) return 'Already used this turn';
 
   const ctx: Ctx = { controller: player, source: card, vars: {} };
@@ -148,7 +148,7 @@ export function abilityProblem(state: GameState, player: PlayerId, card: string,
 
 export function startAbility(s: GameState, player: PlayerId, card: string, index: number): 'done' | 'waiting' {
   const ability = abilityAt(s, card, index)!;
-  const key = useKey(card, index);
+  const key = usageKey(card, index);
   s.used[key] = (s.used[key] ?? 0) + 1;
   s.resolving = {
     controller: player,
@@ -260,7 +260,7 @@ export function answerOption(s: GameState, option: number): 'done' | 'waiting' {
 /** Cancels an ability while its cost targets are being chosen (nothing was paid). */
 export function cancelAbility(s: GameState) {
   const r = s.resolving!;
-  const key = useKey(r.source, r.ability);
+  const key = usageKey(r.source, r.ability);
   s.used[key] = Math.max(0, (s.used[key] ?? 1) - 1);
   s.log.pop();
   s.resolving = null;
