@@ -112,7 +112,7 @@ Possible actions:
 - A confrontation action is **played and paid by one of your characters in battle**, with its own POWER. That character is also its target unless the card says otherwise, so it must be a valid target (Runic Power, "gain 2 POWER on your God", must be paid by a God). A cost-0 confrontation action still needs one of your characters in battle to play it.
 - **ENVIRONMENT** confrontation actions don't target the payer: their cost can be split between your characters in battle (cost 2 = 2 from one character, or 1 + 1 from two).
 - A card that moves one of your characters from the pantheon to the battlefield (e.g. Reinforce the Lines) can be paid by that character. The move itself is free and the character fights.
-- **BATTLE actions** replace this turn's resolution rule; if several are played, the last one applies. The replaced rule includes the normal margin loss: with The Fall of Baldr, the loser's reserve loses nothing; the battle action's effect happens instead.
+- **BATTLE actions** replace this turn's resolution rule; if several are played, the last one applies. The replaced rule includes the normal margin loss: with The Fall of Baldr, the loser's reserve loses nothing; the battle action's effect happens instead. The new rule is applied by the **battle winner**, whoever played the card (The Fall of Baldr can backfire: the winner destroys one of the loser's characters in play with MAX POWER ≤ the margin). On a tie, nothing happens.
 
 ### Phase 5 — Resolution
 
@@ -146,6 +146,7 @@ Possible actions:
 
 - **Uses:** each ability can be used **once per turn** unless it says otherwise.
 - **Tired cards:** they can't use abilities unless the ability says so.
+- **CONFRONTATION abilities of characters** work only while the character is fighting (on the battlefield); an equipment or summon follows its carrier. Resources and the pantheon card use theirs from the pantheon.
 - **Equipment and summons:** their abilities work even if the carrier is tired; only the equipment itself being tired stops them. A tired equipment doesn't halve its carrier's ATTACK (only a tired carrier fights at half).
 - **Where:** abilities work from the pantheon and the battlefield. A few work from other zones (e.g. Bennu from the discard pile).
 - **No interruptions:** an ability or card resolves completely before anything else happens.
@@ -158,6 +159,7 @@ Possible actions:
 | **Gain X** | Put X POWER in your **central reserve**. |
 | **Discard** | Discard from your hand. |
 | **Drain** | Remove all POWER from the card. |
+| **Drained** | Has 0 POWER (Spanish *agotado*). Not the same as **tired** (*cansado*, turned sideways). |
 | **Destroy** | The card goes to its owner's discard. Tokens vanish. |
 | **All players** | Both players (the game is always 1 vs 1). |
 
@@ -170,6 +172,10 @@ Possible actions:
 - **Event traits:** FESTIVAL and PLAGUE.
 - **Search (e.g. Thor finds Mjolnir):** the found card is equipped normally, so the character pays its cost (with any discount: Thor pays 2 for Mjolnir). The deck is shuffled afterwards. The ability can't be used if the card isn't in the deck or can't be equipped.
 - **"Costs X POWER less for …":** for equipment, the discount applies when the carrier is that character (or has that trait). For a character, it applies when its owner's pantheon is the one named (Masakado with Takamagahara).
+- **Preparation:** "more than half its MAX POWER" means the POWER on the card in the oracle is greater than MAX POWER / 2 (Thor, MAX 9, needs 5). It moves like Kirin's mortal.
+- **Back from the discard (Sleipnir):** the mortal comes back to the battlefield with 0 POWER.
+- **Destroy a drained mortal (Sigrun, Annihilation, Dunwich Horror):** any mortal with 0 POWER on the battlefield, yours included.
+- **Time Leap ("You become the starting player"):** you become the active player for the rest of this turn; next turn the roles swap as usual.
 - **Moving a card from an oracle to the pantheon (Kirin):** any of your face-up mortals, even with 0 POWER. It keeps the POWER it had and the foreign penalty does not apply.
 - **Created characters (Aosaginobi):** a mortal of the creating card's mythology with no traits; it enters your pantheon ready. "Destroy it at the end of the turn" removes it during reorganization.
 - **Silence:** a silenced card's (or pantheon's) abilities don't work for the duration.

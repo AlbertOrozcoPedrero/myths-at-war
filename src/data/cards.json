@@ -329,7 +329,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Destroy a tired mortal.",
+     "text": "Destroy a drained mortal.",
      "original": "ENFRENTAMIENTO: Destruye a un mortal agotado."
     }
    ],
@@ -8374,7 +8374,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Destroy a tired mortal: Dunwich Horror gains +1 ATTACK.",
+     "text": "Destroy a drained mortal; Dunwich Horror gains +1 ATTACK.",
      "original": "ENFRENTAMIENTO: Destruye un mortal agotado; gana +1F en Horror de Dunwich."
     }
    ],
@@ -10516,7 +10516,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Destroy a tired mortal.",
+     "text": "Destroy a drained mortal.",
      "original": "ENFRENTAMIENTO: Destruye a un mortal agotado."
     }
    ],
