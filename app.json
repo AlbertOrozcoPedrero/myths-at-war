@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "myths-at-war-tmp",
-    "slug": "myths-at-war-tmp",
+    "name": "Myths at War",
+    "slug": "myths-at-war",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true
     },
