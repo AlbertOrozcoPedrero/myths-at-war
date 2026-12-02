@@ -1,12 +1,63 @@
 /**
  * All tunable game values live here. Engine and UI code must read from this
- * file instead of hard-coding numbers.
+ * file instead of hard-coding numbers. See docs/game-mechanics.md.
  */
 export const CONFIG = {
-  /** Reaching this much POWER wins the game ("GOD OF GODS"). */
+  /** Deck building (§2). */
+  deck: {
+    godsDeckSize: 20,
+    designDeckSize: 30,
+    maxCopies: 2,
+    maxUniqueCopies: 1,
+    /** Cards must come from this many consecutive ERAS. */
+    consecutiveEras: 2,
+  },
+
+  /** Setup (§3). */
+  setup: {
+    oracleCount: 4,
+    openingHandSize: 5,
+    /** Secret POWER offer to decide who starts; added to the opponent's reserve. */
+    offerMin: 1,
+    offerMax: 4,
+  },
+
+  /**
+   * Distribution MOVES per turn (§4 phase 1). Index = turn number - 1;
+   * turns past the end of the list use the last entry.
+   */
+  distributionMoves: [
+    { active: 1, other: 2 },
+    { active: 3, other: 4 },
+    { active: 5, other: 5 },
+  ],
+
+  /** POWER a foreign character loses when it enters the pantheon. */
+  foreignPenalty: 1,
+
+  /** Influence (§4 phase 2). */
+  meditatePower: 2,
+  /** Consecutive passes that end an alternating phase. */
+  passesToEndPhase: 2,
+
+  /** POWER a character pays to move to the battlefield (§4 phase 3). */
+  assignmentCost: 1,
+
+  /** A tired fighter's ATTACK is divided by this, rounded down (§4 phase 5). */
+  tiredAttackDivisor: 2,
+
+  /** Design cards each player draws during reorganization. */
+  drawPerTurn: 1,
+
+  /** Reserve POWER that wins the game during reorganization ("GOD OF GODS"). */
   winPower: 30,
-  /** Number of face-down oracles each player's gods deck is dealt into. */
-  oracleCount: 4,
 } as const;
 
 export type Config = typeof CONFIG;
+
+/** Distribution moves for a player on a given turn (1-based). */
+export function movesForTurn(turn: number, isActive: boolean): number {
+  const table = CONFIG.distributionMoves;
+  const row = table[Math.min(Math.max(turn, 1), table.length) - 1];
+  return isActive ? row.active : row.other;
+}

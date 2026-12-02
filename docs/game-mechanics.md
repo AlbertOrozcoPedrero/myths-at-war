@@ -1,0 +1,180 @@
+# Myths at War — Game Mechanics
+
+A turn-based, 1-vs-1 card game where mythologies fight. Each player leads a pantheon (Norse, Japanese, Egyptian, Aztec, Greek, Cthulhu, Celtic…) and tries to drain the opponent's POWER.
+
+This document is the rules spec the engine (pure TypeScript `applyAction` reducer in `src/engine/`) implements. Every number in it lives in `src/config.ts`.
+
+---
+
+## 1. Core concepts
+
+| Term | Meaning |
+|---|---|
+| **POWER** | The single resource. It lives in the **central reserve** (your life total and bank) and on cards (characters carry POWER; cards in oracles collect it). |
+| **Central reserve** | The POWER pool of your pantheon. It starts at the value printed on your pantheon card. If it reaches **0** after a battle, you lose. |
+| **Pantheon card** | Defines your mythology, your starting reserve and a pantheon ability (usable once per turn). |
+| **Oracles** | Your gods deck is split into 4 face-down piles. Each turn you reveal the top card of each one and put POWER on revealed cards to bring them into play. |
+| **Pantheon (zone)** | Your cards in play: characters and resources. |
+| **Battlefield** | Where assigned characters fight each turn. |
+| **Ready / Tired** | Tired cards are turned sideways. They can't be assigned to battle or use abilities (unless a card says so). Everything readies at the end of the turn. |
+
+### Card kinds
+
+**Gods deck** (20 cards, dealt into the oracles):
+- **Characters**: have ATTACK, MAX POWER and COST. Traits include GOD, MORTAL, WARRIOR, SUMMONER, DEMON…
+- **Resources**: permanents with abilities.
+- **Events**: resolve when revealed in an oracle.
+
+**Design deck** (30 cards; your hand is drawn from it):
+- **Actions**: INFLUENCE actions are played in the influence phase. CONFRONTATION actions are played in battle. BATTLE actions change the battle resolution.
+- **Equipment**: attached to a character. Weapons and armor change ATTACK and MAX POWER.
+- **Summons**: equipment that only SUMMONER characters can carry.
+
+### Character stats
+
+- **ATTACK**: the strength it adds to its army in battle. It can't go below 0.
+- **POWER / MAX POWER**: the POWER the character carries, and its cap. POWER above MAX is trimmed at the end of the turn. A character with 0 POWER adds nothing in battle.
+- **COST**: the POWER a card needs on it, in its oracle, to enter the pantheon.
+
+---
+
+## 2. Decks and deck building
+
+- **Gods deck:** 20 cards. **Design deck:** 30 cards.
+- **Copies:** at most 2 copies of a card; **UNIQUE** cards are limited to 1 per deck.
+- **Eras:** only cards from **2 consecutive ERAS** (I+II, II+III…).
+- **Mythology:** any card can go in any deck, unless it names a mythology as a trait (e.g. NORSE on Mjolnir). Then it needs a pantheon of that mythology.
+- **Foreign characters:** a character from a different mythology than your pantheon **loses 1 POWER** when it moves from an oracle to your pantheon.
+  - **Gray** cards (no mythology) are foreign everywhere.
+  - On a gray pantheon, every character is foreign.
+
+---
+
+## 3. Setup
+
+1. Each player takes their pantheon card. The central reserve starts at its printed value (e.g. Asgard 18, Takamagahara 18).
+2. Each player deals their shuffled gods deck round-robin into **4 face-down oracles** (5 cards each).
+3. Each player draws **5 cards** from their design deck.
+4. **Who starts — the POWER offer:**
+   - Both players secretly offer **1–4 POWER**. Each offer is **added to the opponent's reserve**.
+   - The higher offer **chooses who plays first**.
+   - On a tie, the pantheon with the higher starting reserve plays first. If that is also tied, the first player is random (seeded RNG).
+
+---
+
+## 4. Turn structure
+
+Each turn has an **active player**. The roles swap every turn.
+
+### Phase 1 — Oracle & distribution
+
+The active player goes first, then the opponent. Each player does three steps:
+
+1. **Reveal.** Flip the top face-down card of each oracle, left to right, one at a time.
+   - An **event** stays face-up in its oracle and resolves right away (its owner makes any choices). It then goes to the owner's **gods discard**.
+   - That oracle reveals nothing more this turn; the reveal moves on to the next oracle.
+   - Events that say "after revealing your oracles" (e.g. Northern Lights, Peret) wait until every oracle is revealed, then resolve.
+2. **Distribute.** Move POWER from your central reserve onto revealed oracle cards. Each 1 POWER moved costs 1 MOVE of the turn's allowance.
+
+   | Turn | Active player | Other player |
+   |---|---|---|
+   | 1 | 1 move | 2 moves |
+   | 2 | 3 moves | 4 moves |
+   | 3+ | 5 moves | 5 moves |
+
+   Moves can be undone (RESET) until you confirm.
+3. **Confirm.** Every revealed card whose POWER ≥ its COST enters your pantheon, **keeping its POWER**. Resources lose their POWER. Foreign characters lose 1.
+
+### Phase 2 — Influence
+
+Players act in **alternating mode** (the default): one action each, back and forth; **two passes in a row end the phase**. An optional sequential mode lets the active player do everything first, then the opponent.
+
+Possible actions:
+- **Meditate:** tire one of your characters to give it **+2 POWER**. A character can meditate again if something readies it.
+- **Play an INFLUENCE action:** paid from your **central reserve**.
+- **Equip** equipment or a summon on a character: **paid with that character's POWER**.
+  - Limits per character: one WEAPON and one ARMOR; other objects are unlimited. Summons only go on SUMMONERs.
+  - "Gods only" items only go on GODs. MAX POWER can't go below 0.
+  - Some cards reduce costs (e.g. Mjolnir is cheaper for Thor).
+- **Use abilities** of cards in play, and the **pantheon ability** (free, once per turn).
+
+### Phase 3 — Assignment
+
+- Players choose which characters go to the **battlefield**. Assignments alternate; two passes in a row end the phase.
+- At the end, every assigned character that is **ready and has POWER** moves to the battlefield **paying 1 POWER** (from itself).
+- Tired characters can't be assigned.
+
+### Phase 4 — Confrontation
+
+- Players alternate playing **CONFRONTATION actions** and abilities. Two passes in a row end the phase.
+- A confrontation action is **played and paid by one of your characters in battle**, with its own POWER. That character is also its target unless the card says otherwise.
+- A card that moves one of your characters from the pantheon to the battlefield (e.g. Reinforce the Lines) can be paid by that character. The move itself is free and the character fights.
+- **BATTLE actions** replace this turn's resolution rule; if several are played, the last one applies.
+
+### Phase 5 — Resolution
+
+1. **Army ATTACK** is the sum of the ATTACK of each fighter, except:
+   - A fighter with **0 POWER adds nothing**.
+   - A **tired** fighter adds **half** its ATTACK (rounded down).
+2. The higher total wins. The **loser's central reserve loses the difference** (margin of victory). On a tie, nothing happens.
+3. Some cards change the resolution (battle modes), e.g.:
+   - destroy an enemy character with MAX POWER ≤ the margin (The Fall of Baldr);
+   - steal POWER or a resource equal to the margin;
+   - silence the losing pantheon.
+
+### Phase 6 — Reorganization
+
+1. Everything returns from the battlefield to the pantheon and **readies**.
+2. Characters drop to their MAX POWER. "Until end of turn" effects end.
+3. Empty oracles disappear. Turn-limited uses reset.
+4. Both players **draw 1** from the design deck. An empty deck skips the draw; there is no hand limit.
+5. The other player becomes the active player and the next turn starts.
+
+---
+
+## 5. Winning
+
+- **Reserve empty:** a player whose central reserve is **0 after resolution** loses. If both reach 0, the game is a draw.
+- **GOD OF GODS:** during reorganization, a player with **30 or more POWER** in their central reserve wins, as long as the reserves aren't tied. If both have 30 or more, the higher one wins.
+
+---
+
+## 6. Ability rules
+
+- **Uses:** each ability can be used **once per turn** unless it says otherwise.
+- **Tired cards:** they can't use abilities unless the ability says so.
+- **Where:** abilities work from the pantheon and the battlefield. A few work from other zones (e.g. Bennu from the discard pile).
+- **No interruptions:** an ability or card resolves completely before anything else happens.
+- **Default zone:** a target with no zone given is in the ability's own zone. INFLUENCE abilities target the pantheon; CONFRONTATION abilities target the battlefield.
+
+### Glossary for card text
+
+| Word | Meaning |
+|---|---|
+| **Gain X** | Put X POWER in your **central reserve**. |
+| **Discard** | Discard from your hand. |
+| **Drain** | Remove all POWER from the card. |
+| **Destroy** | The card goes to its owner's discard. Tokens vanish. |
+| **All players** | Both players (the game is always 1 vs 1). |
+
+- **Timing keywords:** INFLUENCE and CONFRONTATION.
+- **Event traits:** FESTIVAL and PLAGUE.
+- **Search (e.g. Thor finds Mjolnir):** the found card is equipped normally, so the character pays its cost.
+- **Silence:** a silenced card's (or pantheon's) abilities don't work for the duration.
+- **Tokens:** a token created by a card takes that card's mythology. All cultist tokens are the same "Cultist" token.
+- **Effects that create oracles** (New Oracle, Bhutas): no limit on the number of oracles.
+
+### Deferred or simplified (first version)
+
+- **Deferred:** War Tactics (an extra confrontation), Yoni (name a card), Rivers of Power.
+- **Simplified:** a few "the controller decides the army" cards keep characters in their owner's army.
+- **Simplified:** some POWER splits are made even, or put on a single character.
+
+---
+
+## 7. Content target
+
+- **Cards:** all ERA I cards, plus a few ERA II ones.
+- **Mythologies:** Norse, Japanese, Egyptian, Aztec, Greek, Cthulhu, Celtic and Gray (no mythology).
+- **Prebuilt decks:** Asgard (Norse), Takamagahara (Japanese), Nut (Egypt), Tlalocan (Aztecs), Olympus (Greeks), R'lyeh (Cthulhu) and Underworld (Demons from every mythology).
+- **Card data:** card abilities are structured data in `src/data/abilities/`, with the effect DSL in `src/data/effects.ts`. The engine walker is in `src/engine/abilities.ts`. All game tunables are in `src/config.ts`.
