@@ -1,3 +1,5 @@
+import { CATALOG } from '../data/catalog';
+import { DEFAULT_DECKS, toDeck } from '../data/decks';
 import { simulateGame } from './simulate';
 import { TEST_CATALOG, testDeck } from './testCards';
 import type { GameState } from './types';
@@ -43,5 +45,23 @@ describe('bot-vs-bot simulation', () => {
     // Same seed, same game.
     expect(simulateGame(42, TEST_CATALOG, decks).state).toEqual(simulateGame(42, TEST_CATALOG, decks).state);
     console.log(`100 games: P0 ${wins[0]}, P1 ${wins[1]}, draws ${wins.draw}; avg ${(turns / 100).toFixed(1)} turns`);
+  });
+});
+
+describe('bot-vs-bot with the starter decks and abilities', () => {
+  it('never breaks the invariants, including searches, moves and created characters', () => {
+    const real = [toDeck(DEFAULT_DECKS[0]), toDeck(DEFAULT_DECKS[1])] as [ReturnType<typeof toDeck>, ReturnType<typeof toDeck>];
+    const seen = { MJOLNIR: 0, created: 0, moved: 0 };
+    for (let seed = 1; seed <= 40; seed++) {
+      const { state, finished } = simulateGame(seed, CATALOG, real, 200, checkInvariants);
+      expect(finished).toBe(true);
+      for (const l of state.log) {
+        if (/equips MJOLNIR$/.test(l) && !/^P\d/.test(l)) seen.MJOLNIR++;
+        if (/is created$/.test(l)) seen.created++;
+        if (/^(?!P\d).* enters the pantheon$/.test(l)) seen.moved++;
+      }
+    }
+    console.log('ability uses in 40 games:', JSON.stringify(seen));
+    expect(seen.moved).toBeGreaterThan(0);
   });
 });

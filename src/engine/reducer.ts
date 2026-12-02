@@ -5,8 +5,9 @@ import {
   armyAttack,
   card,
   characterDef,
+  costOf,
   defOf,
-  hasTrait,
+  equipProblem,
   isForeign,
   maxPowerOf,
   other,
@@ -86,22 +87,10 @@ export function validate(state: GameState, action: Action): string | null {
     case 'equip': {
       if (state.phase !== 'influence') return 'Only during influence';
       if (!me.hand.includes(action.card)) return 'Card is not in your hand';
-      const eq = defOf(state, action.card);
-      if (eq.kind !== 'equipment') return 'Not equipment';
+      if (defOf(state, action.card).kind !== 'equipment') return 'Not equipment';
       if (!me.pantheon.includes(action.target) || !characterDef(state, action.target))
         return 'Target must be one of your characters in the pantheon';
-      const target = card(state, action.target);
-      if (eq.summon && !hasTrait(state, action.target, 'SUMMONER')) return 'Only SUMMONERs carry summons';
-      if (eq.godsOnly && !hasTrait(state, action.target, 'GOD')) return 'Gods only';
-      if (eq.slot !== 'other') {
-        const taken = target.attachments.some((a) => {
-          const d = defOf(state, a);
-          return d.kind === 'equipment' && d.slot === eq.slot;
-        });
-        if (taken) return `Already carries a ${eq.slot}`;
-      }
-      if (target.power < eq.cost) return 'Not enough POWER on the character';
-      return null;
+      return equipProblem(state, action.card, action.target);
     }
 
     case 'assign': {
@@ -252,7 +241,7 @@ export function applyAction(state: GameState, action: Action): GameState {
     case 'equip': {
       const eq = defOf(s, action.card);
       const target = s.cards[action.target];
-      if (eq.kind === 'equipment') target.power -= eq.cost;
+      target.power -= costOf(s, action.card, target.id);
       me.hand = me.hand.filter((id) => id !== action.card);
       target.attachments.push(action.card);
       s.log.push(`P${p} equips ${eq.name} on ${defOf(s, target.id).name}`);
@@ -366,7 +355,7 @@ function confirmDistribution(s: GameState, p: PlayerId) {
     const c = s.cards[id];
     const d = defOf(s, id);
     if (d.kind !== 'character' && d.kind !== 'resource') continue;
-    if (c.power < d.cost) continue; // waits face-up, keeping its POWER
+    if (c.power < costOf(s, id)) continue; // waits face-up, keeping its POWER
 
     oracle.cards.shift();
     oracle.revealed = false;

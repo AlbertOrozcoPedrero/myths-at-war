@@ -146,6 +146,7 @@ Possible actions:
 
 - **Uses:** each ability can be used **once per turn** unless it says otherwise.
 - **Tired cards:** they can't use abilities unless the ability says so.
+- **Equipment and summons:** their abilities work even if the carrier is tired; only the equipment itself being tired stops them. A tired equipment doesn't halve its carrier's ATTACK (only a tired carrier fights at half).
 - **Where:** abilities work from the pantheon and the battlefield. A few work from other zones (e.g. Bennu from the discard pile).
 - **No interruptions:** an ability or card resolves completely before anything else happens.
 - **Default zone:** a target with no zone given is in the ability's own zone. INFLUENCE abilities target the pantheon; CONFRONTATION abilities target the battlefield.
@@ -167,7 +168,10 @@ Possible actions:
 - **Duration:** a change to ATTACK, MAX POWER or traits lasts **until the end of the turn**, unless the card says "permanently" / "(permanent)".
 - **Timing keywords:** INFLUENCE and CONFRONTATION.
 - **Event traits:** FESTIVAL and PLAGUE.
-- **Search (e.g. Thor finds Mjolnir):** the found card is equipped normally, so the character pays its cost.
+- **Search (e.g. Thor finds Mjolnir):** the found card is equipped normally, so the character pays its cost (with any discount: Thor pays 2 for Mjolnir). The deck is shuffled afterwards. The ability can't be used if the card isn't in the deck or can't be equipped.
+- **"Costs X POWER less for …":** for equipment, the discount applies when the carrier is that character (or has that trait). For a character, it applies when its owner's pantheon is the one named (Masakado with Takamagahara).
+- **Moving a card from an oracle to the pantheon (Kirin):** any of your face-up mortals, even with 0 POWER. It keeps the POWER it had and the foreign penalty does not apply.
+- **Created characters (Aosaginobi):** a mortal of the creating card's mythology with no traits; it enters your pantheon ready. "Destroy it at the end of the turn" removes it during reorganization.
 - **Silence:** a silenced card's (or pantheon's) abilities don't work for the duration.
 - **Tokens:** a token created by a card takes that card's mythology. All cultist tokens are the same "Cultist" token.
 - **Effects that create oracles** (New Oracle, Bhutas): no limit on the number of oracles.

@@ -86,6 +86,41 @@ export function maxPowerOf(state: GameState, id: string): number {
   return Math.max(0, d.maxPower + attachmentBonus(state, id, 'maxPower') + modifierBonus(state, id, 'maxPower'));
 }
 
+const sameName = (a: string, b: string) => a.toUpperCase() === b.toUpperCase();
+
+/** What a card costs right now, after "costs X less for …" discounts. `carrier` is who would carry an equipment. */
+export function costOf(state: GameState, id: string, carrier?: string): number {
+  const d = defOf(state, id);
+  if (!('cost' in d)) return 0;
+  const disc = d.discount;
+  if (!disc) return d.cost;
+  let applies = false;
+  if (d.kind === 'equipment') {
+    if (carrier) applies = (!!disc.name && sameName(defOf(state, carrier).name, disc.name)) || (!!disc.trait && hasTrait(state, carrier, disc.trait));
+  } else if (disc.name) {
+    applies = sameName(state.defs[state.players[card(state, id).owner].pantheonCard].name, disc.name);
+  }
+  return applies ? Math.max(0, d.cost - disc.amount) : d.cost;
+}
+
+/** Why an equipment can't go on this character right now (null if it can). Zones are checked by the caller. */
+export function equipProblem(state: GameState, equipment: string, target: string): string | null {
+  const eq = defOf(state, equipment);
+  if (eq.kind !== 'equipment') return 'Not equipment';
+  if (!characterDef(state, target)) return 'Only characters carry equipment';
+  if (eq.summon && !hasTrait(state, target, 'SUMMONER')) return 'Only SUMMONERs carry summons';
+  if (eq.godsOnly && !isGod(state, target)) return 'Gods only';
+  if (eq.slot !== 'other') {
+    const taken = card(state, target).attachments.some((a) => {
+      const d = defOf(state, a);
+      return d.kind === 'equipment' && d.slot === eq.slot;
+    });
+    if (taken) return `Already carries a ${eq.slot}`;
+  }
+  if (card(state, target).power < costOf(state, equipment, target)) return 'Not enough POWER on the character';
+  return null;
+}
+
 /** A character is foreign if its mythology differs from its owner's pantheon, or either is gray. */
 export function isForeign(state: GameState, id: string): boolean {
   const c = card(state, id);

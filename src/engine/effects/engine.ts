@@ -7,7 +7,8 @@
  * and stops; the answer (choose / chooseOption) continues from there.
  * All functions here work on an already-cloned state.
  */
-import { defOf, hasTrait, isGod, locate } from '../selectors';
+import { costOf, defOf, equipProblem, hasTrait, isGod, locate } from '../selectors';
+import { shuffle } from '../rng';
 import type { CardDef, GameState, PlayerId } from '../types';
 import type { AbilityDef, CardFilter, Cost, Effect, PlayerRef, Target } from './types';
 
@@ -97,6 +98,7 @@ function fixedTargets(state: GameState, ctx: Ctx, t: Target): string[] | null {
 function costChoiceFilter(cost: Cost): CardFilter | null {
   if (cost.type === 'tire' && 'choose' in cost.target) return { ...cost.target.choose, tired: false };
   if (cost.type === 'removePower' && 'choose' in cost.target) return { ...cost.target.choose, minPower: cost.amount };
+  if (cost.type === 'select' && 'choose' in cost.target) return cost.target.choose;
   return null;
 }
 
@@ -112,6 +114,7 @@ function canPay(state: GameState, ctx: Ctx, cost: Cost): boolean {
   if (filter) return candidates(state, ctx, filter).length > 0;
   const ids = fixedTargets(state, ctx, cost.target) ?? [];
   if (ids.length === 0) return false;
+  if (cost.type === 'select') return true;
   if (cost.type === 'tire') return ids.every((id) => !state.cards[id].tired);
   return ids.every((id) => state.cards[id].power >= cost.amount);
 }
@@ -138,6 +141,13 @@ export function abilityProblem(state: GameState, player: PlayerId, card: string,
   for (const e of ability.effects) {
     const t = targetOf(e);
     if (t && 'choose' in t && candidates(state, ctx, t.choose).length === 0) return 'No valid target';
+    if (e.type === 'searchEquip') {
+      const found = findInDesignDeck(state, player, e.name);
+      if (!found) return `No ${e.name} in your design deck`;
+      const target = (fixedTargets(state, ctx, e.target) ?? [])[0];
+      const problem = target ? equipProblem(state, found, target) : null;
+      if (problem) return problem;
+    }
   }
   return null;
 }
@@ -271,7 +281,12 @@ export function cancelAbility(s: GameState) {
 // Costs and effects
 // ---------------------------------------------------------------------------
 
+function findInDesignDeck(state: GameState, player: PlayerId, name: string): string | undefined {
+  return state.players[player].designDeck.find((id) => defOf(state, id).name.toUpperCase() === name.toUpperCase());
+}
+
 function pay(s: GameState, ctx: Ctx, cost: Cost) {
+  if (cost.type === 'select') return;
   if (cost.type === 'reserve') {
     s.players[ctx.controller].reserve -= cost.amount;
     return;
@@ -344,11 +359,81 @@ function apply(s: GameState, ctx: Ctx, e: Effect) {
     }
     case 'peekDesignTop':
       break; // handled as a choice in advance()
+    case 'searchEquip': {
+      const pl = s.players[ctx.controller];
+      const found = findInDesignDeck(s, ctx.controller, e.name);
+      const target = ids()[0];
+      if (found && target && !equipProblem(s, found, target)) {
+        s.cards[target].power -= costOf(s, found, target);
+        pl.designDeck = pl.designDeck.filter((id) => id !== found);
+        s.cards[target].attachments.push(found);
+        s.log.push(`${defOf(s, target).name} equips ${defOf(s, found).name}`);
+      }
+      const shuffled = shuffle(pl.designDeck, s.rng);
+      pl.designDeck = shuffled.items;
+      s.rng = shuffled.state;
+      break;
+    }
+    case 'moveToPantheon':
+      for (const id of ids()) {
+        const loc = locate(s, id);
+        if (loc.zone !== 'oracle') continue;
+        const oracle = s.players[loc.owner].oracles[loc.oracle];
+        oracle.cards.splice(loc.top ? 0 : oracle.cards.indexOf(id), 1);
+        if (loc.top) oracle.revealed = false;
+        if (defOf(s, id).kind === 'resource') s.cards[id].power = 0;
+        s.players[loc.owner].pantheon.push(id);
+        s.log.push(`${defOf(s, id).name} enters the pantheon`);
+      }
+      break;
+    case 'createCharacter': {
+      const defId = `token:${e.token.key}`;
+      if (!s.defs[defId]) {
+        s.defs[defId] = {
+          id: defId,
+          kind: 'character',
+          name: e.token.name,
+          era: 0,
+          mythology: defOf(s, ctx.source).mythology,
+          traits: e.token.traits ?? [],
+          cost: 0,
+          attack: e.token.attack,
+          maxPower: e.token.maxPower,
+          token: true,
+        };
+      }
+      const id = `tk${s.nextId++}`;
+      s.cards[id] = { id, defId, owner: ctx.controller, power: e.token.power, tired: false, attachments: [] };
+      s.players[ctx.controller].pantheon.push(id);
+      if (e.destroyAtEndOfTurn) s.endOfTurnDestroy.push(id);
+      s.log.push(`${e.token.name} is created`);
+      break;
+    }
   }
+}
+
+/** Destroys a card in play: it leaves play with its attachments. Tokens vanish; other cards go to their discard. */
+export function destroy(s: GameState, id: string) {
+  const c = s.cards[id];
+  if (!c) return;
+  const pl = s.players[c.owner];
+  pl.pantheon = pl.pantheon.filter((x) => x !== id);
+  pl.battlefield = pl.battlefield.filter((x) => x !== id);
+  s.assigned = s.assigned.filter((x) => x !== id);
+  s.modifiers = s.modifiers.filter((m) => m.card !== id);
+  for (const a of c.attachments) {
+    if (defOf(s, a).token) delete s.cards[a];
+    else s.players[s.cards[a].owner].designDiscard.push(a);
+  }
+  c.attachments = [];
+  if (defOf(s, id).token) delete s.cards[id];
+  else pl.godsDiscard.push(id);
 }
 
 /** End of turn: uses reset and "until end of turn" changes end. */
 export function endOfTurnCleanup(s: GameState) {
+  for (const id of s.endOfTurnDestroy) destroy(s, id);
+  s.endOfTurnDestroy = [];
   s.used = {};
   s.modifiers = s.modifiers.filter((m) => m.permanent);
 }

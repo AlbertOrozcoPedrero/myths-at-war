@@ -93,5 +93,6 @@ export function createGame({ seed, catalog, decks }: NewGameOptions): GameState 
     resolving: null,
     pending: null,
     nextId: 0,
+    endOfTurnDestroy: [],
   };
 }

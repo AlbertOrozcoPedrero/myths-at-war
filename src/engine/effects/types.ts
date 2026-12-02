@@ -53,7 +53,9 @@ export type PlayerRef = 'you' | 'opponent';
 export type Cost =
   | { type: 'tire'; target: Target }
   | { type: 'removePower'; target: Target; amount: number }
-  | { type: 'reserve'; amount: number };
+  | { type: 'reserve'; amount: number }
+  /** A choice made before the ":" that costs nothing by itself ("Choose your mortal in an oracle and …:"). */
+  | { type: 'select'; target: Target };
 
 /** A card created by an effect (tokens vanish when destroyed). */
 export interface TokenSpec {
@@ -63,6 +65,16 @@ export interface TokenSpec {
   slot: EquipmentSlot;
   attack: number;
   maxPower: number;
+}
+
+/** A character created by an effect. It takes the creating card's mythology. */
+export interface CharacterTokenSpec {
+  key: string;
+  name: string;
+  attack: number;
+  power: number;
+  maxPower: number;
+  traits?: string[];
 }
 
 /** What happens after the ":". */
@@ -78,7 +90,13 @@ export type Effect =
   | { type: 'modify'; target: Target; attack?: number; maxPower?: number; addTraits?: string[]; permanent?: boolean }
   | { type: 'createEquipment'; token: TokenSpec; target: Target }
   /** Look at the top card of your design deck; you may put it at the bottom. */
-  | { type: 'peekDesignTop' };
+  | { type: 'peekDesignTop' }
+  /** Find a card by name in your design deck and equip it on the target, paying its cost; then shuffle. */
+  | { type: 'searchEquip'; name: string; target: Target }
+  /** Move a card from the top of an oracle to its owner's pantheon, keeping its POWER (no foreign penalty). */
+  | { type: 'moveToPantheon'; target: Target }
+  /** Create a character in your pantheon, ready. */
+  | { type: 'createCharacter'; token: CharacterTokenSpec; destroyAtEndOfTurn?: boolean };
 
 export type AbilityTiming = 'influence' | 'confrontation';
 

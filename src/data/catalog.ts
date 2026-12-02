@@ -55,6 +55,15 @@ function mythologyOf(m: string): Mythology {
 
 const GODS_ONLY = /can only be equipped to a god/i;
 
+/** Reads "Costs X POWER less for <name>." or "… for characters with the trait <TRAIT>." */
+function discountOf(c: RawCard): CardDef['discount'] {
+  for (const e of c.effects) {
+    const m = /Costs (\d+) POWER less for (?:characters with the trait ([A-Z ]+)|(.+?))\./i.exec(e.text);
+    if (m) return m[2] ? { amount: Number(m[1]), trait: m[2].trim() } : { amount: Number(m[1]), name: m[3].trim() };
+  }
+  return undefined;
+}
+
 export function toCardDef(c: RawCard): CardDef {
   const mythology = mythologyOf(c.mythology);
   const lock = c.traits.map((t) => MYTHOLOGY_TRAITS[t]).find(Boolean);
@@ -81,6 +90,7 @@ export function toCardDef(c: RawCard): CardDef {
     requiresPantheon: (lock !== undefined && lock === mythology) || undefined,
     abilities,
     effects: ABILITIES[c.id],
+    discount: discountOf(c),
     info,
   };
   const n = (v: number | null | undefined) => v ?? 0;

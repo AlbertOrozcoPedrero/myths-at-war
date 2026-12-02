@@ -1,6 +1,6 @@
 import { nextRandom } from './rng';
 import { legalActions } from './reducer';
-import { card, defOf } from './selectors';
+import { card, costOf, defOf } from './selectors';
 import type { Action, GameState, PlayerId } from './types';
 
 /**
@@ -39,7 +39,7 @@ export function chooseBotAction(state: GameState, player: PlayerId, rng: number)
         const missing = (a: Extract<Action, { type: 'distribute' }>) => {
           const id = state.players[player].oracles[a.oracle].cards[0];
           const d = defOf(state, id);
-          const cost = d.kind === 'character' || d.kind === 'resource' ? d.cost : 0;
+          const cost = d.kind === 'character' || d.kind === 'resource' ? costOf(state, id) : 0;
           return cost - card(state, id).power;
         };
         const needed = distribute.filter((a) => missing(a) > 0);

@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import type { GameState, Oracle } from '../../engine';
+import { costOf, type GameState, type Oracle } from '../../engine';
 import { detailFor } from '../fit';
 import { COLORS, MYTHOLOGY_COLORS, PIXEL_BORDER } from '../theme';
 
@@ -22,7 +22,7 @@ export function OraclePile({ state, oracle, width, height, sideColor, highlight 
   const topId = oracle.cards[0];
   const top = topId ? state.cards[topId] : null;
   const def = top ? state.defs[top.defId] : null;
-  const cost = def && (def.kind === 'character' || def.kind === 'resource') ? def.cost : null;
+  const cost = topId && def && (def.kind === 'character' || def.kind === 'resource') ? costOf(state, topId) : null;
 
   return (
     <View style={{ width, height }}>

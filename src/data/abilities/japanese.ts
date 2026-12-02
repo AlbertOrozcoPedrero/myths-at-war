@@ -57,4 +57,20 @@ export const JAPANESE: Record<string, CardAbilities> = {
 
   // FIRE TALISMAN — static cost reduction (later); INFLUENCE: Choose an enemy character; remove 1 POWER from it.
   JQ008: [null, influence([], [{ type: 'removePower', amount: 1, target: choose('Choose an enemy character to lose 1 POWER', { who: 'enemy' }) }])],
+
+  // KIRIN — INFLUENCE: Choose your mortal in an oracle and remove 1 POWER from your summoner: move the mortal to your pantheon.
+  JS001: [
+    influence(
+      [{ type: 'select', target: choose('Choose your mortal in an oracle', { who: 'you', zones: ['oracle'], mortal: true }, 'mortal') }, pay(1, carrier)],
+      [{ type: 'moveToPantheon', target: it('mortal') }],
+    ),
+  ],
+
+  // AOSAGINOBI — INFLUENCE: Remove 1 POWER from your summoner: create a character with 2 ATTACK and 2 POWER. Destroy it at the end of the turn.
+  JS004: [
+    influence(
+      [pay(1, carrier)],
+      [{ type: 'createCharacter', token: { key: 'aosaginobi-flame', name: 'AOSAGINOBI FLAME', attack: 2, power: 2, maxPower: 2 }, destroyAtEndOfTurn: true }],
+    ),
+  ],
 };

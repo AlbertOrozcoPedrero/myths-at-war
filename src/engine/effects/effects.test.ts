@@ -1,6 +1,6 @@
 import { CATALOG } from '../../data/catalog';
 import { DEFAULT_DECKS, toDeck } from '../../data/decks';
-import { applyAction, createGame, legalActions, validate, attackOf, hasTrait, maxPowerOf } from '../index';
+import { applyAction, costOf, createGame, legalActions, validate, attackOf, hasTrait, maxPowerOf } from '../index';
 import { simulateGame } from '../simulate';
 import type { Action, GameState, PlayerId } from '../types';
 
@@ -195,6 +195,90 @@ describe('abilities', () => {
     const odin = put(s, 0, 'NC001', 3);
     expect(validate(s, { type: 'useAbility', player: 0, card: odin, ability: 0 })).toBe('No valid target');
     expect(legalActions(s, 0).some((a: Action) => a.type === 'useAbility' && a.card === odin)).toBe(false);
+  });
+});
+
+describe('rules answers (Thor, Kirin, tired carriers, Aosaginobi)', () => {
+  it('Thor tires, finds Mjolnir, pays 2 (discounted) and the deck is shuffled', () => {
+    let s = influence();
+    const thor = put(s, 0, 'NC002', 5);
+    const mjolnir = Object.keys(s.cards).find((id) => s.cards[id].defId === 'NQ005' && s.players[0].designDeck.includes(id))!;
+    expect(mjolnir).toBeDefined();
+    const deckBefore = s.players[0].designDeck.filter((id) => id !== mjolnir);
+    s = use(s, thor);
+    expect(s.cards[thor]).toMatchObject({ tired: true, power: 3 });
+    expect(s.cards[thor].attachments).toEqual([mjolnir]);
+    expect(attackOf(s, thor)).toBe(4 + 3);
+    expect([...s.players[0].designDeck].sort()).toEqual([...deckBefore].sort());
+    expect(s.players[0].designDeck).not.toEqual(deckBefore);
+  });
+
+  it("Thor can't search if he can't pay, already has a weapon, or Mjolnir isn't in the deck", () => {
+    const s = influence();
+    const thor = put(s, 0, 'NC002', 1);
+    expect(validate(s, { type: 'useAbility', player: 0, card: thor, ability: 0 })).toBe('Not enough POWER on the character');
+    s.cards[thor].power = 5;
+    s.players[0].designDeck = s.players[0].designDeck.filter((id) => s.cards[id].defId !== 'NQ005');
+    expect(validate(s, { type: 'useAbility', player: 0, card: thor, ability: 0 })).toBe('No MJOLNIR in your design deck');
+  });
+
+  it('discounts: Mjolnir costs 2 for Thor and 3 for another god; Masakado costs 1 with Takamagahara', () => {
+    const s = influence();
+    const thor = put(s, 0, 'NC002', 5);
+    const odin = put(s, 0, 'NC001', 5);
+    const mj = put(s, 0, 'NQ005', 0, 'hand');
+    expect(costOf(s, mj, thor)).toBe(2);
+    expect(costOf(s, mj, odin)).toBe(3);
+    const masa = put(s, 1, 'JC017', 0, 'hand');
+    expect(costOf(s, masa)).toBe(1);
+    const masa0 = put(s, 0, 'JC017', 0, 'hand');
+    expect(costOf(s, masa0)).toBe(2);
+  });
+
+  it('Kirin moves your mortal from an oracle, even at 0 POWER, keeping POWER and without the foreign penalty', () => {
+    let s = influence();
+    s.priority = 1;
+    const summoner = put(s, 1, 'JC001', 3);
+    const kirin = attach(s, summoner, 'JS001');
+    s.cards[summoner].tired = true; // a tired carrier doesn't block
+    const foreigner = onOracle(s, 1, 'NC012', 0); // a Norse mortal: foreign for P1
+    const oracleSize = s.players[1].oracles[0].cards.length;
+    s = use(s, kirin, 0, 1);
+    expect(s.pending).toMatchObject({ options: [foreigner], cancellable: true });
+    s = choose(s, foreigner, 1);
+    expect(s.cards[summoner].power).toBe(2);
+    expect(s.players[1].pantheon).toContain(foreigner);
+    expect(s.cards[foreigner].power).toBe(0);
+    expect(s.players[1].oracles[0]).toMatchObject({ revealed: false });
+    expect(s.players[1].oracles[0].cards.length).toBe(oracleSize - 1);
+  });
+
+  it('a tired equipment cannot use its abilities', () => {
+    const s = influence();
+    s.priority = 1;
+    const summoner = put(s, 1, 'JC001', 3);
+    const kirin = attach(s, summoner, 'JS001');
+    onOracle(s, 1, 'JC009', 0);
+    expect(validate(s, { type: 'useAbility', player: 1, card: kirin, ability: 0 })).toBeNull();
+    s.cards[kirin].tired = true;
+    expect(validate(s, { type: 'useAbility', player: 1, card: kirin, ability: 0 })).toBe('Card is tired');
+  });
+
+  it('Aosaginobi creates a ready 2/2 Japanese mortal that is destroyed at the end of the turn', () => {
+    let s = influence();
+    s.priority = 1;
+    const summoner = put(s, 1, 'JC001', 3);
+    const aosa = attach(s, summoner, 'JS004');
+    expect(legalActions(s, 1)).toContainEqual({ type: 'useAbility', player: 1, card: aosa, ability: 0 });
+    s = use(s, aosa, 0, 1);
+    const token = s.players[1].pantheon.at(-1)!;
+    expect(s.defs[s.cards[token].defId]).toMatchObject({ kind: 'character', mythology: 'japanese', traits: [], attack: 2, maxPower: 2, token: true });
+    expect(s.cards[token]).toMatchObject({ power: 2, tired: false });
+    for (let i = 0; i < 3; i++) s = applyAction(applyAction(s, { type: 'pass', player: s.priority }), { type: 'pass', player: s.priority === 0 ? 1 : 0 });
+    expect(s.turn).toBe(3);
+    expect(s.cards[token]).toBeUndefined();
+    expect(s.players[1].pantheon).not.toContain(token);
+    expect(s.endOfTurnDestroy).toEqual([]);
   });
 });
 

@@ -27,7 +27,7 @@ export function ActionMenu() {
   const state = useGame((s) => s.game);
   const me = useGame((s) => s.me);
   const { dispatch, openMenu, inspect } = useGame.getState();
-  if (!id) return null;
+  if (!id || !state.cards[id]) return null; // a destroyed token has no card any more
   const def = state.defs[state.cards[id].defId];
   return (
     <Scrim onClose={() => openMenu(null)} align="flex-end">
@@ -46,7 +46,7 @@ export function CardView() {
   const id = useGame((s) => s.inspecting);
   const state = useGame((s) => s.game);
   const { inspect } = useGame.getState();
-  if (!id) return null;
+  if (!id || !state.cards[id]) return null;
   const c = state.cards[id];
   const def = state.defs[c.defId];
   const live =

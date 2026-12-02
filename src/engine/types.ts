@@ -61,6 +61,11 @@ interface DefBase {
   effects?: (AbilityDef | null)[];
   /** Created by an effect; vanishes when destroyed. */
   token?: boolean;
+  /**
+   * "Costs X POWER less for …": for equipment, when the carrier has this name
+   * or trait; for characters and resources, when the owner's pantheon has this name.
+   */
+  discount?: { amount: number; name?: string; trait?: string };
   /** Extra printed details, for the collection and card view. */
   info?: CardInfo;
 }
@@ -257,6 +262,8 @@ export interface GameState {
   pending: PendingChoice | null;
   /** Counter for ids of created cards (tokens). */
   nextId: number;
+  /** Cards destroyed at the end of this turn (e.g. Aosaginobi's character). */
+  endOfTurnDestroy: string[];
 }
 
 // ---------------------------------------------------------------------------
