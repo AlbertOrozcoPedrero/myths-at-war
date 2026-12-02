@@ -1,0 +1,88 @@
+import { CONFIG } from '../config';
+import { shuffle } from './rng';
+import type { CardCatalog, CardInstance, Deck, GameState, Oracle, PlayerId, PlayerState } from './types';
+
+export interface NewGameOptions {
+  seed: number;
+  catalog: CardCatalog;
+  decks: [Deck, Deck];
+}
+
+/**
+ * Builds a new game: shuffles both decks, deals the gods deck round-robin into
+ * the oracles and draws the opening hand. The game starts in the POWER offer.
+ */
+export function createGame({ seed, catalog, decks }: NewGameOptions): GameState {
+  let rng = seed | 0;
+  const cards: Record<string, CardInstance> = {};
+  const defs: CardCatalog = {};
+
+  const useDef = (defId: string) => {
+    const d = catalog[defId];
+    if (!d) throw new Error(`Unknown card definition ${defId}`);
+    defs[defId] = d;
+    return d;
+  };
+
+  const makePlayer = (p: PlayerId): PlayerState => {
+    const deck = decks[p];
+    const pantheon = useDef(deck.pantheon);
+    if (pantheon.kind !== 'pantheon') throw new Error(`${deck.pantheon} is not a pantheon card`);
+
+    const instances = (defIds: string[], prefix: string) =>
+      defIds.map((defId, i) => {
+        useDef(defId);
+        const id = `p${p}-${prefix}${i}`;
+        cards[id] = { id, defId, owner: p, power: 0, tired: false, attachments: [] };
+        return id;
+      });
+
+    const gods = shuffle(instances(deck.gods, 'g'), rng);
+    rng = gods.state;
+    const design = shuffle(instances(deck.design, 'd'), rng);
+    rng = design.state;
+
+    const oracles: Oracle[] = Array.from({ length: CONFIG.setup.oracleCount }, () => ({
+      cards: [],
+      revealed: false,
+    }));
+    gods.items.forEach((id, i) => oracles[i % oracles.length].cards.push(id));
+
+    const designDeck = design.items;
+    const hand = designDeck.splice(0, CONFIG.setup.openingHandSize);
+
+    return {
+      pantheonCard: deck.pantheon,
+      mythology: pantheon.mythology,
+      reserve: pantheon.startingReserve,
+      oracles,
+      pantheon: [],
+      battlefield: [],
+      hand,
+      designDeck,
+      godsDiscard: [],
+      designDiscard: [],
+    };
+  };
+
+  const players: [PlayerState, PlayerState] = [makePlayer(0), makePlayer(1)];
+
+  return {
+    rng,
+    defs,
+    cards,
+    players,
+    turn: 0,
+    active: 0,
+    phase: 'offer',
+    offers: [null, null],
+    chooser: null,
+    oracleStep: null,
+    priority: 0,
+    passes: 0,
+    assigned: [],
+    lastBattle: null,
+    winner: null,
+    log: [],
+  };
+}

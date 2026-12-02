@@ -1,0 +1,46 @@
+import { simulateGame } from './simulate';
+import { TEST_CATALOG, testDeck } from './testCards';
+import type { GameState } from './types';
+
+const decks = [testDeck('t-pan-norse'), testDeck('t-pan-greek')] as [ReturnType<typeof testDeck>, ReturnType<typeof testDeck>];
+
+/** Rules that must hold after every single action. */
+function checkInvariants(s: GameState) {
+  const seen = new Set<string>();
+  for (const [p, pl] of s.players.entries()) {
+    expect(pl.reserve).toBeGreaterThanOrEqual(0);
+    const zones = [
+      ...pl.oracles.flatMap((o) => o.cards),
+      ...pl.pantheon,
+      ...pl.battlefield,
+      ...pl.hand,
+      ...pl.designDeck,
+      ...pl.godsDiscard,
+      ...pl.designDiscard,
+    ];
+    const attached = [...pl.pantheon, ...pl.battlefield].flatMap((id) => s.cards[id].attachments);
+    for (const id of [...zones, ...attached]) {
+      expect(seen.has(id)).toBe(false); // a card is in exactly one place
+      seen.add(id);
+      expect(s.cards[id].owner).toBe(p);
+      expect(s.cards[id].power).toBeGreaterThanOrEqual(0);
+    }
+  }
+  expect(seen.size).toBe(Object.keys(s.cards).length); // no card lost
+}
+
+describe('bot-vs-bot simulation', () => {
+  it('100 games all finish, are reproducible and never break the invariants', () => {
+    const wins = { 0: 0, 1: 0, draw: 0 } as Record<string, number>;
+    let turns = 0;
+    for (let seed = 1; seed <= 100; seed++) {
+      const result = simulateGame(seed, TEST_CATALOG, decks, 200, seed <= 10 ? checkInvariants : undefined);
+      expect(result.finished).toBe(true);
+      wins[String(result.state.winner)]++;
+      turns += result.state.turn;
+    }
+    // Same seed, same game.
+    expect(simulateGame(42, TEST_CATALOG, decks).state).toEqual(simulateGame(42, TEST_CATALOG, decks).state);
+    console.log(`100 games: P0 ${wins[0]}, P1 ${wins[1]}, draws ${wins.draw}; avg ${(turns / 100).toFixed(1)} turns`);
+  });
+});

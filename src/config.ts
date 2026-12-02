@@ -20,6 +20,8 @@ export const CONFIG = {
     /** Secret POWER offer to decide who starts; added to the opponent's reserve. */
     offerMin: 1,
     offerMax: 4,
+    /** Whether the offer also comes out of the offering player's own reserve. */
+    offerPaidFromReserve: false,
   },
 
   /**
