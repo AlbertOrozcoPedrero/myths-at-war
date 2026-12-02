@@ -55,7 +55,7 @@ export function Board() {
       <View style={styles.scene} {...pan.panHandlers}>
         <Scene state={state} me={ME} scene={view} />
       </View>
-      <HandShelf state={state} me={ME} playable={state.phase === 'influence' || state.phase === 'confrontation'} />
+      <HandShelf state={state} me={ME} />
       <BottomBar state={state} me={ME} phaseLabel={phaseLabel(state, ME)} mainLabel={mainLabel} onMain={onMain} />
     </SafeAreaView>
   );

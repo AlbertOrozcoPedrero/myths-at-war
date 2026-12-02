@@ -6,13 +6,12 @@ import { COLORS, MYTHOLOGY_COLORS, PIXEL_BORDER } from '../theme';
 interface Props {
   state: GameState;
   me: PlayerId;
-  playable: boolean;
 }
 
-/** Your hand as a fanned row of card tops. Taller in phases where you can play cards. */
-export function HandShelf({ state, me, playable }: Props) {
+/** Your hand as a fanned row of card tops. */
+export function HandShelf({ state, me }: Props) {
   const hand = state.players[me].hand;
-  const height = playable ? CONFIG.ui.handShelfHeight.playable : CONFIG.ui.handShelfHeight.idle;
+  const height = CONFIG.ui.handShelfHeight;
   const mid = (hand.length - 1) / 2;
   return (
     <View style={[styles.shelf, { height }]}>

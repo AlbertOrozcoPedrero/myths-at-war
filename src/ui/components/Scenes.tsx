@@ -20,8 +20,10 @@ export function Scene({ state, me, scene }: Props) {
   const max = CONFIG.ui.maxCardWidth[scene];
   const side = (p: PlayerId) => (p === me ? COLORS.me : COLORS.opponent);
 
+  const key = (p: PlayerId) => `${scene}-${p === me ? 'me' : 'opp'}`;
   const cards = (p: PlayerId, ids: string[], empty: string) => (
     <FitGrid
+      layoutKey={key(p)}
       items={ids}
       keyOf={(id) => id}
       maxCardWidth={max}
@@ -31,6 +33,7 @@ export function Scene({ state, me, scene }: Props) {
   );
   const oracles = (p: PlayerId) => (
     <FitGrid
+      layoutKey={key(p)}
       items={state.players[p].oracles.map((o, i) => ({ o, i }))}
       keyOf={({ i }) => String(i)}
       maxCardWidth={max}
@@ -42,34 +45,29 @@ export function Scene({ state, me, scene }: Props) {
   let top: ReactNode;
   let bottom: ReactNode;
   let middle: ReactNode = <View style={styles.divider} />;
-  let labels: [string, string];
 
   switch (scene) {
     case 'oracles':
       top = oracles(opp);
       bottom = oracles(me);
-      labels = ['Opponent oracles', 'Your oracles'];
       break;
     case 'pantheon':
       top = cards(opp, state.players[opp].pantheon, 'No cards in play');
       bottom = cards(me, state.players[me].pantheon, 'No cards in play');
-      labels = ['Opponent pantheon', 'Your pantheon'];
       break;
     case 'battle': {
       top = cards(opp, state.players[opp].battlefield, 'No fighters');
       bottom = cards(me, state.players[me].battlefield, 'No fighters');
-      labels = ['Opponent army', 'Your army'];
       const last = state.lastBattle;
       middle = (
         <View style={styles.versus}>
           <Text style={[styles.total, { color: COLORS.opponent }]}>{armyAttack(state, opp)}</Text>
           <Text style={styles.vs}>vs</Text>
           <Text style={[styles.total, { color: COLORS.me }]}>{armyAttack(state, me)}</Text>
-          {last && (
-            <Text style={styles.last}>
-              last battle: {last.winner === null ? 'tie' : last.winner === me ? `you won by ${last.margin}` : `you lost ${last.margin}`}
-            </Text>
-          )}
+          {/* Always rendered so the halves never change size. */}
+          <Text style={styles.last}>
+            {!last ? ' ' : last.winner === null ? 'last battle: tie' : last.winner === me ? `last battle: won by ${last.margin}` : `last battle: lost ${last.margin}`}
+          </Text>
         </View>
       );
       break;
@@ -78,27 +76,16 @@ export function Scene({ state, me, scene }: Props) {
 
   return (
     <View style={styles.scene}>
-      <Half label={labels[0]} color={COLORS.opponent}>{top}</Half>
+      <View style={styles.half}>{top}</View>
       {middle}
-      <Half label={labels[1]} color={COLORS.me}>{bottom}</Half>
-    </View>
-  );
-}
-
-function Half({ label, color, children }: { label: string; color: string; children: ReactNode }) {
-  return (
-    <View style={styles.half}>
-      <Text style={[styles.label, { color }]}>{label}</Text>
-      <View style={styles.content}>{children}</View>
+      <View style={styles.half}>{bottom}</View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   scene: { flex: 1 },
-  half: { flex: 1, paddingHorizontal: 10, paddingBottom: 8 },
-  label: { fontSize: 11, paddingVertical: 4 },
-  content: { flex: 1 },
+  half: { flex: 1, padding: 10 },
   divider: { height: 2, backgroundColor: COLORS.border, marginHorizontal: 10 },
   versus: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 10, paddingVertical: 4, flexWrap: 'wrap' },
   total: { fontSize: 22, fontWeight: 'bold' },

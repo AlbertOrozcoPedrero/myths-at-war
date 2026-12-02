@@ -4,7 +4,12 @@ import { CONFIG } from '../../config';
 import { fitGrid } from '../fit';
 import { COLORS } from '../theme';
 
+/** Last measured size of each grid, so a scene that re-mounts lays out at once instead of popping in. */
+const measured = new Map<string, { width: number; height: number }>();
+
 interface Props<T> {
+  /** Stable id of this grid's area (e.g. 'pantheon-top'). */
+  layoutKey: string;
   items: T[];
   maxCardWidth: number;
   renderItem: (item: T, size: { width: number; height: number }) => ReactNode;
@@ -13,10 +18,12 @@ interface Props<T> {
 }
 
 /** Lays out cards with the fit rule: as big as possible, any count, never overflowing. */
-export function FitGrid<T>({ items, maxCardWidth, renderItem, keyOf, emptyLabel = 'Empty' }: Props<T>) {
-  const [area, setArea] = useState({ width: 0, height: 0 });
+export function FitGrid<T>({ layoutKey, items, maxCardWidth, renderItem, keyOf, emptyLabel = 'Empty' }: Props<T>) {
+  const [area, setArea] = useState(() => measured.get(layoutKey) ?? { width: 0, height: 0 });
   const onLayout = (e: LayoutChangeEvent) => {
-    const { width, height } = e.nativeEvent.layout;
+    const width = Math.round(e.nativeEvent.layout.width);
+    const height = Math.round(e.nativeEvent.layout.height);
+    measured.set(layoutKey, { width, height });
     if (width !== area.width || height !== area.height) setArea({ width, height });
   };
   const fit = fitGrid(area.width, area.height, items.length, maxCardWidth);

@@ -67,7 +67,8 @@ export const CONFIG = {
     detailMinWidth: { large: 60, medium: 38 },
     /** Horizontal swipe distance that switches scenes. */
     swipeThreshold: 60,
-    handShelfHeight: { playable: 58, idle: 34 },
+    /** Fixed so the scene above never changes size between phases. */
+    handShelfHeight: 52,
   },
 } as const;
 
