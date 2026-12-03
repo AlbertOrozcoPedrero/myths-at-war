@@ -1,20 +1,22 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CONFIG } from '../config';
 import { CATALOG } from '../data/catalog';
 import { DEFAULT_DECKS, type DeckList } from '../data/decks';
 import { deckProblems } from '../data/deckEdit';
+import { normalizeCode, useOnline } from '../online/session';
 import { useDecks } from '../store/deckStore';
 import { useGame, type Opponent } from '../store/gameStore';
 import { CardFace } from '../ui/components/CardFace';
+import { Scrim } from '../ui/components/Overlays';
 import { PixelButton } from '../ui/components/PixelButton';
 import { COLORS, PIXEL_BORDER } from '../ui/theme';
 
 const OPPONENTS: { id: Opponent | 'online'; label: string; ready: boolean }[] = [
   { id: 'bot', label: 'Bot', ready: true },
-  { id: 'online', label: 'Online', ready: false },
+  { id: 'online', label: 'Online', ready: true },
 ];
 
 const count = (cards: Record<string, number>) => Object.values(cards).reduce((a, b) => a + b, 0);
@@ -97,6 +99,15 @@ export default function PlaySetup() {
   const decks = [...saved.filter((d) => deckProblems(d, CATALOG).length === 0), ...DEFAULT_DECKS];
   const unfinished = saved.length - (decks.length - DEFAULT_DECKS.length);
 
+  const online = useOnline();
+  const [code, setCode] = useState('');
+  const chosen = () => decks.find((d) => d.id === myDeck) ?? decks[0];
+
+  // An online game starts when the other phone arrives: then go to the board.
+  useEffect(() => {
+    if (online.status === 'playing') router.replace('/game');
+  }, [online.status]);
+
   const start = () => {
     const find = (id: string) => decks.find((d) => d.id === id) ?? decks[Math.floor(Math.random() * decks.length)];
     useGame.getState().startGame({ opponent, myDeck: find(myDeck), opponentDeck: find(botDeck) });
@@ -132,12 +143,74 @@ export default function PlaySetup() {
           </Text>
         )}
 
-        <Text style={styles.section}>Bot’s deck</Text>
-        <DeckPicker decks={decks} value={botDeck} onChange={setBotDeck} allowRandom />
+        {opponent === 'bot' ? (
+          <>
+            <Text style={styles.section}>Bot’s deck</Text>
+            <DeckPicker decks={decks} value={botDeck} onChange={setBotDeck} allowRandom />
+          </>
+        ) : (
+          <>
+            <Text style={styles.section}>Join a friend’s game</Text>
+            <View style={styles.row}>
+              <TextInput
+                value={code}
+                onChangeText={(t) => setCode(normalizeCode(t))}
+                placeholder="GAME CODE"
+                placeholderTextColor={COLORS.muted}
+                autoCapitalize="characters"
+                autoCorrect={false}
+                maxLength={CONFIG.online.codeLength}
+                style={styles.codeInput}
+              />
+              <PixelButton
+                label="Join"
+                primary
+                disabled={code.length !== CONFIG.online.codeLength || online.status !== 'idle'}
+                onPress={() => online.join(code, chosen())}
+              />
+            </View>
+            <Text style={styles.deckMeta}>Or host: you get a code to send to your friend. Your phone runs the game.</Text>
+          </>
+        )}
       </ScrollView>
       <View style={styles.footer}>
-        <PixelButton label="Start game" primary onPress={start} style={{ paddingVertical: 14 }} />
+        {opponent === 'bot' ? (
+          <PixelButton label="Start game" primary onPress={start} style={{ paddingVertical: 14 }} />
+        ) : (
+          <PixelButton label="Host a game" primary disabled={online.status !== 'idle'} onPress={() => online.host(chosen())} style={{ paddingVertical: 14 }} />
+        )}
       </View>
+
+      {online.status === 'error' && (
+        <Scrim onClose={online.leave}>
+          <Text style={styles.sheetTitle}>Couldn’t connect</Text>
+          <Text style={styles.deckMeta}>{online.error}</Text>
+          <PixelButton label="OK" onPress={online.leave} />
+        </Scrim>
+      )}
+      {(online.status === 'waiting' || online.status === 'connecting') && (
+        <Scrim onClose={() => {}}>
+          {online.role === 'host' ? (
+            <>
+              <Text style={styles.sheetTitle}>Your game code</Text>
+              <Text style={styles.bigCode} selectable>
+                {online.code}
+              </Text>
+              <Text style={styles.deckMeta}>
+                Send it to your friend. They pick Online, type the code and tap Join. The game starts when they arrive.
+              </Text>
+              <PixelButton label="Send code…" onPress={() => Share.share({ message: `Join my Myths at War game: ${online.code}` }).catch(() => {})} />
+            </>
+          ) : (
+            <>
+              <Text style={styles.sheetTitle}>Joining {online.code}…</Text>
+              <Text style={styles.deckMeta}>{online.status === 'connecting' ? 'Connecting…' : 'Waiting for the host’s game.'}</Text>
+            </>
+          )}
+          <Text style={styles.deckMeta}>{online.connected ? 'Connected to the server.' : 'Connecting to the server…'}</Text>
+          <PixelButton label="Cancel" onPress={online.leave} />
+        </Scrim>
+      )}
     </SafeAreaView>
   );
 }
@@ -159,5 +232,8 @@ const styles = StyleSheet.create({
   summary: { padding: 10, gap: 2, ...PIXEL_BORDER, borderColor: COLORS.border, backgroundColor: COLORS.panel },
   deckName: { color: COLORS.text, fontSize: 16, fontWeight: 'bold' },
   deckMeta: { color: COLORS.muted, fontSize: 12 },
+  codeInput: { flex: 1, ...PIXEL_BORDER, borderColor: COLORS.border, backgroundColor: COLORS.panel, color: COLORS.text, paddingHorizontal: 10, paddingVertical: 8, fontSize: 18, letterSpacing: 4, fontWeight: 'bold' },
+  sheetTitle: { color: COLORS.gold, fontSize: 16, fontWeight: 'bold' },
+  bigCode: { color: COLORS.text, fontSize: 40, fontWeight: 'bold', letterSpacing: 8, textAlign: 'center', paddingVertical: 8 },
   footer: { padding: 16, borderTopWidth: 2, borderTopColor: COLORS.border },
 });

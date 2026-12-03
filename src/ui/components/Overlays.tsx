@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { CONFIG } from '../../config';
-import { attackOf, locate, maxPowerOf, type GameState } from '../../engine';
+import { attackOf, locate, maxPowerOf, type GameState, type PlayerId } from '../../engine';
 import { useGame } from '../../store/gameStore';
 import { actionLabel, cardActions, isMultiPick, offBoardOptions } from '../interactions';
 import { COLORS, PIXEL_BORDER } from '../theme';
@@ -146,7 +146,11 @@ export function PhasePrompt() {
       <View style={styles.inline}>
         <Text style={[styles.title, { fontSize: 28, color: state.winner === me ? COLORS.gold : COLORS.text }]}>{text}</Text>
         <View style={styles.row}>
-          <Button label="Rematch" onPress={() => rematch()} primary />
+          {useGame.getState().setup.opponent === 'online' && me !== 0 ? (
+            <Text style={styles.body}>The host can start a rematch.</Text>
+          ) : (
+            <Button label="Rematch" onPress={() => rematch()} primary />
+          )}
           <Button label="Main menu" onPress={() => router.replace('/')} />
         </View>
       </View>
@@ -247,11 +251,22 @@ export function Toast() {
 }
 
 /** The latest thing that happened, in one line. */
+/** A log line in your words: "P1 reveals X" is "You reveal X" when you are P1. */
+export function logLine(line: string, me: PlayerId): string {
+  const you = `P${me}`;
+  const them = `P${me === 0 ? 1 : 0}`;
+  return line
+    .replace(new RegExp(`^${you} (\\w+?)s\\b`), 'You $1')
+    .replace(new RegExp(`\\b${you}\\b`, 'g'), 'You')
+    .replace(new RegExp(`\\b${them}\\b`, 'g'), 'Opponent');
+}
+
 export function EventLine() {
   const last = useGame((s) => s.game.log[s.game.log.length - 1]);
+  const me = useGame((s) => s.me);
   return (
     <Text numberOfLines={1} style={styles.event}>
-      {last ? last.replace(/^P0 (\w+?)s\b/, 'You $1').replace(/^P0/, 'You').replace(/^P1/, 'Opponent') : ' '}
+      {last ? logLine(last, me) : ' '}
     </Text>
   );
 }

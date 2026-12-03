@@ -88,7 +88,25 @@ export const CONFIG = {
     offer: 1,
   },
 
-  /** Board layout (docs/portrait-layout.md). Sizes are in density-independent pixels. */
+  /** Online play through the relay (relay/). */
+  online: {
+    /**
+     * Relay address. Set EXPO_PUBLIC_RELAY_URL to use another one (e.g.
+     * ws://<computer-ip>:8787 while testing with `wrangler dev`).
+     */
+    relayUrl: process.env.EXPO_PUBLIC_RELAY_URL ?? 'ws://localhost:8787',
+    /** Letters in a game code; no 0/O or 1/I to avoid mix-ups. */
+    codeLength: 6,
+    codeAlphabet: 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789',
+    /** Wait before reconnecting after the connection drops. */
+    reconnectMs: 2000,
+    /** Game log lines sent with each state. */
+    logLines: 60,
+    /** Bumped when the messages change, so mismatched app versions say so. */
+    protocol: 1,
+  },
+
+    /** Board layout (docs/portrait-layout.md). Sizes are in density-independent pixels. */
   ui: {
     /** Card height ÷ width. */
     cardAspect: 1.4,

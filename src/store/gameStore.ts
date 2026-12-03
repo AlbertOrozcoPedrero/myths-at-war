@@ -2,12 +2,12 @@ import { create } from 'zustand';
 import { CONFIG } from '../config';
 import { CATALOG } from '../data/catalog';
 import { DEFAULT_DECKS, toDeck, type DeckList } from '../data/decks';
-import { actingPlayers, applyAction, createGame, EngineError, other, type Action, type GameState, type PlayerId } from '../engine';
+import { actingPlayers, applyAction, createGame, EngineError, other, validate, type Action, type GameState, type PlayerId } from '../engine';
 import { chooseBotAction } from '../engine/bot';
 import { choiceScenes } from '../ui/interactions';
 import { homeScene, type SceneId } from '../ui/scenes';
 
-export type Opponent = 'bot';
+export type Opponent = 'bot' | 'online';
 
 export interface GameSetup {
   opponent: Opponent;
@@ -39,6 +39,18 @@ export interface GameStore {
   error: string | null;
 
   startGame: (setup: GameSetup, seed?: number) => void;
+  /**
+   * Online play. The host starts the real game (it is player 0). The guest
+   * (player 1) never applies moves itself: `send` passes them to the host,
+   * and `receive` shows each state the host sends back.
+   */
+  startOnline: (setup: GameSetup, me: PlayerId, game?: GameState) => void;
+  /** Where the guest's moves go (null when moves are applied here). */
+  send: ((action: Action) => void) | null;
+  setSend: (send: ((action: Action) => void) | null) => void;
+  receive: (game: GameState) => void;
+  /** The host applies a move from the guest. Returns an error message if it isn't legal. */
+  applyRemote: (action: Action) => string | null;
   rematch: () => void;
   dispatch: (action: Action) => boolean;
   setView: (view: SceneId) => void;
@@ -130,6 +142,25 @@ export const useGame = create<GameStore>()((set, get) => {
     picked: [],
     error: null,
 
+    send: null,
+    setSend: (send) => set({ send }),
+    startOnline: (setup, me, game) => {
+      if (botTimer) clearTimeout(botTimer);
+      const g = game ?? buildGame(setup, randomSeed());
+      set({ game: g, setup, me, view: homeScene(g.phase), selectedHand: null, menuCard: null, inspecting: null, error: null, picked: [] });
+    },
+    receive: (game) => commit(game),
+    applyRemote: (action) => {
+      if (action.player === get().me) return 'Not your player';
+      try {
+        commit(applyAction(get().game, action));
+        return null;
+      } catch (e) {
+        if (e instanceof EngineError) return e.message;
+        throw e;
+      }
+    },
+
     togglePick: (id) => {
       const { picked, game } = get();
       const max = game.pending?.max ?? 1;
@@ -137,11 +168,25 @@ export const useGame = create<GameStore>()((set, get) => {
       else if (picked.length < max) set({ picked: [...picked, id] });
     },
     startGame: (setup, seed = randomSeed()) => start(setup, seed),
-    rematch: () => start(get().setup, randomSeed()),
+    rematch: () => {
+      const { setup, me, startOnline } = get();
+      if (setup.opponent !== 'online') return start(setup, randomSeed());
+      // Online, only the host deals a new game; the guest receives it.
+      if (me === 0) startOnline(setup, 0);
+    },
 
     dispatch: (action) => {
       try {
-        const next = applyAction(get().game, action);
+        const { send, game } = get();
+        if (send) {
+          // Online guest: check the move here for a quick error, then let the host apply it.
+          const problem = validate(game, action);
+          if (problem) throw new EngineError(problem);
+          set({ menuCard: null, selectedHand: null });
+          send(action);
+          return true;
+        }
+        const next = applyAction(game, action);
         set({ menuCard: null, selectedHand: null });
         commit(next);
         return true;
