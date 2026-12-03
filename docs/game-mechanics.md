@@ -208,6 +208,20 @@ Possible actions:
 - **Simplified:** a few "the controller decides the army" cards keep characters in their owner's army.
 - **Simplified:** some POWER splits are made even, or put on a single character.
 
+### Interpretations used in the card data (confirm or correct)
+
+- **Extra costs per action** (Jason's Ships, Chicomecoatl, Eclipse): counted for **action cards** played, not abilities. Jason's Ships takes 1 POWER from one of your characters; the others from the reserve.
+- **Osiris:** the mortal comes from one of **your** oracles.
+- **Poseidon:** like Thor, he finds the Trident and equips it, paying its cost.
+- **Nue, Thebes:** the moved equipment ignores its cost but follows the equipping rules.
+- **Copying a card with two abilities:** you pick which one.
+- **Rivers of Power:** pick a number from 0 to 4, then remove that POWER one point at a time from your characters.
+- **Pain and Life:** pick X from 0 to 3; the summoner always gets +X ATTACK even if its MAX POWER stops at 0.
+- **Flesh-Eater:** its creatures are destroyed right after the battle. **Ra:** the ATTACK lasts until end of turn.
+- **Hephaestus:** the created weapon is a token named "Forged Weapon" (+1 ATTACK / +1 MAX POWER).
+- **Loki, Sasuke, Charioteer, Pegasus:** their CONFRONTATION ability works from the pantheon.
+- **Death of the Firstborn:** the opponent picks which of their characters with that MAX POWER is destroyed.
+
 ---
 
 ## 7. Content target

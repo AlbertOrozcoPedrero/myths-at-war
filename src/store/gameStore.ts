@@ -161,3 +161,6 @@ export const useGame = create<GameStore>()((set, get) => {
     clearError: () => set({ error: null }),
   };
 });
+
+// Development builds only: lets test scripts load a prepared game (screenshots of rare cards).
+if (__DEV__) (globalThis as { __mythsGame?: typeof useGame }).__mythsGame = useGame;
