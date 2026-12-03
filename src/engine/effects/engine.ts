@@ -1,13 +1,14 @@
 /**
  * Runs abilities written in the effect language (./types.ts).
  *
- * The same machinery runs card abilities, action cards played from the hand
+ * The same machinery runs card abilities, design cards played from the hand
  * and events revealed in an oracle: costs first (every chosen cost target is
  * picked before anything is paid, so it can be cancelled), then effects in
  * order. Whenever a step needs a choice, the engine stores a PendingChoice and
  * stops; the answer (choose / chooseOption) continues from there.
  * All functions here work on an already-cloned state.
  */
+import { CONFIG } from '../../config';
 import { shuffle } from '../rng';
 import {
   attackOf,
@@ -66,7 +67,7 @@ const TARGET_KEYS = ['from', 'equipment', 'card', 'target', 'to', 'oracle'] as c
 const ALL_KINDS: CardDef['kind'][] = ['character', 'resource', 'equipment', 'action', 'event', 'pantheon'];
 
 /**
- * The full ability at an index. Action cards also get their printed cost:
+ * The full ability at an index. Design cards (kind "action") also get their printed cost:
  * INFLUENCE actions pay from the reserve, CONFRONTATION actions are paid by
  * one of your fighters (the payer), ENVIRONMENT ones split among your fighters.
  */
@@ -327,7 +328,7 @@ function canPay(state: GameState, ctx: Ctx, cost: Cost): boolean {
   return true;
 }
 
-/** Costs and targets check shared by abilities, action cards and events. */
+/** Costs and targets check shared by abilities, design cards and events. */
 function costsAndTargetsProblem(state: GameState, ctx: Ctx, ability: AbilityDef): string | null {
   for (const cost of ability.costs) if (!canPay(state, ctx, cost)) return "Can't pay the cost";
   for (const e of ability.effects) {
@@ -370,7 +371,39 @@ export function abilityProblem(state: GameState, player: PlayerId, card: string,
   const uses = state.used[usageKey(card, index)] ?? 0;
   if (uses >= (ability.usesPerTurn ?? 1)) return 'Already used this turn';
 
-  return costsAndTargetsProblem(state, { controller: player, source: card, timing: ability.timing, vars: {}, nums: {} }, ability);
+  const full = { ...ability, costs: [...actionTax(state, player), ...ability.costs] };
+  return costsAndTargetsProblem(state, { controller: player, source: card, timing: ability.timing, vars: {}, nums: {} }, full);
+}
+
+/** Why the extra costs for an action (Jason's Ships, Chicomecoatl, Eclipse) can't be paid now, or null. */
+export function taxProblem(state: GameState, player: PlayerId, card: string): string | null {
+  const ctx: Ctx = { controller: player, source: card, timing: state.phase === 'confrontation' ? 'confrontation' : 'influence', vars: {}, nums: {} };
+  return actionTax(state, player).every((c) => canPay(state, ctx, c)) ? null : "Can't pay the extra cost";
+}
+
+/**
+ * Meditate, equip or assign. With extra costs in force they are paid first
+ * (a choice may be needed); otherwise the move happens right away.
+ */
+export function startMove(s: GameState, player: PlayerId, move: 'meditate' | 'equip' | 'assign', card: string, target?: string): 'done' | 'waiting' {
+  const effect: Effect = { type: 'playerMove', move, card, target };
+  const tax = actionTax(s, player);
+  if (tax.length === 0) {
+    apply(s, { controller: player, source: card, timing: 'influence', vars: {}, nums: {} }, effect);
+    return 'done';
+  }
+  s.log.push(`P${player} pays the extra cost`);
+  s.resolving = {
+    controller: player,
+    source: card,
+    ability: -1,
+    steps: [...tax.map((cost) => ({ kind: 'cost' as const, cost })), { kind: 'effect' as const, effect }],
+    choosingCosts: true,
+    vars: {},
+    nums: {},
+    then: 'alternate',
+  };
+  return advance(s);
 }
 
 /** Why a card's abilities can't be used because of a cancel or a lasting rule. */
@@ -391,11 +424,11 @@ function silenceProblem(state: GameState, card: string, index: number): string |
   return null;
 }
 
-/** Returns why an action card in your hand can't be played now, or null. */
+/** Returns why a design card in your hand can't be played now, or null. */
 export function playProblem(state: GameState, player: PlayerId, card: string): string | null {
   if (!state.players[player].hand.includes(card)) return 'Card is not in your hand';
   const d = defOf(state, card);
-  if (d.kind !== 'action') return 'Not an action card';
+  if (d.kind !== 'action') return 'Not a design card you can play';
   const ability = abilityAt(state, card, 0);
   if (!ability) return 'That card is not playable yet';
   if (ability.unplayable) return 'No effect in a 1-vs-1 game';
@@ -413,7 +446,7 @@ export function playProblem(state: GameState, player: PlayerId, card: string): s
 // ---------------------------------------------------------------------------
 
 /**
- * Extra costs for playing an action card now (Jason's Ships, Chicomecoatl, Eclipse):
+ * Extra costs for any action now, except passing (Jason's Ships, Chicomecoatl, Eclipse):
  * 1 POWER from the reserve or from one of your characters.
  */
 function actionTax(state: GameState, player: PlayerId): Cost[] {
@@ -450,10 +483,10 @@ export function startAbility(s: GameState, player: PlayerId, card: string, index
   const key = usageKey(card, index);
   s.used[key] = (s.used[key] ?? 0) + 1;
   s.log.push(`P${player} uses ${defOf(s, card).name}`);
-  return begin(s, player, card, index, 'alternate');
+  return begin(s, player, card, index, 'alternate', actionTax(s, player));
 }
 
-/** Plays an action card from the hand. It stays in the hand until it resolves (so cancelling keeps it). */
+/** Plays a design card from the hand. It stays in the hand until it resolves (so cancelling keeps it). */
 export function startPlayCard(s: GameState, player: PlayerId, card: string): 'done' | 'waiting' {
   s.log.push(`P${player} plays ${defOf(s, card).name}`);
   return begin(s, player, card, 0, 'alternate', actionTax(s, player));
@@ -747,7 +780,7 @@ export function advance(s: GameState): 'done' | 'waiting' {
   }
 
   void ctx;
-  // A played action card goes to the design discard once it has resolved.
+  // A played design card goes to the design discard once it has resolved.
   const pl = s.players[r.controller];
   if (pl.hand.includes(r.source)) {
     pl.hand = pl.hand.filter((id) => id !== r.source);
@@ -1249,6 +1282,23 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
     case 'destroy':
       for (const id of ids()) destroy(s, id);
       break;
+    case 'playerMove': {
+      const p = ctx.controller;
+      const c = s.cards[e.card];
+      if (e.move === 'meditate') {
+        c.tired = true;
+        c.power += CONFIG.meditatePower + rulesOf(s, 'meditateBonus').reduce((sum, r) => sum + r.rule.amount, 0);
+        s.log.push(`P${p} meditates with ${defOf(s, c.id).name}`);
+      } else if (e.move === 'equip' && e.target) {
+        const target = s.cards[e.target];
+        target.power -= costOf(s, e.card, target.id);
+        s.players[p].hand = s.players[p].hand.filter((id) => id !== e.card);
+        target.attachments.push(e.card);
+        s.rules = s.rules.filter((r) => !(r.rule.kind === 'nextEquipDiscount' && r.owner === p)); // Olaus Wormius: used up
+        s.log.push(`P${p} equips ${defOf(s, e.card).name} on ${defOf(s, target.id).name}`);
+      } else if (e.move === 'assign') s.assigned.push(e.card);
+      break;
+    }
     case 'discardCard':
       for (const id of ids()) if (locate(s, id).zone === 'oracle') toDiscard(s, id);
       break;

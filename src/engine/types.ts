@@ -338,7 +338,7 @@ export type Action =
   | { type: 'assign'; player: PlayerId; card: string }
   | { type: 'pass'; player: PlayerId }
   | { type: 'useAbility'; player: PlayerId; card: string; ability: number }
-  /** Play an action card from your hand. */
+  /** Play a design card (kind "action") from your hand. */
   | { type: 'playCard'; player: PlayerId; card: string }
   | { type: 'choose'; player: PlayerId; cards: string[] }
   | { type: 'chooseOption'; player: PlayerId; option: number }

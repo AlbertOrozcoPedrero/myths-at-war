@@ -86,7 +86,7 @@ export type Target =
   | { ref: 'self' }
   /** The character carrying this equipment or summon ("this character", "your summoner"). */
   | { ref: 'carrier' }
-  /** The character that played this action card ("your character" on CONFRONTATION actions). */
+  /** The character that played this design card ("your character" on CONFRONTATION design cards). */
   | { ref: 'payer' }
   /** The opponent's pantheon card (Mictlan, Cthulhu). */
   | { ref: 'enemyPantheon' }
@@ -221,7 +221,7 @@ export type RuleSpec =
   | { kind: 'festivalsCancelled' }
   /** The next event revealed is discarded without resolving. */
   | { kind: 'nextEventCancelled' }
-  /** Each time a player plays an action card in this phase, they pay extra. */
+  /** Each time a player takes an action in this phase (anything except passing), they pay extra. */
   | { kind: 'actionTax'; phase: 'influence' | 'confrontation'; who: 'all' | 'opponent'; pay: 'reserve' | 'character' }
   /** Every POWER gain is at most 1. */
   | { kind: 'gainCap'; amount: number }
@@ -364,7 +364,9 @@ export type Effect =
   /** Look at the opponent's hand. */
   | { type: 'lookAtHand' }
   /** Put a card from an oracle into its owner's discard (an event that resolved mid-ability). */
-  | { type: 'discardCard'; target: Target };
+  | { type: 'discardCard'; target: Target }
+  /** A basic move made after its extra costs are paid (meditate, equip, assign). */
+  | { type: 'playerMove'; move: 'meditate' | 'equip' | 'assign'; card: string; target?: string };
 
 export type Condition =
   /** The first card of the target matches the filter. */
@@ -401,11 +403,11 @@ export interface AbilityDef {
   /** A character's CONFRONTATION ability that works from the pantheon (Loki, Sasuke). */
   fromPantheon?: boolean;
   /**
-   * Action cards: who may play and pay for it. CONFRONTATION actions are paid by one of
+   * Design cards: who may play and pay for it. CONFRONTATION ones are paid by one of
    * your fighters, who is also "your character" ({ ref: 'payer' }). Default: any of your fighters.
    */
   payer?: CardFilter;
-  /** Action cards: it moves characters to or from the battlefield (blocked by At the Mountains of Madness). */
+  /** Design cards: it moves characters to or from the battlefield (blocked by At the Mountains of Madness). */
   movesFighters?: boolean;
   /** Events: wait until every oracle is revealed ("After revealing your oracles…"). */
   afterReveal?: boolean;

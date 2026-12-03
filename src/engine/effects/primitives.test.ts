@@ -352,3 +352,65 @@ describe('effect language: control and battle resolutions', () => {
     expect(s.players[0].pantheon).toContain(norn);
   });
 });
+
+describe('answers: actions, Rivers of Power, Loki', () => {
+  it('extra costs apply to every action except passing (meditate, abilities)', () => {
+    let s = influence();
+    const harald = put(s, 0, 'NC011', 1);
+    const src = source(s, { costs: [], effects: [{ type: 'rule', rule: { kind: 'actionTax', phase: 'influence', who: 'all', pay: 'reserve' }, duration: 'turn' }] });
+    s = use(s, src);
+    const r1 = s.players[1].reserve;
+    s = applyAction(s, { type: 'pass', player: 1 }); // passing costs nothing
+    expect(s.players[1].reserve).toBe(r1);
+    const r0 = s.players[0].reserve;
+    s = applyAction(s, { type: 'meditate', player: 0, card: harald });
+    expect(s.players[0].reserve).toBe(r0 - 1);
+    expect(s.cards[harald].tired).toBe(true);
+  });
+
+  it("Jason's Ships: an ability first takes 1 POWER from one of your characters", () => {
+    let s = influence();
+    s.phase = 'confrontation';
+    const a = put(s, 0, 'NC011', 2, 'battlefield');
+    s.rules.push({ rule: { kind: 'actionTax', phase: 'confrontation', who: 'all', pay: 'character' }, owner: 1, turn: s.turn, until: 'turn' });
+    const defId = `test${n++}`;
+    s.defs[defId] = { ...CATALOG['NR002'], id: defId, effects: [{ timing: 'confrontation', costs: [], effects: [{ type: 'gainReserve', player: 'you', amount: 1 }] }] };
+    const src = put(s, 0, defId);
+    s = applyAction(s, { type: 'useAbility', player: 0, card: src, ability: 0 });
+    expect(s.pending?.prompt).toContain('extra cost');
+    s = pick(s, [a]);
+    expect(s.cards[a].power).toBe(1);
+  });
+
+  it('Rivers of Power: four picks, the same character can be picked again', () => {
+    let s = influence();
+    s.phase = 'confrontation';
+    const a = put(s, 0, 'NC011', 5, 'battlefield');
+    put(s, 0, 'NC012', 1, 'battlefield');
+    const rivers = put(s, 0, 'JA006', 0, 'hand');
+    s = applyAction(s, { type: 'playCard', player: 0, card: rivers });
+    if (s.pending?.prompt.startsWith('Who plays')) s = pick(s, [a]); // the printed cost's payer
+    const r0 = s.players[0].reserve;
+    for (let i = 0; i < 4; i++) s = pick(s, [a]);
+    expect(s.pending).toBeNull();
+    expect(s.players[0].reserve).toBe(r0 + 4);
+  });
+
+  it('Loki on the battlefield moves any of your characters; in the pantheon only himself', () => {
+    let s = influence();
+    s.phase = 'confrontation';
+    const loki = put(s, 0, 'NC003', 3, 'battlefield');
+    const harald = put(s, 0, 'NC011', 2);
+    s = applyAction(s, { type: 'useAbility', player: 0, card: loki, ability: 0 });
+    s = pick(s, [harald]);
+    expect(s.players[0].battlefield).toContain(harald);
+
+    let t = influence();
+    t.phase = 'confrontation';
+    const loki2 = put(t, 0, 'NC003', 3);
+    put(t, 0, 'NC011', 2);
+    t = applyAction(t, { type: 'useAbility', player: 0, card: loki2, ability: 0 });
+    expect(t.pending).toBeNull();
+    expect(t.players[0].battlefield).toContain(loki2);
+  });
+});

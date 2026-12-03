@@ -30,6 +30,8 @@ import {
   eventCancelled,
   playProblem,
   returnAfterMove,
+  startMove,
+  taxProblem,
   returnBorrowed,
   reserveEachTurn,
   startAbility,
@@ -107,7 +109,7 @@ export function validate(state: GameState, action: Action): string | null {
       if (!characterDef(state, action.card)) return 'Only characters can meditate';
       if (card(state, action.card).tired) return 'Card is tired';
       if (rulesOf(state, 'noMeditate').length > 0) return 'No one can meditate this turn';
-      return null;
+      return taxProblem(state, action.player, action.card);
     }
 
     case 'equip': {
@@ -116,7 +118,7 @@ export function validate(state: GameState, action: Action): string | null {
       if (defOf(state, action.card).kind !== 'equipment') return 'Not equipment';
       if (!me.pantheon.includes(action.target) || !characterDef(state, action.target))
         return 'Target must be one of your characters in the pantheon';
-      return equipProblem(state, action.card, action.target);
+      return equipProblem(state, action.card, action.target) ?? taxProblem(state, action.player, action.card);
     }
 
     case 'assign': {
@@ -128,7 +130,7 @@ export function validate(state: GameState, action: Action): string | null {
       const c = card(state, action.card);
       if (c.tired) return 'Tired characters cannot be assigned';
       if (c.power <= 0) return 'Characters need POWER to fight';
-      return null;
+      return taxProblem(state, action.player, action.card);
     }
 
     case 'pass':
@@ -270,31 +272,13 @@ export function applyAction(state: GameState, action: Action): GameState {
       else startAlternatingPhase(s, 'influence');
       break;
 
-    case 'meditate': {
-      const c = s.cards[action.card];
-      c.tired = true;
-      c.power += CONFIG.meditatePower + rulesOf(s, 'meditateBonus').reduce((sum, r) => sum + r.rule.amount, 0);
-      s.log.push(`P${p} meditates with ${defOf(s, c.id).name}`);
-      afterAlternatingAction(s);
+    case 'meditate':
+    case 'equip':
+    case 'assign': {
+      const target = action.type === 'equip' ? action.target : undefined;
+      if (startMove(s, p, action.type, action.card, target) === 'done') afterAlternatingAction(s);
       break;
     }
-
-    case 'equip': {
-      const eq = defOf(s, action.card);
-      const target = s.cards[action.target];
-      target.power -= costOf(s, action.card, target.id);
-      me.hand = me.hand.filter((id) => id !== action.card);
-      target.attachments.push(action.card);
-      s.rules = s.rules.filter((r) => !(r.rule.kind === 'nextEquipDiscount' && r.owner === p)); // Olaus Wormius: used up
-      s.log.push(`P${p} equips ${eq.name} on ${defOf(s, target.id).name}`);
-      afterAlternatingAction(s);
-      break;
-    }
-
-    case 'assign':
-      s.assigned.push(action.card);
-      afterAlternatingAction(s);
-      break;
 
     case 'pass':
       s.passes += 1;
