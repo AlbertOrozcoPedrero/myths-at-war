@@ -35,7 +35,7 @@ export function CardDetails({ def, live }: { def: CardDef; live?: LiveStats }) {
   else if (def.kind === 'pantheon') stats.push(['RESERVE', def.startingReserve]);
 
   const notes = [
-    def.kind === 'action' && def.battle ? 'battle action' : null,
+    def.kind === 'action' && def.battle ? 'BATTLE design card' : null,
     def.kind === 'equipment' && def.slot !== 'other' ? def.slot : null,
     def.requiresPantheon ? `needs a ${def.mythology} pantheon` : null,
     live?.tired ? 'tired' : null,

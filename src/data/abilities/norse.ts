@@ -75,7 +75,7 @@ export const NORSE: Record<string, CardAbilities> = {
   // FEHU — INFLUENCE: Give the trait WARRIOR to a character.
   NS005: [influence([], [{ type: 'modify', addTraits: ['WARRIOR'], target: choose('Choose a character to become a WARRIOR', {}) }])],
 
-  // ---- Action cards (played from the hand) ----
+  // ---- Design cards (played from the hand) ----
 
   // RUNIC POWER — CONFRONTATION: Gain 2 POWER on your God.
   NA004: [confrontation([], [{ type: 'addPower', amount: 2, target: payer }], { payer: { god: true } })],
@@ -163,7 +163,21 @@ export const NORSE: Record<string, CardAbilities> = {
   NT002: [influence([], [{ type: 'modify', attack: 1, target: all({ who: 'you', mythology: 'norse', traits: ['WARRIOR'] }) }])],
 
   // LOKI — If Loki is in your pantheon, move him to the battlefield.
-  NC003: [confrontation([], [{ type: 'moveToBattlefield', target: self }], { fromPantheon: true })],
+  // Move rule: from the pantheon he can only move himself; from the battlefield, any of your characters in the pantheon.
+  NC003: [
+    confrontation(
+      [],
+      [
+        {
+          type: 'if',
+          test: { card: self, filter: { zones: ['pantheon'] } },
+          then: [{ type: 'moveToBattlefield', target: self }],
+          else: [{ type: 'moveToBattlefield', target: choose('Choose your character in the pantheon', { who: 'you', zones: ['pantheon'] }) }],
+        },
+      ],
+      { fromPantheon: true },
+    ),
+  ],
 
   // SURTUR — Remove 1 POWER from an enemy character.
   NC013B: [influence([], [removePower(1, choose('Choose an enemy character', { who: 'enemy' }))])],

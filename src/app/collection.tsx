@@ -27,7 +27,7 @@ const TYPES: { id: CardType; label: string }[] = [
   { id: 'event', label: 'Events' },
   { id: 'equipment', label: 'Equipment' },
   { id: 'summon', label: 'Summons' },
-  { id: 'action', label: 'Actions' },
+  { id: 'action', label: 'Design cards' },
 ];
 const MYTHS: Mythology[] = ['norse', 'japanese', 'greek', 'egyptian', 'aztec', 'cthulhu', 'celtic', 'gray'];
 const COSTS: CostBucket[] = [0, 1, 2, 3, 4, 5, 6];

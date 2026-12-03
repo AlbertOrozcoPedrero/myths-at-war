@@ -66,7 +66,7 @@ export function choiceScenes(state: GameState, me: PlayerId): SceneId[] {
   return scenes;
 }
 
-/** Whether an action card in your hand can be played right now. */
+/** Whether a design card in your hand can be played right now. */
 export function canPlay(state: GameState, me: PlayerId, handId: string): boolean {
   return legalActions(state, me).some((a) => a.type === 'playCard' && a.card === handId);
 }

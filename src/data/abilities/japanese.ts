@@ -96,7 +96,7 @@ export const JAPANESE: Record<string, CardAbilities> = {
     ),
   ],
 
-  // ---- Action cards (played from the hand) ----
+  // ---- Design cards (played from the hand) ----
 
   // MIRACULOUS HEALING — CONFRONTATION: Gain 1 POWER on your character.
   JA001: [confrontation([], [{ type: 'addPower', amount: 1, target: payer }])],
@@ -309,14 +309,11 @@ export const JAPANESE: Record<string, CardAbilities> = {
   ],
 
   // RIVERS OF POWER — Remove up to 4 POWER from your characters: gain as much POWER as you removed.
+  // Four picks of 1 POWER each; the same character can be picked again (stops early if nobody has POWER left).
   JA006: [
     confrontation(
       [],
-      [
-        { type: 'chooseNumber', prompt: 'How much POWER to remove (up to 4)?', min: 0, max: 4, into: 'x' },
-        { type: 'distribute', remove: true, amount: { number: 'x' }, target: choose('Remove 1 POWER from your character', { who: 'you' }) },
-        gain({ removed: true }),
-      ],
+      [{ type: 'distribute', remove: true, amount: 4, target: choose('Remove 1 POWER from your character', { who: 'you' }) }, gain({ removed: true })],
     ),
   ],
 

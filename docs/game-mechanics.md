@@ -26,7 +26,8 @@ This document is the rules spec the engine (pure TypeScript `applyAction` reduce
 - **Events**: resolve when revealed in an oracle.
 
 **Design deck** (30 cards; your hand is drawn from it):
-- **Actions**: INFLUENCE actions are played in the influence phase. CONFRONTATION actions are played in battle. BATTLE actions change the battle resolution.
+- **Design cards** (played from the hand): INFLUENCE design cards are played in the influence phase, CONFRONTATION design cards in battle, and BATTLE design cards change the battle resolution. (The code calls this card kind `action`.)
+- **Action:** anything a player does on their turn: play a design card, use an ability, meditate, equip, assign. **Passing is not an action.**
 - **Equipment**: attached to a character. Weapons and armor change ATTACK and MAX POWER.
 - **Summons**: equipment that only SUMMONER characters can carry.
 
@@ -91,9 +92,9 @@ The active player goes first, then the opponent. Each player does three steps:
 
 Players act in **alternating mode** (the default): one action each, back and forth; **two passes in a row end the phase**. An optional sequential mode lets the active player do everything first, then the opponent.
 
-Possible actions:
+Possible actions (passing ends nothing by itself and is not an action):
 - **Meditate:** tire one of your characters to give it **+2 POWER**. A character can meditate again if something readies it.
-- **Play an INFLUENCE action:** paid from your **central reserve**.
+- **Play an INFLUENCE design card:** paid from your **central reserve**.
 - **Equip** equipment or a summon on a character: **paid with that character's POWER**.
   - Limits per character: one WEAPON and one ARMOR; other objects are unlimited. Summons only go on SUMMONERs.
   - "Gods only" items only go on GODs. MAX POWER can't go below 0: you can't equip something (e.g. a summon with negative MAX POWER) that would take it below 0. Howard counts as having +3 MAX POWER for summons.
@@ -108,11 +109,11 @@ Possible actions:
 
 ### Phase 4 — Confrontation
 
-- Players alternate playing **CONFRONTATION actions** and abilities. Two passes in a row end the phase.
-- A confrontation action is **played and paid by one of your characters in battle**, with its own POWER. That character is also its target unless the card says otherwise, so it must be a valid target (Runic Power, "gain 2 POWER on your God", must be paid by a God). A cost-0 confrontation action still needs one of your characters in battle to play it.
-- **ENVIRONMENT** confrontation actions don't target the payer: their cost can be split between your characters in battle (cost 2 = 2 from one character, or 1 + 1 from two).
+- Players alternate playing **CONFRONTATION design cards** and abilities. Two passes in a row end the phase.
+- A CONFRONTATION design card is **played and paid by one of your characters in battle**, with its own POWER. That character is also its target unless the card says otherwise, so it must be a valid target (Runic Power, "gain 2 POWER on your God", must be paid by a God). A cost-0 CONFRONTATION design card still needs one of your characters in battle to play it.
+- **ENVIRONMENT** CONFRONTATION design cards don't target the payer: their cost can be split between your characters in battle (cost 2 = 2 from one character, or 1 + 1 from two).
 - A card that moves one of your characters from the pantheon to the battlefield (e.g. Reinforce the Lines) can be paid by that character. The move itself is free and the character fights.
-- **BATTLE actions** replace this turn's resolution rule; if several are played, the last one applies. The replaced rule includes the normal margin loss: with The Fall of Baldr, the loser's reserve loses nothing; the battle action's effect happens instead. The new rule is applied by the **battle winner**, whoever played the card (The Fall of Baldr can backfire: the winner destroys one of the loser's characters in play with MAX POWER ≤ the margin). On a tie, nothing happens.
+- **BATTLE design cards** replace this turn's resolution rule; if several are played, the last one applies. The replaced rule includes the normal margin loss: with The Fall of Baldr, the loser's reserve loses nothing; the BATTLE card's effect happens instead. The new rule is applied by the **battle winner**, whoever played the card (The Fall of Baldr can backfire: the winner destroys one of the loser's characters in play with MAX POWER ≤ the margin). On a tie, nothing happens.
 
 ### Phase 5 — Resolution
 
@@ -185,7 +186,7 @@ Possible actions:
 - **Remove X POWER with no card named** ("All players remove 1 POWER", Shemu, Chicomecoatl, Plague of Locusts): from the central reserve, like "Gain X".
 - **Cancel an ability** (Mictlan, Plague of Frogs): until end of turn. "Permanently remove an ability" (Cthulhu, Shub-Niggurath, Yig, Yog-Sothoth) lasts all game.
 - **"…removing as much POWER as its cost"** (Book of the Dead, Shining Trapezohedron, Architect's Plans): paid from your central reserve.
-- **ATTACK bonuses and penalties** (Theseus, The Theft of Fire, Scorpion King's Mace): only changes from abilities, actions and events. Equipment keeps its ATTACK.
+- **ATTACK bonuses and penalties** (Theseus, The Theft of Fire, Scorpion King's Mace): only changes from abilities, design cards and events. Equipment keeps its ATTACK.
 - **Back from the discard to the pantheon** (Hela, Charon, Bennu…): with 0 POWER, like Sleipnir.
 - **Flip (Mist of the Smoking Mirror):** reveal the face-down top card of one or two of your oracles.
 - **The Cats of Ulthar:** until end of turn, no card or ability can choose that character.
@@ -210,16 +211,17 @@ Possible actions:
 
 ### Interpretations used in the card data (confirm or correct)
 
-- **Extra costs per action** (Jason's Ships, Chicomecoatl, Eclipse): counted for **action cards** played, not abilities. Jason's Ships takes 1 POWER from one of your characters; the others from the reserve.
-- **Osiris:** the mortal comes from one of **your** oracles.
-- **Poseidon:** like Thor, he finds the Trident and equips it, paying its cost.
-- **Nue, Thebes:** the moved equipment ignores its cost but follows the equipping rules.
-- **Copying a card with two abilities:** you pick which one.
-- **Rivers of Power:** pick a number from 0 to 4, then remove that POWER one point at a time from your characters.
+- **Extra costs per action** (Jason's Ships, Chicomecoatl, Eclipse): every action except passing pays them (design cards, abilities, meditating, equipping, assigning), only during the phase they name. Jason's Ships takes 1 POWER from one of your characters; the others from the reserve. *(Confirmed.)*
+- **Osiris:** the mortal comes from one of **your** oracles. *(Waiting for an answer.)*
+- **Poseidon:** like Thor, he finds the Trident and equips it, paying its cost. *(Confirmed.)*
+- **Nue, Thebes:** the moved equipment ignores its cost but follows the equipping rules (summons only on SUMMONERs, gods-only equipment only on gods…). *(Confirmed.)*
+- **Copying a card with two abilities:** you pick which one. *(Confirmed.)*
+- **Rivers of Power:** four picks, each removing 1 POWER from one of your characters; the same character can be picked again. *(Confirmed.)*
 - **Pain and Life:** pick X from 0 to 3; the summoner always gets +X ATTACK even if its MAX POWER stops at 0.
 - **Flesh-Eater:** its creatures are destroyed right after the battle. **Ra:** the ATTACK lasts until end of turn.
 - **Hephaestus:** the created weapon is a token named "Forged Weapon" (+1 ATTACK / +1 MAX POWER).
-- **Loki, Sasuke, Charioteer, Pegasus:** their CONFRONTATION ability works from the pantheon.
+- **Loki, Sasuke, Charioteer, Pegasus:** their CONFRONTATION ability works from the pantheon. *(Confirmed.)*
+- **Loki (move rule):** in the pantheon he can only move himself to the battlefield; on the battlefield he can move any of your characters from the pantheon.
 - **Death of the Firstborn:** the opponent picks which of their characters with that MAX POWER is destroyed.
 
 ---

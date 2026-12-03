@@ -6,7 +6,7 @@ import { COLORS, MYTHOLOGY_COLORS, PIXEL_BORDER } from '../theme';
 
 /**
  * Your hand as a fanned row of card tops. Tap a playable equipment to pick it
- * (the board travels to its targets) or an action card to play it; long press to read it.
+ * (the board travels to its targets) or a design card to play it; long press to read it.
  */
 export function HandShelf() {
   const state = useGame((s) => s.game);
@@ -20,7 +20,7 @@ export function HandShelf() {
 
   const press = (id: string) => {
     if (selected === id) return selectHand(null);
-    if (canPlay(state, me, id)) return openMenu(id); // action cards: Play / View
+    if (canPlay(state, me, id)) return openMenu(id); // design cards: Play / View
     if (handTargets(state, me, id).length === 0) return inspect(id);
     selectHand(id);
     setView('pantheon'); // equipment targets live in your pantheon
