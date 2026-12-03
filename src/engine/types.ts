@@ -1,4 +1,4 @@
-import type { AbilityDef, BattleMode, Effect, Cost, StaticAbility } from './effects/types';
+import type { AbilityDef, BattleMode, Duration, Effect, Cost, RuleSpec, StaticAbility } from './effects/types';
 
 /**
  * Core data types for the engine. Everything in GameState is plain JSON so a
@@ -202,11 +202,24 @@ export interface Modifier {
   attack?: number;
   maxPower?: number;
   addTraits?: string[];
+  /** Every printed trait except these is gone while this lasts. */
+  onlyTraits?: string[];
   permanent?: boolean;
 }
 
+/** A lasting rule in play (see RuleSpec), with who made it and when. */
+export interface ActiveRule {
+  rule: RuleSpec;
+  owner: PlayerId;
+  turn: number;
+  until: Duration;
+}
+
 /** One step of an ability being resolved. */
-export type ResolveStep = { kind: 'cost'; cost: Cost } | { kind: 'effect'; effect: Effect };
+export type ResolveStep =
+  | { kind: 'cost'; cost: Cost }
+  /** `source`/`controller` override the ability's own (an event revealed mid-ability, a borrowed ability). */
+  | { kind: 'effect'; effect: Effect; source?: string; controller?: PlayerId };
 
 /** An ability in the middle of resolving (it may be waiting for a choice). */
 export interface Resolving {
@@ -283,6 +296,20 @@ export interface GameState {
   battleMode: { mode: BattleMode; card: string } | null;
   /** Characters that were on the battlefield this turn. */
   fought: string[];
+  /** Lasting rules (no meditating, cancelled festivals…). */
+  rules: ActiveRule[];
+  /** Cards (or every card with a name) whose abilities don't work. */
+  silenced: { card?: string; name?: string; permanent: boolean }[];
+  /** Characters no card or ability can choose this turn. */
+  untargetable: string[];
+  /** Tired fighters whose ATTACK counts as if ready this turn. */
+  readyFighters: string[];
+  /** Abilities copied this turn: the card can use ability index 100+i, which is `from`'s ability `index`. */
+  gained: { card: string; from: string; index: number }[];
+  /** Characters whose INFLUENCE abilities are CONFRONTATION abilities this turn. */
+  timingSwaps: string[];
+  /** Characters fighting for (or controlled by) another player for a while. */
+  borrowed: { card: string; owner: PlayerId; by: PlayerId; until: 'nextMove' | 'turn'; armed: boolean }[];
 }
 
 // ---------------------------------------------------------------------------

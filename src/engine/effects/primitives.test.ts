@@ -174,3 +174,123 @@ describe('effect language: amounts, choices and conditions', () => {
     expect(s.players[0].hand.length).toBe(hand - 1 + 2);
   });
 });
+
+/** Put a card on top of P's first oracle. */
+function onOracle(s: GameState, p: PlayerId, defId: string, revealed: boolean) {
+  const id = `p${n++}`;
+  s.defs[defId] ??= CATALOG[defId];
+  s.cards[id] = { id, defId, owner: p, power: 0, tired: false, attachments: [] };
+  s.players[p].oracles[0] = { cards: [id, ...s.players[p].oracles[0].cards], revealed };
+  return id;
+}
+
+describe('effect language: lasting rules, oracles and hands', () => {
+  it('no one can meditate this turn', () => {
+    let s = influence();
+    const thor = put(s, 0, 'NC011', 1);
+    const src = source(s, { costs: [], effects: [{ type: 'rule', rule: { kind: 'noMeditate' }, duration: 'turn' }] });
+    s = use(s, src);
+    s.priority = 0;
+    expect(() => applyAction(s, { type: 'meditate', player: 0, card: thor })).toThrow('No one can meditate');
+  });
+
+  it('a cancelled card can’t use its abilities until end of turn', () => {
+    let s = influence();
+    const norn = put(s, 1, 'NR002');
+    const src = source(s, { costs: [], effects: [{ type: 'silence', target: { choose: { who: 'enemy', kinds: ['resource'] }, prompt: 'Cancel' }, duration: 'turn' }] });
+    s = use(s, src);
+    s = pick(s, [norn]);
+    expect(legalActions(s, 1).some((a) => a.type === 'useAbility' && a.card === norn)).toBe(false);
+  });
+
+  it('mortals can’t be destroyed this turn', () => {
+    let s = influence();
+    const harald = put(s, 1, 'NC011', 1);
+    const src = source(s, {
+      costs: [],
+      effects: [
+        { type: 'rule', rule: { kind: 'indestructible', filter: { mortal: true } }, duration: 'turn' },
+        { type: 'destroy', target: { all: { who: 'enemy' } } },
+      ],
+    });
+    s = use(s, src);
+    expect(s.players[1].pantheon).toContain(harald);
+  });
+
+  it('festivals are discarded without effect while the rule lasts', () => {
+    let s = influence();
+    const src = source(s, { costs: [], effects: [{ type: 'rule', rule: { kind: 'festivalsCancelled' }, duration: 'untilYourNextInfluence' }] });
+    s = use(s, src);
+    const lights = onOracle(s, 1, 'NE001', false);
+    const src2 = source(s, { costs: [], effects: [{ type: 'revealOracle', target: { choose: { zones: ['oracleHidden'] }, prompt: 'Reveal' } }] });
+    s.priority = 0;
+    s = use(s, src2);
+    s = pick(s, [lights]);
+    expect(s.players[1].godsDiscard).toContain(lights);
+    expect(s.log.join('\n')).toContain('discarded without effect');
+  });
+
+  it('revealing an event mid-ability resolves it for its holder', () => {
+    let s = influence();
+    const harald = put(s, 1, 'NC011', 1);
+    put(s, 1, 'NC011', 1);
+    const raid = onOracle(s, 1, 'NE002', false); // Up Helly Aa: your warriors +1 ATTACK
+    const src = source(s, { costs: [], effects: [{ type: 'revealOracle', target: { choose: { zones: ['oracleHidden'] }, prompt: 'Reveal' } }] });
+    s = use(s, src);
+    s = pick(s, [raid]);
+    expect(s.players[1].godsDiscard).toContain(raid);
+    expect(s.modifiers.some((m) => m.card === harald && m.attack === 1)).toBe(true);
+  });
+
+  it('peek at an oracle and discard an event (Lady of Darkness)', () => {
+    let s = influence();
+    const ev = onOracle(s, 1, 'NE003', false);
+    const src = source(s, { costs: [], effects: [{ type: 'peekOracle', target: { choose: { zones: ['oracleHidden', 'oracle'] }, prompt: 'Look' }, discardEvent: 'may' }] });
+    s = use(s, src);
+    s = pick(s, [ev]);
+    expect(s.pending).toMatchObject({ labels: ['Leave it', 'Discard it'], reveal: [ev] });
+    s = option(s, 1);
+    expect(s.players[1].godsDiscard).toContain(ev);
+  });
+
+  it('a new oracle from your discarded cards', () => {
+    let s = influence();
+    const a = put(s, 0, 'NC011');
+    const b = put(s, 0, 'NC012');
+    s.players[0].pantheon = s.players[0].pantheon.filter((x) => x !== a && x !== b);
+    s.players[0].godsDiscard.push(a, b);
+    const oracles = s.players[0].oracles.length;
+    const src = source(s, { costs: [], effects: [{ type: 'newOracle', from: { all: { who: 'you', zones: ['discard'] } } }] });
+    s = use(s, src);
+    expect(s.players[0].oracles.length).toBe(oracles + 1);
+    expect(s.players[0].oracles.at(-1)!.cards.sort()).toEqual([a, b].sort());
+  });
+
+  it('copy one trait of another character, permanently', () => {
+    let s = influence();
+    const tengu = put(s, 1, 'JC009', 1);
+    const harald = put(s, 0, 'NC011', 1);
+    const src = source(s, {
+      costs: [],
+      effects: [{ type: 'copyTrait', from: { choose: { who: 'enemy' }, prompt: 'From' }, target: { choose: { who: 'you' }, prompt: 'To' } }],
+    });
+    s = use(s, src);
+    s = pick(s, [tengu]);
+    s = pick(s, [harald]);
+    const label = s.pending!.labels![0];
+    s = option(s, 0);
+    expect(s.modifiers).toContainEqual({ card: harald, addTraits: [label], permanent: true });
+  });
+
+  it('extra cost for each action card played (Eclipse)', () => {
+    let s = influence();
+    const src = source(s, { costs: [], effects: [{ type: 'rule', rule: { kind: 'actionTax', phase: 'influence', who: 'all', pay: 'reserve' }, duration: 'turn' }] });
+    s = use(s, src);
+    s.priority = 0;
+    const card = put(s, 0, 'NA001', 0, 'hand');
+    s.defs['NA001'] = { ...CATALOG['NA001'], timing: 'influence', cost: 0, effects: [{ timing: 'influence', costs: [], effects: [] }] } as never;
+    const r0 = s.players[0].reserve;
+    s = applyAction(s, { type: 'playCard', player: 0, card });
+    expect(s.players[0].reserve).toBe(r0 - 1);
+  });
+});

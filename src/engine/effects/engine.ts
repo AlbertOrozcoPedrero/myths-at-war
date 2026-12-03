@@ -9,8 +9,25 @@
  * All functions here work on an already-cloned state.
  */
 import { shuffle } from '../rng';
-import { attackOf, characterDef, costOf, defOf, equipProblem, gainReserve, hasStatic, hasTrait, isGod, locate, maxPowerOf } from '../selectors';
-import type { CardDef, GameState, PlayerId, Resolving } from '../types';
+import {
+  attackOf,
+  capGain,
+  characterDef,
+  costOf,
+  defOf,
+  equipmentStat,
+  equipProblem,
+  gainReserve,
+  hasStatic,
+  hasTrait,
+  isGod,
+  isSilenced,
+  locate,
+  maxPowerOf,
+  rulesOf,
+  traitsOf,
+} from '../selectors';
+import type { CardDef, GameState, PlayerId, Resolving, ResolveStep } from '../types';
 import type { AbilityDef, AbilityTiming, Amount, CardFilter, Condition, Cost, Effect, PlayerRef, Target } from './types';
 
 interface Ctx {
@@ -31,9 +48,20 @@ const DISTRIBUTE = '__distribute';
 const CHOICE = '__choice';
 const NUMBER = '__number';
 const PAYER = 'payer';
+const TRAIT = '__trait';
+const NAME = '__name';
+const PEEK = '__peek';
+const AKHET = '__akhet';
+const REORDER = '__reorder';
+const LOOK = '__look';
+const PICK_ABILITY = '__ability';
+const ARMY = '__army';
+/** Copied abilities use indexes from here on. */
+export const GAINED = 100;
 const REMOVED = '_removed';
 /** Fields of a step that can hold a target. */
-const TARGET_KEYS = ['target', 'from', 'to', 'equipment', 'card', 'oracle'] as const;
+/** In the order they are asked: "from" before "to" (copy this onto that). */
+const TARGET_KEYS = ['from', 'equipment', 'card', 'target', 'to', 'oracle'] as const;
 const ALL_KINDS: CardDef['kind'][] = ['character', 'resource', 'equipment', 'action', 'event', 'pantheon'];
 
 /**
@@ -42,8 +70,14 @@ const ALL_KINDS: CardDef['kind'][] = ['character', 'resource', 'equipment', 'act
  * one of your fighters (the payer), ENVIRONMENT ones split among your fighters.
  */
 export function abilityAt(state: GameState, card: string, index: number): AbilityDef | null {
+  if (index >= GAINED) {
+    const g = (state.gained ?? [])[index - GAINED];
+    return g && g.card === card ? (defOf(state, g.from).effects?.[g.index] ?? null) : null;
+  }
   const d = defOf(state, card);
-  const ability = d.effects?.[index] ?? null;
+  let ability = d.effects?.[index] ?? null;
+  // Konibori: this turn its INFLUENCE abilities are CONFRONTATION abilities.
+  if (ability && ability.timing === 'influence' && (state.timingSwaps ?? []).includes(card)) ability = { ...ability, timing: 'confrontation' };
   if (!ability || d.kind !== 'action') return ability;
   const printed: Cost[] = [];
   if (d.timing === 'influence') {
@@ -55,6 +89,14 @@ export function abilityAt(state: GameState, card: string, index: number): Abilit
     printed.push({ type: 'removePower', amount: d.cost, target: { choose: filter, prompt: `Who plays ${d.name}?`, as: PAYER } });
   }
   return { ...ability, costs: [...printed, ...ability.costs] };
+}
+
+/** Every ability index a card can use: printed ones plus abilities copied this turn. */
+export function abilityIndexes(state: GameState, card: string): number[] {
+  const out: number[] = [];
+  (defOf(state, card).effects ?? []).forEach((e, i) => e && out.push(i));
+  (state.gained ?? []).forEach((g, i) => g.card === card && out.push(GAINED + i));
+  return out;
 }
 
 function carrierOf(state: GameState, id: string): string | null {
@@ -91,7 +133,7 @@ const slotOf = (state: GameState, a: string) => {
   return ad.kind === 'equipment' ? (ad.summon ? 'summon' : ad.slot) : null;
 };
 
-export function matches(state: GameState, ctx: Ctx, id: string, f: CardFilter): boolean {
+export function matches(state: GameState, ctx: Ctx, id: string, f: CardFilter, anyZone = false): boolean {
   const c = state.cards[id];
   if (!c) return false;
   const d: CardDef = defOf(state, id);
@@ -104,7 +146,7 @@ export function matches(state: GameState, ctx: Ctx, id: string, f: CardFilter): 
   if (loc.zone === 'attached') loc = locate(state, loc.carrier); // equipment is where its carrier is
   const hidden = loc.zone === 'oracle' && !state.players[loc.owner].oracles[loc.oracle].revealed;
   const zones = f.zones ?? (ctx.timing === 'confrontation' ? ['battlefield'] : ['pantheon', 'battlefield']);
-  const inZone = zones.some((z) => {
+  const inZone = anyZone || zones.some((z) => {
     if (z === 'oracle') return loc.zone === 'oracle' && loc.top && !hidden;
     if (z === 'oracleHidden') return loc.zone === 'oracle' && loc.top && hidden;
     if (z === 'discard') return loc.zone === 'godsDiscard';
@@ -180,7 +222,9 @@ export function amountOf(state: GameState, ctx: Ctx, a: Amount): number {
       : a.stat === 'maxPower'
         ? maxPowerOf(state, id)
         : a.stat === 'attack'
-          ? attackOf(state, id)
+          ? d.kind === 'equipment'
+            ? equipmentStat(state, id, 'attack')
+            : attackOf(state, id)
           : 'cost' in d
             ? d.cost
             : 0;
@@ -199,11 +243,17 @@ export function candidates(state: GameState, ctx: Ctx, f: CardFilter): string[] 
 
 const allKinds = (f: CardFilter): CardFilter => ({ kinds: ALL_KINDS, ...f });
 
+/** Cards a player may pick: The Cats of Ulthar's character can't be chosen this turn. */
+export function choosable(state: GameState, ctx: Ctx, f: CardFilter): string[] {
+  return candidates(state, ctx, f).filter((id) => !(state.untargetable ?? []).includes(id));
+}
+
 /** Cards a fixed target points to (self, carrier, payer, a variable or "all"). Null if it needs a choice. */
 function fixedTargets(state: GameState, ctx: Ctx, t: Target): string[] | null {
   if ('ref' in t) {
     if (t.ref === 'self') return [ctx.source];
     if (t.ref === 'payer') return ctx.vars[PAYER] ?? [];
+    if (t.ref === 'enemyPantheon') return [state.players[otherPlayer(ctx.controller)].pantheonId];
     const carrier = carrierOf(state, ctx.source);
     return carrier ? [carrier] : [];
   }
@@ -259,7 +309,7 @@ function canPay(state: GameState, ctx: Ctx, cost: Cost): boolean {
   const filter = costChoiceFilter(state, ctx, cost);
   if (filter) {
     const min = 'choose' in cost.target ? (cost.target.min ?? 1) : 1;
-    return candidates(state, ctx, filter).length >= min;
+    return choosable(state, ctx, filter).length >= min;
   }
   const ids = fixedTargets(state, ctx, cost.target) ?? [];
   if (ids.length === 0) return false;
@@ -273,7 +323,7 @@ function costsAndTargetsProblem(state: GameState, ctx: Ctx, ability: AbilityDef)
   for (const cost of ability.costs) if (!canPay(state, ctx, cost)) return "Can't pay the cost";
   for (const e of ability.effects) {
     for (const [, t] of targetsOf(e))
-      if ('choose' in t && t.min !== 0 && candidates(state, ctx, t.choose).length === 0) return 'No valid target';
+      if ('choose' in t && t.min !== 0 && choosable(state, ctx, t.choose).length === 0) return 'No valid target';
     if (e.type === 'searchEquip') {
       const found = findInDesignDeck(state, ctx.controller, e.name);
       if (!found) return `No ${e.name} in your design deck`;
@@ -295,10 +345,12 @@ export function abilityProblem(state: GameState, player: PlayerId, card: string,
   if (state.priority !== player) return 'Not your turn to act';
 
   const loc = locate(state, card);
-  const owner =
-    loc.zone === 'pantheonCard' || loc.zone === 'pantheon' || loc.zone === 'battlefield' || loc.zone === 'attached' ? loc.owner : null;
+  const inPlay = loc.zone === 'pantheonCard' || loc.zone === 'pantheon' || loc.zone === 'battlefield' || loc.zone === 'attached';
+  const owner = inPlay || (ability.fromDiscard && loc.zone === 'godsDiscard') ? loc.owner : null;
   if (owner !== player) return 'Only your cards in play can use abilities';
   if (state.cards[card].tired && !ability.whileTired) return 'Card is tired';
+  const silence = silenceProblem(state, card, index);
+  if (silence) return silence;
 
   // CONFRONTATION abilities of characters work only while fighting (equipment follows its carrier).
   if (ability.timing === 'confrontation') {
@@ -312,6 +364,24 @@ export function abilityProblem(state: GameState, player: PlayerId, card: string,
   return costsAndTargetsProblem(state, { controller: player, source: card, timing: ability.timing, vars: {}, nums: {} }, ability);
 }
 
+/** Why a card's abilities can't be used because of a cancel or a lasting rule. */
+function silenceProblem(state: GameState, card: string, index: number): string | null {
+  if (isSilenced(state, card)) return 'Its abilities are cancelled';
+  const loc = locate(state, card);
+  if (index < GAINED && loc.zone !== 'attached' && loc.zone !== 'none') {
+    const pulque = state.cards[card].attachments.some((a) => !isSilenced(state, a) && hasStatic(state, a, 'silenceCarrier'));
+    if (pulque) return "Can't use its printed abilities";
+  }
+  const neutral: Ctx = { controller: loc.zone === 'none' ? 0 : loc.owner, source: '', timing: 'influence', vars: {}, nums: {} };
+  for (const r of rulesOf(state, 'noAbilities')) {
+    if (r.rule.pantheon && loc.zone === 'pantheonCard') return 'Pantheon abilities are blocked this turn';
+    const f = r.rule.filter;
+    if (f && loc.zone !== 'pantheonCard' && matches(state, neutral, card, { zones: ['pantheon', 'battlefield'], kinds: ALL_KINDS, ...f }))
+      return 'Those abilities are blocked this turn';
+  }
+  return null;
+}
+
 /** Returns why an action card in your hand can't be played now, or null. */
 export function playProblem(state: GameState, player: PlayerId, card: string): string | null {
   if (!state.players[player].hand.includes(card)) return 'Card is not in your hand';
@@ -319,24 +389,43 @@ export function playProblem(state: GameState, player: PlayerId, card: string): s
   if (d.kind !== 'action') return 'Not an action card';
   const ability = abilityAt(state, card, 0);
   if (!ability) return 'That card is not playable yet';
+  if (ability.unplayable) return 'No effect in a 1-vs-1 game';
+  if (ability.movesFighters && rulesOf(state, 'noBattlefieldMoves').length > 0) return 'No more moves to or from the battlefield this turn';
+  if (isSilenced(state, card)) return 'Cards with that name are cancelled';
   if (state.phase !== d.timing) return `Only during ${d.timing}`;
   if (state.priority !== player) return 'Not your turn to act';
   if (d.timing === 'confrontation' && state.players[player].battlefield.length === 0) return 'You need a fighter to play it';
-  return costsAndTargetsProblem(state, { controller: player, source: card, timing: d.timing, vars: {}, nums: {} }, ability);
+  const full = { ...ability, costs: [...actionTax(state, player), ...ability.costs] };
+  return costsAndTargetsProblem(state, { controller: player, source: card, timing: d.timing, vars: {}, nums: {} }, full);
 }
 
 // ---------------------------------------------------------------------------
 // Resolving
 // ---------------------------------------------------------------------------
 
-function begin(s: GameState, player: PlayerId, card: string, index: number, then: Resolving['then']): 'done' | 'waiting' {
+/**
+ * Extra costs for playing an action card now (Jason's Ships, Chicomecoatl, Eclipse):
+ * 1 POWER from the reserve or from one of your characters.
+ */
+function actionTax(state: GameState, player: PlayerId): Cost[] {
+  const out: Cost[] = [];
+  for (const r of rulesOf(state, 'actionTax')) {
+    if (r.rule.phase !== state.phase) continue;
+    if (r.rule.who === 'opponent' && r.owner === player) continue;
+    if (r.rule.pay === 'reserve') out.push({ type: 'reserve', amount: 1 });
+    else out.push({ type: 'removePower', amount: 1, target: { choose: { who: 'you', zones: ['pantheon', 'battlefield'] }, prompt: 'Pay 1 POWER for the extra cost' } });
+  }
+  return out;
+}
+
+function begin(s: GameState, player: PlayerId, card: string, index: number, then: Resolving['then'], extra: Cost[] = []): 'done' | 'waiting' {
   const ability = abilityAt(s, card, index)!;
   s.resolving = {
     controller: player,
     source: card,
     ability: index,
     steps: [
-      ...ability.costs.map((cost) => ({ kind: 'cost' as const, cost: cloneJson(cost) })),
+      ...[...extra, ...ability.costs].map((cost) => ({ kind: 'cost' as const, cost: cloneJson(cost) })),
       ...ability.effects.map((effect) => ({ kind: 'effect' as const, effect: cloneJson(effect) })),
     ],
     choosingCosts: true,
@@ -358,7 +447,7 @@ export function startAbility(s: GameState, player: PlayerId, card: string, index
 /** Plays an action card from the hand. It stays in the hand until it resolves (so cancelling keeps it). */
 export function startPlayCard(s: GameState, player: PlayerId, card: string): 'done' | 'waiting' {
   s.log.push(`P${player} plays ${defOf(s, card).name}`);
-  return begin(s, player, card, 0, 'alternate');
+  return begin(s, player, card, 0, 'alternate', actionTax(s, player));
 }
 
 /** Resolves an event revealed in an oracle (or waiting for "after revealing"). Its owner makes the choices. */
@@ -386,6 +475,12 @@ export function startBattleStep(s: GameState, player: PlayerId, source: string, 
 
 const cloneJson = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 
+/** The context for one step: an event revealed mid-ability or a borrowed ability has its own source and controller. */
+const stepCtx = (base: Ctx, step: ResolveStep): Ctx =>
+  step.kind === 'effect' && (step.source || step.controller !== undefined)
+    ? { ...base, source: step.source ?? base.source, controller: step.controller ?? base.controller }
+    : base;
+
 const ctxOf = (s: GameState): Ctx => {
   const r = s.resolving!;
   const ability = abilityAt(s, r.source, r.ability);
@@ -397,24 +492,82 @@ const ctxOf = (s: GameState): Ctx => {
  * Asks a player to pick cards for one target field of a step, then rewrites the
  * target to point at the answer. "Up to" targets can be answered with none.
  */
-function ask(s: GameState, step: object, key: string, options: string[], cancellable: boolean) {
-  const r = s.resolving!;
+function ask(s: GameState, ctx: Ctx, step: object, key: string, options: string[], cancellable: boolean) {
   const holder = step as Record<string, Target>;
   const t = holder[key] as Extract<Target, { choose: CardFilter }>;
   const into = t.as ?? `_choice${s.nextId++}`;
   const max = Math.min(t.max ?? 1, options.length);
   const min = Math.min(t.min ?? 1, max);
-  const player = t.by === 'opponent' ? otherPlayer(r.controller) : r.controller;
-  s.pending = { player, source: r.source, prompt: t.prompt, options, min, max, cancellable: cancellable && player === r.controller, into };
+  const player = t.by === 'opponent' ? otherPlayer(ctx.controller) : ctx.controller;
+  s.pending = { player, source: ctx.source, prompt: t.prompt, options, min, max, cancellable: cancellable && player === ctx.controller, into };
   holder[key] = { var: into };
 }
 
-const effectSteps = (effects: Effect[]) => effects.map((effect) => ({ kind: 'effect' as const, effect: cloneJson(effect) }));
+const effectSteps = (effects: Effect[], source?: string, controller?: PlayerId): ResolveStep[] =>
+  effects.map((effect) => ({ kind: 'effect' as const, effect: cloneJson(effect), ...(source ? { source } : {}), ...(controller !== undefined ? { controller } : {}) }));
+
+/** An ability's costs and effects as plain steps, for running it inside another ability (events, borrowed abilities). */
+function asEffects(ability: AbilityDef): Effect[] {
+  const out: Effect[] = [];
+  for (const c of ability.costs) {
+    if (c.type === 'tire' || c.type === 'destroy' || c.type === 'discard' || c.type === 'moveToPantheon' || c.type === 'drain')
+      out.push({ type: c.type, target: c.target } as Effect);
+    else if (c.type === 'removePower') out.push({ type: 'removePower', target: c.target, amount: c.amount });
+    else if (c.type === 'reserve') out.push({ type: 'loseReserve', player: 'you', amount: c.amount });
+  }
+  return [...out, ...ability.effects];
+}
+
+/**
+ * Whether a revealed event is discarded without resolving (The Mummy's Curse for festivals,
+ * Sydney Opera House for the next event, Yoni). Uses up a one-time cancel.
+ */
+export function eventCancelled(s: GameState, id: string): boolean {
+  if (isSilenced(s, id)) return true;
+  if (hasTrait(s, id, 'FESTIVAL') && rulesOf(s, 'festivalsCancelled').length > 0) return true;
+  const once = s.rules.findIndex((r) => r.rule.kind === 'nextEventCancelled');
+  if (once >= 0) {
+    s.rules.splice(once, 1);
+    return true;
+  }
+  return false;
+}
+
+/** Puts a card from an oracle, hand or play into its owner's discard (no destroy effects). */
+function toDiscard(s: GameState, id: string) {
+  const loc = locate(s, id);
+  if (loc.zone === 'oracle') {
+    const o = s.players[loc.owner].oracles[loc.oracle];
+    o.cards.splice(o.cards.indexOf(id), 1);
+    if (loc.top) o.revealed = false;
+  } else if (loc.zone === 'hand' || loc.zone === 'godsDiscard' || loc.zone === 'designDiscard') {
+    const pl = s.players[loc.owner];
+    pl[loc.zone] = pl[loc.zone].filter((x) => x !== id);
+  } else if (loc.zone !== 'none') return;
+  destroyLoose(s, id);
+}
+
+/** Takes a card out of whatever discard it is in (to put it somewhere else). */
+function fromDiscard(s: GameState, id: string): boolean {
+  const loc = locate(s, id);
+  if (loc.zone !== 'godsDiscard' && loc.zone !== 'designDiscard') return false;
+  const pl = s.players[loc.owner];
+  pl[loc.zone] = pl[loc.zone].filter((x) => x !== id);
+  Object.assign(s.cards[id], { power: 0, tired: false, attachments: [] });
+  return true;
+}
+
+/** The oracle (player and index) whose top card is this card. */
+function oracleOf(s: GameState, id: string): { player: PlayerId; index: number } | null {
+  const loc = locate(s, id);
+  return loc.zone === 'oracle' ? { player: loc.owner, index: loc.oracle } : null;
+}
 
 /** Continues the ability until it finishes or needs a choice. */
 export function advance(s: GameState): 'done' | 'waiting' {
   const r = s.resolving!;
-  const ctx = ctxOf(s);
+  const base = ctxOf(s);
+  const ctx = base;
 
   if (r.choosingCosts) {
     for (const step of r.steps) {
@@ -437,7 +590,7 @@ export function advance(s: GameState): 'done' | 'waiting' {
       }
       const filter = costChoiceFilter(s, ctx, cost);
       if (filter && 'target' in cost) {
-        ask(s, cost, 'target', candidates(s, ctx, filter), true);
+        ask(s, ctx, cost, 'target', choosable(s, ctx, filter), true);
         return 'waiting';
       }
     }
@@ -450,7 +603,9 @@ export function advance(s: GameState): 'done' | 'waiting' {
     const step = r.steps[0];
     if (step.kind !== 'effect') throw new Error('Cost step after costs were paid');
     const effect = step.effect;
-    const player = r.controller;
+    const ctx = stepCtx(base, step);
+    const player = ctx.controller;
+    const source = ctx.source;
 
     switch (effect.type) {
       case 'distribute': {
@@ -467,13 +622,13 @@ export function advance(s: GameState): 'done' | 'waiting' {
           continue steps;
         }
         const prompt = 'choose' in t ? t.prompt : 'Give 1 POWER';
-        s.pending = { player, source: r.source, prompt: `${prompt} (${effect.left} left)`, options, min: 1, max: 1, cancellable: false, into: DISTRIBUTE };
+        s.pending = { player, source, prompt: `${prompt} (${effect.left} left)`, options, min: 1, max: 1, cancellable: false, into: DISTRIBUTE };
         return 'waiting';
       }
       case 'choice':
         s.pending = {
           player: effect.by === 'opponent' ? otherPlayer(player) : player,
-          source: r.source,
+          source,
           prompt: effect.prompt,
           labels: effect.labels,
           cancellable: false,
@@ -488,7 +643,7 @@ export function advance(s: GameState): 'done' | 'waiting' {
           continue steps;
         }
         const labels = Array.from({ length: max - effect.min + 1 }, (_, i) => String(effect.min + i));
-        s.pending = { player, source: r.source, prompt: effect.prompt, labels, cancellable: false, into: NUMBER };
+        s.pending = { player, source, prompt: effect.prompt, labels, cancellable: false, into: NUMBER };
         return 'waiting';
       }
       case 'if': {
@@ -496,6 +651,34 @@ export function advance(s: GameState): 'done' | 'waiting' {
         const branch = testCondition(s, ctx, effect.test) ? effect.then : (effect.else ?? []);
         r.steps.unshift(...effectSteps(branch));
         continue steps;
+      }
+      case 'redistribute': {
+        // The Seven Scorpions: take all POWER off your characters, then give it back one at a time.
+        const ids = candidates(s, ctx, effect.filter);
+        const total = ids.reduce((sum, id) => sum + s.cards[id].power, 0);
+        for (const id of ids) s.cards[id].power = 0;
+        r.steps.shift();
+        r.steps.unshift(...effectSteps([{ type: 'distribute', amount: total, target: { choose: effect.filter, prompt: 'Give back 1 POWER' } }], step.source, step.controller));
+        continue steps;
+      }
+      case 'silenceName': {
+        const names = [...new Set(Object.values(s.defs).filter((d) => !d.token).map((d) => d.name))].sort();
+        s.pending = { player, source, prompt: 'Name a card', labels: names, cancellable: false, into: NAME };
+        return 'waiting';
+      }
+      case 'lookAtHand':
+        s.pending = { player, source, prompt: "Your opponent's hand", labels: ['Done'], reveal: [...s.players[otherPlayer(player)].hand], cancellable: false, into: LOOK };
+        return 'waiting';
+      case 'searchOracle': {
+        // Akhet: the event's own oracle.
+        const at = oracleOf(s, source);
+        const options = at ? s.players[at.player].oracles[at.index].cards.filter((id) => id !== source && matches(s, ctx, id, { ...effect.filter, zones: undefined, who: 'any' }, true)) : [];
+        if (options.length === 0) {
+          r.steps.shift();
+          continue steps;
+        }
+        s.pending = { player, source, prompt: 'Choose a card to put on top', options, reveal: options, min: 1, max: 1, cancellable: false, into: AKHET };
+        return 'waiting';
       }
       case 'peekDesignTop': {
         const deck = s.players[player].designDeck;
@@ -505,7 +688,7 @@ export function advance(s: GameState): 'done' | 'waiting' {
         }
         s.pending = {
           player,
-          source: r.source,
+          source,
           prompt: 'Top card of your design deck',
           labels: ['Keep it on top', 'Put it at the bottom'],
           reveal: [deck[0]],
@@ -518,18 +701,30 @@ export function advance(s: GameState): 'done' | 'waiting' {
 
     for (const [key, t] of targetsOf(effect)) {
       if (!('choose' in t) || (t.as && ctx.vars[t.as])) continue;
-      const options = candidates(s, ctx, t.choose);
+      const options = choosable(s, ctx, t.choose);
       if (options.length === 0) {
         r.steps.shift(); // nothing to target: this part does nothing
         continue steps;
       }
-      ask(s, effect, key, options, false);
+      ask(s, ctx, effect, key, options, false);
       return 'waiting';
     }
+    // Questions that come after the targets are known.
+    const q = afterTargetsQuestion(s, ctx, effect);
+    if (q === 'skip') {
+      r.steps.shift();
+      continue steps;
+    }
+    if (q === 'waiting') return 'waiting';
     r.steps.shift();
+    if (effect.type === 'revealOracle') {
+      revealOracle(s, ctx, effect.target, step);
+      continue steps;
+    }
     apply(s, ctx, effect);
   }
 
+  void ctx;
   // A played action card goes to the design discard once it has resolved.
   const pl = s.players[r.controller];
   if (pl.hand.includes(r.source)) {
@@ -540,6 +735,125 @@ export function advance(s: GameState): 'done' | 'waiting' {
   return 'done';
 }
 
+/**
+ * Effects that ask something once their targets are known (which trait, what to do with a
+ * peeked card, the order of an oracle, which ability, which army). 'go' = apply it now.
+ */
+function afterTargetsQuestion(s: GameState, ctx: Ctx, e: Effect): 'go' | 'skip' | 'waiting' {
+  const ids = (t: Target) => (fixedTargets(s, ctx, t) ?? []).filter((id) => s.cards[id]);
+  const base = { player: ctx.controller, source: ctx.source, cancellable: false };
+  switch (e.type) {
+    case 'copyTrait': {
+      const from = ids(e.from)[0];
+      const to = ids(e.target)[0];
+      if (!from || !to) return 'skip';
+      const traits = traitsOf(s, from).filter((tr) => !hasTrait(s, to, tr));
+      if (traits.length === 0) return 'skip';
+      s.pending = { ...base, prompt: `Which trait of ${defOf(s, from).name}?`, labels: traits, into: TRAIT };
+      return 'waiting';
+    }
+    case 'peekOracle': {
+      const top = ids(e.target)[0];
+      if (!top) return 'skip';
+      const isEvent = defOf(s, top).kind === 'event';
+      if (isEvent && e.discardEvent === 'must') {
+        s.log.push(`${defOf(s, top).name} is discarded`);
+        toDiscard(s, top);
+        return 'skip';
+      }
+      const labels = ['Leave it'];
+      if (isEvent && e.discardEvent === 'may') labels.push('Discard it');
+      if (isEvent && e.resolveEventAsYours) labels.push('Resolve it as yours');
+      if (e.mayBottom) labels.push('Put it at the bottom');
+      s.pending = { ...base, prompt: 'Top card of the oracle', labels, reveal: [top], into: PEEK };
+      return 'waiting';
+    }
+    case 'reorderOracle': {
+      const top = ids(e.target)[0];
+      const at = top ? oracleOf(s, top) : null;
+      if (!at) return 'skip';
+      const cards = s.players[at.player].oracles[at.index].cards;
+      const order = (e.order ??= []);
+      const left = cards.filter((id) => !order.includes(id));
+      if (left.length <= 1) {
+        s.players[at.player].oracles[at.index].cards = [...order, ...left];
+        return 'skip';
+      }
+      s.pending = { ...base, prompt: `Card ${order.length + 1} from the top`, options: left, reveal: left, min: 1, max: 1, into: REORDER };
+      return 'waiting';
+    }
+    case 'copyAbility':
+    case 'borrowAbility': {
+      const from = ids(e.from)[0];
+      if (!from) return 'skip';
+      const usable = abilityIndexes(s, from).filter((i) => i < GAINED && borrowable(s, ctx, from, i, e.type === 'borrowAbility'));
+      if (usable.length === 0) return 'skip';
+      if (usable.length === 1) {
+        takeAbility(s, ctx, e, from, usable[0]);
+        return 'skip';
+      }
+      const texts = defOf(s, from).abilities ?? [];
+      s.pending = { ...base, prompt: 'Which ability?', labels: usable.map((i) => texts[i]?.text ?? `Ability ${i + 1}`), into: `${PICK_ABILITY}:${usable.join(',')}` };
+      return 'waiting';
+    }
+    case 'moveToBattlefieldOwnerPicksArmy': {
+      const id = ids(e.target)[0];
+      if (!id) return 'skip';
+      const owner = s.cards[id].owner;
+      s.pending = { ...base, player: owner, prompt: `Which army does ${defOf(s, id).name} fight for?`, labels: ['Its owner (you)', 'The other player'], into: ARMY };
+      return 'waiting';
+    }
+  }
+  return 'go';
+}
+
+/** Whether an ability of another card can be copied or borrowed now (its costs payable when borrowed). */
+function borrowable(s: GameState, ctx: Ctx, from: string, index: number, borrow: boolean): boolean {
+  const ability = abilityAt(s, from, index);
+  if (!ability || ability.timing === 'reveal') return false;
+  if (!borrow) return true;
+  const theirs: Ctx = { ...ctx, source: from };
+  return ability.costs.every((c) => c.type !== 'split' && c.type !== 'select' && canPay(s, theirs, c));
+}
+
+/** Copy: the receiving card gains the ability this turn. Borrow: run it now with the other card as its source. */
+function takeAbility(s: GameState, ctx: Ctx, e: Extract<Effect, { type: 'copyAbility' | 'borrowAbility' }>, from: string, index: number) {
+  if (e.type === 'copyAbility') {
+    for (const to of fixedTargets(s, ctx, e.to) ?? []) {
+      s.gained.push({ card: to, from, index });
+      s.log.push(`${defOf(s, to).name} copies an ability of ${defOf(s, from).name}`);
+    }
+    return;
+  }
+  const ability = abilityAt(s, from, index)!;
+  s.log.push(`P${ctx.controller} uses ${defOf(s, from).name}'s ability`);
+  const r = s.resolving!;
+  r.steps.splice(1, 0, ...effectSteps(asEffects(ability), from, ctx.controller));
+}
+
+/** Kremlin, Mist of the Smoking Mirror: turn a top card face-up; an event resolves for its holder. */
+function revealOracle(s: GameState, ctx: Ctx, target: Target, step: ResolveStep) {
+  void step;
+  for (const top of fixedTargets(s, ctx, target) ?? []) {
+    const at = oracleOf(s, top);
+    if (!at) continue;
+    const oracle = s.players[at.player].oracles[at.index];
+    if (oracle.revealed) continue;
+    oracle.revealed = true;
+    const d = defOf(s, top);
+    s.log.push(`${d.name} is revealed`);
+    if (d.kind !== 'event') continue;
+    if (eventCancelled(s, top)) {
+      s.log.push(`${d.name} is discarded without effect`);
+      toDiscard(s, top);
+      continue;
+    }
+    const ability = abilityAt(s, top, 0);
+    const effects: Effect[] = [...(ability ? asEffects(ability) : []), { type: 'discardCard', target: { ref: 'self' } }];
+    s.resolving!.steps.splice(0, 0, ...effectSteps(effects, top, at.player));
+  }
+}
+
 /** Records the chosen cards and continues. */
 export function answerChoice(s: GameState, cards: string[]): 'done' | 'waiting' {
   const p = s.pending!;
@@ -547,6 +861,26 @@ export function answerChoice(s: GameState, cards: string[]): 'done' | 'waiting' 
   if (p.into === SPLIT) {
     const step = r.steps.find((st) => st.kind === 'cost' && st.cost.type === 'split' && (st.cost.picks?.length ?? 0) < st.cost.amount);
     if (step && step.kind === 'cost' && step.cost.type === 'split') step.cost.picks!.push(...cards);
+  } else if (p.into === AKHET) {
+    // Akhet: the chosen card goes on top, the rest is shuffled; the event itself is discarded.
+    const at = oracleOf(s, cards[0]);
+    if (at) {
+      const oracle = s.players[at.player].oracles[at.index];
+      const ev = r.source;
+      const rest = oracle.cards.filter((id) => id !== cards[0] && id !== ev);
+      const shuffled = shuffle(rest, s.rng);
+      s.rng = shuffled.state;
+      if (oracle.cards.includes(ev)) {
+        oracle.cards = oracle.cards.filter((id) => id !== ev);
+        destroyLoose(s, ev);
+      }
+      oracle.cards = [cards[0], ...shuffled.items];
+      oracle.revealed = true;
+    }
+    r.steps.shift();
+  } else if (p.into === REORDER) {
+    const step = r.steps[0];
+    if (step.kind === 'effect' && step.effect.type === 'reorderOracle') (step.effect.order ??= []).push(cards[0]);
   } else if (p.into === DISTRIBUTE) {
     const step = r.steps[0];
     if (step.kind === 'effect' && step.effect.type === 'distribute') {
@@ -580,6 +914,44 @@ export function answerOption(s: GameState, option: number): 'done' | 'waiting' {
   } else if (p.into === NUMBER && effect?.type === 'chooseNumber') {
     r.steps.shift();
     (r.nums ??= {})[effect.into] = effect.min + option;
+  } else if (effect) {
+    const ctx = stepCtx(ctxOf(s), step);
+    const label = p.labels?.[option] ?? '';
+    r.steps.shift();
+    if (p.into === TRAIT && effect.type === 'copyTrait') {
+      for (const id of fixedTargets(s, ctx, effect.target) ?? []) s.modifiers.push({ card: id, addTraits: [label], permanent: true });
+      s.log.push(`Gains the trait ${label}`);
+    } else if (p.into === NAME) {
+      s.silenced.push({ name: label, permanent: false });
+      s.log.push(`Cards named ${label} are cancelled this turn`);
+    } else if (p.into === PEEK && effect.type === 'peekOracle') {
+      const top = (fixedTargets(s, ctx, effect.target) ?? [])[0];
+      const at = top ? oracleOf(s, top) : null;
+      if (top && at) {
+        if (label === 'Discard it') {
+          s.log.push(`${defOf(s, top).name} is discarded`);
+          toDiscard(s, top);
+        } else if (label === 'Put it at the bottom') {
+          const o = s.players[at.player].oracles[at.index];
+          o.cards = [...o.cards.filter((x) => x !== top), top];
+          o.revealed = false;
+        } else if (label === 'Resolve it as yours') {
+          const ability = abilityAt(s, top, 0);
+          const effects: Effect[] = [...(ability ? asEffects(ability) : []), { type: 'discardCard', target: { ref: 'self' } }];
+          s.log.push(`${defOf(s, top).name} resolves for P${ctx.controller}`);
+          r.steps.unshift(...effectSteps(effects, top, ctx.controller));
+        }
+      }
+    } else if (p.into.startsWith(PICK_ABILITY) && (effect.type === 'copyAbility' || effect.type === 'borrowAbility')) {
+      const from = (fixedTargets(s, ctx, effect.from) ?? [])[0];
+      const index = Number(p.into.split(':')[1].split(',')[option]);
+      r.steps.unshift(step); // takeAbility inserts after the current step
+      takeAbility(s, ctx, effect, from, index);
+      r.steps.shift();
+    } else if (p.into === ARMY && effect.type === 'moveToBattlefieldOwnerPicksArmy') {
+      const id = (fixedTargets(s, ctx, effect.target) ?? [])[0];
+      if (id) moveToArmy(s, id, option === 0 ? s.cards[id].owner : otherPlayer(s.cards[id].owner));
+    }
   }
   return advance(s);
 }
@@ -665,7 +1037,8 @@ function takePower(s: GameState, ctx: Ctx, id: string, amount: number): number {
 const sides = (ctx: Ctx, ref: PlayerRef) => playersOf(ctx, ref).map((p) => ({ p, side: { ...ctx, controller: p } }));
 
 function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
-  const ids = () => given ?? (fixedTargets(s, ctx, (e as { target: Target }).target) ?? []).filter((id) => s.cards[id]);
+  const first = targetsOf(e)[0]?.[1];
+  const ids = () => given ?? (first ? (fixedTargets(s, ctx, first) ?? []) : []).filter((id) => s.cards[id]);
   const amount = (a: Amount) => amountOf(s, ctx, a);
   switch (e.type) {
     case 'gainReserve':
@@ -673,12 +1046,14 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
       break;
     case 'loseReserve':
       for (const { p, side } of sides(ctx, e.player)) {
+        // Flooding of the Nile: nobody removes POWER from that reserve during influence.
+        if (s.phase === 'influence' && rulesOf(s, 'reserveProtected').some((r) => r.owner === p)) continue;
         const pl = s.players[p];
         pl.reserve = Math.max(0, pl.reserve - amountOf(s, side, e.amount));
       }
       break;
     case 'addPower': {
-      const n = amount(e.amount);
+      const n = capGain(s, amount(e.amount));
       for (const id of ids()) s.cards[id].power += n;
       break;
     }
@@ -718,7 +1093,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
         let maxPower = e.maxPower === undefined ? undefined : amount(e.maxPower);
         if (e.minZero && attack !== undefined) attack = Math.max(attack, -attackOf(s, id));
         if (e.minZero && maxPower !== undefined) maxPower = Math.max(maxPower, -maxPowerOf(s, id));
-        s.modifiers.push({ card: id, attack, maxPower, addTraits: e.addTraits, permanent: e.permanent });
+        s.modifiers.push({ card: id, attack, maxPower, addTraits: e.addTraits, onlyTraits: e.clearTraitsExcept, permanent: e.permanent });
       }
       break;
     case 'createEquipment': {
@@ -765,16 +1140,26 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
     case 'moveToPantheon':
       for (const id of ids()) {
         const loc = locate(s, id);
+        if (loc.zone !== 'oracle' && loc.zone !== 'battlefield' && loc.zone !== 'godsDiscard') continue;
+        if (loc.zone === 'battlefield' && hasStatic(s, id, 'immovableFromBattlefield')) continue;
+        if (e.payCost === 'reserve') {
+          // "…removing as much POWER as its cost", from your reserve.
+          const d = defOf(s, id);
+          const cost = 'cost' in d ? d.cost : 0;
+          const pl = s.players[ctx.controller];
+          if (pl.reserve < cost) continue;
+          pl.reserve -= cost;
+        }
         if (loc.zone === 'oracle') {
           const oracle = s.players[loc.owner].oracles[loc.oracle];
           oracle.cards.splice(oracle.cards.indexOf(id), 1);
           if (loc.top) oracle.revealed = false;
           if (defOf(s, id).kind === 'resource') s.cards[id].power = 0;
-        } else if (loc.zone === 'battlefield') {
-          if (hasStatic(s, id, 'immovableFromBattlefield')) continue;
-          s.players[loc.owner].battlefield = s.players[loc.owner].battlefield.filter((x) => x !== id);
-        } else continue;
-        s.players[loc.owner].pantheon.push(id);
+        }
+        if (loc.zone === 'battlefield') s.players[loc.owner].battlefield = s.players[loc.owner].battlefield.filter((x) => x !== id);
+        if (loc.zone === 'godsDiscard') fromDiscard(s, id);
+        // Back from the discard: to the pantheon of the player using the ability.
+        s.players[loc.zone === 'godsDiscard' ? ctx.controller : loc.owner].pantheon.push(id);
         s.log.push(`${defOf(s, id).name} moves to the pantheon`);
       }
       break;
@@ -789,6 +1174,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
         } else continue;
         s.players[loc.owner].battlefield.push(id);
         if (!s.fought.includes(id)) s.fought.push(id);
+        if (e.fightsAsReady) s.readyFighters.push(id);
         s.log.push(`${defOf(s, id).name} moves to the battlefield`);
       }
       break;
@@ -808,16 +1194,162 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
           token: true,
         };
       }
-      const id = `tk${s.nextId++}`;
-      s.cards[id] = { id, defId, owner: ctx.controller, power: e.token.power, tired: false, attachments: [] };
-      s.players[ctx.controller].pantheon.push(id);
-      if (e.destroyAtEndOfTurn) s.endOfTurnDestroy.push(id);
-      s.log.push(`${e.token.name} is created`);
+      const count = e.count === undefined ? 1 : amount(e.count);
+      for (let i = 0; i < count; i++) {
+        const id = `tk${s.nextId++}`;
+        s.cards[id] = { id, defId, owner: ctx.controller, power: e.token.power, tired: false, attachments: [] };
+        s.players[ctx.controller].pantheon.push(id);
+        if (e.destroyAtEndOfTurn) s.endOfTurnDestroy.push(id);
+        if (e.destroyAfterBattle) s.afterBattleDestroy.push(id);
+        s.log.push(`${e.token.name} is created`);
+      }
       break;
     }
     case 'destroy':
       for (const id of ids()) destroy(s, id);
       break;
+    case 'discardCard':
+      for (const id of ids()) if (locate(s, id).zone === 'oracle') toDiscard(s, id);
+      break;
+    case 'trimPower':
+      for (const id of ids()) s.cards[id].power = Math.min(s.cards[id].power, maxPowerOf(s, id));
+      break;
+    case 'movePower': {
+      let n = amount(e.amount);
+      if (e.from === 'yourReserve' || e.from === 'opponentReserve') {
+        const pl = s.players[e.from === 'yourReserve' ? ctx.controller : otherPlayer(ctx.controller)];
+        n = Math.min(n, pl.reserve);
+        pl.reserve -= n;
+      } else {
+        const from = (fixedTargets(s, ctx, e.from) ?? [])[0];
+        n = from ? takePower(s, ctx, from, n) : 0;
+      }
+      if (e.to === 'yourReserve') s.players[ctx.controller].reserve += n;
+      else for (const id of (fixedTargets(s, ctx, e.to) ?? []).slice(0, 1)) s.cards[id].power += n;
+      break;
+    }
+    case 'rehand': {
+      const pl = s.players[ctx.controller];
+      const n = pl.hand.length;
+      pl.designDiscard.push(...pl.hand);
+      pl.hand = [];
+      pl.hand.push(...pl.designDeck.splice(0, Math.max(0, n - e.less)));
+      s.log.push(`P${ctx.controller} discards ${n} cards and draws ${pl.hand.length}`);
+      break;
+    }
+    case 'clearAttackChanges':
+      for (const id of ids())
+        for (const m of s.modifiers) {
+          if (m.card !== id || !m.attack) continue;
+          if (e.which === 'all' || (e.which === 'bonuses' ? m.attack > 0 : m.attack < 0)) delete m.attack;
+        }
+      break;
+    case 'copyTrait':
+      break; // asked in afterTargetsQuestion
+    case 'takeDesignTopIf': {
+      const pl = s.players[ctx.controller];
+      const top = pl.designDeck[0];
+      if (!top) break;
+      const d = defOf(s, top);
+      const f = e.filter;
+      const ok =
+        (f.kinds ?? ALL_KINDS).includes(d.kind) &&
+        (!f.slot || (d.kind === 'equipment' && (d.summon ? 'summon' : d.slot) === f.slot)) &&
+        (!f.traits || f.traits.some((tr) => d.traits.includes(tr)));
+      if (ok) {
+        pl.hand.push(pl.designDeck.shift()!);
+        s.log.push(`P${ctx.controller} reveals ${d.name} and takes it`);
+      }
+      break;
+    }
+    case 'returnToHand':
+      for (const id of ids()) {
+        const loc = locate(s, id);
+        if (loc.zone === 'attached') s.cards[loc.carrier].attachments = s.cards[loc.carrier].attachments.filter((x) => x !== id);
+        else if (!fromDiscard(s, id)) continue;
+        Object.assign(s.cards[id], { power: 0, tired: false });
+        s.players[s.cards[id].owner].hand.push(id);
+        s.log.push(`${defOf(s, id).name} returns to its owner's hand`);
+      }
+      break;
+    case 'moveEquipment': {
+      const eq = (fixedTargets(s, ctx, e.equipment) ?? [])[0];
+      const to = (fixedTargets(s, ctx, e.to) ?? [])[0];
+      const loc = eq ? locate(s, eq) : null;
+      if (!eq || !to || loc?.zone !== 'attached' || loc.carrier === to || equipProblem(s, eq, to, true)) break;
+      s.cards[loc.carrier].attachments = s.cards[loc.carrier].attachments.filter((x) => x !== eq);
+      s.cards[to].attachments.push(eq);
+      s.log.push(`${defOf(s, eq).name} moves to ${defOf(s, to).name}`);
+      break;
+    }
+    case 'untargetable':
+      s.untargetable.push(...ids());
+      break;
+    case 'silence':
+      for (const id of ids()) {
+        s.silenced.push({ card: id, permanent: e.duration === 'permanent' });
+        s.log.push(`${defOf(s, id).name}'s abilities are ${e.duration === 'permanent' ? 'removed' : 'cancelled'}`);
+      }
+      break;
+    case 'rule':
+      s.rules.push({ rule: cloneJson(e.rule), owner: ctx.controller, turn: s.turn, until: e.duration });
+      break;
+    case 'swapTiming':
+      s.timingSwaps.push(...ids());
+      break;
+    case 'newOracle': {
+      const cards = ids().filter((id) => fromDiscard(s, id));
+      const groups = e.each ? cards.map((id) => [id]) : cards.length ? [cards] : [];
+      for (const g of groups) {
+        const shuffled = shuffle(g, s.rng);
+        s.rng = shuffled.state;
+        s.players[ctx.controller].oracles.push({ cards: shuffled.items, revealed: false });
+      }
+      if (groups.length) s.log.push(`P${ctx.controller} creates ${groups.length === 1 ? 'a new oracle' : `${groups.length} new oracles`}`);
+      break;
+    }
+    case 'splitOracle':
+      for (const id of ids()) {
+        const at = oracleOf(s, id);
+        if (!at) continue;
+        const pl = s.players[at.player];
+        const o = pl.oracles[at.index];
+        if (o.cards.length < 2) continue;
+        const half = Math.ceil(o.cards.length / 2);
+        pl.oracles.push({ cards: o.cards.splice(half), revealed: false });
+        s.log.push(`An oracle is split in two`);
+      }
+      break;
+    case 'discardOracle':
+      for (const id of ids()) {
+        const at = oracleOf(s, id);
+        if (!at) continue;
+        const o = s.players[at.player].oracles[at.index];
+        for (const c of [...o.cards]) toDiscard(s, c);
+        s.log.push(`An oracle is discarded`);
+      }
+      break;
+    case 'discardOracleTop':
+      for (const id of ids()) {
+        s.log.push(`${defOf(s, id).name} is discarded from an oracle`);
+        toDiscard(s, id);
+      }
+      break;
+    case 'putUnderOracle': {
+      const card = (fixedTargets(s, ctx, e.card) ?? [])[0];
+      const top = (fixedTargets(s, ctx, e.oracle) ?? [])[0];
+      const at = top ? oracleOf(s, top) : null;
+      if (!card || !at || !fromDiscard(s, card)) break;
+      s.players[at.player].oracles[at.index].cards.push(card);
+      s.log.push(`${defOf(s, card).name} goes under an oracle`);
+      break;
+    }
+    case 'peekOracle':
+    case 'reorderOracle':
+    case 'copyAbility':
+    case 'borrowAbility':
+    case 'moveToBattlefieldOwnerPicksArmy':
+      break; // asked in afterTargetsQuestion
     case 'destroyAfterBattle':
       s.afterBattleDestroy.push(...ids());
       break;
@@ -849,9 +1381,12 @@ export function destroy(s: GameState, id: string) {
   const c = s.cards[id];
   if (!c) return;
   const loc = locate(s, id);
-  const pl = s.players[c.owner];
+  if (loc.zone === 'none') return;
+  const pl = s.players[loc.owner];
   if (loc.zone !== 'attached' && loc.zone !== 'pantheon' && loc.zone !== 'battlefield') return; // not in play
-  if (hasStatic(s, id, 'indestructible')) {
+  const neutral: Ctx = { controller: loc.owner, source: '', timing: 'influence', vars: {}, nums: {} };
+  const ruleSaves = rulesOf(s, 'indestructible').some((r) => matches(s, neutral, id, { zones: ['pantheon', 'battlefield'], ...r.rule.filter }));
+  if (hasStatic(s, id, 'indestructible') || ruleSaves) {
     s.log.push(`${defOf(s, id).name} can't be destroyed`);
     return;
   }
@@ -866,6 +1401,35 @@ export function destroy(s: GameState, id: string) {
   for (const a of [...c.attachments]) destroyLoose(s, a);
   c.attachments = [];
   destroyLoose(s, id);
+}
+
+/** Moves a character to a player's battlefield (the army it fights for); another player's army keeps it this turn. */
+export function moveToArmy(s: GameState, id: string, army: PlayerId) {
+  const loc = locate(s, id);
+  if (loc.zone !== 'pantheon' && loc.zone !== 'battlefield') return;
+  if (loc.zone === 'battlefield' && loc.owner === army) return;
+  const from = s.players[loc.owner];
+  from.pantheon = from.pantheon.filter((x) => x !== id);
+  from.battlefield = from.battlefield.filter((x) => x !== id);
+  s.players[army].battlefield.push(id);
+  if (!s.fought.includes(id)) s.fought.push(id);
+  const owner = s.cards[id].owner;
+  if (army !== owner && !s.borrowed.some((b) => b.card === id)) s.borrowed.push({ card: id, owner, by: army, until: 'turn', armed: true });
+  s.log.push(`${defOf(s, id).name} fights for P${army}`);
+}
+
+/** Gives a borrowed character back to its owner's pantheon. */
+export function returnBorrowed(s: GameState, id: string) {
+  const b = s.borrowed.find((x) => x.card === id);
+  s.borrowed = s.borrowed.filter((x) => x.card !== id);
+  if (!b || !s.cards[id]) return;
+  const loc = locate(s, id);
+  if (loc.zone !== 'pantheon' && loc.zone !== 'battlefield') return;
+  const pl = s.players[loc.owner];
+  pl.pantheon = pl.pantheon.filter((x) => x !== id);
+  pl.battlefield = pl.battlefield.filter((x) => x !== id);
+  s.players[b.owner].pantheon.push(id);
+  s.log.push(`${defOf(s, id).name} returns to P${b.owner}`);
 }
 
 /** Puts a card that already left play into its discard (or removes a token). */
@@ -902,5 +1466,11 @@ export function endOfTurnCleanup(s: GameState) {
   s.battleMode = null;
   s.fought = [];
   s.used = {};
+  s.rules = s.rules.filter((r) => r.until === 'permanent' || r.until === 'untilYourNextInfluence');
+  s.silenced = s.silenced.filter((x) => x.permanent);
+  s.untargetable = [];
+  s.readyFighters = [];
+  s.gained = [];
+  s.timingSwaps = [];
   s.modifiers = s.modifiers.filter((m) => m.permanent);
 }

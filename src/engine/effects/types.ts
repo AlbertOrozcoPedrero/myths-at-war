@@ -64,6 +64,8 @@ export interface CardFilter {
   moreThanHalfMax?: boolean;
   /** Compare MAX POWER with another card: lt = less, le = equal or less, eq = equal. */
   maxPowerVs?: { var: string; cmp: 'lt' | 'le' | 'eq' } | { ref: 'self' | 'carrier' | 'payer'; cmp: 'lt' | 'le' | 'eq' };
+  /** Owned by another player but controlled by its holder. */
+  stolen?: boolean;
   /** Was on the battlefield earlier this turn. */
   foughtThisTurn?: boolean;
   /** Not one of the cards chosen earlier under these names (or the card using the ability: 'self'). */
@@ -79,6 +81,8 @@ export type Target =
   | { ref: 'carrier' }
   /** The character that played this action card ("your character" on CONFRONTATION actions). */
   | { ref: 'payer' }
+  /** The opponent's pantheon card (Mictlan, Cthulhu). */
+  | { ref: 'enemyPantheon' }
   /**
    * Chosen by a player. `as` names the choice so later steps can use it ("it").
    * `min`/`max` allow picking several cards (default exactly 1).
@@ -332,7 +336,7 @@ export type Effect =
   /** Put a card from another player's discard under one of your oracles (Nut). */
   | { type: 'putUnderOracle'; card: Target; oracle: Target }
   /** Choose the order of one of your oracles (you put the cards back one at a time). */
-  | { type: 'reorderOracle'; target: Target }
+  | { type: 'reorderOracle'; target: Target; order?: string[] }
   // ---- control and copy ----
   /** Take control of a card. */
   | { type: 'takeControl'; target: Target; until: 'permanent' | 'nextMove' }
@@ -347,7 +351,9 @@ export type Effect =
   /** One of a character's INFLUENCE abilities becomes a CONFRONTATION ability this turn. */
   | { type: 'swapTiming'; target: Target }
   /** Look at the opponent's hand. */
-  | { type: 'lookAtHand' };
+  | { type: 'lookAtHand' }
+  /** Put a card from an oracle into its owner's discard (an event that resolved mid-ability). */
+  | { type: 'discardCard'; target: Target };
 
 export type Condition =
   /** The first card of the target matches the filter. */

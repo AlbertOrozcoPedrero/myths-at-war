@@ -1,6 +1,6 @@
 import { CONFIG } from '../config';
-import type { StaticAbility } from './effects/types';
-import type { CardDef, CardInstance, CharacterDef, GameState, PlayerId } from './types';
+import type { RuleSpec, StaticAbility } from './effects/types';
+import type { ActiveRule, CardDef, CardInstance, CharacterDef, GameState, PlayerId } from './types';
 
 export const other = (p: PlayerId): PlayerId => (p === 0 ? 1 : 0);
 
@@ -19,6 +19,23 @@ export function characterDef(state: GameState, id: string): CharacterDef | null 
   return d.kind === 'character' ? d : null;
 }
 
+/** Lasting rules of a kind that are in force. */
+export function rulesOf<K extends RuleSpec['kind']>(state: GameState, kind: K): (ActiveRule & { rule: Extract<RuleSpec, { kind: K }> })[] {
+  return (state.rules ?? []).filter((r): r is ActiveRule & { rule: Extract<RuleSpec, { kind: K }> } => r.rule.kind === kind);
+}
+
+/** Whether a card's abilities are cancelled (by an effect, a named cancel, or Pulque on its carrier for printed ones). */
+export function isSilenced(state: GameState, id: string): boolean {
+  const name = defOf(state, id).name.toUpperCase();
+  return (state.silenced ?? []).some((x) => x.card === id || (x.name !== undefined && x.name.toUpperCase() === name));
+}
+
+/** Who holds the card right now (another player may control it). */
+export function controllerOf(state: GameState, id: string): PlayerId {
+  const loc = locate(state, id);
+  return loc.zone === 'none' ? card(state, id).owner : loc.owner;
+}
+
 /** A static ability of a card in play, with its card and owner. */
 export interface ActiveStatic {
   card: string;
@@ -33,24 +50,31 @@ export function activeStatics(state: GameState): ActiveStatic[] {
     const pl = state.players[p];
     const ids = [pl.pantheonId];
     for (const id of [...pl.pantheon, ...pl.battlefield]) ids.push(id, ...state.cards[id].attachments);
-    for (const id of ids) for (const ability of defOf(state, id).statics ?? []) out.push({ card: id, owner: p, ability });
+    for (const id of ids) {
+      if (isSilenced(state, id)) continue;
+      for (const ability of defOf(state, id).statics ?? []) out.push({ card: id, owner: p, ability });
+    }
   }
   return out;
 }
 
 /** Whether a card has a static ability of this type (on itself). */
 export function hasStatic(state: GameState, id: string, type: StaticAbility['type']): boolean {
+  if (isSilenced(state, id)) return false;
   return (defOf(state, id).statics ?? []).some((a) => a.type === type);
 }
 
 /** Printed traits plus traits given by effects and by what it carries. */
 export function traitsOf(state: GameState, id: string): string[] {
-  const added = state.modifiers.filter((m) => m.card === id).flatMap((m) => m.addTraits ?? []);
+  const mods = state.modifiers.filter((m) => m.card === id);
+  const added = mods.flatMap((m) => m.addTraits ?? []);
+  const only = mods.filter((m) => m.onlyTraits).map((m) => m.onlyTraits!);
   const c = state.cards[id];
   const granted = (c?.attachments ?? []).flatMap((a) =>
     (defOf(state, a).statics ?? []).flatMap((s) => (s.type === 'grantTraits' ? s.traits : [])),
   );
-  return [...defOf(state, id).traits, ...added, ...granted];
+  const printed = defOf(state, id).traits.filter((t) => only.every((keep) => keep.includes(t)));
+  return [...new Set([...printed, ...added, ...granted])];
 }
 
 export function hasTrait(state: GameState, id: string, trait: string): boolean {
@@ -70,13 +94,13 @@ function modifierBonus(state: GameState, id: string, stat: 'attack' | 'maxPower'
 
 /** Bonus from your auras (Inari, The Order) to one of your characters in play. */
 function auraBonus(state: GameState, id: string, stat: 'attack' | 'maxPower'): number {
-  const c = state.cards[id];
-  const pl = state.players[c.owner];
+  const holder = controllerOf(state, id);
+  const pl = state.players[holder];
   if (!pl.pantheon.includes(id) && !pl.battlefield.includes(id)) return 0;
   let total = 0;
   for (const s of activeStatics(state)) {
     const a = s.ability;
-    if (a.type !== 'aura' || s.owner !== c.owner || !a[stat]) continue;
+    if (a.type !== 'aura' || s.owner !== holder || !a[stat]) continue;
     if (a.traits && !a.traits.some((t) => hasTrait(state, id, t))) continue;
     if (a.god && !isGod(state, id)) continue;
     total += a[stat]!;
@@ -113,9 +137,16 @@ function attachmentBonus(state: GameState, id: string, stat: 'attack' | 'maxPowe
   let total = 0;
   for (const a of card(state, id).attachments) {
     const d = defOf(state, a);
-    if (d.kind === 'equipment') total += d[stat];
+    if (d.kind === 'equipment') total += equipmentStat(state, a, stat);
   }
   return total;
+}
+
+/** An equipment's ATTACK or MAX POWER, with changes made to it (Atlantis, Achilles' Heel). */
+export function equipmentStat(state: GameState, id: string, stat: 'attack' | 'maxPower'): number {
+  const d = defOf(state, id);
+  if (d.kind !== 'equipment') return 0;
+  return d[stat] + state.modifiers.reduce((sum, m) => (m.card === id ? sum + (m[stat] ?? 0) : sum), 0);
 }
 
 /** Current ATTACK, never below 0. */
@@ -123,7 +154,7 @@ export function attackOf(state: GameState, id: string): number {
   const d = characterDef(state, id);
   if (!d) return 0;
   if (hasStatic(state, id, 'aloneZeroAttack')) {
-    const army = state.players[card(state, id).owner].battlefield;
+    const army = state.players[controllerOf(state, id)].battlefield;
     if (army.length === 1 && army[0] === id) return 0;
   }
   return Math.max(0, d.attack + attachmentBonus(state, id, 'attack') + modifierBonus(state, id, 'attack'));
@@ -157,7 +188,8 @@ export function costOf(state: GameState, id: string, carrier?: string): number {
   }
   let cost = applies && disc ? d.cost - disc.amount : d.cost;
   // Discounts from the owner's statics (Underworld for DEMONs, Market of Thebes for weapons).
-  const owner = card(state, id).owner;
+  const owner = controllerOf(state, id);
+  if (d.kind === 'equipment') for (const r of rulesOf(state, 'nextEquipDiscount')) if (r.owner === owner) cost -= r.rule.amount;
   for (const s of activeStatics(state)) {
     if (s.owner !== owner) continue;
     const a = s.ability;
@@ -168,7 +200,7 @@ export function costOf(state: GameState, id: string, carrier?: string): number {
 }
 
 /** Why an equipment can't go on this character right now (null if it can). Zones are checked by the caller. */
-export function equipProblem(state: GameState, equipment: string, target: string): string | null {
+export function equipProblem(state: GameState, equipment: string, target: string, ignoreCost = false): string | null {
   const eq = defOf(state, equipment);
   if (eq.kind !== 'equipment') return 'Not equipment';
   if (!characterDef(state, target)) return 'Only characters carry equipment';
@@ -187,7 +219,7 @@ export function equipProblem(state: GameState, equipment: string, target: string
     });
     if (taken) return `Already carries a ${eq.slot}`;
   }
-  if (card(state, target).power < costOf(state, equipment, target)) return 'Not enough POWER on the character';
+  if (!ignoreCost && card(state, target).power < costOf(state, equipment, target)) return 'Not enough POWER on the character';
   return null;
 }
 
@@ -195,7 +227,14 @@ export function equipProblem(state: GameState, equipment: string, target: string
 export function gainReserve(state: GameState, player: PlayerId, amount: number) {
   if (amount <= 0) return;
   if (activeStatics(state).some((s) => s.owner === player && s.ability.type === 'noReserveGain')) return;
-  state.players[player].reserve += amount;
+  if (state.phase === 'influence' && rulesOf(state, 'noReserveGain').length > 0) return; // Eye of the Sun
+  state.players[player].reserve += capGain(state, amount);
+}
+
+/** Gathered Shadows: every POWER gain is at most 1. */
+export function capGain(state: GameState, amount: number): number {
+  const caps = rulesOf(state, 'gainCap');
+  return caps.length ? Math.min(amount, ...caps.map((r) => r.rule.amount)) : amount;
 }
 
 /** Distribution moves for a player this turn, after statics (Imsety, Hapy). */
@@ -210,8 +249,7 @@ export function movesWithStatics(state: GameState, player: PlayerId, base: numbe
 
 /** A character is foreign if its mythology differs from its owner's pantheon, or either is gray. */
 export function isForeign(state: GameState, id: string): boolean {
-  const c = card(state, id);
-  const mine = state.players[c.owner].mythology;
+  const mine = state.players[controllerOf(state, id)].mythology;
   const theirs = defOf(state, id).mythology;
   return mine === 'gray' || theirs === 'gray' || mine !== theirs;
 }
@@ -221,7 +259,8 @@ export function fighterAttack(state: GameState, id: string): number {
   const c = card(state, id);
   if (c.power <= 0) return 0;
   const atk = attackOf(state, id);
-  return c.tired ? Math.floor(atk / CONFIG.tiredAttackDivisor) : atk;
+  const tired = c.tired && !(state.readyFighters ?? []).includes(id); // Volgdanu
+  return tired ? Math.floor(atk / CONFIG.tiredAttackDivisor) : atk;
 }
 
 export function armyAttack(state: GameState, player: PlayerId): number {

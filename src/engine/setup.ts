@@ -98,5 +98,12 @@ export function createGame({ seed, catalog, decks }: NewGameOptions): GameState 
     cantAssign: [],
     battleMode: null,
     fought: [],
+    rules: [],
+    silenced: [],
+    untargetable: [],
+    readyFighters: [],
+    gained: [],
+    timingSwaps: [],
+    borrowed: [],
   };
 }

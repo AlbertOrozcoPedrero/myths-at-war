@@ -5,24 +5,31 @@ import {
   armyAttack,
   card,
   characterDef,
+  controllerOf,
   costOf,
   defOf,
   equipProblem,
   gainReserve,
   movesWithStatics,
   isForeign,
+  locate,
+  hasTrait,
   maxPowerOf,
   other,
+  rulesOf,
 } from './selectors';
 import {
   abilityAt,
+  abilityIndexes,
   abilityProblem,
   answerChoice,
   answerOption,
   cancelAbility,
   destroy,
   endOfTurnCleanup,
+  eventCancelled,
   playProblem,
+  returnBorrowed,
   reserveEachTurn,
   startAbility,
   startBattleStep,
@@ -97,6 +104,7 @@ export function validate(state: GameState, action: Action): string | null {
       if (!me.pantheon.includes(action.card)) return 'Card is not in your pantheon';
       if (!characterDef(state, action.card)) return 'Only characters can meditate';
       if (card(state, action.card).tired) return 'Card is tired';
+      if (rulesOf(state, 'noMeditate').length > 0) return 'No one can meditate this turn';
       return null;
     }
 
@@ -197,11 +205,12 @@ function abilityActions(state: GameState, player: PlayerId): Action[] {
   const pl = state.players[player];
   const sources = [pl.pantheonId];
   for (const id of [...pl.pantheon, ...pl.battlefield]) sources.push(id, ...state.cards[id].attachments);
+  // Abilities that work from the discard pile (Bennu).
+  for (const id of pl.godsDiscard) if ((defOf(state, id).effects ?? []).some((e) => e?.fromDiscard)) sources.push(id);
   const out: Action[] = [];
-  for (const card of sources) {
-    const effects = state.defs[state.cards[card].defId].effects ?? [];
-    effects.forEach((e, ability) => e && e.timing === state.phase && out.push({ type: 'useAbility', player, card, ability }));
-  }
+  for (const card of sources)
+    for (const ability of abilityIndexes(state, card))
+      if (abilityAt(state, card, ability)?.timing === state.phase) out.push({ type: 'useAbility', player, card, ability });
   return out;
 }
 
@@ -261,7 +270,7 @@ export function applyAction(state: GameState, action: Action): GameState {
     case 'meditate': {
       const c = s.cards[action.card];
       c.tired = true;
-      c.power += CONFIG.meditatePower;
+      c.power += CONFIG.meditatePower + rulesOf(s, 'meditateBonus').reduce((sum, r) => sum + r.rule.amount, 0);
       s.log.push(`P${p} meditates with ${defOf(s, c.id).name}`);
       afterAlternatingAction(s);
       break;
@@ -273,6 +282,7 @@ export function applyAction(state: GameState, action: Action): GameState {
       target.power -= costOf(s, action.card, target.id);
       me.hand = me.hand.filter((id) => id !== action.card);
       target.attachments.push(action.card);
+      s.rules = s.rules.filter((r) => !(r.rule.kind === 'nextEquipDiscount' && r.owner === p)); // Olaus Wormius: used up
       s.log.push(`P${p} equips ${eq.name} on ${defOf(s, target.id).name}`);
       afterAlternatingAction(s);
       break;
@@ -393,6 +403,11 @@ function continueReveal(s: GameState) {
     const d = defOf(s, top);
     s.log.push(`P${p} reveals ${d.name}`);
     if (d.kind !== 'event') continue;
+    if (eventCancelled(s, top)) {
+      s.log.push(`${d.name} is discarded without effect`);
+      discardEvent(s, top);
+      continue;
+    }
     if (abilityAt(s, top, 0)?.afterReveal) {
       step.afterReveal.push(top);
       continue;
@@ -409,14 +424,12 @@ function continueReveal(s: GameState) {
 
 /** A resolved event leaves its oracle for the gods discard; that oracle reveals nothing more this turn. */
 function discardEvent(s: GameState, id: string) {
-  const owner = s.players[s.cards[id].owner];
-  for (const oracle of owner.oracles) {
-    if (oracle.cards[0] !== id) continue;
-    oracle.cards.shift();
-    oracle.revealed = false;
-    owner.godsDiscard.push(id);
-    return;
-  }
+  const loc = locate(s, id);
+  if (loc.zone !== 'oracle') return;
+  const oracle = s.players[loc.owner].oracles[loc.oracle];
+  oracle.cards.splice(oracle.cards.indexOf(id), 1);
+  if (loc.top) oracle.revealed = false;
+  s.players[s.cards[id].owner].godsDiscard.push(id); // back to its owner's discard (Nut)
 }
 
 /** Every revealed card with enough POWER enters the pantheon. */
@@ -442,6 +455,7 @@ function confirmDistribution(s: GameState, p: PlayerId) {
 
 function startAlternatingPhase(s: GameState, phase: 'influence' | 'assignment' | 'confrontation') {
   s.phase = phase;
+  if (phase === 'influence') s.rules = s.rules.filter((r) => !(r.until === 'untilYourNextInfluence' && r.turn < s.turn));
   s.priority = s.active;
   s.passes = 0;
 }
@@ -470,14 +484,30 @@ function endAlternatingPhase(s: GameState) {
 function moveToBattlefield(s: GameState) {
   for (const id of s.assigned) {
     const c = s.cards[id];
-    const owner = s.players[c.owner];
+    const holder = controllerOf(s, id);
+    const owner = s.players[holder];
     if (c.tired || c.power <= 0 || !owner.pantheon.includes(id)) continue;
-    c.power -= CONFIG.assignmentCost;
+    if (!freeAssign(s, id, holder)) c.power -= CONFIG.assignmentCost;
     owner.pantheon = owner.pantheon.filter((x) => x !== id);
     owner.battlefield.push(id);
     if (!s.fought.includes(id)) s.fought.push(id);
+    // The Rise of Amun: +ATTACK, destroyed after the battle.
+    for (const r of rulesOf(s, 'assignedBonus')) {
+      if (r.owner !== holder) continue;
+      s.modifiers.push({ card: id, attack: r.rule.attack });
+      if (r.rule.destroyAfterBattle) s.afterBattleDestroy.push(id);
+    }
   }
   s.assigned = [];
+}
+
+/** Alhazred's Lamp, Plutonian Drug: some characters pay nothing to be assigned. */
+function freeAssign(s: GameState, id: string, holder: PlayerId): boolean {
+  return rulesOf(s, 'freeAssign').some((r) => {
+    if (r.owner !== holder) return false;
+    if (r.rule.card) return r.rule.card === id;
+    return !r.rule.filter || !r.rule.filter.traits || r.rule.filter.traits.some((t) => hasTrait(s, id, t));
+  });
 }
 
 function resolveBattle(s: GameState) {
@@ -524,6 +554,7 @@ function finishBattle(s: GameState) {
 }
 
 function reorganize(s: GameState) {
+  for (const b of [...s.borrowed]) returnBorrowed(s, b.card);
   for (const pl of s.players) {
     pl.pantheon.push(...pl.battlefield);
     pl.battlefield = [];
