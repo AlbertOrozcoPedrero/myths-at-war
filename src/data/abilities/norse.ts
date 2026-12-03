@@ -1,4 +1,20 @@
-import { all, carrier, choose, confrontation, influence, it, pay, payer, reveal, self, tire, type CardAbilities } from './helpers';
+import {
+  all,
+  carrier,
+  choose,
+  confrontation,
+  discardCost,
+  IN_PLAY,
+  influence,
+  it,
+  pay,
+  payer,
+  removePower,
+  reveal,
+  self,
+  tire,
+  type CardAbilities,
+} from './helpers';
 
 /**
  * Norse abilities, aligned with each card's printed abilities.
@@ -140,4 +156,36 @@ export const NORSE: Record<string, CardAbilities> = {
       [{ type: 'moveToPantheon', target: it('mortal') }, { type: 'gainReserve', player: 'you', amount: 1 }],
     ),
   ],
+
+  // ---- More Norse cards ----
+
+  // NIFLHEIM — Give +1 ATTACK to your Norse warriors.
+  NT002: [influence([], [{ type: 'modify', attack: 1, target: all({ who: 'you', mythology: 'norse', traits: ['WARRIOR'] }) }])],
+
+  // LOKI — If Loki is in your pantheon, move him to the battlefield.
+  NC003: [confrontation([], [{ type: 'moveToBattlefield', target: self }], { fromPantheon: true })],
+
+  // SURTUR — Remove 1 POWER from an enemy character.
+  NC013B: [influence([], [removePower(1, choose('Choose an enemy character', { who: 'enemy' }))])],
+
+  // DÁINN — Ready Dáinn (can be used while tired).
+  NC014: [influence([], [{ type: 'ready', target: self }], { whileTired: true })],
+
+  // HELA — Remove 2 POWER from Hela: move a mortal from your discard pile to your pantheon.
+  NC017: [influence([pay(2, self)], [{ type: 'moveToPantheon', target: choose('Choose a mortal in your discard', { who: 'you', zones: ['discard'], mortal: true }) }])],
+
+  // WELL OF URD — Tire Well of Urd and discard a card: draw two cards.
+  NR001: [influence([tire(self), discardCost()], [{ type: 'draw', amount: 2 }])],
+
+  // RAGNAROK — Remove 1 POWER from every character in play.
+  NE003: [reveal([removePower(1, all({ zones: IN_PLAY }))])],
+
+  // THE BOND — This turn, mortal characters cannot be destroyed.
+  NE004: [reveal([{ type: 'rule', rule: { kind: 'indestructible', filter: { mortal: true } }, duration: 'turn' }])],
+
+  // ODIN'S RING — Give +2 ATTACK to another player's character.
+  NA008: [influence([], [{ type: 'modify', attack: 2, target: choose("Choose another player's character", { who: 'enemy' }) }])],
+
+  // LOKI'S APPLES — Use an ability of an enemy character as if it were yours (that character pays its cost).
+  NA011: [influence([], [{ type: 'borrowAbility', from: choose('Choose an enemy character', { who: 'enemy', hasAbility: true }) }])],
 };

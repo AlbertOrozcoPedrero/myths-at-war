@@ -1,4 +1,26 @@
-import { all, carrier, choose, confrontation, destroyCost, influence, it, pay, payer, reveal, self, tire, type CardAbilities } from './helpers';
+import {
+  addPower,
+  all,
+  ANY_KIND,
+  carrier,
+  choose,
+  confrontation,
+  destroyCost,
+  discardCost,
+  gain,
+  IN_PLAY,
+  influence,
+  it,
+  ORACLE_TOP,
+  pay,
+  payer,
+  removePower,
+  reserve,
+  reveal,
+  self,
+  tire,
+  type CardAbilities,
+} from './helpers';
 
 /**
  * Japanese abilities, aligned with each card's printed abilities.
@@ -184,4 +206,143 @@ export const JAPANESE: Record<string, CardAbilities> = {
 
   // BAKE-KUJIRA — Remove 1 POWER from your summoner: tire an enemy character.
   JS002: [confrontation([pay(1, carrier)], [{ type: 'tire', target: choose('Choose an enemy to tire', { who: 'enemy' }) }])],
+
+  // ---- More Japanese cards ----
+
+  // YOMI — Remove 2 POWER from your central reserve: remove 2 POWER from your opponent's reserve.
+  JT002: [influence([reserve(2)], [{ type: 'loseReserve', player: 'opponent', amount: 2 }])],
+
+  // AMENOUKIHASHI — Give an enemy character -1 MAX POWER permanently.
+  JT003: [influence([], [{ type: 'modify', maxPower: -1, permanent: true, target: choose('Choose an enemy character', { who: 'enemy' }) }])],
+
+  // O-TENGU — Gain 1 POWER for each character in your army (maximum 5).
+  JC007B: [confrontation([], [gain({ count: { who: 'you', zones: ['battlefield'] }, max: 5 })])],
+
+  // YAMA-UBA — Remove 2 POWER from your character: gain 2 POWER.
+  JC008: [influence([pay(2, choose('Choose your character to pay 2 POWER', { who: 'you' }))], [gain(2)])],
+
+  // SASUKE — If Sasuke was already on the battlefield this turn, move him to the battlefield.
+  JC010: [
+    confrontation(
+      [],
+      [{ type: 'if', test: { card: self, filter: { foughtThisTurn: true, zones: ['pantheon'] } }, then: [{ type: 'moveToBattlefield', target: self }] }],
+      { fromPantheon: true },
+    ),
+  ],
+
+  // INARI — (static aura); Remove 1 POWER from Inari: create a "Kitsune Spirit" (1 ATTACK, 2 MAX POWER, 1 POWER).
+  JC015: [null, influence([pay(1, self)], [{ type: 'createCharacter', token: { key: 'kitsune', name: 'KITSUNE SPIRIT', attack: 1, power: 1, maxPower: 2 } }])],
+
+  // HOUOU — (static); Remove 1 POWER from an enemy character.
+  JC016: [null, confrontation([], [removePower(1, choose('Choose an enemy character', { who: 'enemy' }))])],
+
+  // OTOHIME — Discard a card: draw two cards.
+  JC019: [influence([discardCost()], [{ type: 'draw', amount: 2 }])],
+
+  // JINJA TEMPLE — Tire Jinja Temple and discard a card: draw two cards.
+  JR001: [influence([tire(self), discardCost()], [{ type: 'draw', amount: 2 }])],
+
+  // WABI-SABI — Tire: move 1 POWER from your reserve to your character, or from your character to your reserve.
+  JR003: [
+    influence(
+      [tire(self)],
+      [
+        {
+          type: 'choice',
+          prompt: 'Wabi-sabi: move 1 POWER',
+          labels: ['Reserve → your character', 'Your character → reserve'],
+          branches: [
+            [{ type: 'movePower', from: 'yourReserve', to: choose('Choose your character', { who: 'you' }), amount: 1 }],
+            [{ type: 'movePower', from: choose('Choose your character', { who: 'you', minPower: 1 }), to: 'yourReserve', amount: 1 }],
+          ],
+        },
+      ],
+    ),
+  ],
+
+  // FISHERMEN — Tire Fishermen: remove 1 POWER from an opponent's reserve.
+  JR005: [influence([tire(self)], [{ type: 'loseReserve', player: 'opponent', amount: 1 }])],
+
+  // SHOGATSU — Gain 1 POWER on each of your characters in play.
+  JE001: [reveal([addPower(1, all({ who: 'you', zones: IN_PLAY }))])],
+
+  // OBON — Your character in play gains as much POWER as it needs to reach its MAX POWER.
+  JE002: [reveal([{ type: 'fillPower', target: choose('Choose your character in play', { who: 'you', zones: IN_PLAY }) }])],
+
+  // ORIGAMI — Tire Origami: move 1 POWER from your opponent's reserve to an enemy character.
+  JQ001: [influence([tire(self)], [{ type: 'movePower', from: 'opponentReserve', to: choose('Choose an enemy character', { who: 'enemy' }), amount: 1 }])],
+
+  // BASAN — Tire your summoner: your opponent chooses whether to tire one of their gods or remove 2 POWER from it.
+  JS003: [
+    confrontation(
+      [tire(carrier)],
+      [
+        {
+          type: 'choice',
+          by: 'opponent',
+          prompt: 'Basan: tire one of your gods, or remove 2 POWER from it?',
+          labels: ['Tire a god', 'Remove 2 POWER from a god'],
+          branches: [
+            [{ type: 'tire', target: { choose: { who: 'enemy', god: true, tired: false, zones: IN_PLAY }, prompt: 'Choose your god to tire', by: 'opponent' } }],
+            [{ type: 'removePower', amount: 2, target: { choose: { who: 'enemy', god: true, zones: IN_PLAY }, prompt: 'Choose your god to lose 2 POWER', by: 'opponent' } }],
+          ],
+        },
+      ],
+    ),
+  ],
+
+  // BYAKKO — Copy the ability of an enemy character (the summoner gains it this turn).
+  JS005: [confrontation([], [{ type: 'copyAbility', from: choose('Choose an enemy character to copy', { who: 'enemy', zones: IN_PLAY, hasAbility: true }), to: carrier }])],
+
+  // NUE — Equip one of your characters with an enemy character's equipment.
+  JS006: [
+    confrontation(
+      [],
+      [
+        {
+          type: 'stealEquipment',
+          equipment: choose("Choose an enemy's equipment", { who: 'enemy', kinds: ['equipment'], zones: IN_PLAY }),
+          to: choose('Choose your character to carry it', { who: 'you', zones: IN_PLAY }),
+        },
+      ],
+    ),
+  ],
+
+  // RIVERS OF POWER — Remove up to 4 POWER from your characters: gain as much POWER as you removed.
+  JA006: [
+    confrontation(
+      [],
+      [
+        { type: 'chooseNumber', prompt: 'How much POWER to remove (up to 4)?', min: 0, max: 4, into: 'x' },
+        { type: 'distribute', remove: true, amount: { number: 'x' }, target: choose('Remove 1 POWER from your character', { who: 'you' }) },
+        gain({ removed: true }),
+      ],
+    ),
+  ],
+
+  // NEW ORACLE — Shuffle your discarded gods-deck cards; create a new oracle with them.
+  JA007: [influence([], [{ type: 'newOracle', from: all({ who: 'you', zones: ['discard'], kinds: ['character', 'resource', 'event'] }) }])],
+
+  // SOUND OF THE ODAIKO — No one can meditate this turn.
+  JA008: [influence([], [{ type: 'rule', rule: { kind: 'noMeditate' }, duration: 'turn' }])],
+
+  // ENLIGHTENMENT — If you have four talismans of different traits equipped, gain 20 POWER.
+  JA009: [
+    influence(
+      [],
+      [
+        {
+          type: 'if',
+          test: { amount: { distinctTraits: { who: 'you', kinds: ['equipment'], zones: IN_PLAY }, among: ['AIR', 'EARTH', 'FIRE', 'WATER'] }, atLeast: 4 },
+          then: [gain(20)],
+        },
+      ],
+    ),
+  ],
+
+  // KONIBORI — Change a character's INFLUENCE abilities to CONFRONTATION (until end of turn).
+  JA011: [influence([], [{ type: 'swapTiming', target: choose('Choose a character', { zones: IN_PLAY }) }])],
+
+  // BHUTAS — Split one of your oracles into two.
+  JA014: [influence([], [{ type: 'splitOracle', target: choose('Choose one of your oracles', { who: 'you', zones: ORACLE_TOP, kinds: ANY_KIND }) }])],
 };
