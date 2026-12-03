@@ -1,5 +1,5 @@
 /** Small builders so card abilities read close to their printed text. */
-import type { AbilityDef, CardFilter, Cost, Effect, Target } from '../../engine/effects/types';
+import type { AbilityDef, Amount, CardFilter, Cost, Effect, Target } from '../../engine/effects/types';
 
 /** null = a printed ability that isn't playable yet (static, deferred or later slice). */
 export type CardAbilities = (AbilityDef | null)[];
@@ -34,3 +34,18 @@ export const reveal = (effects: Effect[], extra: Partial<AbilityDef> = {}): Abil
 export const payer: Target = { ref: 'payer' };
 
 export const destroyCost = (target: Target): Cost => ({ type: 'destroy', target });
+
+/** Gain X: POWER to your central reserve. */
+export const gain = (amount: Amount): Effect => ({ type: 'gainReserve', player: 'you', amount });
+/** Remove POWER from a card (an effect: removes what is there). */
+export const removePower = (amount: number, target: Target): Effect => ({ type: 'removePower', amount, target });
+export const addPower = (amount: number, target: Target): Effect => ({ type: 'addPower', amount, target });
+export const discardCost = (prompt = 'Discard a card'): Cost => ({ type: 'discard', target: choose(prompt, {}) });
+export const drainCost = (target: Target): Cost => ({ type: 'drain', target });
+export const reserve = (amount: number): Cost => ({ type: 'reserve', amount });
+/** In play: pantheon and battlefield. */
+export const IN_PLAY: CardFilter['zones'] = ['pantheon', 'battlefield'];
+/** An oracle's top card, face-up or face-down. */
+export const ORACLE_TOP: CardFilter['zones'] = ['oracle', 'oracleHidden'];
+/** Every kind of card (for oracle tops, hands and discards). */
+export const ANY_KIND: CardFilter['kinds'] = ['character', 'resource', 'equipment', 'action', 'event'];

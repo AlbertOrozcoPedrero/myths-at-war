@@ -51,7 +51,14 @@ export interface CardFilter {
   slot?: EquipmentSlot | 'summon';
   /** Equipment attached to this card. */
   on?: Target;
-  maxCost?: number;
+  maxCost?: Amount;
+  minCost?: number;
+  /** Equipment: is (or isn't) a summon. */
+  summon?: boolean;
+  /** A different mythology from a card chosen earlier (Panathenaea). */
+  otherMythologyThan?: string;
+  /** Oracle tops of a player with at least as many oracles as you (Duat). */
+  holderHasAsManyOracles?: boolean;
   /** Has at least this much POWER (used for costs). */
   minPower?: number;
   /** Has at most this much POWER. */
@@ -110,8 +117,8 @@ export type Amount =
   | { stat: 'power' | 'maxPower' | 'cost' | 'attack'; of: Target; max?: number; half?: boolean }
   /** POWER removed by the latest drain / removePower step of this ability. */
   | { removed: true; max?: number }
-  /** A number chosen earlier with chooseNumber. */
-  | { number: string }
+  /** A number chosen earlier with chooseNumber (`negate` for "-X"). */
+  | { number: string; negate?: boolean }
   /** Oracles of the player. */
   | { oracles: true }
   /** Distinct traits among matching cards (Enlightenment). */
@@ -247,7 +254,8 @@ export type Effect =
   /** Move POWER between reserves and cards. */
   | { type: 'movePower'; from: 'yourReserve' | 'opponentReserve' | Target; to: 'yourReserve' | Target; amount: Amount }
   /** Give POWER one at a time: each pick adds 1 to a chosen card. */
-  | { type: 'distribute'; amount: Amount; target: Target; left?: number }
+  /** `remove`: take 1 POWER per pick instead (Rivers of Power), counted as removed. */
+  | { type: 'distribute'; amount: Amount; target: Target; left?: number; remove?: boolean }
   /** Take all POWER from your characters and give it back one at a time (The Seven Scorpions). */
   | { type: 'redistribute'; filter: CardFilter }
   | { type: 'ready'; target: Target; resetUses?: boolean }
@@ -309,7 +317,8 @@ export type Effect =
   /** Cards with a name you pick from every card in the game don't work this turn (Yoni). */
   | { type: 'silenceName' }
   /** Add a lasting rule. */
-  | { type: 'rule'; rule: RuleSpec; duration: Duration }
+  /** `target`: the rule is about that one card (Alhazred's Lamp's character). */
+  | { type: 'rule'; rule: RuleSpec; duration: Duration; target?: Target }
   /** You become the active player for the rest of this turn. */
   | { type: 'becomeActive' }
   /** BATTLE actions: replace this turn's battle resolution. The battle winner applies it. */
@@ -389,6 +398,8 @@ export interface AbilityDef {
   whileTired?: boolean;
   /** Can be used while the card is in your gods discard (Bennu). */
   fromDiscard?: boolean;
+  /** A character's CONFRONTATION ability that works from the pantheon (Loki, Sasuke). */
+  fromPantheon?: boolean;
   /**
    * Action cards: who may play and pay for it. CONFRONTATION actions are paid by one of
    * your fighters, who is also "your character" ({ ref: 'payer' }). Default: any of your fighters.

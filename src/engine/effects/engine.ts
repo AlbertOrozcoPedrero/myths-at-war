@@ -168,7 +168,14 @@ export function matches(state: GameState, ctx: Ctx, id: string, f: CardFilter, a
   if (f.mortal !== undefined && (d.kind === 'character' && !isGod(state, id)) !== f.mortal) return false;
   if (f.tired !== undefined && c.tired !== f.tired) return false;
   if (f.token !== undefined && !!d.token !== f.token) return false;
-  if (f.maxCost !== undefined && !('cost' in d && d.cost <= f.maxCost)) return false;
+  if (f.maxCost !== undefined && !('cost' in d && d.cost <= amountOf(state, ctx, f.maxCost))) return false;
+  if (f.minCost !== undefined && !('cost' in d && d.cost >= f.minCost)) return false;
+  if (f.summon !== undefined && !(d.kind === 'equipment' && !!d.summon === f.summon)) return false;
+  if (f.otherMythologyThan) {
+    const o = ctx.vars[f.otherMythologyThan]?.[0];
+    if (o && defOf(state, o).mythology === d.mythology) return false;
+  }
+  if (f.holderHasAsManyOracles && state.players[holder].oracles.length < state.players[ctx.controller].oracles.length) return false;
   if (f.minPower !== undefined && c.power < f.minPower) return false;
   if (f.powerAtMost !== undefined && c.power > amountOf(state, ctx, f.powerAtMost)) return false;
   if (f.maxMaxPower !== undefined && !(characterDef(state, id) && maxPowerOf(state, id) <= amountOf(state, ctx, f.maxMaxPower)))
@@ -203,7 +210,7 @@ export function amountOf(state: GameState, ctx: Ctx, a: Amount): number {
   if ('count' in a) return cap(candidates(state, ctx, a.count).length);
   if ('countVar' in a) return cap(ctx.vars[a.countVar]?.length ?? 0);
   if ('removed' in a) return cap(ctx.nums[REMOVED] ?? 0);
-  if ('number' in a) return ctx.nums[a.number] ?? 0;
+  if ('number' in a) return (a.negate ? -1 : 1) * (ctx.nums[a.number] ?? 0);
   if ('oracles' in a) return state.players[ctx.controller].oracles.length;
   if ('lead' in a) {
     const mine = candidates(state, ctx, { ...a.lead, who: 'you' }).length;
@@ -307,6 +314,7 @@ function canPay(state: GameState, ctx: Ctx, cost: Cost): boolean {
     return fighters.length > 0 && fighters.reduce((sum, id) => sum + state.cards[id].power, 0) >= cost.amount;
   }
   if ('ref' in cost.target && cost.target.ref === 'payer' && !ctx.vars[PAYER]) return true; // checked by the payer filter
+  if ('var' in cost.target && !ctx.vars[cost.target.var]) return true; // a card picked by an earlier cost
   const filter = costChoiceFilter(state, ctx, cost);
   if (filter) {
     const min = 'choose' in cost.target ? (cost.target.min ?? 1) : 1;
@@ -356,7 +364,7 @@ export function abilityProblem(state: GameState, player: PlayerId, card: string,
   // CONFRONTATION abilities of characters work only while fighting (equipment follows its carrier).
   if (ability.timing === 'confrontation') {
     const user = loc.zone === 'attached' ? loc.carrier : card;
-    if (characterDef(state, user) && !state.players[player].battlefield.includes(user)) return 'Only while fighting';
+    if (characterDef(state, user) && !ability.fromPantheon && !state.players[player].battlefield.includes(user)) return 'Only while fighting';
   }
 
   const uses = state.used[usageKey(card, index)] ?? 0;
@@ -577,11 +585,12 @@ export function advance(s: GameState): 'done' | 'waiting' {
       if (cost.type === 'split') {
         const picks = (cost.picks ??= []);
         if (picks.length >= cost.amount) continue;
+        const promised = promisedPower(s, ctx, r.steps.indexOf(step));
         s.pending = {
           player: r.controller,
           source: r.source,
           prompt: `Choose a fighter to pay 1 POWER (${picks.length + 1} of ${cost.amount})`,
-          options: splitOptions(s, ctx, picks),
+          options: splitOptions(s, ctx, picks).filter((id) => s.cards[id].power - picks.filter((x) => x === id).length - (promised[id] ?? 0) > 0),
           min: 1,
           max: 1,
           cancellable: true,
@@ -591,7 +600,14 @@ export function advance(s: GameState): 'done' | 'waiting' {
       }
       const filter = costChoiceFilter(s, ctx, cost);
       if (filter && 'target' in cost) {
-        ask(s, ctx, cost, 'target', choosable(s, ctx, filter), true);
+        let options = choosable(s, ctx, filter);
+        // POWER already promised to an earlier cost can't pay this one too.
+        if (cost.type === 'removePower') {
+          const need = amountOf(s, ctx, cost.amount);
+          const promised = promisedPower(s, ctx, r.steps.indexOf(step));
+          options = options.filter((id) => s.cards[id].power - (promised[id] ?? 0) >= need);
+        }
+        ask(s, ctx, cost, 'target', options, true);
         return 'waiting';
       }
     }
@@ -610,19 +626,24 @@ export function advance(s: GameState): 'done' | 'waiting' {
 
     switch (effect.type) {
       case 'distribute': {
-        effect.left ??= amountOf(s, ctx, effect.amount);
+        if (effect.left === undefined) {
+          effect.left = amountOf(s, ctx, effect.amount);
+          if (effect.remove) ctx.nums[REMOVED] = 0;
+        }
         const t = effect.target;
-        const options = 'choose' in t ? candidates(s, ctx, t.choose) : (fixedTargets(s, ctx, t) ?? []);
+        const options = ('choose' in t ? candidates(s, ctx, t.choose) : (fixedTargets(s, ctx, t) ?? [])).filter(
+          (id) => !effect.remove || s.cards[id].power > 0,
+        );
         if (effect.left <= 0 || options.length === 0) {
           r.steps.shift();
           continue steps;
         }
-        if (options.length === 1) {
+        if (options.length === 1 && !effect.remove) {
           s.cards[options[0]].power += effect.left;
           r.steps.shift();
           continue steps;
         }
-        const prompt = 'choose' in t ? t.prompt : 'Give 1 POWER';
+        const prompt = 'choose' in t ? t.prompt : effect.remove ? 'Remove 1 POWER' : 'Give 1 POWER';
         s.pending = { player, source, prompt: `${prompt} (${effect.left} left)`, options, min: 1, max: 1, cancellable: false, into: DISTRIBUTE };
         return 'waiting';
       }
@@ -855,6 +876,19 @@ function revealOracle(s: GameState, ctx: Ctx, target: Target, step: ResolveStep)
   }
 }
 
+/** POWER that cost steps before this one will take from each card. */
+function promisedPower(s: GameState, ctx: Ctx, before: number): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const st of s.resolving!.steps.slice(0, before)) {
+    if (st.kind !== 'cost') continue;
+    const c = st.cost;
+    if (c.type === 'removePower')
+      for (const id of fixedTargets(s, ctx, c.target) ?? []) out[id] = (out[id] ?? 0) + amountOf(s, ctx, c.amount);
+    if (c.type === 'split') for (const id of c.picks ?? []) out[id] = (out[id] ?? 0) + 1;
+  }
+  return out;
+}
+
 /** Records the chosen cards and continues. */
 export function answerChoice(s: GameState, cards: string[]): 'done' | 'waiting' {
   const p = s.pending!;
@@ -885,7 +919,12 @@ export function answerChoice(s: GameState, cards: string[]): 'done' | 'waiting' 
   } else if (p.into === DISTRIBUTE) {
     const step = r.steps[0];
     if (step.kind === 'effect' && step.effect.type === 'distribute') {
-      for (const id of cards) s.cards[id].power += 1;
+      for (const id of cards) {
+        if (step.effect.remove) {
+          s.cards[id].power -= 1;
+          r.nums[REMOVED] = (r.nums[REMOVED] ?? 0) + 1;
+        } else s.cards[id].power += 1;
+      }
       step.effect.left = (step.effect.left ?? 0) - 1;
     }
   } else {
@@ -1293,9 +1332,12 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
         s.log.push(`${defOf(s, id).name}'s abilities are ${e.duration === 'permanent' ? 'removed' : 'cancelled'}`);
       }
       break;
-    case 'rule':
-      s.rules.push({ rule: cloneJson(e.rule), owner: ctx.controller, turn: s.turn, until: e.duration });
+    case 'rule': {
+      const rule = cloneJson(e.rule);
+      if (e.target && rule.kind === 'freeAssign') rule.card = (fixedTargets(s, ctx, e.target) ?? [])[0];
+      s.rules.push({ rule, owner: ctx.controller, turn: s.turn, until: e.duration });
       break;
+    }
     case 'swapTiming':
       s.timingSwaps.push(...ids());
       break;
