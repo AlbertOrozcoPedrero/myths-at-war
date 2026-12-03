@@ -278,7 +278,7 @@ export const DEFAULT_DECKS: DeckList[] = [
     pantheon: 'CT001', // R'LYEH
     gods: {
       CC001: 1, // CTHULHU
-      CC002: 1, // SHUB-NIGGURATH
+      CC009: 1, // NIGHTGAUNT
       CC005: 1, // YOG-SOTHOTH
       CC011: 1, // HASTUR
       CC012: 1, // ITHAQUA
@@ -287,8 +287,8 @@ export const DEFAULT_DECKS: DeckList[] = [
       CC008: 2, // DAGON
       CC010: 2, // BYAKHEE
       CC014: 1, // OLAUS WORMIUS
-      CC015: 1, // HOWARD
-      CC016: 1, // ANTONIO
+      CC013: 1, // CHTHONIAN
+      CC017: 1, // KEZIAH MASON
       CR001: 1, // CARCOSA
       CR002: 1, // CELAENO
       CR005: 1, // MISKATONIC

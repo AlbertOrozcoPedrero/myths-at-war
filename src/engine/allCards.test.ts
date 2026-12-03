@@ -1,5 +1,6 @@
 import { CATALOG } from '../data/catalog';
 import { simulateGame } from './simulate';
+import { EASY } from './testCards';
 import type { Deck, GameState } from './types';
 
 /**
@@ -49,7 +50,7 @@ describe('bot-vs-bot with every card', () => {
         if (a === b) continue;
         for (let seed = 1; seed <= 3; seed++) {
           const decks: [Deck, Deck] = [deckFor(MYTHS[a], seed + b), deckFor(MYTHS[b], seed + a)];
-          const { state, finished } = simulateGame(seed * 100 + a * 10 + b, CATALOG, decks, 200, check);
+          const { state, finished } = simulateGame(seed * 100 + a * 10 + b, CATALOG, decks, 200, check, EASY);
           expect(finished).toBe(true);
           games++;
           for (const l of state.log) {

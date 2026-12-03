@@ -1,7 +1,8 @@
 import { CATALOG } from '../data/catalog';
 import { DEFAULT_DECKS, toDeck } from '../data/decks';
+import { chooseBotAction, chooseEasyBotAction, type Bot } from './bot';
 import { simulateGame } from './simulate';
-import { TEST_CATALOG, testDeck } from './testCards';
+import { EASY, TEST_CATALOG, testDeck } from './testCards';
 import type { GameState } from './types';
 
 const decks = [testDeck('t-pan-norse'), testDeck('t-pan-greek')] as [ReturnType<typeof testDeck>, ReturnType<typeof testDeck>];
@@ -46,7 +47,7 @@ describe('bot-vs-bot with the starter decks and abilities', () => {
     const real = [toDeck(DEFAULT_DECKS[0]), toDeck(DEFAULT_DECKS[1])] as [ReturnType<typeof toDeck>, ReturnType<typeof toDeck>];
     const seen = { MJOLNIR: 0, created: 0, moved: 0, played: 0, destroyed: 0 };
     for (let seed = 1; seed <= 40; seed++) {
-      const { state, finished } = simulateGame(seed, CATALOG, real, 200, checkInvariants);
+      const { state, finished } = simulateGame(seed, CATALOG, real, 200, checkInvariants, EASY);
       expect(finished).toBe(true);
       for (const l of state.log) {
         if (/equips MJOLNIR$/.test(l) && !/^P\d/.test(l)) seen.MJOLNIR++;
@@ -59,5 +60,22 @@ describe('bot-vs-bot with the starter decks and abilities', () => {
     console.log('ability uses in 40 games:', JSON.stringify(seen));
     expect(seen.moved + seen.created).toBeGreaterThan(0);
     expect(seen.played).toBeGreaterThan(20);
+  });
+});
+
+describe('the bot', () => {
+  it('beats the easy bot most of the time, on either seat', () => {
+    let wins = 0;
+    const games = 12;
+    for (let k = 0; k < games; k++) {
+      const a = DEFAULT_DECKS[k % DEFAULT_DECKS.length];
+      const b = DEFAULT_DECKS[(k + 3) % DEFAULT_DECKS.length];
+      const smart = (k % 2) as 0 | 1;
+      const bots: [Bot, Bot] = smart === 0 ? [chooseBotAction, chooseEasyBotAction] : [chooseEasyBotAction, chooseBotAction];
+      const r = simulateGame(900 + k, CATALOG, [toDeck(a), toDeck(b)], 200, undefined, bots);
+      expect(r.finished).toBe(true);
+      if (r.state.winner === smart) wins++;
+    }
+    expect(wins).toBeGreaterThanOrEqual(9);
   });
 });

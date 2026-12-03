@@ -54,6 +54,40 @@ export const CONFIG = {
   /** Reserve POWER that wins the game during reorganization ("GOD OF GODS"). */
   winPower: 30,
 
+  /**
+   * The bot scores each position and plays the move that scores best.
+   * Values are in "reserve POWER" units: 1 POWER in your reserve is worth 1.
+   */
+  bot: {
+    /** A character's ATTACK, per point. Tired characters can't fight this turn: they count less until it ends. */
+    attack: 1,
+    tiredAttack: 0.5,
+    /** A character's POWER up to its MAX POWER, per point. */
+    power: 0.6,
+    /** POWER above MAX POWER (it drops at the end of the turn but can pay costs now). */
+    extraPower: 0.25,
+    /** A resource in play. */
+    resource: 3,
+    /** A card in hand. */
+    handCard: 0.1,
+    /** POWER already placed on a card waiting in an oracle, per point. */
+    oraclePower: 0.7,
+    /** Expected share of the projected battle margin while the battle is being set up. */
+    battleShare: 0.8,
+    /** Random spread added to each score, so bot games differ. */
+    noise: 0.2,
+    /** A move must beat passing by this much to be played. */
+    minGain: 0.05,
+    /** Choices the bot answers ahead when trying a move (an ability asking for targets). */
+    lookaheadDepth: 3,
+    /** Reserve the bot keeps when putting POWER on its oracles, plus the margin the enemy board threatens. */
+    reserveFloor: 5,
+    /** Extra reserve it wants before building toward a card it can't finish this turn. */
+    partialFloor: 5,
+    /** POWER offered to decide who starts. */
+    offer: 1,
+  },
+
   /** Board layout (docs/portrait-layout.md). Sizes are in density-independent pixels. */
   ui: {
     /** Card height ÷ width. */

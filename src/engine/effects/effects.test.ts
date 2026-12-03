@@ -2,6 +2,7 @@ import { CATALOG } from '../../data/catalog';
 import { DEFAULT_DECKS, toDeck } from '../../data/decks';
 import { applyAction, costOf, createGame, equipProblem, legalActions, validate, attackOf, hasTrait, isGod, maxPowerOf } from '../index';
 import { simulateGame } from '../simulate';
+import { EASY } from '../testCards';
 import type { Action, GameState, PlayerId } from '../types';
 
 // Helpers: a Norse (P0) vs Japanese (P1) game jumped straight to P0's influence phase.
@@ -768,7 +769,7 @@ describe('bot-vs-bot with abilities', () => {
     const decks = [toDeck(DEFAULT_DECKS[0]), toDeck(DEFAULT_DECKS[1])] as const;
     let uses = 0;
     for (let seed = 1; seed <= 60; seed++) {
-      const r = simulateGame(seed, CATALOG, [decks[0], decks[1]]);
+      const r = simulateGame(seed, CATALOG, [decks[0], decks[1]], 200, undefined, EASY);
       expect(r.finished).toBe(true);
       uses += r.state.log.filter((l) => / uses /.test(l)).length;
     }

@@ -1,5 +1,6 @@
 import { validateDeck } from '../engine';
 import { simulateGame } from '../engine/simulate';
+import { EASY } from '../engine/testCards';
 import { ALL_CARDS, CATALOG, cardType, RAW_CARDS } from './catalog';
 import { DEFAULT_DECKS, toDeck } from './decks';
 
@@ -44,7 +45,7 @@ describe('default decks', () => {
   it('play full bot-vs-bot games with real cards', () => {
     const decks = [toDeck(DEFAULT_DECKS[0]), toDeck(DEFAULT_DECKS[1])] as const;
     for (let seed = 1; seed <= 30; seed++) {
-      const r = simulateGame(seed, CATALOG, [decks[0], decks[1]]);
+      const r = simulateGame(seed, CATALOG, [decks[0], decks[1]], 200, undefined, EASY);
       expect(r.finished).toBe(true);
     }
   });

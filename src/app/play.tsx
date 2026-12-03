@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { CONFIG } from '../config';
 import { CATALOG } from '../data/catalog';
 import { DEFAULT_DECKS, type DeckList } from '../data/decks';
 import { useGame, type Opponent } from '../store/gameStore';
@@ -141,7 +142,7 @@ const styles = StyleSheet.create({
   tileOn: { borderColor: COLORS.gold },
   tileName: { color: COLORS.muted, fontSize: 11, fontWeight: 'bold' },
   tileNameOn: { color: COLORS.gold },
-  randomFace: { width: 64, aspectRatio: 1 / 1.4, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.bg, ...PIXEL_BORDER, borderColor: COLORS.border },
+  randomFace: { width: 64, aspectRatio: 1 / CONFIG.ui.cardAspect, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.bg, ...PIXEL_BORDER, borderColor: COLORS.border },
   randomMark: { color: COLORS.gold, fontSize: 28, fontWeight: 'bold' },
   summary: { padding: 10, gap: 2, ...PIXEL_BORDER, borderColor: COLORS.border, backgroundColor: COLORS.panel },
   deckName: { color: COLORS.text, fontSize: 16, fontWeight: 'bold' },

@@ -1,4 +1,4 @@
-import { chooseBotAction } from './bot';
+import { chooseBotAction, type Bot } from './bot';
 import { applyAction } from './reducer';
 import { actingPlayers } from './selectors';
 import { createGame } from './setup';
@@ -17,13 +17,15 @@ export function simulateGame(
   decks: [Deck, Deck],
   maxTurns = 200,
   onStep?: (s: GameState) => void,
+  /** The bot playing each side (both use the main bot by default). */
+  bots: [Bot, Bot] = [chooseBotAction, chooseBotAction],
 ): SimulationResult {
   let state = createGame({ seed, catalog, decks });
   let botRng = seed ^ 0x5bd1e995;
   let actions = 0;
   while (state.phase !== 'gameOver' && state.turn <= maxTurns) {
     const player = actingPlayers(state)[0];
-    const choice = chooseBotAction(state, player, botRng);
+    const choice = bots[player](state, player, botRng);
     botRng = choice.rng;
     state = applyAction(state, choice.action);
     actions++;

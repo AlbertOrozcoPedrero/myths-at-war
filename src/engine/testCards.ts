@@ -2,7 +2,14 @@
  * Placeholder cards for engine tests and simulations. Not real game cards:
  * the real ERA I set will replace these.
  */
+import { chooseEasyBotAction, type Bot } from './bot';
 import type { CardCatalog, CardDef, Deck } from './types';
+
+/**
+ * Both sides played by the easy bot: its random moves reach more rules and card
+ * combinations, and it is fast, so it suits the tests that sweep every card.
+ */
+export const EASY: [Bot, Bot] = [chooseEasyBotAction, chooseEasyBotAction];
 
 const defs: CardDef[] = [
   { id: 't-pan-norse', kind: 'pantheon', name: 'Test Norse Realm', era: 1, mythology: 'norse', traits: [], startingReserve: 18 },
