@@ -182,13 +182,28 @@ Possible actions:
 - **Transfers (Imsety, Hapy):** distribution moves. Imsety gives its owner +1 move; Hapy gives both players -1.
 - **Belenus:** nothing the opponent does (cards or abilities) can remove his POWER.
 - **The Order:** nothing can add POWER to your reserve, the opponent's opening offer included.
+- **Remove X POWER with no card named** ("All players remove 1 POWER", Shemu, Chicomecoatl, Plague of Locusts): from the central reserve, like "Gain X".
+- **Cancel an ability** (Mictlan, Plague of Frogs): until end of turn. "Permanently remove an ability" (Cthulhu, Shub-Niggurath, Yig, Yog-Sothoth) lasts all game.
+- **"…removing as much POWER as its cost"** (Book of the Dead, Shining Trapezohedron, Architect's Plans): paid from your central reserve.
+- **ATTACK bonuses and penalties** (Theseus, The Theft of Fire, Scorpion King's Mace): only changes from abilities, actions and events. Equipment keeps its ATTACK.
+- **Back from the discard to the pantheon** (Hela, Charon, Bennu…): with 0 POWER, like Sleipnir.
+- **Flip (Mist of the Smoking Mirror):** reveal the face-down top card of one or two of your oracles.
+- **The Cats of Ulthar:** until end of turn, no card or ability can choose that character.
+- **Copying an ability** (Byakko, Tzompantlis, Xipe-Totec, Palace of Moctezuma, Muork, Huitzauhqui, Huitzilopochtli…): the copying card gains that ability until end of turn and can use it once; "this character" in the copied text means the copying card. A summon or equipment copies onto its carrier. Huitzilopochtli's 100,000: the summoner's MAX POWER becomes the enemy's until end of turn.
+- **Using an enemy's ability "as if it were yours"** (Loki's Apples, Debt of Honor): the enemy card pays the ability's own cost (it gets tired, loses POWER); you get the effect.
+- **Taking control** (The Judgment of Osiris, The Black Ant, Nue): permanent. The card moves to your side; if destroyed it goes to its owner's discard.
+- **"That player must decide which army controls it"** (Betrayal of Ephialtes, Wepwawet, Chariot of Nodens): the character's owner picks the army; it fights for it this turn, then returns to its owner's pantheon at reorganization.
+- **Puk:** the character comes back after your next move of any kind except passing (a card, an ability, meditating, equipping, assigning), or just before the battle resolves.
+- **Konibori:** until end of turn.
+- **Yoni:** until end of turn; you can name any card in the game.
+- **War Tactics:** no effect in a 1-vs-1 game (both players always take part in the confrontation).
 - **Silence:** a silenced card's (or pantheon's) abilities don't work for the duration.
 - **Tokens:** a token created by a card takes that card's mythology. All cultist tokens are the same "Cultist" token.
 - **Effects that create oracles** (New Oracle, Bhutas): no limit on the number of oracles.
 
 ### Deferred or simplified (first version)
 
-- **Deferred:** War Tactics (an extra confrontation), Yoni (name a card), Rivers of Power, and cards that copy abilities or take control of cards (e.g. Loki's Apples, Byakko, Konibori, Puk, Huitzilopochtli).
+- **Not playable in 1-vs-1:** War Tactics.
 - **Printing variants:** when a card has two printings, only the newest one is in the game.
 - **Simplified:** a few "the controller decides the army" cards keep characters in their owner's army.
 - **Simplified:** some POWER splits are made even, or put on a single character.
