@@ -41,3 +41,7 @@ yarn-error.*
 /android
 expo-qr.png
 *:Zone.Identifier
+
+# Relay: built web app and wrangler state
+relay/public/
+relay/.wrangler/
