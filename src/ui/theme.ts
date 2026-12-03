@@ -13,6 +13,7 @@ export const COLORS = {
   opponent: '#e8735f',
   target: '#7cf0a0',
   cardBack: '#2b2140',
+  danger: '#e06c5a',
 };
 
 export const MYTHOLOGY_COLORS: Record<Mythology, string> = {

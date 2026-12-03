@@ -5,6 +5,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { CONFIG } from '../config';
 import { CATALOG } from '../data/catalog';
 import { DEFAULT_DECKS, type DeckList } from '../data/decks';
+import { deckProblems } from '../data/deckEdit';
+import { useDecks } from '../store/deckStore';
 import { useGame, type Opponent } from '../store/gameStore';
 import { CardFace } from '../ui/components/CardFace';
 import { PixelButton } from '../ui/components/PixelButton';
@@ -44,21 +46,23 @@ function RandomTile({ selected, onPress }: { selected: boolean; onPress: () => v
 
 /** Horizontal deck picker with a summary of the chosen deck underneath. */
 function DeckPicker({
+  decks,
   value,
   onChange,
   allowRandom,
 }: {
+  decks: DeckList[];
   value: string;
   onChange: (id: string) => void;
   allowRandom?: boolean;
 }) {
-  const deck = DEFAULT_DECKS.find((d) => d.id === value);
+  const deck = decks.find((d) => d.id === value);
   const pantheon = deck && CATALOG[deck.pantheon];
   return (
     <View style={{ gap: 8 }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tiles}>
         {allowRandom && <RandomTile selected={value === RANDOM} onPress={() => onChange(RANDOM)} />}
-        {DEFAULT_DECKS.map((d) => (
+        {decks.map((d) => (
           <DeckTile key={d.id} deck={d} selected={d.id === value} onPress={() => onChange(d.id)} />
         ))}
       </ScrollView>
@@ -68,7 +72,7 @@ function DeckPicker({
             <Text style={styles.deckName}>
               {deck.name} <Text style={styles.deckMeta}>· {pantheon.mythology}</Text>
             </Text>
-            <Text style={styles.deckMeta}>{deck.blurb}</Text>
+            <Text style={styles.deckMeta}>{deck.blurb ?? 'Your deck'}</Text>
             <Text style={styles.deckMeta}>
               {count(deck.gods)} gods · {count(deck.design)} design · reserve{' '}
               {pantheon.kind === 'pantheon' ? pantheon.startingReserve : '?'}
@@ -88,9 +92,13 @@ export default function PlaySetup() {
   const [myDeck, setMyDeck] = useState(DEFAULT_DECKS[0].id);
   const [botDeck, setBotDeck] = useState(DEFAULT_DECKS[1].id);
 
+  // Your finished decks first, then the prebuilt ones.
+  const saved = useDecks((s) => s.decks);
+  const decks = [...saved.filter((d) => deckProblems(d, CATALOG).length === 0), ...DEFAULT_DECKS];
+  const unfinished = saved.length - (decks.length - DEFAULT_DECKS.length);
+
   const start = () => {
-    const find = (id: string) =>
-      DEFAULT_DECKS.find((d) => d.id === id) ?? DEFAULT_DECKS[Math.floor(Math.random() * DEFAULT_DECKS.length)];
+    const find = (id: string) => decks.find((d) => d.id === id) ?? decks[Math.floor(Math.random() * decks.length)];
     useGame.getState().startGame({ opponent, myDeck: find(myDeck), opponentDeck: find(botDeck) });
     router.replace('/game');
   };
@@ -117,10 +125,15 @@ export default function PlaySetup() {
         </View>
 
         <Text style={styles.section}>Your deck</Text>
-        <DeckPicker value={myDeck} onChange={setMyDeck} />
+        <DeckPicker decks={decks} value={myDeck} onChange={setMyDeck} />
+        {unfinished > 0 && (
+          <Text style={styles.deckMeta}>
+            {unfinished} of your decks {unfinished === 1 ? 'isn’t' : 'aren’t'} finished yet: complete {unfinished === 1 ? 'it' : 'them'} in Decks.
+          </Text>
+        )}
 
         <Text style={styles.section}>Bot’s deck</Text>
-        <DeckPicker value={botDeck} onChange={setBotDeck} allowRandom />
+        <DeckPicker decks={decks} value={botDeck} onChange={setBotDeck} allowRandom />
       </ScrollView>
       <View style={styles.footer}>
         <PixelButton label="Start game" primary onPress={start} style={{ paddingVertical: 14 }} />

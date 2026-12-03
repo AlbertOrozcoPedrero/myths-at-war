@@ -16,6 +16,7 @@ export default function Home() {
       </View>
       <View style={styles.menu}>
         <PixelButton label="Play" primary onPress={() => router.push('/play')} style={styles.item} />
+        <PixelButton label="Decks" onPress={() => router.push('/decks')} style={styles.item} />
         <PixelButton label={`Collection · ${ALL_CARDS.length} cards`} onPress={() => router.push('/collection')} style={styles.item} />
       </View>
     </SafeAreaView>
