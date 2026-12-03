@@ -58,6 +58,8 @@ export const CONFIG = {
   ui: {
     /** Card height ÷ width. */
     cardAspect: 1.4,
+    /** A choice with more options than this shows a searchable list (Yoni names a card). */
+    maxInlineOptions: 6,
     gridGap: 6,
     /** Fit rule: accept cards this fraction of the largest possible size to get fewer rows. */
     fewerRowsTolerance: 0.85,

@@ -34,6 +34,8 @@ export interface GameStore {
   menuCard: string | null;
   /** Card shown in the full card view. */
   inspecting: string | null;
+  /** Cards picked so far for a choice of several cards (sent with Done). */
+  picked: string[];
   error: string | null;
 
   startGame: (setup: GameSetup, seed?: number) => void;
@@ -43,6 +45,7 @@ export interface GameStore {
   selectHand: (id: string | null) => void;
   openMenu: (id: string | null) => void;
   inspect: (id: string | null) => void;
+  togglePick: (id: string) => void;
   clearError: () => void;
 }
 
@@ -76,6 +79,7 @@ export const useGame = create<GameStore>()((set, get) => {
     set({
       game: next,
       botRng,
+      ...(JSON.stringify(next.pending) !== JSON.stringify(prev.pending) ? { picked: [] } : {}),
       ...(reset || answered ? { view: homeScene(next.phase), selectedHand: null, menuCard: null } : {}),
       ...(view ? { view, selectedHand: null, menuCard: null } : {}),
     });
@@ -123,8 +127,15 @@ export const useGame = create<GameStore>()((set, get) => {
     selectedHand: null,
     menuCard: null,
     inspecting: null,
+    picked: [],
     error: null,
 
+    togglePick: (id) => {
+      const { picked, game } = get();
+      const max = game.pending?.max ?? 1;
+      if (picked.includes(id)) set({ picked: picked.filter((x) => x !== id) });
+      else if (picked.length < max) set({ picked: [...picked, id] });
+    },
     startGame: (setup, seed = randomSeed()) => start(setup, seed),
     rematch: () => start(get().setup, randomSeed()),
 

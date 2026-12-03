@@ -12,6 +12,8 @@ interface Props {
   sideColor: string;
   /** Something can be done with it right now. */
   highlight?: boolean;
+  /** Picked for a choice of several cards. */
+  picked?: boolean;
   /** Chosen to go to battle. */
   assigned?: boolean;
 }
@@ -20,7 +22,7 @@ interface Props {
  * A card on the board: art, ATTACK and POWER only. Card text never shows here.
  * Shows less as it gets smaller (see detailFor).
  */
-export function CardToken({ state, id, width, height, sideColor, highlight, assigned }: Props) {
+export function CardToken({ state, id, width, height, sideColor, highlight, picked, assigned }: Props) {
   const c = state.cards[id];
   const def = state.defs[c.defId];
   const detail = detailFor(width);
@@ -33,6 +35,7 @@ export function CardToken({ state, id, width, height, sideColor, highlight, assi
         styles.card,
         { width, height, borderColor: highlight ? COLORS.gold : sideColor },
         c.tired && styles.tired,
+        picked && styles.picked,
       ]}
     >
       <View style={[styles.art, { backgroundColor: art }]}>
@@ -72,6 +75,7 @@ export function CardToken({ state, id, width, height, sideColor, highlight, assi
 }
 
 const styles = StyleSheet.create({
+  picked: { borderColor: COLORS.text, borderWidth: 3, backgroundColor: COLORS.panelHigh },
   card: { ...PIXEL_BORDER, backgroundColor: COLORS.panelHigh, overflow: 'hidden', padding: 2 },
   tired: { opacity: 0.45 },
   art: { flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 1 },

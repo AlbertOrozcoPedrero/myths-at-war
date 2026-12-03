@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CONFIG } from '../../config';
 import { armyAttack, other, type Oracle, type PlayerId } from '../../engine';
 import { useGame } from '../../store/gameStore';
-import { activeCards, cardActions, choiceOptions, handTargets, oracleAction } from '../interactions';
+import { activeCards, cardActions, choiceOptions, handTargets, isMultiPick, oracleAction } from '../interactions';
 import type { SceneId } from '../scenes';
 import { COLORS } from '../theme';
 import { CardToken } from './CardToken';
@@ -17,14 +17,15 @@ export function Scene({ scene }: { scene: SceneId }) {
   const state = useGame((s) => s.game);
   const me = useGame((s) => s.me);
   const selectedHand = useGame((s) => s.selectedHand);
-  const { dispatch, openMenu, inspect, selectHand } = useGame.getState();
+  const { dispatch, openMenu, inspect, selectHand, togglePick } = useGame.getState();
+  const picked = useGame((s) => s.picked);
 
   const opp = other(me);
   const max = CONFIG.ui.maxCardWidth[scene];
   const side = (p: PlayerId) => (p === me ? COLORS.me : COLORS.opponent);
   const active = activeCards(state, me, selectedHand);
   const options = choiceOptions(state, me);
-  const pick = (id: string) => dispatch({ type: 'choose', player: me, cards: [id] });
+  const pick = (id: string) => (isMultiPick(state) ? togglePick(id) : dispatch({ type: 'choose', player: me, cards: [id] }));
   const key = (p: PlayerId) => `${scene}-${p === me ? 'me' : 'opp'}`;
 
   const pressCard = (id: string) => {
@@ -43,7 +44,7 @@ export function Scene({ scene }: { scene: SceneId }) {
   };
 
   const pressOracle = (p: PlayerId, i: number, o: Oracle) => {
-    if (o.revealed && o.cards[0] && options.has(o.cards[0])) return pick(o.cards[0]);
+    if (o.cards[0] && options.has(o.cards[0])) return pick(o.cards[0]); // face-down tops can be picked too (Kremlin, The Crypt)
     const action = p === me ? oracleAction(state, me, i) : null;
     if (action) dispatch(action);
     else if (o.revealed && o.cards[0]) inspect(o.cards[0]);
@@ -63,6 +64,7 @@ export function Scene({ scene }: { scene: SceneId }) {
             id={id}
             sideColor={side(p)}
             highlight={active.has(id)}
+            picked={picked.includes(id)}
             assigned={state.phase === 'assignment' && state.assigned.includes(id)}
             {...size}
           />
@@ -84,7 +86,7 @@ export function Scene({ scene }: { scene: SceneId }) {
           onLongPress={() => o.revealed && o.cards[0] && inspect(o.cards[0])}
           delayLongPress={LONG_PRESS_MS}
         >
-          <OraclePile state={state} oracle={o} sideColor={side(p)} highlight={(p === me && !!oracleAction(state, me, i)) || (o.revealed && !!o.cards[0] && options.has(o.cards[0]))} {...size} />
+          <OraclePile state={state} oracle={o} sideColor={side(p)} highlight={(p === me && !!oracleAction(state, me, i)) || (!!o.cards[0] && options.has(o.cards[0]))} {...size} />
         </Pressable>
       )}
     />

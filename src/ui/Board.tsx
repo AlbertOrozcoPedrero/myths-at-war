@@ -3,7 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useGame } from '../store/gameStore';
 import { BottomBar, TopBar } from './components/Bars';
 import { HandShelf } from './components/HandShelf';
-import { ActionMenu, CardView, EventLine, PhasePrompt, Toast } from './components/Overlays';
+import { ActionMenu, CardView, ChoicePanel, EventLine, PhasePrompt, Toast } from './components/Overlays';
 import { SceneSwitcher } from './components/SceneSwitcher';
 import { Scene } from './components/Scenes';
 import { cardActions, choiceScenes, mainButton } from './interactions';
@@ -17,12 +17,13 @@ export function Board() {
   const me = useGame((s) => s.me);
   const view = useGame((s) => s.view);
   const selectedHand = useGame((s) => s.selectedHand);
+  const picked = useGame((s) => s.picked);
   const { setView, dispatch, selectHand, openMenu, inspect } = useGame.getState();
 
   const home = homeScene(state.phase);
   const away = view !== home;
 
-  const mb = mainButton(state, me);
+  const mb = mainButton(state, me, picked);
   const choosing = !!state.pending;
   const main = choosing
     ? { label: mb.label, waiting: mb.waiting, onPress: () => mb.action && dispatch(mb.action) }
@@ -47,6 +48,7 @@ export function Board() {
       <View style={styles.scene}>
         <Scene scene={view} />
         <PhasePrompt />
+        <ChoicePanel />
       </View>
       <HandShelf />
       <BottomBar

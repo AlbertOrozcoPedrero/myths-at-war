@@ -2,7 +2,7 @@ import { applyAction, createGame, type GameState } from '../engine';
 import { TEST_CATALOG, testDeck } from '../engine/testCards';
 import { CATALOG } from '../data/catalog';
 import { DEFAULT_DECKS, toDeck } from '../data/decks';
-import { actionLabel, activeCards, canPlay, cardActions, choiceScenes, handTargets, mainButton, oracleAction } from './interactions';
+import { actionLabel, activeCards, canPlay, cardActions, choiceScenes, handTargets, isMultiPick, mainButton, offBoardOptions, oracleAction } from './interactions';
 
 function influence(): GameState {
   let s = createGame({ seed: 1, catalog: TEST_CATALOG, decks: [testDeck('t-pan-norse'), testDeck('t-pan-greek')] });
@@ -99,5 +99,23 @@ describe('abilities on the board', () => {
     expect(canPlay(s, 0, 'peace')).toBe(true);
     const [play] = cardActions(s, 0, 'peace');
     expect(actionLabel(play, s)).toBe('Play · Remove 1 POWER from an enemy character.');
+  });
+});
+
+describe('choices of several cards and cards off the board', () => {
+  it('"up to 2": taps collect cards, Done sends them (or none)', () => {
+    const s = influence();
+    s.resolving = { controller: 0, source: 'god', ability: 0, steps: [], choosingCosts: false, vars: {}, nums: {}, then: 'alternate' };
+    s.pending = { player: 0, source: 'god', prompt: 'Up to 2', options: ['god', 'summoner'], min: 0, max: 2, cancellable: false, into: 'x' };
+    expect(isMultiPick(s)).toBe(true);
+    expect(mainButton(s, 0, []).label).toBe('Done · none');
+    expect(mainButton(s, 0, ['god', 'summoner']).action).toEqual({ type: 'choose', player: 0, cards: ['god', 'summoner'] });
+  });
+
+  it('cards in your hand are picked from a list', () => {
+    const s = influence();
+    s.pending = { player: 0, source: 'god', prompt: 'Discard a card', options: ['sword', 'god'], min: 1, max: 1, cancellable: true, into: 'x' };
+    expect(isMultiPick(s)).toBe(false);
+    expect(offBoardOptions(s, 0)).toEqual(['sword']);
   });
 });

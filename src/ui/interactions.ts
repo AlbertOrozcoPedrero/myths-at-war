@@ -22,6 +22,23 @@ export function choiceOptions(state: GameState, me: PlayerId): Set<string> {
   return new Set(state.pending?.player === me ? (state.pending.options ?? []) : []);
 }
 
+/** Whether the choice now is "pick several" (or "up to", which can be none): taps toggle, Done sends. */
+export function isMultiPick(state: GameState): boolean {
+  const p = state.pending;
+  return !!p?.options && ((p.max ?? 1) > 1 || p.min === 0);
+}
+
+/** Options that aren't on the board (cards in your hand, discard piles, inside an oracle): picked from a list. */
+export function offBoardOptions(state: GameState, me: PlayerId): string[] {
+  return [...choiceOptions(state, me)].filter((id) => sceneOf(state, id) === null || isBuried(state, id));
+}
+
+/** A card inside an oracle that isn't its top card. */
+function isBuried(state: GameState, id: string): boolean {
+  const at = locate(state, id);
+  return at.zone === 'oracle' && !at.top;
+}
+
 /** The scene where a card is shown (equipment shows on its carrier). */
 export function sceneOf(state: GameState, id: string): SceneId | null {
   const at = locate(state, id);
@@ -87,10 +104,15 @@ export interface MainButton {
 }
 
 /** What the big button in the bottom bar does. */
-export function mainButton(state: GameState, me: PlayerId): MainButton {
+export function mainButton(state: GameState, me: PlayerId, picked: string[] = []): MainButton {
   const legal = legalActions(state, me);
   if (state.pending) {
     if (state.pending.player !== me) return { label: 'Opponent…', action: null, waiting: true };
+    if (isMultiPick(state)) {
+      const { min = 1, max = 1 } = state.pending;
+      if (picked.length >= min && picked.length <= max)
+        return { label: picked.length ? `Done · ${picked.length}` : 'Done · none', action: { type: 'choose', player: me, cards: picked } };
+    }
     const cancel = legal.find((a) => a.type === 'cancel');
     return cancel ? { label: 'Cancel', action: cancel } : { label: 'Choose', action: null, waiting: true };
   }

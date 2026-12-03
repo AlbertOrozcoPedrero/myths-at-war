@@ -1,9 +1,10 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { CONFIG } from '../../config';
-import { attackOf, maxPowerOf } from '../../engine';
+import { attackOf, locate, maxPowerOf, type GameState } from '../../engine';
 import { useGame } from '../../store/gameStore';
-import { actionLabel, cardActions } from '../interactions';
+import { actionLabel, cardActions, isMultiPick, offBoardOptions } from '../interactions';
 import { COLORS, PIXEL_BORDER } from '../theme';
 import { CardDetails } from './CardDetails';
 import { PixelButton } from './PixelButton';
@@ -126,11 +127,15 @@ export function PhasePrompt() {
             <CardDetails def={state.defs[state.cards[id].defId]} />
           </View>
         ))}
-        <View style={styles.row}>
-          {pending.labels.map((label, option) => (
-            <Button key={option} label={label} onPress={() => dispatch({ type: 'chooseOption', player: me, option })} primary={option === 0} />
-          ))}
-        </View>
+        {pending.labels.length > CONFIG.ui.maxInlineOptions ? (
+          <SearchList labels={pending.labels} onPick={(option) => dispatch({ type: 'chooseOption', player: me, option })} />
+        ) : (
+          <View style={styles.row}>
+            {pending.labels.map((label, option) => (
+              <Button key={option} label={label} onPress={() => dispatch({ type: 'chooseOption', player: me, option })} primary={option === 0} />
+            ))}
+          </View>
+        )}
       </View>
     );
   }
@@ -148,6 +153,86 @@ export function PhasePrompt() {
     );
   }
   return null;
+}
+
+/** A long list of options (naming a card for Yoni) with a search box. */
+function SearchList({ labels, onPick }: { labels: string[]; onPick: (option: number) => void }) {
+  const [query, setQuery] = useState('');
+  const q = query.trim().toUpperCase();
+  const shown = labels.map((label, i) => ({ label, i })).filter((x) => !q || x.label.toUpperCase().includes(q));
+  return (
+    <View style={styles.search}>
+      <TextInput
+        value={query}
+        onChangeText={setQuery}
+        placeholder="Search a name"
+        placeholderTextColor={COLORS.muted}
+        autoCapitalize="characters"
+        autoCorrect={false}
+        style={styles.searchInput}
+      />
+      <ScrollView style={styles.searchList} keyboardShouldPersistTaps="handled">
+        {shown.map(({ label, i }) => (
+          <Button key={i} label={label} onPress={() => onPick(i)} />
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
+
+/** Where an off-board card is, in a few words. */
+function placeOf(state: GameState, me: number, id: string): string {
+  const at = locate(state, id);
+  const whose = 'owner' in at ? (at.owner === me ? 'your' : "opponent's") : '';
+  switch (at.zone) {
+    case 'hand':
+      return `${whose} hand`;
+    case 'godsDiscard':
+    case 'designDiscard':
+      return `${whose} discard`;
+    case 'oracle':
+      return `${whose} oracle`;
+    case 'designDeck':
+      return `${whose} deck`;
+    default:
+      return '';
+  }
+}
+
+/** Picks cards that aren't on the board (your hand, discard piles, inside an oracle). */
+export function ChoicePanel() {
+  const state = useGame((s) => s.game);
+  const me = useGame((s) => s.me);
+  const picked = useGame((s) => s.picked);
+  const { dispatch, togglePick, inspect } = useGame.getState();
+  const pending = state.pending;
+  if (!pending || pending.player !== me || pending.labels) return null;
+  const ids = offBoardOptions(state, me);
+  if (ids.length === 0) return null;
+  const multi = isMultiPick(state);
+  const pick = (id: string) => (multi ? togglePick(id) : dispatch({ type: 'choose', player: me, cards: [id] }));
+  return (
+    <View style={styles.panel}>
+      <Text style={styles.title}>{pending.prompt}</Text>
+      {multi && <Text style={styles.meta}>Pick {pending.min === pending.max ? pending.max : `${pending.min ?? 1}–${pending.max}`}, then Done</Text>}
+      <ScrollView style={styles.searchList}>
+        {ids.map((id) => {
+          const def = state.defs[state.cards[id].defId];
+          const on = picked.includes(id);
+          return (
+            <Pressable key={id} onPress={() => pick(id)} onLongPress={() => inspect(id)} style={[styles.option, on && styles.optionOn]}>
+              <Text style={[styles.buttonText, on && styles.primaryText]}>
+                {on ? '✓ ' : ''}
+                {def.name}
+              </Text>
+              <Text style={styles.meta}>{placeOf(state, me, id)}</Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+      <Text style={styles.meta}>Long-press a card to read it</Text>
+    </View>
+  );
 }
 
 /** Short-lived message when a move isn't allowed. */
@@ -196,6 +281,12 @@ const styles = StyleSheet.create({
   textBox: { maxHeight: 140, backgroundColor: COLORS.bg, padding: 8 },
   text: { color: COLORS.text, fontSize: 13, lineHeight: 19 },
   attachment: { color: COLORS.gold, fontSize: 12, marginTop: 6 },
+  panel: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(8,6,12,0.9)', padding: 16, gap: 8, zIndex: 6 },
+  search: { width: '100%', maxWidth: 360, flexShrink: 1, gap: 8 },
+  searchInput: { ...PIXEL_BORDER, borderColor: COLORS.border, color: COLORS.text, backgroundColor: COLORS.bg, paddingHorizontal: 10, paddingVertical: 8, fontSize: 14 },
+  searchList: { flexGrow: 0, maxHeight: 320 },
+  option: { ...PIXEL_BORDER, borderColor: COLORS.border, backgroundColor: COLORS.panelHigh, padding: 10, marginBottom: 6 },
+  optionOn: { borderColor: COLORS.gold },
   toast: { position: 'absolute', left: 16, right: 16, bottom: 120, backgroundColor: COLORS.panelHigh, ...PIXEL_BORDER, borderColor: COLORS.opponent, padding: 10, zIndex: 20 },
   toastText: { color: COLORS.text, fontSize: 13, textAlign: 'center' },
   event: { color: COLORS.muted, fontSize: 11, textAlign: 'center', height: 18, paddingHorizontal: 12 },
