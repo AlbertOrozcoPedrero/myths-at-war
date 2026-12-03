@@ -224,6 +224,8 @@ export type RuleSpec =
   | { kind: 'freeAssign'; filter?: CardFilter; card?: string }
   /** Your next equip this turn costs less. */
   | { kind: 'nextEquipDiscount'; amount: number }
+  /** Couger: other players can't take control of your characters. */
+  | { kind: 'uncontrollable' }
   /** Rise of Amun: your characters assigned this turn get +1 ATTACK and are destroyed after the battle. */
   | { kind: 'assignedBonus'; attack: number; destroyAfterBattle: boolean };
 

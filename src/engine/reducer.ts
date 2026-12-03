@@ -29,6 +29,7 @@ import {
   endOfTurnCleanup,
   eventCancelled,
   playProblem,
+  returnAfterMove,
   returnBorrowed,
   reserveEachTurn,
   startAbility,
@@ -36,6 +37,7 @@ import {
   startEvent,
   startPlayCard,
 } from './effects/engine';
+import type { BattleMode, Effect } from './effects/types';
 import type { Action, GameState, PlayerId } from './types';
 
 export class EngineError extends Error {}
@@ -227,6 +229,7 @@ export function applyAction(state: GameState, action: Action): GameState {
   const s = clone(state);
   const p = action.player;
   const me = s.players[p];
+  if (['useAbility', 'playCard', 'meditate', 'equip', 'assign'].includes(action.type)) s.moveCount += 1;
 
   switch (action.type) {
     case 'offer': {
@@ -319,6 +322,7 @@ export function applyAction(state: GameState, action: Action): GameState {
       cancelAbility(s);
       break;
   }
+  if (!s.resolving && s.borrowed.length) returnAfterMove(s);
   return s;
 }
 
@@ -511,6 +515,8 @@ function freeAssign(s: GameState, id: string, holder: PlayerId): boolean {
 }
 
 function resolveBattle(s: GameState) {
+  // Puk: anything taken "until your next move" goes back before the battle resolves.
+  for (const b of [...s.borrowed]) if (b.until === 'nextMove') returnBorrowed(s, b.card);
   const attack: [number, number] = [armyAttack(s, 0), armyAttack(s, 1)];
   const margin = Math.abs(attack[0] - attack[1]);
   const winner: PlayerId | null = attack[0] === attack[1] ? null : attack[0] > attack[1] ? 0 : 1;
@@ -535,9 +541,53 @@ function resolveBattle(s: GameState) {
         },
       };
       if (startBattleStep(s, winner, mode.card, [effect]) === 'waiting') return;
+    } else if (mode.mode !== 'normal') {
+      const effects = battleModeEffects(mode.mode, margin);
+      if (startBattleStep(s, winner, mode.card, effects) === 'waiting') return;
+    } else {
+      const loser = s.players[other(winner)];
+      loser.reserve = Math.max(0, loser.reserve - margin);
     }
   }
   finishBattle(s);
+}
+
+/** What the battle winner does under the other BATTLE actions (The Black Ant, Judgment of Osiris, Nyar, Apsu). */
+function battleModeEffects(mode: Exclude<BattleMode, 'normal' | 'destroyUpToMargin' | 'winnerGainsMargin'>, margin: number): Effect[] {
+  switch (mode) {
+    case 'stealResource':
+      return [
+        {
+          type: 'takeControl',
+          until: 'permanent',
+          target: { choose: { who: 'enemy', kinds: ['resource'], zones: ['pantheon'], maxCost: margin }, prompt: `Take a resource with cost ≤ ${margin}` },
+        },
+      ];
+    case 'controlEnemy': {
+      const half = Math.floor(margin / 2);
+      return [
+        {
+          type: 'takeControl',
+          until: 'permanent',
+          target: { choose: { who: 'enemy', zones: ['pantheon', 'battlefield'], maxMaxPower: half }, prompt: `Take an enemy with MAX POWER ≤ ${half}` },
+        },
+      ];
+    }
+    case 'silencePantheon':
+      return [{ type: 'silence', target: { ref: 'enemyPantheon' }, duration: 'permanent' }];
+    case 'apsu':
+      return [
+        {
+          type: 'choice',
+          prompt: 'Abode of Apsu',
+          labels: ['Move a God from your discard to your pantheon', 'Gain 4 POWER'],
+          branches: [
+            [{ type: 'moveToPantheon', target: { choose: { who: 'you', zones: ['discard'], god: true }, prompt: 'Choose a God in your discard' } }],
+            [{ type: 'gainReserve', player: 'you', amount: 4 }],
+          ],
+        },
+      ];
+  }
 }
 
 /** After the resolution: cards marked to die after the battle are destroyed, then the winner check and reorganization. */

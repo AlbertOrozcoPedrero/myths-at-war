@@ -309,7 +309,18 @@ export interface GameState {
   /** Characters whose INFLUENCE abilities are CONFRONTATION abilities this turn. */
   timingSwaps: string[];
   /** Characters fighting for (or controlled by) another player for a while. */
-  borrowed: { card: string; owner: PlayerId; by: PlayerId; until: 'nextMove' | 'turn'; armed: boolean }[];
+  borrowed: {
+    card: string;
+    owner: PlayerId;
+    by: PlayerId;
+    until: 'nextMove' | 'turn';
+    /** Where it goes back to. */
+    zone: 'pantheon' | 'battlefield';
+    /** Puk: the move count when control was taken; the next move gives it back. */
+    move: number;
+  }[];
+  /** Moves made this game (cards, abilities, meditating, equipping, assigning). */
+  moveCount: number;
 }
 
 // ---------------------------------------------------------------------------

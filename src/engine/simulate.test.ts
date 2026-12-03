@@ -11,23 +11,16 @@ function checkInvariants(s: GameState) {
   const seen = new Set<string>();
   for (const [p, pl] of s.players.entries()) {
     expect(pl.reserve).toBeGreaterThanOrEqual(0);
-    const zones = [
-      pl.pantheonId,
-      ...pl.oracles.flatMap((o) => o.cards),
-      ...pl.pantheon,
-      ...pl.battlefield,
-      ...pl.hand,
-      ...pl.designDeck,
-      ...pl.godsDiscard,
-      ...pl.designDiscard,
-    ];
+    // Cards in play or in an oracle may be controlled by the other player; the rest is always the owner's.
+    const shared = [...pl.oracles.flatMap((o) => o.cards), ...pl.pantheon, ...pl.battlefield];
+    const own = [pl.pantheonId, ...pl.hand, ...pl.designDeck, ...pl.godsDiscard, ...pl.designDiscard];
     const attached = [...pl.pantheon, ...pl.battlefield].flatMap((id) => s.cards[id].attachments);
-    for (const id of [...zones, ...attached]) {
+    for (const id of [...shared, ...own, ...attached]) {
       expect(seen.has(id)).toBe(false); // a card is in exactly one place
       seen.add(id);
-      expect(s.cards[id].owner).toBe(p);
       expect(s.cards[id].power).toBeGreaterThanOrEqual(0);
     }
+    for (const id of own) expect(s.cards[id].owner).toBe(p);
   }
   expect(seen.size).toBe(Object.keys(s.cards).length); // no card lost
 }

@@ -294,3 +294,61 @@ describe('effect language: lasting rules, oracles and hands', () => {
     expect(s.players[0].reserve).toBe(r0 - 1);
   });
 });
+
+describe('effect language: control and battle resolutions', () => {
+  it('taking control is permanent; destroyed, the card goes to its owner’s discard', () => {
+    let s = influence();
+    const tengu = put(s, 1, 'JC009', 1);
+    const src = source(s, { costs: [], effects: [{ type: 'takeControl', until: 'permanent', target: { choose: { who: 'enemy' }, prompt: 'Take' } }] });
+    s = use(s, src);
+    s = pick(s, [tengu]);
+    expect(s.players[0].pantheon).toContain(tengu);
+    expect(s.cards[tengu].owner).toBe(1);
+    const kill = source(s, { costs: [], effects: [{ type: 'destroy', target: { all: { who: 'you', name: 'KARASU TENGU' } } }] });
+    s.priority = 0;
+    s.defs[s.cards[tengu].defId].name = 'KARASU TENGU';
+    s = use(s, kill);
+    expect(s.players[1].godsDiscard).toContain(tengu);
+  });
+
+  it('Puk: the character comes back after your next move', () => {
+    let s = influence();
+    const tengu = put(s, 1, 'JC009', 1);
+    const src = source(s, { costs: [], effects: [{ type: 'takeControl', until: 'nextMove', target: { choose: { who: 'enemy' }, prompt: 'Take' } }] });
+    s = use(s, src);
+    s = pick(s, [tengu]);
+    expect(s.players[0].pantheon).toContain(tengu);
+    s = applyAction(s, { type: 'pass', player: 1 });
+    expect(s.players[0].pantheon).toContain(tengu); // the opponent's pass changes nothing
+    const harald = put(s, 0, 'NC011', 1);
+    s = applyAction(s, { type: 'meditate', player: 0, card: harald });
+    expect(s.players[1].pantheon).toContain(tengu);
+  });
+
+  it('the owner decides which army a moved character fights for', () => {
+    let s = influence();
+    const tengu = put(s, 1, 'JC009', 1);
+    const src = source(s, { costs: [], effects: [{ type: 'moveToBattlefieldOwnerPicksArmy', target: { choose: { who: 'enemy' }, prompt: 'Move' } }] });
+    s = use(s, src);
+    s = pick(s, [tengu]);
+    expect(s.pending).toMatchObject({ player: 1 });
+    s = option(s, 1, 1);
+    expect(s.players[0].battlefield).toContain(tengu);
+    expect(s.borrowed).toMatchObject([{ card: tengu, owner: 1, until: 'turn' }]);
+  });
+
+  it('The Black Ant: the battle winner takes a resource with cost ≤ the margin', () => {
+    let s = influence();
+    const norn = put(s, 1, 'NR002');
+    put(s, 0, 'NC002', 5, 'battlefield'); // Thor
+    s.battleMode = { mode: 'stealResource', card: norn };
+    s.phase = 'confrontation';
+    s.priority = 0;
+    s = applyAction(s, { type: 'pass', player: 0 });
+    s = applyAction(s, { type: 'pass', player: 1 });
+    expect(s.lastBattle!.margin).toBeGreaterThanOrEqual(2);
+    expect(s.pending?.options).toContain(norn);
+    s = pick(s, [norn]);
+    expect(s.players[0].pantheon).toContain(norn);
+  });
+});

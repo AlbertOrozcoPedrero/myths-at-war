@@ -105,5 +105,6 @@ export function createGame({ seed, catalog, decks }: NewGameOptions): GameState 
     gained: [],
     timingSwaps: [],
     borrowed: [],
+    moveCount: 0,
   };
 }

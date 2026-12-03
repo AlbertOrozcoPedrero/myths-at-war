@@ -21,6 +21,7 @@ import {
   hasStatic,
   hasTrait,
   isGod,
+  activeStatics,
   isSilenced,
   locate,
   maxPowerOf,
@@ -960,6 +961,7 @@ export function answerOption(s: GameState, option: number): 'done' | 'waiting' {
 export function cancelAbility(s: GameState) {
   const r = s.resolving!;
   const key = usageKey(r.source, r.ability);
+  s.moveCount = Math.max(0, (s.moveCount ?? 0) - 1); // a cancelled move isn't a move
   if (s.used[key]) s.used[key] = Math.max(0, s.used[key] - 1);
   if (s.used[key] === 0) delete s.used[key];
   s.log.pop();
@@ -1344,6 +1346,27 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
       s.log.push(`${defOf(s, card).name} goes under an oracle`);
       break;
     }
+    case 'takeControl':
+      for (const id of ids()) takeControl(s, ctx, id, e.until);
+      break;
+    case 'stealEquipment': {
+      // Nue: the equipment moves to your character (equip rules apply, its cost is ignored).
+      const eq = (fixedTargets(s, ctx, e.equipment) ?? [])[0];
+      const to = (fixedTargets(s, ctx, e.to) ?? [])[0];
+      const loc = eq ? locate(s, eq) : null;
+      if (!eq || !to || loc?.zone !== 'attached' || equipProblem(s, eq, to, true)) break;
+      if (uncontrollable(s, loc.carrier, loc.owner)) break;
+      s.cards[loc.carrier].attachments = s.cards[loc.carrier].attachments.filter((x) => x !== eq);
+      s.cards[to].attachments.push(eq);
+      s.log.push(`${defOf(s, to).name} takes ${defOf(s, eq).name}`);
+      break;
+    }
+    case 'copyMaxPower': {
+      const from = (fixedTargets(s, ctx, e.from) ?? [])[0];
+      if (!from) break;
+      for (const id of fixedTargets(s, ctx, e.to) ?? []) s.modifiers.push({ card: id, maxPower: maxPowerOf(s, from) - maxPowerOf(s, id) });
+      break;
+    }
     case 'peekOracle':
     case 'reorderOracle':
     case 'copyAbility':
@@ -1414,7 +1437,8 @@ export function moveToArmy(s: GameState, id: string, army: PlayerId) {
   s.players[army].battlefield.push(id);
   if (!s.fought.includes(id)) s.fought.push(id);
   const owner = s.cards[id].owner;
-  if (army !== owner && !s.borrowed.some((b) => b.card === id)) s.borrowed.push({ card: id, owner, by: army, until: 'turn', armed: true });
+  if (army !== owner && !s.borrowed.some((b) => b.card === id))
+    s.borrowed.push({ card: id, owner, by: army, until: 'turn', zone: 'pantheon', move: s.moveCount });
   s.log.push(`${defOf(s, id).name} fights for P${army}`);
 }
 
@@ -1428,8 +1452,34 @@ export function returnBorrowed(s: GameState, id: string) {
   const pl = s.players[loc.owner];
   pl.pantheon = pl.pantheon.filter((x) => x !== id);
   pl.battlefield = pl.battlefield.filter((x) => x !== id);
-  s.players[b.owner].pantheon.push(id);
+  s.players[b.owner][b.zone].push(id);
   s.log.push(`${defOf(s, id).name} returns to P${b.owner}`);
+}
+
+/** Puk: a character taken "until your next move" comes back once that player makes another move. */
+export function returnAfterMove(s: GameState) {
+  for (const b of [...s.borrowed]) if (b.until === 'nextMove' && s.moveCount > b.move) returnBorrowed(s, b.card);
+}
+
+/** Camelot, Couger: some characters can't be controlled by another player. */
+function uncontrollable(s: GameState, id: string, holder: PlayerId): boolean {
+  if (rulesOf(s, 'uncontrollable').some((r) => r.owner === holder) && characterDef(s, id)) return true;
+  return activeStatics(s).some(
+    (st) => st.owner === holder && st.ability.type === 'uncontrollable' && st.ability.traits.some((tr) => hasTrait(s, id, tr)),
+  );
+}
+
+/** Moves a card in play to another player's side (its owner stays the same). */
+function takeControl(s: GameState, ctx: Ctx, id: string, until: 'permanent' | 'nextMove') {
+  const loc = locate(s, id);
+  if (loc.zone !== 'pantheon' && loc.zone !== 'battlefield') return;
+  if (loc.owner === ctx.controller || uncontrollable(s, id, loc.owner)) return;
+  const from = s.players[loc.owner];
+  from[loc.zone] = from[loc.zone].filter((x) => x !== id);
+  s.players[ctx.controller][loc.zone].push(id);
+  s.assigned = s.assigned.filter((x) => x !== id);
+  if (until === 'nextMove') s.borrowed.push({ card: id, owner: loc.owner, by: ctx.controller, until, zone: loc.zone, move: s.moveCount });
+  s.log.push(`P${ctx.controller} takes control of ${defOf(s, id).name}`);
 }
 
 /** Puts a card that already left play into its discard (or removes a token). */
