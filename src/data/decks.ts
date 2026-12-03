@@ -5,6 +5,8 @@ export interface DeckList {
   name: string;
   /** Card id → number of copies. */
   pantheon: string;
+  /** One line shown on the Play screen. */
+  blurb: string;
   gods: Record<string, number>;
   design: Record<string, number>;
 }
@@ -21,6 +23,7 @@ export const DEFAULT_DECKS: DeckList[] = [
   {
     id: 'norse-asgard',
     name: 'Asgard',
+    blurb: 'Norse warriors with runes and heavy weapons.',
     pantheon: 'NT001', // ASGARD
     gods: {
       NC001: 1, // ODIN
@@ -68,6 +71,7 @@ export const DEFAULT_DECKS: DeckList[] = [
   {
     id: 'japanese-takamagahara',
     name: 'Takamagahara',
+    blurb: 'Japanese kami and samurai with talismans.',
     pantheon: 'JT001', // TAKAMAGAHARA
     gods: {
       JC001: 1, // AMATERASU
@@ -116,6 +120,7 @@ export const DEFAULT_DECKS: DeckList[] = [
   {
     id: 'greek-olympus',
     name: 'Olympus',
+    blurb: 'Greek gods and heroes; Olympus powers up Greek characters.',
     pantheon: 'GT001', // OLYMPUS
     gods: {
       GC001: 1, // ZEUS
@@ -165,6 +170,7 @@ export const DEFAULT_DECKS: DeckList[] = [
   {
     id: 'aztec-tlalocan',
     name: 'Tlalocan',
+    blurb: 'Aztec warriors and sacrifices; trade POWER for reserve.',
     pantheon: 'AT001', // TLALOCAN
     gods: {
       AC001: 1, // HUITZILOPOCHTLI
@@ -214,6 +220,7 @@ export const DEFAULT_DECKS: DeckList[] = [
   {
     id: 'egyptian-nut',
     name: 'Nut',
+    blurb: 'Egyptian gods, plagues and pharaohs; reuse your rival\'s events.',
     pantheon: 'ET001', // NUT
     gods: {
       EC001: 1, // RA
@@ -267,6 +274,7 @@ export const DEFAULT_DECKS: DeckList[] = [
   {
     id: 'cthulhu-rlyeh',
     name: 'R\'lyeh',
+    blurb: 'Great Old Ones and Mad Cultists from the deep.',
     pantheon: 'CT001', // R'LYEH
     gods: {
       CC001: 1, // CTHULHU
@@ -317,6 +325,7 @@ export const DEFAULT_DECKS: DeckList[] = [
   {
     id: 'demons-underworld',
     name: 'Underworld',
+    blurb: 'Demons from every mythology, each 2 POWER cheaper.',
     pantheon: 'XT002', // UNDERWORLD
     gods: {
       NC007: 1, // YMIR

@@ -17,33 +17,81 @@ const OPPONENTS: { id: Opponent | 'hotseat' | 'online'; label: string; ready: bo
 
 const count = (cards: Record<string, number>) => Object.values(cards).reduce((a, b) => a + b, 0);
 
-function DeckRow({ deck, selected, onPress }: { deck: DeckList; selected: boolean; onPress: () => void }) {
-  const pantheon = CATALOG[deck.pantheon];
+const RANDOM = 'random';
+
+/** A small tile for one deck in a horizontal picker. */
+function DeckTile({ deck, selected, onPress }: { deck: DeckList; selected: boolean; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} style={[styles.deck, selected && styles.deckOn]}>
-      <CardFace def={pantheon} width={52} />
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text style={styles.deckName}>{deck.name}</Text>
-        <Text style={styles.deckMeta}>
-          {pantheon.mythology} · reserve {pantheon.kind === 'pantheon' ? pantheon.startingReserve : '?'}
-        </Text>
-        <Text style={styles.deckMeta}>
-          {count(deck.gods)} gods · {count(deck.design)} design
-        </Text>
-      </View>
-      {selected && <Text style={styles.check}>✓</Text>}
+    <Pressable onPress={onPress} style={[styles.tile, selected && styles.tileOn]} accessibilityLabel={deck.name}>
+      <CardFace def={CATALOG[deck.pantheon]} width={64} />
+      <Text style={[styles.tileName, selected && styles.tileNameOn]} numberOfLines={1}>
+        {deck.name}
+      </Text>
     </Pressable>
+  );
+}
+
+function RandomTile({ selected, onPress }: { selected: boolean; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} style={[styles.tile, selected && styles.tileOn]} accessibilityLabel="Random">
+      <View style={styles.randomFace}>
+        <Text style={styles.randomMark}>?</Text>
+      </View>
+      <Text style={[styles.tileName, selected && styles.tileNameOn]}>Random</Text>
+    </Pressable>
+  );
+}
+
+/** Horizontal deck picker with a summary of the chosen deck underneath. */
+function DeckPicker({
+  value,
+  onChange,
+  allowRandom,
+}: {
+  value: string;
+  onChange: (id: string) => void;
+  allowRandom?: boolean;
+}) {
+  const deck = DEFAULT_DECKS.find((d) => d.id === value);
+  const pantheon = deck && CATALOG[deck.pantheon];
+  return (
+    <View style={{ gap: 8 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tiles}>
+        {allowRandom && <RandomTile selected={value === RANDOM} onPress={() => onChange(RANDOM)} />}
+        {DEFAULT_DECKS.map((d) => (
+          <DeckTile key={d.id} deck={d} selected={d.id === value} onPress={() => onChange(d.id)} />
+        ))}
+      </ScrollView>
+      <View style={styles.summary}>
+        {deck && pantheon ? (
+          <>
+            <Text style={styles.deckName}>
+              {deck.name} <Text style={styles.deckMeta}>· {pantheon.mythology}</Text>
+            </Text>
+            <Text style={styles.deckMeta}>{deck.blurb}</Text>
+            <Text style={styles.deckMeta}>
+              {count(deck.gods)} gods · {count(deck.design)} design · reserve{' '}
+              {pantheon.kind === 'pantheon' ? pantheon.startingReserve : '?'}
+            </Text>
+          </>
+        ) : (
+          <Text style={styles.deckMeta}>A deck picked at random when the game starts.</Text>
+        )}
+      </View>
+    </View>
   );
 }
 
 /** Choose the opponent and both decks, then start. */
 export default function PlaySetup() {
   const [opponent, setOpponent] = useState<Opponent>('bot');
-  const [myDeck, setMyDeck] = useState(DEFAULT_DECKS[0]);
-  const [botDeck, setBotDeck] = useState(DEFAULT_DECKS[1]);
+  const [myDeck, setMyDeck] = useState(DEFAULT_DECKS[0].id);
+  const [botDeck, setBotDeck] = useState(DEFAULT_DECKS[1].id);
 
   const start = () => {
-    useGame.getState().startGame({ opponent, myDeck, opponentDeck: botDeck });
+    const find = (id: string) =>
+      DEFAULT_DECKS.find((d) => d.id === id) ?? DEFAULT_DECKS[Math.floor(Math.random() * DEFAULT_DECKS.length)];
+    useGame.getState().startGame({ opponent, myDeck: find(myDeck), opponentDeck: find(botDeck) });
     router.replace('/game');
   };
 
@@ -69,14 +117,10 @@ export default function PlaySetup() {
         </View>
 
         <Text style={styles.section}>Your deck</Text>
-        {DEFAULT_DECKS.map((d) => (
-          <DeckRow key={d.id} deck={d} selected={d.id === myDeck.id} onPress={() => setMyDeck(d)} />
-        ))}
+        <DeckPicker value={myDeck} onChange={setMyDeck} />
 
         <Text style={styles.section}>Bot’s deck</Text>
-        {DEFAULT_DECKS.map((d) => (
-          <DeckRow key={d.id} deck={d} selected={d.id === botDeck.id} onPress={() => setBotDeck(d)} />
-        ))}
+        <DeckPicker value={botDeck} onChange={setBotDeck} allowRandom />
       </ScrollView>
       <View style={styles.footer}>
         <PixelButton label="Start game" primary onPress={start} style={{ paddingVertical: 14 }} />
@@ -92,10 +136,15 @@ const styles = StyleSheet.create({
   body: { padding: 16, gap: 10 },
   section: { color: COLORS.gold, fontSize: 13, fontWeight: 'bold', marginTop: 10, letterSpacing: 1 },
   row: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-  deck: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 8, ...PIXEL_BORDER, borderColor: COLORS.border, backgroundColor: COLORS.panel },
-  deckOn: { borderColor: COLORS.gold },
+  tiles: { gap: 8, paddingRight: 8 },
+  tile: { alignItems: 'center', gap: 4, padding: 6, width: 82, ...PIXEL_BORDER, borderColor: COLORS.border, backgroundColor: COLORS.panel },
+  tileOn: { borderColor: COLORS.gold },
+  tileName: { color: COLORS.muted, fontSize: 11, fontWeight: 'bold' },
+  tileNameOn: { color: COLORS.gold },
+  randomFace: { width: 64, aspectRatio: 1 / 1.4, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.bg, ...PIXEL_BORDER, borderColor: COLORS.border },
+  randomMark: { color: COLORS.gold, fontSize: 28, fontWeight: 'bold' },
+  summary: { padding: 10, gap: 2, ...PIXEL_BORDER, borderColor: COLORS.border, backgroundColor: COLORS.panel },
   deckName: { color: COLORS.text, fontSize: 16, fontWeight: 'bold' },
   deckMeta: { color: COLORS.muted, fontSize: 12 },
-  check: { color: COLORS.gold, fontSize: 22, fontWeight: 'bold', paddingHorizontal: 8 },
   footer: { padding: 16, borderTopWidth: 2, borderTopColor: COLORS.border },
 });
