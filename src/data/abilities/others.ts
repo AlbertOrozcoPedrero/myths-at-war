@@ -107,18 +107,13 @@ export const OTHERS: Record<string, CardAbilities> = {
   UA002: [confrontation([], [{ type: 'destroy', target: choose('Choose a drained mortal to destroy', { mortal: true, drained: true }) }])],
 
   // PAIN AND LIFE — -X MAX POWER (max 3, not below 0) permanently to your summoner; it gains +X ATTACK.
+  // X is at most 3 and at most the summoner's MAX POWER (it can't go below 0), so the ATTACK is always +X.
   UA003: [
     confrontation(
-      [],
+      [{ type: 'select', target: choose('Choose your summoner', { who: 'you', traits: ['SUMMONER'], zones: IN_PLAY }, 's') }],
       [
-        { type: 'chooseNumber', prompt: 'Choose X (0–3)', min: 0, max: 3, into: 'x' },
-        {
-          type: 'modify',
-          maxPower: { number: 'x', negate: true },
-          minZero: true,
-          permanent: true,
-          target: choose('Choose your summoner', { who: 'you', traits: ['SUMMONER'], zones: IN_PLAY }, 's'),
-        },
+        { type: 'chooseNumber', prompt: 'Choose X', min: 0, max: { stat: 'maxPower', of: it('s'), max: 3 }, into: 'x' },
+        { type: 'modify', maxPower: { number: 'x', negate: true }, permanent: true, target: it('s') },
         { type: 'modify', attack: { number: 'x' }, target: it('s') },
       ],
     ),

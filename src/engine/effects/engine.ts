@@ -1189,6 +1189,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
       }
       const target = ids()[0];
       if (!target) break;
+      if (e.token.slot === 'weapon' && hasStatic(s, target, 'noWeapons')) break;
       const id = `tk${s.nextId++}`;
       s.cards[id] = { id, defId, owner: ctx.controller, power: 0, tired: false, attachments: [] };
       s.cards[target].attachments.push(id);

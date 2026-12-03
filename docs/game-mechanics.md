@@ -212,17 +212,18 @@ Possible actions (passing ends nothing by itself and is not an action):
 ### Interpretations used in the card data (confirm or correct)
 
 - **Extra costs per action** (Jason's Ships, Chicomecoatl, Eclipse): every action except passing pays them (design cards, abilities, meditating, equipping, assigning), only during the phase they name. Jason's Ships takes 1 POWER from one of your characters; the others from the reserve. *(Confirmed.)*
-- **Osiris:** the mortal comes from one of **your** oracles. *(Waiting for an answer.)*
+- **Osiris:** the mortal comes from one of **your** oracles. *(Confirmed.)*
 - **Poseidon:** like Thor, he finds the Trident and equips it, paying its cost. *(Confirmed.)*
 - **Nue, Thebes:** the moved equipment ignores its cost but follows the equipping rules (summons only on SUMMONERs, gods-only equipment only on gods…). *(Confirmed.)*
 - **Copying a card with two abilities:** you pick which one. *(Confirmed.)*
 - **Rivers of Power:** four picks, each removing 1 POWER from one of your characters; the same character can be picked again. *(Confirmed.)*
-- **Pain and Life:** pick X from 0 to 3; the summoner always gets +X ATTACK even if its MAX POWER stops at 0.
-- **Flesh-Eater:** its creatures are destroyed right after the battle. **Ra:** the ATTACK lasts until end of turn.
-- **Hephaestus:** the created weapon is a token named "Forged Weapon" (+1 ATTACK / +1 MAX POWER).
+- **Pain and Life:** X is at most 3 and at most the summoner's MAX POWER (it can't go below 0); it gets -X MAX POWER and +X ATTACK. *(Confirmed.)*
+- **Flesh-Eater:** its creatures are destroyed right after the battle. **Ra:** the ATTACK lasts until end of turn. *(Confirmed.)*
+- **Hephaestus:** the created weapon is a token named "Forged Weapon" (+1 ATTACK / +1 MAX POWER), for any of your characters without a weapon. *(Confirmed.)*
+- **Equipment slots:** a character carries at most 1 weapon and 1 armor, plus any number of other equipment.
 - **Loki, Sasuke, Charioteer, Pegasus:** their CONFRONTATION ability works from the pantheon. *(Confirmed.)*
 - **Loki (move rule):** in the pantheon he can only move himself to the battlefield; on the battlefield he can move any of your characters from the pantheon.
-- **Death of the Firstborn:** the opponent picks which of their characters with that MAX POWER is destroyed.
+- **Death of the Firstborn:** the opponent picks which of their characters with that MAX POWER is destroyed. *(Confirmed.)*
 
 ---
 

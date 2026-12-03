@@ -46,7 +46,8 @@ export const GREEK: Record<string, CardAbilities> = {
     confrontation([], [removePower(1, choose('Choose an enemy character', { who: 'enemy' }))]),
   ],
 
-  // HEPHAESTUS — Create a +1 ATTACK / +1 MAX POWER weapon for your Greek character. / Gain 1 POWER on a Smithy in your oracle.
+  // HEPHAESTUS — Create a +1 ATTACK / +1 MAX POWER weapon for your character. / Gain 1 POWER on a Smithy in your oracle.
+  // Any of your characters without a weapon (a character carries 1 weapon, 1 armor and any number of other equipment).
   GC003: [
     influence(
       [],
@@ -54,7 +55,7 @@ export const GREEK: Record<string, CardAbilities> = {
         {
           type: 'createEquipment',
           token: { key: 'forged-weapon', name: 'FORGED WEAPON', kind: 'equipment', slot: 'weapon', attack: 1, maxPower: 1 },
-          target: choose('Choose your Greek character', { who: 'you', mythology: 'greek', freeSlot: 'weapon' }),
+          target: choose('Choose your character without a weapon', { who: 'you', freeSlot: 'weapon' }),
         },
       ],
     ),
