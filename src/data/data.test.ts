@@ -48,6 +48,16 @@ describe('default decks', () => {
       expect(r.finished).toBe(true);
     }
   });
+
+  it('every deck finishes games against every other deck', () => {
+    DEFAULT_DECKS.forEach((a, i) =>
+      DEFAULT_DECKS.forEach((b, j) => {
+        if (i === j) return;
+        const r = simulateGame(100 + i * 10 + j, CATALOG, [toDeck(a), toDeck(b)]);
+        expect([a.name, b.name, r.finished]).toEqual([a.name, b.name, true]);
+      }),
+    );
+  });
 });
 
 describe('structured abilities', () => {

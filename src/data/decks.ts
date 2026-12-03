@@ -113,4 +113,250 @@ export const DEFAULT_DECKS: DeckList[] = [
       JA003: 1, // NAMAZU
     },
   },
+  {
+    id: 'greek-olympus',
+    name: 'Olympus',
+    pantheon: 'GT001', // OLYMPUS
+    gods: {
+      GC001: 1, // ZEUS
+      GC002: 1, // POSEIDON
+      GC005: 1, // APOLLO
+      GC004: 1, // HADES
+      GC006: 2, // ARES
+      GC009: 1, // ATHENA
+      GC010: 1, // HERA
+      GC011: 2, // HERACLES
+      GC012: 2, // THESEUS
+      GC013: 1, // PYTHIA
+      GC014: 1, // PERSEUS
+      GR001: 1, // ORACLE OF DELPHI
+      GR005: 1, // THE PARTHENON
+      GR004: 1, // LABYRINTH OF CRETE
+      GR002: 1, // MARKET OF THEBES
+      GE003: 1, // PANATHENAEA
+      GE001: 1, // THE PLAGUE OF ATHENS
+    },
+    design: {
+      GQ001: 2, // PEGASUS
+      GQ002: 2, // AMBROSIA
+      GQ004: 2, // BOW OF ITHACA
+      GQ008: 1, // THUNDERBOLT
+      GQ009: 1, // TRIDENT
+      GQ007: 1, // STAFF OF HERMES
+      GQ006: 1, // CHARIOTEER
+      GS001: 1, // CALLIOPE
+      GS002: 1, // MELPOMENE
+      GS003: 1, // CLIO
+      GS004: 1, // THALIA
+      GS005: 1, // EUTERPE
+      GA004: 2, // THE TROJAN HORSE
+      GA009: 2, // ACHILLES' HEEL
+      GA010: 2, // ANDROMEDA'S RESCUE
+      GA018: 2, // WAR TACTICS
+      GA001: 1, // MEDUSA'S HEAD
+      GA005: 1, // WALL OF ATHENS
+      GA013: 1, // HEROIC BREATH
+      GA016: 1, // THE MUSIC OF ORPHEUS
+      GA011: 1, // CHARON
+      GA006: 1, // MOLY ANTIDOTE
+      GA003: 1, // THE SPHINX'S RIDDLE
+    },
+  },
+  {
+    id: 'aztec-tlalocan',
+    name: 'Tlalocan',
+    pantheon: 'AT001', // TLALOCAN
+    gods: {
+      AC001: 1, // HUITZILOPOCHTLI
+      AC002: 1, // COATLICUE
+      AC003: 1, // CHALCHIUHTLICUE
+      AC006: 1, // MICTLANTECUHTLI
+      AC007: 1, // QUETZALCOATL
+      AC008: 1, // TEZCATLIPOCA
+      AC009: 2, // TLALOC
+      AC010: 2, // OCELOTL
+      AC012: 2, // UEMAN
+      AC011: 1, // OLLIN
+      AC005: 1, // CHICOMECOATL
+      AR001: 1, // HUEY TEOCALLI
+      AR002: 1, // PYRAMID OF THE MOON
+      AR005: 1, // SACRIFICIAL ALTAR
+      AR004: 1, // PALACE OF MOCTEZUMA
+      AE001: 1, // TONALPOHUALLI
+      AE002: 1, // TOZOZTONTLI
+    },
+    design: {
+      AQ001: 2, // ATLATL
+      AQ003: 2, // CHIMALLI
+      AQ002: 1, // SACRIFICIAL DAGGER
+      AQ004: 1, // HUITZAUHQUI
+      AQ006: 1, // MACUAHUITL
+      AQ005: 1, // CUATEPOZTLI
+      AQ007: 1, // PULQUE
+      AS001: 1, // GLADIATORIAL SACRIFICE
+      AS002: 1, // TZOMPANTLIS
+      AS003: 1, // HUITZILOPOCHTLI'S 100,000
+      AS004: 1, // XIPE TOTEC DISGUISES
+      AS005: 1, // PATHS OF TEHULI
+      AA011: 2, // THE BLACK ANT
+      AA006: 2, // DART
+      AA004: 2, // WAR CHANTS
+      AA013: 2, // WARRIOR'S RITUAL
+      AA001: 2, // ACTIVE SACRIFICE
+      AA003: 1, // OBSIDIAN HAWK
+      AA005: 1, // TRIBUTES OF CONQUEST
+      AA012: 1, // THE EAGLE AND THE CACTUS
+      AA010: 1, // OCTLI TOAST
+      AA002: 1, // THE THEFT OF FIRE
+      AA009: 1, // MIST OF THE SMOKING MIRROR
+    },
+  },
+  {
+    id: 'egyptian-nut',
+    name: 'Nut',
+    pantheon: 'ET001', // NUT
+    gods: {
+      EC001: 1, // RA
+      EC002: 1, // ISIS
+      EC003: 1, // OSIRIS
+      EC004: 1, // ANUBIS
+      EC008: 2, // HORUS
+      EC005: 1, // HATHOR
+      EC011: 1, // SCORPION KING
+      EC012: 1, // IMHOTEP
+      EC015: 1, // CLEOPATRA
+      EC016: 1, // TUTANKHAMUN
+      EC017: 1, // NITOCRIS
+      EC018: 1, // WEPWAWET
+      EC013: 1, // MILO
+      ER002: 1, // GIZA
+      ER001: 1, // KOM OMBO
+      ER004: 1, // KARNAK
+      ER005: 1, // THEBES
+      EE001: 1, // AKHET
+      EE003: 1, // SHEMU
+    },
+    design: {
+      EQ001: 2, // SCORPION KING'S MACE
+      EQ006: 1, // EYE OF RA
+      EQ007: 1, // BOOK OF THE DEAD
+      EQ002: 1, // IMSETY
+      EQ003: 1, // DUAMUTEF
+      EQ004: 1, // HAPY
+      EQ005: 1, // QEBEHSENUEF
+      ES001: 1, // PLAGUE OF FROGS
+      ES002: 1, // BLOOD IN THE NILE
+      ES003: 1, // PLAGUE OF LOCUSTS
+      ES005: 1, // THREE DAYS OF DARKNESS
+      ES007: 1, // HAIL AND FIRE
+      EA019: 2, // THE JUDGMENT OF OSIRIS
+      EA011: 2, // DEATH BLOW
+      EA008: 2, // ANKH
+      EA001: 2, // MUMMIFICATION
+      EA004: 1, // GAZE OF KHAFRE
+      EA005: 1, // EYE OF THE SUN
+      EA006: 1, // THE SEVEN SCORPIONS
+      EA012: 1, // DEIFICATION
+      EA014: 1, // FLOODING OF THE NILE
+      EA020: 1, // THE RISE OF AMUN
+      EA009: 1, // THE MUMMY'S CURSE
+      EA003: 1, // BEGINNINGS OF MEDICINE
+      EA007: 1, // DATES FOR THE GODS
+    },
+  },
+  {
+    id: 'cthulhu-rlyeh',
+    name: 'R\'lyeh',
+    pantheon: 'CT001', // R'LYEH
+    gods: {
+      CC001: 1, // CTHULHU
+      CC002: 1, // SHUB-NIGGURATH
+      CC005: 1, // YOG-SOTHOTH
+      CC011: 1, // HASTUR
+      CC012: 1, // ITHAQUA
+      CC006: 1, // DUNWICH HORROR
+      CC007: 1, // WILBUR
+      CC008: 2, // DAGON
+      CC010: 2, // BYAKHEE
+      CC014: 1, // OLAUS WORMIUS
+      CC015: 1, // HOWARD
+      CC016: 1, // ANTONIO
+      CR001: 1, // CARCOSA
+      CR002: 1, // CELAENO
+      CR005: 1, // MISKATONIC
+      CR004: 1, // PLATEAU OF LENG
+      CE003: 1, // THE TRAIL
+      CE004: 1, // GREAT OLD ONE INVASION
+    },
+    design: {
+      CQ001: 1, // NECRONOMICON
+      CQ002: 2, // BOOK OF EIBON
+      CQ003: 1, // CULTES DES GOULES
+      CQ004: 1, // CHARIOT OF NODENS
+      CQ006: 2, // MASK
+      CS001: 1, // ELDER SIGN
+      CS002: 1, // YELLOW SIGN
+      CS003: 1, // CRYSTAL OF LENG
+      CS005: 1, // SHINING TRAPEZOHEDRON
+      CS006: 1, // ALHAZRED'S LAMP
+      CA014: 2, // NYAR KNOCKS AT YOUR DOOR
+      CA005: 2, // DESTRUCTION
+      CA006: 2, // LEGIONS OF THE TOMB
+      CA017: 2, // TENTACLES IN THE SHADOW
+      CA015: 2, // RATS
+      CA009: 1, // GATHERED SHADOWS
+      CA018: 1, // THE AWAKENING
+      CA020: 1, // THE CATS OF ULTHAR
+      CA022: 1, // THE HAUNTER OF THE DARK
+      CA023: 1, // THE HOUND
+      CA002: 1, // AT THE MOUNTAINS OF MADNESS
+      CA004: 1, // POLARIS
+      CA012: 1, // MI-GO
+    },
+  },
+  {
+    id: 'demons-underworld',
+    name: 'Underworld',
+    pantheon: 'XT002', // UNDERWORLD
+    gods: {
+      NC007: 1, // YMIR
+      NC017: 2, // HELA
+      JC007B: 1, // O-TENGU
+      JC008: 1, // YAMA-UBA
+      JC009: 2, // KARASU TENGU
+      GC004: 2, // HADES
+      AC006: 1, // MICTLANTECUHTLI
+      AC008: 1, // TEZCATLIPOCA
+      AC009: 2, // TLALOC
+      EC004: 2, // ANUBIS
+      EC009: 1, // SETH
+      XR001: 1, // COLOSSEUM
+      XR002: 1, // WESTMINSTER
+      AR005: 1, // SACRIFICIAL ALTAR
+      GR003: 1, // PHLEGETHON
+    },
+    design: {
+      NQ001: 2, // AXE
+      AQ002: 2, // SACRIFICIAL DAGGER
+      EQ001: 1, // SCORPION KING'S MACE
+      JQ003: 1, // SILVER SPEAR
+      GQ002: 1, // AMBROSIA
+      AQ003: 1, // CHIMALLI
+      NQ006: 1, // NORSE ARMOR
+      UA002: 2, // ANNIHILATION
+      UA003: 2, // PAIN AND LIFE
+      UA004: 2, // WILDFIRE
+      UA005: 1, // YONI
+      UA001: 1, // ABODE OF APSU
+      GA011: 2, // CHARON
+      EA001: 1, // MUMMIFICATION
+      EA009: 1, // THE MUMMY'S CURSE
+      AA001: 2, // ACTIVE SACRIFICE
+      AA011: 1, // THE BLACK ANT
+      CA011: 2, // INFERNAL POSSESSION
+      CA021: 1, // THE CRYPT
+      NA010: 2, // LAST BREATH
+      NA007: 1, // FIRESTORM
+    },
+  },
 ];
