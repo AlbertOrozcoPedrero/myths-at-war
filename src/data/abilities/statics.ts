@@ -42,4 +42,8 @@ export const STATICS: Record<string, StaticAbility[]> = {
   XT001: [{ type: 'noReserveGain' }, { type: 'aura', god: true, maxPower: -2 }],
   // UNDERWORLD — All your characters with the trait DEMON cost 2 POWER less.
   XT002: [{ type: 'costDiscount', traits: ['DEMON'], amount: 2 }],
+  // CAMELOT — Your KNIGHTs can't be controlled by another player.
+  KT003: [{ type: 'uncontrollable', traits: ['KNIGHT'] }],
+  // PULQUE — A character carrying Pulque can't use its printed abilities.
+  AQ007: [{ type: 'silenceCarrier' }],
 };
