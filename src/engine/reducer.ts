@@ -145,7 +145,14 @@ export function legalActions(state: GameState, player: PlayerId): Action[] {
   const candidates: Action[] = [];
   if (state.pending) {
     if (state.pending.player !== player) return [];
-    for (const c of state.pending.options ?? []) candidates.push({ type: 'choose', player, cards: [c] });
+    const { options = [], min = 1, max = 1 } = state.pending;
+    if (min <= 1 && max >= 1) for (const c of options) candidates.push({ type: 'choose', player, cards: [c] });
+    if (min === 0) candidates.push({ type: 'choose', player, cards: [] });
+    // Several cards at once: the first ones, and each window of that size (enough for bots).
+    if (max > 1)
+      for (let i = 0; i + max <= options.length; i++) candidates.push({ type: 'choose', player, cards: options.slice(i, i + max) });
+    if (min > 1 && max > min)
+      for (let i = 0; i + min <= options.length; i++) candidates.push({ type: 'choose', player, cards: options.slice(i, i + min) });
     (state.pending.labels ?? []).forEach((_, i) => candidates.push({ type: 'chooseOption', player, option: i }));
     if (state.pending.cancellable) candidates.push({ type: 'cancel', player });
     return candidates.filter((a) => validate(state, a) === null);
@@ -468,6 +475,7 @@ function moveToBattlefield(s: GameState) {
     c.power -= CONFIG.assignmentCost;
     owner.pantheon = owner.pantheon.filter((x) => x !== id);
     owner.battlefield.push(id);
+    if (!s.fought.includes(id)) s.fought.push(id);
   }
   s.assigned = [];
 }

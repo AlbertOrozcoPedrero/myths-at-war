@@ -97,5 +97,6 @@ export function createGame({ seed, catalog, decks }: NewGameOptions): GameState 
     afterBattleDestroy: [],
     cantAssign: [],
     battleMode: null,
+    fought: [],
   };
 }

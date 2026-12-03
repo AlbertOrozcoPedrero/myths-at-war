@@ -219,6 +219,8 @@ export interface Resolving {
   choosingCosts: boolean;
   /** Choices made so far, by name. */
   vars: Record<string, string[]>;
+  /** Numbers recorded so far (chosen numbers, POWER removed). */
+  nums: Record<string, number>;
   /**
    * What happens when it finishes: in alternating phases play passes to the other player;
    * `reveal` continues revealing oracles; `battle` finishes the battle.
@@ -279,6 +281,8 @@ export interface GameState {
   cantAssign: string[];
   /** A BATTLE action replacing this turn's resolution (the last one played wins). */
   battleMode: { mode: BattleMode; card: string } | null;
+  /** Characters that were on the battlefield this turn. */
+  fought: string[];
 }
 
 // ---------------------------------------------------------------------------
