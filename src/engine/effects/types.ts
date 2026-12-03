@@ -91,6 +91,38 @@ export interface TokenSpec {
   maxPower: number;
 }
 
+/**
+ * Always-on abilities. They work while the card is in play (pantheon, battlefield,
+ * attached to a character) or, for a pantheon card, all game.
+ */
+export type StaticAbility =
+  /** Equipment: the carrier has these traits. */
+  | { type: 'grantTraits'; traits: string[] }
+  /** Your characters in play matching the filter get these changes. */
+  | { type: 'aura'; traits?: string[]; god?: boolean; attack?: number; maxPower?: number }
+  /** Your characters with these traits cost less in the oracle. */
+  | { type: 'costDiscount'; traits: string[]; amount: number }
+  /** Your weapons cost less to equip. */
+  | { type: 'weaponDiscount'; amount: number }
+  /** Can't be destroyed. */
+  | { type: 'indestructible' }
+  /** Can't carry weapons. */
+  | { type: 'noWeapons' }
+  /** Effects can't move it off the battlefield. */
+  | { type: 'immovableFromBattlefield' }
+  /** 0 ATTACK while it is the only fighter in its army. */
+  | { type: 'aloneZeroAttack' }
+  /** Distribution moves change: `you` = its owner, `all` = both players. */
+  | { type: 'moves'; who: 'you' | 'all'; amount: number }
+  /** Counts as having more MAX POWER for summons (equipping can't take MAX POWER below 0). */
+  | { type: 'summonCapacity'; amount: number }
+  /** The opponent's cards and abilities can't remove POWER from it. */
+  | { type: 'protected' }
+  /** Nothing can add POWER to its owner's reserve. */
+  | { type: 'noReserveGain' }
+  /** Its owner's reserve changes at the end of each reorganization. */
+  | { type: 'reserveEachTurn'; amount: number };
+
 /** A character created by an effect. It takes the creating card's mythology. */
 export interface CharacterTokenSpec {
   key: string;

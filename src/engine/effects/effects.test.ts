@@ -1,6 +1,6 @@
 import { CATALOG } from '../../data/catalog';
 import { DEFAULT_DECKS, toDeck } from '../../data/decks';
-import { applyAction, costOf, createGame, legalActions, validate, attackOf, hasTrait, maxPowerOf } from '../index';
+import { applyAction, costOf, createGame, equipProblem, legalActions, validate, attackOf, hasTrait, isGod, maxPowerOf } from '../index';
 import { simulateGame } from '../simulate';
 import type { Action, GameState, PlayerId } from '../types';
 
@@ -14,15 +14,20 @@ function influence(): GameState {
   return s;
 }
 let n = 0;
+/** Games only carry their decks' definitions; tests may use any card. */
+const def = (s: GameState, defId: string) => {
+  s.defs[defId] ??= CATALOG[defId];
+  return defId;
+};
 function put(s: GameState, p: PlayerId, defId: string, power = 0, zone: 'pantheon' | 'hand' | 'battlefield' = 'pantheon') {
   const id = `x${n++}`;
-  s.cards[id] = { id, defId, owner: p, power, tired: false, attachments: [] };
+  s.cards[id] = { id, defId: def(s, defId), owner: p, power, tired: false, attachments: [] };
   s.players[p][zone].push(id);
   return id;
 }
 function attach(s: GameState, carrier: string, defId: string) {
   const id = `x${n++}`;
-  s.cards[id] = { id, defId, owner: s.cards[carrier].owner, power: 0, tired: false, attachments: [] };
+  s.cards[id] = { id, defId: def(s, defId), owner: s.cards[carrier].owner, power: 0, tired: false, attachments: [] };
   s.cards[carrier].attachments.push(id);
   return id;
 }
@@ -626,6 +631,135 @@ describe('BATTLE actions', () => {
     expect(s.players[0].reserve).toBe(start[0] + s.lastBattle!.margin);
     expect(s.players[1].reserve).toBe(start[1]);
     expect(s.battleMode).toBeNull(); // the rule ends with the turn
+  });
+});
+
+describe('static abilities', () => {
+  it('equipment grants traits: Silver Spear → ASHIGARU, Ambrosia → GOD', () => {
+    const s = influence();
+    const groa = put(s, 0, 'NC012', 2);
+    attach(s, groa, 'JQ003');
+    expect(hasTrait(s, groa, 'ASHIGARU')).toBe(true);
+    attach(s, groa, 'GQ002');
+    expect(isGod(s, groa)).toBe(true);
+  });
+
+  it('auras: Inari gives your ASHIGARU +1 MAX POWER; The Order gives your gods -2', () => {
+    const s = influence();
+    const masa = put(s, 1, 'JC017', 1); // ASHIGARU
+    const before = maxPowerOf(s, masa);
+    put(s, 1, 'JC015', 1); // Inari
+    expect(maxPowerOf(s, masa)).toBe(before + 1);
+    const enemy = put(s, 0, 'JC017', 1);
+    expect(maxPowerOf(s, enemy)).toBe(before); // only your characters
+
+    const odin = put(s, 0, 'NC001', 3);
+    const odinMax = maxPowerOf(s, odin);
+    s.cards[s.players[0].pantheonId].defId = def(s, 'XT001');
+    expect(maxPowerOf(s, odin)).toBe(odinMax - 2);
+  });
+
+  it('The Order: nothing adds POWER to your reserve', () => {
+    let s = influence();
+    s.cards[s.players[0].pantheonId].defId = def(s, 'XT001');
+    const shrine = put(s, 0, 'NR005'); // Rokstenen: gain 1
+    const before = s.players[0].reserve;
+    s = use(s, shrine);
+    expect(s.players[0].reserve).toBe(before);
+  });
+
+  it("Fenrir can't carry weapons; MAX POWER can't go below 0 (Howard counts +3 for summons)", () => {
+    const s = influence();
+    const fenrir = put(s, 0, 'NC010', 5);
+    const axe = put(s, 0, 'NQ001', 0, 'hand');
+    expect(equipProblem(s, axe, fenrir)).toBe("Can't carry weapons");
+
+    const howard = put(s, 0, 'CC015', 5); // SUMMONER, MAX 1
+    const aosa = put(s, 0, 'JS004', 0, 'hand'); // -2 MAX POWER
+    expect(equipProblem(s, aosa, howard)).toBeNull();
+    const frigg = put(s, 0, 'NC008', 5); // SUMMONER, MAX 5
+    const heavy = `x${n++}`;
+    s.cards[heavy] = { id: heavy, defId: 'JS004', owner: 0, power: 0, tired: false, attachments: [] };
+    s.cards[frigg].attachments.push(heavy); // MAX 5 - 2 = 3
+    expect(equipProblem(s, aosa, frigg)).toBeNull(); // 3 - 2 = 1 is fine
+    s.cards[frigg].attachments.push(`x${n}`);
+    s.cards[`x${n}`] = { id: `x${n++}`, defId: 'JS004', owner: 0, power: 0, tired: false, attachments: [] }; // MAX 5 - 2 - 2 = 1
+    expect(equipProblem(s, aosa, frigg)).toBe('MAX POWER would go below 0');
+  });
+
+  it('Houou cannot be destroyed; Dverger cannot be moved off the battlefield', () => {
+    let s = influence();
+    s.phase = 'confrontation';
+    s.priority = 1;
+    const houou = put(s, 0, 'JC016', 0, 'battlefield');
+    const hachiman = put(s, 1, 'JC002', 3, 'battlefield');
+    put(s, 1, 'JC009', 1, 'battlefield');
+    s = use(s, hachiman, 0, 1);
+    s = choose(s, s.pending!.options![0], 1);
+    if (s.pending?.options?.includes(houou)) s = choose(s, houou, 1);
+    expect(s.players[0].battlefield).toContain(houou);
+
+    s.priority = 1;
+    const dverger = put(s, 0, 'NC016B', 2, 'battlefield');
+    const kurami = put(s, 1, 'JC004', 3, 'battlefield');
+    s = use(s, kurami, 0, 1);
+    s = choose(s, dverger, 1);
+    expect(s.players[0].battlefield).toContain(dverger);
+  });
+
+  it('Arvad has 0 ATTACK when fighting alone', () => {
+    const s = influence();
+    const arvad = put(s, 0, 'AC014', 1, 'battlefield');
+    expect(attackOf(s, arvad)).toBe(0);
+    put(s, 0, 'NC011', 1, 'battlefield');
+    expect(attackOf(s, arvad)).toBeGreaterThan(0);
+  });
+
+  it('cost discounts: Underworld DEMONs -2; Market of Thebes weapons -1; Bow of Ithaca for HEROes', () => {
+    const s = influence();
+    s.cards[s.players[0].pantheonId].defId = def(s, 'XT002');
+    const tengu = put(s, 0, 'JC009', 0, 'hand'); // DEMON, cost 3
+    expect(costOf(s, tengu)).toBe(1);
+    put(s, 0, 'GR002'); // Market of Thebes
+    const axe = put(s, 0, 'NQ001', 0, 'hand');
+    const carrier = put(s, 0, 'NC011', 5);
+    expect(costOf(s, axe, carrier)).toBe(s.defs.NQ001.kind === 'equipment' ? Math.max(0, (s.defs.NQ001 as { cost: number }).cost - 1) : -1);
+    const bow = put(s, 0, 'GQ004', 0, 'hand');
+    const pegasusRider = put(s, 0, 'NC012', 5);
+    attach(s, pegasusRider, 'GQ001'); // grants HERO
+    expect(costOf(s, bow, pegasusRider)).toBe(costOf(s, bow, carrier) - 1);
+  });
+
+  it('Belenus: the opponent cannot remove his POWER', () => {
+    let s = influence();
+    s.priority = 1;
+    const belenus = put(s, 0, 'KC002', 3);
+    const tengu = put(s, 1, 'JC009', 2);
+    s = use(s, s.players[1].pantheonId, 0, 1);
+    s = choose(s, tengu, 1);
+    if (s.pending) s = choose(s, belenus, 1);
+    expect(s.cards[belenus].power).toBe(3);
+  });
+
+  it('Imsety +1 move for its owner; Hapy -1 for everyone; Atlantis -1 reserve each reorganization', () => {
+    let s = createGame({ seed: 3, catalog: CATALOG, decks: [toDeck(DEFAULT_DECKS[0]), toDeck(DEFAULT_DECKS[1])] });
+    const carrierId = `x${n++}`;
+    s.cards[carrierId] = { id: carrierId, defId: 'NC011', owner: 0, power: 2, tired: false, attachments: [] };
+    s.players[0].pantheon.push(carrierId);
+    attach(s, carrierId, 'EQ002');
+    s.cards[s.players[1].pantheonId].defId = def(s, 'GT002');
+    s = applyAction(s, { type: 'offer', player: 0, amount: 4 });
+    s = applyAction(s, { type: 'offer', player: 1, amount: 1 });
+    s = applyAction(s, { type: 'chooseFirst', player: 0, goFirst: true });
+    expect(s.oracleStep).toMatchObject({ player: 0, movesLeft: 1 + 1 });
+    attach(s, carrierId, 'EQ004');
+    s = applyAction(s, { type: 'confirmDistribution', player: 0 });
+    expect(s.oracleStep).toMatchObject({ player: 1, movesLeft: 2 - 1 });
+    const reserve1 = s.players[1].reserve;
+    s = applyAction(s, { type: 'confirmDistribution', player: 1 });
+    for (let i = 0; i < 3; i++) s = applyAction(applyAction(s, { type: 'pass', player: s.priority }), { type: 'pass', player: s.priority === 0 ? 1 : 0 });
+    expect(s.turn).toBe(2);
+    expect(s.players[1].reserve).toBe(reserve1 - 1);
   });
 });
 

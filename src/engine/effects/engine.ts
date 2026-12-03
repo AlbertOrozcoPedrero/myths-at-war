@@ -9,7 +9,7 @@
  * All functions here work on an already-cloned state.
  */
 import { shuffle } from '../rng';
-import { characterDef, costOf, defOf, equipProblem, hasTrait, isGod, locate, maxPowerOf } from '../selectors';
+import { characterDef, costOf, defOf, equipProblem, gainReserve, hasStatic, hasTrait, isGod, locate, maxPowerOf } from '../selectors';
 import type { CardDef, GameState, PlayerId, Resolving } from '../types';
 import type { AbilityDef, AbilityTiming, CardFilter, Cost, Effect, PlayerRef, Target } from './types';
 
@@ -447,7 +447,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect) {
   const ids = () => fixedTargets(s, ctx, (e as { target: Target }).target) ?? [];
   switch (e.type) {
     case 'gainReserve':
-      s.players[playerOf(ctx, e.player)].reserve += e.amount;
+      gainReserve(s, playerOf(ctx, e.player), e.amount);
       break;
     case 'loseReserve': {
       const pl = s.players[playerOf(ctx, e.player)];
@@ -459,7 +459,10 @@ function apply(s: GameState, ctx: Ctx, e: Effect) {
       break;
     case 'removePower':
       // An effect removes whatever is there (a cost must be paid in full).
-      for (const id of ids()) s.cards[id].power = Math.max(0, s.cards[id].power - e.amount);
+      for (const id of ids()) {
+        if (hasStatic(s, id, 'protected') && s.cards[id].owner !== ctx.controller) continue; // Belenus
+        s.cards[id].power = Math.max(0, s.cards[id].power - e.amount);
+      }
       break;
     case 'ready':
       for (const id of ids()) {
@@ -532,6 +535,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect) {
           if (loc.top) oracle.revealed = false;
           if (defOf(s, id).kind === 'resource') s.cards[id].power = 0;
         } else if (loc.zone === 'battlefield') {
+          if (hasStatic(s, id, 'immovableFromBattlefield')) continue;
           s.players[loc.owner].battlefield = s.players[loc.owner].battlefield.filter((x) => x !== id);
         } else continue;
         s.players[loc.owner].pantheon.push(id);
@@ -609,11 +613,16 @@ export function destroy(s: GameState, id: string) {
   if (!c) return;
   const loc = locate(s, id);
   const pl = s.players[c.owner];
+  if (loc.zone !== 'attached' && loc.zone !== 'pantheon' && loc.zone !== 'battlefield') return; // not in play
+  if (hasStatic(s, id, 'indestructible')) {
+    s.log.push(`${defOf(s, id).name} can't be destroyed`);
+    return;
+  }
   if (loc.zone === 'attached') s.cards[loc.carrier].attachments = s.cards[loc.carrier].attachments.filter((x) => x !== id);
   else if (loc.zone === 'pantheon' || loc.zone === 'battlefield') {
     pl.pantheon = pl.pantheon.filter((x) => x !== id);
     pl.battlefield = pl.battlefield.filter((x) => x !== id);
-  } else return; // not in play
+  }
   s.log.push(`${defOf(s, id).name} is destroyed`);
   s.assigned = s.assigned.filter((x) => x !== id);
   s.modifiers = s.modifiers.filter((m) => m.card !== id);
@@ -635,6 +644,17 @@ function destroyLoose(s: GameState, id: string) {
   const pl = s.players[c.owner];
   if (d.kind === 'equipment') pl.designDiscard.push(id);
   else pl.godsDiscard.push(id);
+}
+
+/** Static changes to a reserve at the end of each reorganization (Atlantis). */
+export function reserveEachTurn(s: GameState) {
+  for (const p of [0, 1] as PlayerId[]) {
+    for (const st of defOf(s, s.players[p].pantheonId).statics ?? []) {
+      if (st.type !== 'reserveEachTurn') continue;
+      if (st.amount >= 0) gainReserve(s, p, st.amount);
+      else s.players[p].reserve = Math.max(0, s.players[p].reserve + st.amount);
+    }
+  }
 }
 
 /** End of turn: temporary cards are destroyed, uses reset and "until end of turn" changes end. */

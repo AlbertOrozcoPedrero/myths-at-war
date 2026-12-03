@@ -96,7 +96,7 @@ Possible actions:
 - **Play an INFLUENCE action:** paid from your **central reserve**.
 - **Equip** equipment or a summon on a character: **paid with that character's POWER**.
   - Limits per character: one WEAPON and one ARMOR; other objects are unlimited. Summons only go on SUMMONERs.
-  - "Gods only" items only go on GODs. MAX POWER can't go below 0.
+  - "Gods only" items only go on GODs. MAX POWER can't go below 0: you can't equip something (e.g. a summon with negative MAX POWER) that would take it below 0. Howard counts as having +3 MAX POWER for summons.
   - Some cards reduce costs (e.g. Mjolnir is cheaper for Thor).
 - **Use abilities** of cards in play, and the **pantheon ability** (free, once per turn).
 
@@ -178,6 +178,10 @@ Possible actions:
 - **Time Leap ("You become the starting player"):** you become the active player for the rest of this turn; next turn the roles swap as usual.
 - **Moving a card from an oracle to the pantheon (Kirin):** any of your face-up mortals, even with 0 POWER. It keeps the POWER it had and the foreign penalty does not apply.
 - **Created characters (Aosaginobi):** a mortal of the creating card's mythology with no traits; it enters your pantheon ready. "Destroy it at the end of the turn" removes it during reorganization.
+- **Static abilities** work while the card is in play (or attached to a character in play); a pantheon's work all game.
+- **Transfers (Imsety, Hapy):** distribution moves. Imsety gives its owner +1 move; Hapy gives both players -1.
+- **Belenus:** nothing the opponent does (cards or abilities) can remove his POWER.
+- **The Order:** nothing can add POWER to your reserve, the opponent's opening offer included.
 - **Silence:** a silenced card's (or pantheon's) abilities don't work for the duration.
 - **Tokens:** a token created by a card takes that card's mythology. All cultist tokens are the same "Cultist" token.
 - **Effects that create oracles** (New Oracle, Bhutas): no limit on the number of oracles.

@@ -1,4 +1,4 @@
-import type { AbilityDef, BattleMode, Effect, Cost } from './effects/types';
+import type { AbilityDef, BattleMode, Effect, Cost, StaticAbility } from './effects/types';
 
 /**
  * Core data types for the engine. Everything in GameState is plain JSON so a
@@ -59,6 +59,8 @@ interface DefBase {
    * null = that printed ability isn't implemented yet.
    */
   effects?: (AbilityDef | null)[];
+  /** Always-on abilities. */
+  statics?: StaticAbility[];
   /** Created by an effect; vanishes when destroyed. */
   token?: boolean;
   /**

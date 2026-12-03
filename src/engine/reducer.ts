@@ -8,6 +8,8 @@ import {
   costOf,
   defOf,
   equipProblem,
+  gainReserve,
+  movesWithStatics,
   isForeign,
   maxPowerOf,
   other,
@@ -21,6 +23,7 @@ import {
   destroy,
   endOfTurnCleanup,
   playProblem,
+  reserveEachTurn,
   startAbility,
   startBattleStep,
   startEvent,
@@ -317,8 +320,8 @@ function afterResolved(s: GameState, then: 'alternate' | 'reveal' | 'battle', so
 
 function resolveOffers(s: GameState) {
   const [o0, o1] = s.offers as [number, number];
-  s.players[1].reserve += o0;
-  s.players[0].reserve += o1;
+  gainReserve(s, 1, o0);
+  gainReserve(s, 0, o1);
   if (CONFIG.setup.offerPaidFromReserve) {
     s.players[0].reserve -= o0;
     s.players[1].reserve -= o1;
@@ -357,7 +360,7 @@ function startOracleStep(s: GameState, p: PlayerId) {
   const me = s.players[p];
   s.oracleStep = {
     player: p,
-    movesLeft: movesForTurn(s.turn, p === s.active),
+    movesLeft: movesWithStatics(s, p, movesForTurn(s.turn, p === s.active)),
     placed: me.oracles.map(() => 0),
     revealNext: 0,
     afterReveal: [],
@@ -482,7 +485,7 @@ function resolveBattle(s: GameState) {
       const loser = s.players[other(winner)];
       loser.reserve = Math.max(0, loser.reserve - margin);
     } else if (mode.mode === 'winnerGainsMargin') {
-      s.players[winner].reserve += margin;
+      gainReserve(s, winner, margin);
       s.log.push(`P${winner} gains ${margin} POWER`);
     } else if (mode.mode === 'destroyUpToMargin') {
       // The winner destroys a loser's character in play with MAX POWER ≤ the margin.
@@ -529,6 +532,7 @@ function reorganize(s: GameState) {
 
   // After POWER is trimmed to MAX: "until end of turn" effects end and uses reset.
   endOfTurnCleanup(s);
+  reserveEachTurn(s);
 
   // GOD OF GODS
   const [r0, r1] = [s.players[0].reserve, s.players[1].reserve];

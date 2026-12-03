@@ -12,6 +12,7 @@ import type {
   Mythology,
 } from '../engine';
 import { ABILITIES } from './abilities';
+import { STATICS } from './abilities/statics';
 import raw from './cards.json';
 
 export interface RawCard {
@@ -91,6 +92,7 @@ export function toCardDef(c: RawCard): CardDef {
     abilities,
     effects: ABILITIES[c.id],
     discount: discountOf(c),
+    statics: STATICS[c.id],
     info,
   };
   const n = (v: number | null | undefined) => v ?? 0;

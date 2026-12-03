@@ -1,4 +1,5 @@
 import { CONFIG } from '../config';
+import type { StaticAbility } from './effects/types';
 import type { CardDef, CardInstance, CharacterDef, GameState, PlayerId } from './types';
 
 export const other = (p: PlayerId): PlayerId => (p === 0 ? 1 : 0);
@@ -18,10 +19,38 @@ export function characterDef(state: GameState, id: string): CharacterDef | null 
   return d.kind === 'character' ? d : null;
 }
 
-/** Printed traits plus traits given by effects. */
+/** A static ability of a card in play, with its card and owner. */
+export interface ActiveStatic {
+  card: string;
+  owner: PlayerId;
+  ability: StaticAbility;
+}
+
+/** Every static ability working right now: cards in play, what they carry, and pantheon cards. */
+export function activeStatics(state: GameState): ActiveStatic[] {
+  const out: ActiveStatic[] = [];
+  for (const p of [0, 1] as PlayerId[]) {
+    const pl = state.players[p];
+    const ids = [pl.pantheonId];
+    for (const id of [...pl.pantheon, ...pl.battlefield]) ids.push(id, ...state.cards[id].attachments);
+    for (const id of ids) for (const ability of defOf(state, id).statics ?? []) out.push({ card: id, owner: p, ability });
+  }
+  return out;
+}
+
+/** Whether a card has a static ability of this type (on itself). */
+export function hasStatic(state: GameState, id: string, type: StaticAbility['type']): boolean {
+  return (defOf(state, id).statics ?? []).some((a) => a.type === type);
+}
+
+/** Printed traits plus traits given by effects and by what it carries. */
 export function traitsOf(state: GameState, id: string): string[] {
   const added = state.modifiers.filter((m) => m.card === id).flatMap((m) => m.addTraits ?? []);
-  return [...defOf(state, id).traits, ...added];
+  const c = state.cards[id];
+  const granted = (c?.attachments ?? []).flatMap((a) =>
+    (defOf(state, a).statics ?? []).flatMap((s) => (s.type === 'grantTraits' ? s.traits : [])),
+  );
+  return [...defOf(state, id).traits, ...added, ...granted];
 }
 
 export function hasTrait(state: GameState, id: string, trait: string): boolean {
@@ -33,9 +62,26 @@ export function isGod(state: GameState, id: string): boolean {
   return hasTrait(state, id, 'GOD') || hasTrait(state, id, 'GODDESS');
 }
 
-/** Change from effects to a card's ATTACK or MAX POWER. */
+/** Change from effects and auras to a card's ATTACK or MAX POWER. */
 function modifierBonus(state: GameState, id: string, stat: 'attack' | 'maxPower'): number {
-  return state.modifiers.reduce((sum, m) => (m.card === id ? sum + (m[stat] ?? 0) : sum), 0);
+  const fromEffects = state.modifiers.reduce((sum, m) => (m.card === id ? sum + (m[stat] ?? 0) : sum), 0);
+  return fromEffects + auraBonus(state, id, stat);
+}
+
+/** Bonus from your auras (Inari, The Order) to one of your characters in play. */
+function auraBonus(state: GameState, id: string, stat: 'attack' | 'maxPower'): number {
+  const c = state.cards[id];
+  const pl = state.players[c.owner];
+  if (!pl.pantheon.includes(id) && !pl.battlefield.includes(id)) return 0;
+  let total = 0;
+  for (const s of activeStatics(state)) {
+    const a = s.ability;
+    if (a.type !== 'aura' || s.owner !== c.owner || !a[stat]) continue;
+    if (a.traits && !a.traits.some((t) => hasTrait(state, id, t))) continue;
+    if (a.god && !isGod(state, id)) continue;
+    total += a[stat]!;
+  }
+  return total;
 }
 
 /** Where a card is right now. */
@@ -76,14 +122,23 @@ function attachmentBonus(state: GameState, id: string, stat: 'attack' | 'maxPowe
 export function attackOf(state: GameState, id: string): number {
   const d = characterDef(state, id);
   if (!d) return 0;
+  if (hasStatic(state, id, 'aloneZeroAttack')) {
+    const army = state.players[card(state, id).owner].battlefield;
+    if (army.length === 1 && army[0] === id) return 0;
+  }
   return Math.max(0, d.attack + attachmentBonus(state, id, 'attack') + modifierBonus(state, id, 'attack'));
+}
+
+/** MAX POWER before the floor at 0 (used to check equipping). */
+function rawMaxPower(state: GameState, id: string): number {
+  const d = characterDef(state, id);
+  if (!d) return 0;
+  return d.maxPower + attachmentBonus(state, id, 'maxPower') + modifierBonus(state, id, 'maxPower');
 }
 
 /** Current MAX POWER, never below 0. */
 export function maxPowerOf(state: GameState, id: string): number {
-  const d = characterDef(state, id);
-  if (!d) return 0;
-  return Math.max(0, d.maxPower + attachmentBonus(state, id, 'maxPower') + modifierBonus(state, id, 'maxPower'));
+  return Math.max(0, rawMaxPower(state, id));
 }
 
 const sameName = (a: string, b: string) => a.toUpperCase() === b.toUpperCase();
@@ -93,14 +148,23 @@ export function costOf(state: GameState, id: string, carrier?: string): number {
   const d = defOf(state, id);
   if (!('cost' in d)) return 0;
   const disc = d.discount;
-  if (!disc) return d.cost;
   let applies = false;
-  if (d.kind === 'equipment') {
+  if (!disc) applies = false;
+  else if (d.kind === 'equipment') {
     if (carrier) applies = (!!disc.name && sameName(defOf(state, carrier).name, disc.name)) || (!!disc.trait && hasTrait(state, carrier, disc.trait));
   } else if (disc.name) {
     applies = sameName(state.defs[state.players[card(state, id).owner].pantheonCard].name, disc.name);
   }
-  return applies ? Math.max(0, d.cost - disc.amount) : d.cost;
+  let cost = applies && disc ? d.cost - disc.amount : d.cost;
+  // Discounts from the owner's statics (Underworld for DEMONs, Market of Thebes for weapons).
+  const owner = card(state, id).owner;
+  for (const s of activeStatics(state)) {
+    if (s.owner !== owner) continue;
+    const a = s.ability;
+    if (a.type === 'costDiscount' && d.kind === 'character' && a.traits.some((t) => d.traits.includes(t))) cost -= a.amount;
+    if (a.type === 'weaponDiscount' && d.kind === 'equipment' && d.slot === 'weapon') cost -= a.amount;
+  }
+  return Math.max(0, cost);
 }
 
 /** Why an equipment can't go on this character right now (null if it can). Zones are checked by the caller. */
@@ -110,6 +174,12 @@ export function equipProblem(state: GameState, equipment: string, target: string
   if (!characterDef(state, target)) return 'Only characters carry equipment';
   if (eq.summon && !hasTrait(state, target, 'SUMMONER')) return 'Only SUMMONERs carry summons';
   if (eq.godsOnly && !isGod(state, target)) return 'Gods only';
+  if (eq.slot === 'weapon' && hasStatic(state, target, 'noWeapons')) return "Can't carry weapons";
+  // MAX POWER can't go below 0 (Howard counts as having more for summons).
+  const capacity = eq.summon
+    ? (defOf(state, target).statics ?? []).reduce((sum, s) => (s.type === 'summonCapacity' ? sum + s.amount : sum), 0)
+    : 0;
+  if (eq.maxPower < 0 && rawMaxPower(state, target) + capacity + eq.maxPower < 0) return 'MAX POWER would go below 0';
   if (eq.slot !== 'other') {
     const taken = card(state, target).attachments.some((a) => {
       const d = defOf(state, a);
@@ -119,6 +189,23 @@ export function equipProblem(state: GameState, equipment: string, target: string
   }
   if (card(state, target).power < costOf(state, equipment, target)) return 'Not enough POWER on the character';
   return null;
+}
+
+/** Adds POWER to a player's reserve unless a static forbids it (The Order). */
+export function gainReserve(state: GameState, player: PlayerId, amount: number) {
+  if (amount <= 0) return;
+  if (activeStatics(state).some((s) => s.owner === player && s.ability.type === 'noReserveGain')) return;
+  state.players[player].reserve += amount;
+}
+
+/** Distribution moves for a player this turn, after statics (Imsety, Hapy). */
+export function movesWithStatics(state: GameState, player: PlayerId, base: number): number {
+  let moves = base;
+  for (const s of activeStatics(state)) {
+    if (s.ability.type !== 'moves') continue;
+    if (s.ability.who === 'all' || s.owner === player) moves += s.ability.amount;
+  }
+  return Math.max(0, moves);
 }
 
 /** A character is foreign if its mythology differs from its owner's pantheon, or either is gray. */
