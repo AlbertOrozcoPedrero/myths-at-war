@@ -10,9 +10,8 @@ import { CardFace } from '../ui/components/CardFace';
 import { PixelButton } from '../ui/components/PixelButton';
 import { COLORS, PIXEL_BORDER } from '../ui/theme';
 
-const OPPONENTS: { id: Opponent | 'hotseat' | 'online'; label: string; ready: boolean }[] = [
+const OPPONENTS: { id: Opponent | 'online'; label: string; ready: boolean }[] = [
   { id: 'bot', label: 'Bot', ready: true },
-  { id: 'hotseat', label: 'Same phone', ready: false },
   { id: 'online', label: 'Online', ready: false },
 ];
 

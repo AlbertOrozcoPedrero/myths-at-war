@@ -5,8 +5,8 @@ export interface DeckList {
   name: string;
   /** Card id → number of copies. */
   pantheon: string;
-  /** One line shown on the Play screen. */
-  blurb: string;
+  /** One line shown on the Play screen (prebuilt decks). */
+  blurb?: string;
   gods: Record<string, number>;
   design: Record<string, number>;
 }
