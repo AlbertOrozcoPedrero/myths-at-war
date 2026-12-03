@@ -34,7 +34,8 @@
     "web": "expo start --web",
     "test": "jest",
     "typecheck": "tsc --noEmit",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "deploy": "rm -rf relay/public && expo export --platform web --output-dir relay/public && cd relay && npx wrangler deploy"
   },
   "private": true,
   "jest": {

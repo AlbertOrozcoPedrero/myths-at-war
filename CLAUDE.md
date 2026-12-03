@@ -3,7 +3,7 @@
 # Myths at War
 
 1-vs-1 turn-based mythology card game for phones (Expo + React Native + TypeScript, pixel-art style).
-Full rules: `docs/game-mechanics.md`. Portrait layout storyboards: `docs/portrait-layout.md`.
+Full rules: `docs/game-mechanics.md`. Portrait layout storyboards: `docs/portrait-layout.md`. Online play, relay and deploying: `docs/online.md`.
 
 ## Structure
 - `src/engine/` — pure TypeScript game engine. No React, no Math.random (use `rng.ts`), no I/O.
