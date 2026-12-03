@@ -45,3 +45,4 @@ expo-qr.png
 # Relay: built web app and wrangler state
 relay/public/
 relay/.wrangler/
+relay/.env

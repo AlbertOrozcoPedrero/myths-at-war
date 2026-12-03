@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { create } from 'zustand';
 import { CONFIG } from '../config';
 import { CATALOG } from '../data/catalog';
@@ -41,6 +42,17 @@ interface Session {
 export function newCode(random: () => number = Math.random): string {
   const { codeAlphabet, codeLength } = CONFIG.online;
   return Array.from({ length: codeLength }, () => codeAlphabet[Math.floor(random() * codeAlphabet.length)]).join('');
+}
+
+/**
+ * The relay's address. The web version is served by the relay itself, so it
+ * talks to the address it was loaded from; the phone app (and the Expo dev
+ * server on port 8081) use the configured one.
+ */
+function relayUrl(): string {
+  if (Platform.OS === 'web' && typeof location !== 'undefined' && /^https?:$/.test(location.protocol) && location.port !== '8081')
+    return `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`;
+  return CONFIG.online.relayUrl;
 }
 
 export const normalizeCode = (code: string) => code.toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -126,7 +138,7 @@ export const useOnline = create<Session>()((set, get) => {
   const connect = () => {
     const { role, code } = get();
     if (!role || !code) return;
-    const ws = new WebSocket(`${CONFIG.online.relayUrl}/room/${code}?role=${role}`);
+    const ws = new WebSocket(`${relayUrl()}/room/${code}?role=${role}`);
     socket = ws;
     ws.onopen = () => set({ connected: true });
     ws.onmessage = (e) => {

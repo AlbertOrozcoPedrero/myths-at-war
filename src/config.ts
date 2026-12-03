@@ -94,7 +94,7 @@ export const CONFIG = {
      * Relay address. Set EXPO_PUBLIC_RELAY_URL to use another one (e.g.
      * ws://<computer-ip>:8787 while testing with `wrangler dev`).
      */
-    relayUrl: process.env.EXPO_PUBLIC_RELAY_URL ?? 'ws://localhost:8787',
+    relayUrl: process.env.EXPO_PUBLIC_RELAY_URL ?? 'wss://myths-at-war.myths-at-war-relay.workers.dev',
     /** Letters in a game code; no 0/O or 1/I to avoid mix-ups. */
     codeLength: 6,
     codeAlphabet: 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789',
