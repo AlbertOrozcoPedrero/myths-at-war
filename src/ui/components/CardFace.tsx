@@ -1,5 +1,6 @@
-import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Image, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import type { CardDef } from '../../engine';
+import { CARD_ART } from '../cardArt';
 import { cornersOf, textOn, typeColor, type Corners, type LiveNumbers } from '../cardStyle';
 import { COLORS, MYTHOLOGY_COLORS } from '../theme';
 import { PulseGlow } from './Pulse';
@@ -34,8 +35,10 @@ export function CornerChips({ corners, width, color, bottomInset = 0, margin }: 
 /** Thickness of the type-colored frame. */
 export const frameWidth = (width: number) => Math.max(2, Math.round(width * 0.04));
 
-/** Placeholder art until the illustrations arrive: the mythology color and the name's initial. */
+/** The card's illustration, filling the frame; cards without one yet show the mythology color and the name's initial. */
 export function Art({ def, size }: { def: CardDef; size: number }) {
+  const art = CARD_ART[def.id];
+  if (art) return <Image source={art} style={styles.image} resizeMode="cover" />;
   return (
     <View style={[styles.art, { backgroundColor: MYTHOLOGY_COLORS[def.mythology] }]}>
       <Text style={[styles.initial, { fontSize: size }]}>{def.name[0]}</Text>
@@ -88,6 +91,7 @@ export function CardFace({ def, width, live, named, outline, glow, style }: Prop
 const styles = StyleSheet.create({
   card: { borderRadius: 3, overflow: 'hidden' },
   art: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  image: { flex: 1, width: '100%' },
   initial: { color: COLORS.bg, fontWeight: 'bold', opacity: 0.85 },
   nameStrip: { backgroundColor: 'rgba(20,17,28,0.88)', paddingVertical: 2, paddingRight: 3 },
   name: { color: COLORS.text, fontWeight: 'bold' },
