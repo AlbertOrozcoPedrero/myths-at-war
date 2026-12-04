@@ -1,13 +1,18 @@
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useGame } from '../store/gameStore';
 import { BottomBar, TopBar } from './components/Bars';
+import { DrawAnimation } from './components/DrawAnimation';
 import { HandShelf } from './components/HandShelf';
+import { HandView } from './components/HandView';
+import { LogDrawer } from './components/LogDrawer';
+import { PhaseBanner } from './components/PhaseBanner';
+import { TurnEndShow } from './components/TurnEndShow';
 import { ActionMenu, CardView, ChoicePanel, EventLine, PhasePrompt, Toast } from './components/Overlays';
 import { SceneSwitcher } from './components/SceneSwitcher';
 import { Scene } from './components/Scenes';
 import { cardActions, choiceScenes, mainButton } from './interactions';
-import { phaseLabel } from './phaseLabel';
+import { phaseLabel, shownPhaseName } from './phaseLabel';
 import { homeScene } from './scenes';
 import { COLORS } from './theme';
 
@@ -18,14 +23,21 @@ export function Board() {
   const view = useGame((s) => s.view);
   const selectedHand = useGame((s) => s.selectedHand);
   const picked = useGame((s) => s.picked);
-  const { setView, dispatch, selectHand, openMenu, inspect } = useGame.getState();
+  const { setView, dispatch, selectHand, openMenu, inspect, skipShow } = useGame.getState();
+  // The end-of-turn show: the resolution shows the armies as they fought (the engine has already moved on).
+  const show = useGame((s) => s.show[0]);
+  // The offers' reveal keeps the reserves as they were until both coins are face-up.
+  const shown = show?.kind === 'resolution' || show?.kind === 'offers' ? show.before : state;
+  const scene = show ? (show.kind === 'resolution' ? 'battle' : show.kind === 'reveal' ? 'oracles' : 'pantheon') : view;
 
   const home = homeScene(state.phase);
   const away = view !== home;
 
   const mb = mainButton(state, me, picked);
   const choosing = !!state.pending;
-  const main = choosing
+  const main = show
+    ? { label: '…', waiting: true, onPress: () => {} }
+    : choosing
     ? { label: mb.label, waiting: mb.waiting, onPress: () => mb.action && dispatch(mb.action) }
     : selectedHand
       ? { label: 'Cancel', onPress: () => selectHand(null) }
@@ -37,34 +49,43 @@ export function Board() {
   const canReset = !away && !choosing && step?.player === me && step.placed.some((n) => n > 0);
   const secondary = canReset ? { label: 'Reset', onPress: () => dispatch({ type: 'resetDistribution', player: me }) } : null;
 
+  // The opening deal plays first; choices appear once the cards are in your hand.
+  const dealing = useGame((s) => s.drawQueue.length > 0);
   const pantheonId = state.players[me].pantheonId;
   const pantheonActive = !choosing && cardActions(state, me, pantheonId).length > 0;
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom', 'left', 'right']}>
-      <TopBar state={state} me={me} />
-      <SceneSwitcher current={view} home={home} onSelect={setView} marked={choiceScenes(state, me)} />
+      <TopBar state={shown} me={me} />
+      <SceneSwitcher current={scene} home={home} onSelect={setView} marked={show ? [] : choiceScenes(state, me)} />
       <EventLine />
       <View style={styles.scene}>
-        <Scene scene={view} />
-        <PhasePrompt />
-        <ChoicePanel />
+        <Scene scene={scene} />
+        {!dealing && !show && <PhasePrompt />}
+        {!dealing && !show && <ChoicePanel />}
+        <TurnEndShow />
+        <DrawAnimation />
+        <PhaseBanner />
       </View>
       <HandShelf />
       <BottomBar
-        state={state}
+        state={shown}
         me={me}
         pantheon={{
           highlight: pantheonActive,
           onPress: () => (pantheonActive ? openMenu(pantheonId) : inspect(pantheonId)),
         }}
-        phaseLabel={selectedHand ? 'Choose a character' : phaseLabel(state, me)}
+        phaseLabel={show ? shownPhaseName(state, show) : selectedHand ? 'Choose a character' : phaseLabel(state, me)}
         main={main}
         secondary={secondary}
       />
       <Toast />
       <ActionMenu />
+      <LogDrawer />
+      <HandView />
       <CardView />
+      {/* Nothing to do during the end-of-turn show; a tap skips ahead. */}
+      {show && <Pressable style={styles.blocker} onPress={skipShow} accessibilityLabel="Skip" />}
     </SafeAreaView>
   );
 }
@@ -72,4 +93,5 @@ export function Board() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: COLORS.bg },
   scene: { flex: 1 },
+  blocker: { ...StyleSheet.absoluteFill, zIndex: 40 },
 });

@@ -17,6 +17,12 @@ export function cardActions(state: GameState, me: PlayerId, cardId: string): Act
   return legalActions(state, me).filter((a) => 'card' in a && own.has(a.card) && a.type !== 'equip');
 }
 
+/** The equipment on a unit whose abilities you can use right now. */
+export function usableGear(state: GameState, me: PlayerId, unitId: string): string[] {
+  const gear = new Set(state.cards[unitId]?.attachments ?? []);
+  return [...new Set(cardActions(state, me, unitId).filter((a) => 'card' in a && gear.has(a.card)).map((a) => (a as { card: string }).card))];
+}
+
 /** The card ids you may pick for the choice you're making now (empty if none). */
 export function choiceOptions(state: GameState, me: PlayerId): Set<string> {
   return new Set(state.pending?.player === me ? (state.pending.options ?? []) : []);
@@ -148,6 +154,8 @@ export function actionLabel(action: Action, state?: GameState): string {
       return `Send to battle · pays ${CONFIG.assignmentCost} POWER`;
     case 'equip':
       return 'Equip';
+    case 'discardOracle':
+      return 'Discard (once a turn)';
     case 'distribute':
       return 'Add 1 POWER';
     default:

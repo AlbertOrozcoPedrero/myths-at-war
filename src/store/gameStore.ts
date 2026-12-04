@@ -2,12 +2,37 @@ import { create } from 'zustand';
 import { CONFIG } from '../config';
 import { CATALOG } from '../data/catalog';
 import { DEFAULT_DECKS, toDeck, type DeckList } from '../data/decks';
-import { actingPlayers, applyAction, createGame, EngineError, other, validate, type Action, type GameState, type PlayerId } from '../engine';
+import { actingPlayers, applyAction, createGame, EngineError, other, validate, type Action, type BattleResult, type GameState, type PlayerId } from '../engine';
 import { chooseBotAction } from '../engine/bot';
 import { choiceScenes } from '../ui/interactions';
+import { planReveal, type RevealPlan } from '../ui/revealPlan';
 import { homeScene, type SceneId } from '../ui/scenes';
 
 export type Opponent = 'bot' | 'online';
+
+/**
+ * The end of a turn, played out on screen before the next turn starts (the engine does it in one go):
+ * the resolution (both armies, their ATTACK clashing, the result), then the reorganization. The oracle
+ * reveal plays out the same way: one oracle at a time, events resolving in place.
+ */
+export type ShowStep =
+  | { id: number; kind: 'resolution'; turn: number; before: GameState; result: BattleResult }
+  | { id: number; kind: 'reorganization'; turn: number }
+  | { id: number; kind: 'reveal'; turn: number; plan: RevealPlan; startDelay: number }
+  | { id: number; kind: 'offers'; turn: number; offers: [number, number]; before: GameState };
+
+const bannerMs = () => CONFIG.ui.phaseBannerOpenMs + CONFIG.ui.phaseBannerMs + CONFIG.ui.phaseBannerCollapseMs;
+
+/** How long each show step lasts (its banner, then its own animation). */
+export function showStepMs(step: ShowStep) {
+  const u = CONFIG.ui;
+  if (step.kind === 'reveal') return step.startDelay + step.plan.duration + u.revealGapMs;
+  if (step.kind === 'offers') return u.offerPauseMs + u.offerFlipMs + u.offerHoldMs;
+  return step.kind === 'resolution' ? bannerMs() + u.clashInMs + u.clashPauseMs + u.clashMs + u.resolutionHoldMs : bannerMs() + u.reorganizationHoldMs;
+}
+
+/** Cards you drew wait while the end of the turn plays (not during a reveal). */
+export const holdsDraws = (show: ShowStep[]) => !!show[0] && show[0].kind !== 'reveal';
 
 export interface GameSetup {
   opponent: Opponent;
@@ -34,6 +59,23 @@ export interface GameStore {
   menuCard: string | null;
   /** Card shown in the full card view. */
   inspecting: string | null;
+  /** The hand is open big over the board; `handSpot` is the hand card in the spotlight. */
+  handOpen: boolean;
+  /** Cards you drew that are still flying from the deck to your hand (first = next to land). */
+  drawQueue: string[];
+  /** Counts games started, so per-game UI (the phase banner) knows a new game began. */
+  gameNo: number;
+  /** The end-of-turn show; the first step is on screen. Input waits until it's over (a tap skips a step). */
+  show: ShowStep[];
+  skipShow: () => void;
+  /** The phase banner is showing (the middle line hides under it). */
+  bannerUp: boolean;
+  setBannerUp: (up: boolean) => void;
+  /** The last banner that has played (see bannerKey); the middle line hides its name until then. */
+  bannerDone: string | null;
+  setBannerDone: (key: string) => void;
+  landDraw: () => void;
+  handSpot: string | null;
   /** Cards picked so far for a choice of several cards (sent with Done). */
   picked: string[];
   error: string | null;
@@ -58,10 +100,14 @@ export interface GameStore {
   openMenu: (id: string | null) => void;
   inspect: (id: string | null) => void;
   togglePick: (id: string) => void;
+  openHand: (open: boolean) => void;
+  spotHand: (id: string | null) => void;
   clearError: () => void;
 }
 
 let botTimer: ReturnType<typeof setTimeout> | null = null;
+let showTimer: ReturnType<typeof setTimeout> | null = null;
+let showId = 0;
 let errorTimer: ReturnType<typeof setTimeout> | null = null;
 
 const randomSeed = () => Date.now() % 2147483647;
@@ -87,15 +133,50 @@ export const useGame = create<GameStore>()((set, get) => {
     const asked = next.pending?.player === me && JSON.stringify(next.pending) !== JSON.stringify(prev.pending);
     const answered = prev.pending?.player === me && !next.pending;
     const travel = asked ? choiceScenes(next, me) : [];
+    // Cards you drew from your design deck fly into your hand (see DrawAnimation).
+    const before = prev.players[me];
+    const after = next.players[me];
+    const drawnCount = Math.max(0, before.designDeck.length - after.designDeck.length);
+    const drawn = after.hand.filter((id) => !before.hand.includes(id)).slice(-drawnCount);
     const view = travel.includes(get().view) ? get().view : travel[0];
+    // A battle was fought: play the resolution, then (unless an empty reserve ended the game) the reorganization.
+    const steps: ShowStep[] = [];
+    // Both offers are in: show the opponent's before moving on.
+    if (prev.phase === 'offer' && next.phase !== 'offer') steps.push({ id: ++showId, kind: 'offers', turn: prev.turn, offers: next.offers as [number, number], before: prev });
+    if (next.lastBattle && next.lastBattle.turn !== prev.lastBattle?.turn) steps.push({ id: ++showId, kind: 'resolution', turn: prev.turn, before: prev, result: next.lastBattle });
+    const reserveOut = next.phase === 'gameOver' && next.players.some((pl) => pl.reserve <= 0);
+    if (prev.phase === 'confrontation' && next.phase !== 'confrontation' && !reserveOut) steps.push({ id: ++showId, kind: 'reorganization', turn: prev.turn });
+    // Oracles revealed: flip them one by one, after the phase banner and any cards being drawn.
+    const plan = planReveal(prev, next);
+    if (plan) {
+      const banner = prev.phase !== next.phase || prev.turn !== next.turn ? bannerMs() : 0;
+      const draws = drawn.length * (CONFIG.ui.drawArrangeMs + CONFIG.ui.drawFlyMs);
+      steps.push({ id: ++showId, kind: 'reveal', turn: next.turn, plan, startDelay: banner + draws + CONFIG.ui.revealGapMs });
+    }
     set({
       game: next,
       botRng,
+      ...(drawnCount > 0 && drawn.length > 0 ? { drawQueue: [...get().drawQueue, ...drawn] } : {}),
       ...(JSON.stringify(next.pending) !== JSON.stringify(prev.pending) ? { picked: [] } : {}),
       ...(reset || answered ? { view: homeScene(next.phase), selectedHand: null, menuCard: null } : {}),
       ...(view ? { view, selectedHand: null, menuCard: null } : {}),
+      ...(steps.length > 0 ? { show: [...get().show, ...steps], handOpen: false, handSpot: null, inspecting: null } : {}),
     });
+    if (steps.length > 0) runShow();
     scheduleBot();
+  };
+
+  /** Times the current show step; when the show is over, play goes on. */
+  const runShow = () => {
+    if (showTimer) clearTimeout(showTimer);
+    showTimer = null;
+    const step = get().show[0];
+    if (!step) return scheduleBot();
+    showTimer = setTimeout(endStep, showStepMs(step));
+  };
+  const endStep = () => {
+    set({ show: get().show.slice(1) });
+    runShow();
   };
 
   const scheduleBot = () => {
@@ -104,11 +185,11 @@ export const useGame = create<GameStore>()((set, get) => {
     const { game, me, setup } = get();
     if (setup.opponent !== 'bot') return;
     const bot = other(me);
-    if (!actingPlayers(game).includes(bot)) return;
+    if (!actingPlayers(game).includes(bot) || get().show.length > 0) return;
     botTimer = setTimeout(() => {
       botTimer = null;
       const { game: g, botRng } = get();
-      if (!actingPlayers(g).includes(bot)) return;
+      if (!actingPlayers(g).includes(bot) || get().show.length > 0) return;
       const choice = chooseBotAction(g, bot, botRng);
       commit(applyAction(g, choice.action), choice.rng);
     }, CONFIG.ui.botDelayMs);
@@ -122,8 +203,9 @@ export const useGame = create<GameStore>()((set, get) => {
 
   const start = (setup: GameSetup, seed: number) => {
     if (botTimer) clearTimeout(botTimer);
+    if (showTimer) clearTimeout(showTimer);
     const g = buildGame(setup, seed);
-    set({ game: g, setup, botRng: seed ^ 0x5bd1e995, view: homeScene(g.phase), selectedHand: null, menuCard: null, inspecting: null, error: null });
+    set({ gameNo: get().gameNo + 1, game: g, setup, botRng: seed ^ 0x5bd1e995, view: homeScene(g.phase), selectedHand: null, menuCard: null, inspecting: null, handOpen: false, handSpot: null, drawQueue: [...g.players[get().me].hand], show: [], error: null });
     scheduleBot();
   };
 
@@ -141,13 +223,27 @@ export const useGame = create<GameStore>()((set, get) => {
     inspecting: null,
     picked: [],
     error: null,
+    handOpen: false,
+    handSpot: null,
+    drawQueue: [],
+    gameNo: 0,
+    bannerUp: false,
+    show: [],
+    skipShow: () => get().show.length > 0 && endStep(),
+    setBannerUp: (up) => set({ bannerUp: up }),
+    bannerDone: null,
+    setBannerDone: (key) => set({ bannerDone: key }),
+    landDraw: () => set({ drawQueue: get().drawQueue.slice(1) }),
+    openHand: (open) => set({ handOpen: open, handSpot: null }),
+    spotHand: (id) => set({ handSpot: id }),
 
     send: null,
     setSend: (send) => set({ send }),
     startOnline: (setup, me, game) => {
       if (botTimer) clearTimeout(botTimer);
+      if (showTimer) clearTimeout(showTimer);
       const g = game ?? buildGame(setup, randomSeed());
-      set({ game: g, setup, me, view: homeScene(g.phase), selectedHand: null, menuCard: null, inspecting: null, error: null, picked: [] });
+      set({ gameNo: get().gameNo + 1, game: g, setup, me, view: homeScene(g.phase), selectedHand: null, menuCard: null, inspecting: null, handOpen: false, handSpot: null, drawQueue: [...g.players[me].hand], show: [], error: null, picked: [] });
     },
     receive: (game) => commit(game),
     applyRemote: (action) => {

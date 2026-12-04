@@ -1,14 +1,15 @@
 import { StyleSheet, Text, View } from 'react-native';
+import { CONFIG } from '../../config';
 import { attackOf, maxPowerOf, type GameState } from '../../engine';
-import { detailFor } from '../fit';
-import { COLORS, MYTHOLOGY_COLORS, PIXEL_BORDER } from '../theme';
+import { COLORS } from '../theme';
+import { CardFace, chipFont } from './CardFace';
 
 interface Props {
   state: GameState;
   id: string;
   width: number;
   height: number;
-  /** Side color: who owns it. */
+  /** Side color: who owns it (shown only when it fights for the other side). */
   sideColor: string;
   /** Something can be done with it right now. */
   highlight?: boolean;
@@ -16,77 +17,88 @@ interface Props {
   picked?: boolean;
   /** Chosen to go to battle. */
   assigned?: boolean;
+  /** Equipment on it whose ability you can use now: its tab pulses and the unit gets a ϟ. */
+  usableGear?: string[];
+  /** Faded: you're picking a target and this card isn't one. */
+  dim?: boolean;
 }
 
 /**
- * A card on the board: art, ATTACK and POWER only. Card text never shows here.
- * Shows less as it gets smaller (see detailFor).
+ * A card on the board: full art with live ATTACK and POWER in the corners.
+ * A character's equipment sits behind it, each card sticking out above as a
+ * tab (character + equipment = a "unit"). Names and text show only in the spotlight.
  */
-export function CardToken({ state, id, width, height, sideColor, highlight, picked, assigned }: Props) {
+export function CardToken({ state, id, width, height, highlight, picked, assigned, usableGear = [], dim }: Props) {
   const c = state.cards[id];
   const def = state.defs[c.defId];
-  const detail = detailFor(width);
-  const isCharacter = def.kind === 'character';
-  const art = MYTHOLOGY_COLORS[def.mythology];
+  const live = def.kind === 'character' ? { attack: attackOf(state, id), power: c.power, maxPower: maxPowerOf(state, id) } : undefined;
+  const { gearTabFraction, gearTabsShown, cardAspect } = CONFIG.ui;
 
+  // Usable equipment goes to the front tabs so its glow always shows.
+  const gear = [...c.attachments].sort((a, b) => Number(usableGear.includes(b)) - Number(usableGear.includes(a)));
+  const tabs = gear.slice(0, gearTabsShown);
+  // Shrink the character so the unit (card + tabs) fits in the same slot.
+  const cardH = Math.min(height, width * cardAspect) / (1 + tabs.length * gearTabFraction);
+  const cardW = Math.floor(cardH / cardAspect);
+  const tab = cardH * gearTabFraction;
+  const font = chipFont(cardW);
+  const shift = Math.max(2, Math.round(cardW * 0.05)); // each tab further back sits a little more to the right
+
+  const { tiredTiltDeg, tiredScale, tiredOpacity, dimOpacity } = CONFIG.ui;
+  // A tired card leans over (and shrinks a little so the lean still fits its spot). Only that card:
+  // equipment on a tired character isn't tired and can still be used.
+  const tiredStyle = (cardId: string) => (state.cards[cardId].tired ? { transform: [{ rotate: `${tiredTiltDeg}deg` }, { scale: tiredScale }], opacity: tiredOpacity } : null);
   return (
-    <View
-      style={[
-        styles.card,
-        { width, height, borderColor: highlight ? COLORS.gold : sideColor },
-        c.tired && styles.tired,
-        picked && styles.picked,
-      ]}
-    >
-      <View style={[styles.art, { backgroundColor: art }]}>
-        {detail !== 'small' && <Text style={[styles.initial, { fontSize: width * 0.32 }]}>{def.name[0]}</Text>}
+    <View style={[{ width, height, alignItems: 'center', justifyContent: 'flex-end' }, dim && { opacity: dimOpacity }]}>
+      <View style={{ width: cardW, height: cardH + tabs.length * tab }}>
+        {/* Back to front: the last tab is furthest back and highest. */}
+        {tabs
+          .map((g, k) => ({ g, k }))
+          .reverse()
+          .map(({ g, k }) => (
+            <CardFace
+              key={g}
+              def={state.defs[state.cards[g].defId]}
+              width={cardW}
+              glow={usableGear.includes(g)}
+              style={[{ position: 'absolute', top: (tabs.length - 1 - k) * tab, left: k * shift }, tiredStyle(g)]}
+            />
+          ))}
+        <View style={[{ position: 'absolute', top: tabs.length * tab, left: 0 }, tiredStyle(id)]}>
+          <CardFace def={def} width={cardW} live={live} glow={highlight && !picked} />
+        </View>
+        {gear.length > tabs.length && (
+          <View style={[styles.more, { top: 0, right: -shift * 2 }]}>
+            <Text style={[styles.moreText, { fontSize: font }]}>×{gear.length}</Text>
+          </View>
+        )}
+        {usableGear.length > 0 && (
+          <View style={[styles.bolt, { width: font * 1.8, height: font * 1.8, borderRadius: font * 0.9, right: -font * 0.4, bottom: -font * 0.4 }]}>
+            <Text style={[styles.boltText, { fontSize: font }]}>ϟ</Text>
+          </View>
+        )}
+        {picked && (
+          <View style={[styles.picked, { top: tabs.length * tab + cardH / 2 - font, width: font * 2, height: font * 2, borderRadius: font, left: cardW / 2 - font }]}>
+            <Text style={[styles.pickedText, { fontSize: font * 1.2 }]}>✓</Text>
+          </View>
+        )}
+        {assigned && (
+          <View style={[styles.assigned, { top: tabs.length * tab + 2 }]}>
+            <Text style={[styles.assignedText, { fontSize: font }]}>⚔</Text>
+          </View>
+        )}
       </View>
-      {detail === 'large' && (
-        <Text numberOfLines={1} style={styles.name}>
-          {def.name}
-        </Text>
-      )}
-      {isCharacter ? (
-        <View style={styles.stats}>
-          <Text style={[styles.stat, { color: COLORS.opponent }]}>⚔{attackOf(state, id)}</Text>
-          {detail !== 'small' && (
-            <Text style={[styles.stat, { color: COLORS.gold }]}>
-              {c.power}
-              {detail === 'large' ? `/${maxPowerOf(state, id)}` : ''}
-            </Text>
-          )}
-        </View>
-      ) : (
-        detail !== 'small' && <Text style={styles.kind}>{def.kind}</Text>
-      )}
-      {c.attachments.length > 0 && (
-        <View style={styles.badge}>
-          <Text style={styles.badgeText}>+{c.attachments.length}</Text>
-        </View>
-      )}
-      {detail === 'small' && isCharacter && c.power > 0 && <View style={styles.powerPip} />}
-      {assigned && (
-        <View style={styles.assigned}>
-          <Text style={styles.assignedText}>⚔</Text>
-        </View>
-      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  picked: { borderColor: COLORS.text, borderWidth: 3, backgroundColor: COLORS.panelHigh },
-  card: { ...PIXEL_BORDER, backgroundColor: COLORS.panelHigh, overflow: 'hidden', padding: 2 },
-  tired: { opacity: 0.45 },
-  art: { flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 1 },
-  initial: { color: COLORS.bg, fontWeight: 'bold' },
-  name: { color: COLORS.text, fontSize: 9, marginTop: 2 },
-  stats: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 1 },
-  stat: { fontSize: 10, fontWeight: 'bold' },
-  kind: { color: COLORS.muted, fontSize: 9, textAlign: 'center' },
-  badge: { position: 'absolute', top: 2, right: 2, backgroundColor: COLORS.bg, paddingHorizontal: 2 },
-  badgeText: { color: COLORS.gold, fontSize: 9 },
-  assigned: { position: 'absolute', top: 2, left: 2, backgroundColor: COLORS.gold, paddingHorizontal: 3 },
-  assignedText: { color: COLORS.bg, fontSize: 10, fontWeight: 'bold' },
-  powerPip: { position: 'absolute', bottom: 3, right: 3, width: 5, height: 5, backgroundColor: COLORS.gold },
+  picked: { position: 'absolute', backgroundColor: COLORS.glow, alignItems: 'center', justifyContent: 'center', boxShadow: '0px 1px 4px rgba(0,0,0,0.8)' },
+  pickedText: { color: COLORS.bg, fontWeight: 'bold' },
+  more: { position: 'absolute', backgroundColor: 'rgba(20,17,28,0.88)', paddingHorizontal: 3, borderRadius: 2 },
+  moreText: { color: COLORS.text, fontWeight: 'bold' },
+  bolt: { position: 'absolute', backgroundColor: COLORS.bg, borderWidth: 2, borderColor: COLORS.gold, alignItems: 'center', justifyContent: 'center' },
+  boltText: { color: COLORS.gold, fontWeight: 'bold' },
+  assigned: { position: 'absolute', alignSelf: 'center', backgroundColor: COLORS.gold, paddingHorizontal: 3, borderRadius: 2 },
+  assignedText: { color: COLORS.bg, fontWeight: 'bold' },
 });

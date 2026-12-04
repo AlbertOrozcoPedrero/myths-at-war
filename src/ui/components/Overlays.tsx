@@ -6,7 +6,8 @@ import { attackOf, locate, maxPowerOf, type GameState, type PlayerId } from '../
 import { useGame } from '../../store/gameStore';
 import { actionLabel, cardActions, isMultiPick, offBoardOptions } from '../interactions';
 import { COLORS, PIXEL_BORDER } from '../theme';
-import { CardDetails } from './CardDetails';
+import { Spotlight, type SpotlightAction } from './Spotlight';
+import { SpotlightCard } from './SpotlightCard';
 import { PixelButton } from './PixelButton';
 
 /** Dimmed layer that closes on tap outside its content. */
@@ -42,33 +43,37 @@ export function ActionMenu() {
   );
 }
 
-/** The full card: the only place card text is shown. */
+/**
+ * The full card in the spotlight: the only place card text is shown. A
+ * character with equipment shows as a carousel of its unit, each card with
+ * what you can do with it.
+ */
 export function CardView() {
   const id = useGame((s) => s.inspecting);
   const state = useGame((s) => s.game);
-  const { inspect } = useGame.getState();
+  const me = useGame((s) => s.me);
+  const { inspect, dispatch } = useGame.getState();
   if (!id || !state.cards[id]) return null;
   const c = state.cards[id];
   const def = state.defs[c.defId];
-  const live =
-    def.kind === 'character'
-      ? {
-          attack: attackOf(state, id),
-          power: c.power,
-          maxPower: maxPowerOf(state, id),
-          tired: c.tired,
-          attachments: c.attachments.map((a) => {
-            const ad = state.defs[state.cards[a].defId];
-            return { name: ad.name, detail: ad.kind === 'equipment' ? `(ATK ${ad.attack >= 0 ? '+' : ''}${ad.attack}, MAX ${ad.maxPower >= 0 ? '+' : ''}${ad.maxPower})` : '' };
-          }),
-        }
-      : undefined;
-  return (
-    <Scrim onClose={() => inspect(null)}>
-      <CardDetails def={def} live={live} />
-      <Button label="Close" onPress={() => inspect(null)} />
-    </Scrim>
-  );
+  const isCharacter = def.kind === 'character';
+  const live = isCharacter ? { attack: attackOf(state, id), power: c.power, maxPower: maxPowerOf(state, id) } : undefined;
+  const choosing = !!state.pending;
+  const unitActions = choosing ? [] : cardActions(state, me, id);
+  const actionsFor = (card: string): SpotlightAction[] =>
+    unitActions
+      .filter((a) => 'card' in a && a.card === card)
+      .map((a) => ({
+        // The card's text is right above, so an equipment button just says Use.
+        label: a.type === 'useAbility' && card !== id ? (unitActions.filter((b) => 'card' in b && b.card === card).length > 1 ? `Use ${a.ability + 1}` : 'Use') : actionLabel(a, state),
+        primary: true,
+        onPress: () => {
+          inspect(null);
+          dispatch(a);
+        },
+      }));
+  const more = c.attachments.map((g) => ({ def: state.defs[state.cards[g].defId], actions: actionsFor(g) }));
+  return <Spotlight def={def} live={live} note={isCharacter && c.tired ? 'Tired' : undefined} actions={actionsFor(id)} more={more} onClose={() => inspect(null)} />;
 }
 
 /** Setup and end-of-game choices that need the whole screen's attention. */
@@ -76,44 +81,6 @@ export function PhasePrompt() {
   const state = useGame((s) => s.game);
   const me = useGame((s) => s.me);
   const { dispatch, rematch } = useGame.getState();
-
-  if (state.phase === 'offer') {
-    const offered = state.offers[me] !== null;
-    return (
-      <View style={styles.inline}>
-        <Text style={styles.title}>Secret POWER offer</Text>
-        <Text style={styles.body}>
-          Your offer goes to your opponent’s reserve. The higher offer chooses who plays first.
-        </Text>
-        {offered ? (
-          <Text style={styles.meta}>Waiting for the opponent…</Text>
-        ) : (
-          <View style={styles.row}>
-            {Array.from({ length: CONFIG.setup.offerMax - CONFIG.setup.offerMin + 1 }, (_, i) => CONFIG.setup.offerMin + i).map((n) => (
-              <Button key={n} label={String(n)} onPress={() => dispatch({ type: 'offer', player: me, amount: n })} primary />
-            ))}
-          </View>
-        )}
-      </View>
-    );
-  }
-
-  if (state.phase === 'chooseFirst') {
-    const mine = state.chooser === me;
-    return (
-      <View style={styles.inline}>
-        <Text style={styles.title}>Offers: you {state.offers[me]} · them {state.offers[me === 0 ? 1 : 0]}</Text>
-        {mine ? (
-          <View style={styles.row}>
-            <Button label="Play first" onPress={() => dispatch({ type: 'chooseFirst', player: me, goFirst: true })} primary />
-            <Button label="Play second" onPress={() => dispatch({ type: 'chooseFirst', player: me, goFirst: false })} />
-          </View>
-        ) : (
-          <Text style={styles.meta}>The opponent chooses who starts…</Text>
-        )}
-      </View>
-    );
-  }
 
   const pending = state.pending;
   if (pending?.player === me && pending.labels) {
@@ -124,7 +91,7 @@ export function PhasePrompt() {
         <Text style={styles.title}>{pending.prompt}</Text>
         {pending.reveal?.map((id) => (
           <View key={id} style={styles.reveal}>
-            <CardDetails def={state.defs[state.cards[id].defId]} />
+            <SpotlightCard def={state.defs[state.cards[id].defId]} width={CONFIG.ui.revealCardWidth} />
           </View>
         ))}
         {pending.labels.length > CONFIG.ui.maxInlineOptions ? (
@@ -256,7 +223,9 @@ export function logLine(line: string, me: PlayerId): string {
   const you = `P${me}`;
   const them = `P${me === 0 ? 1 : 0}`;
   return line
-    .replace(new RegExp(`^${you} (\\w+?)s\\b`), 'You $1')
+    // "P0 wins" → "You win" anywhere in the line ("is" and "has" become "are" and "have").
+    .replace(new RegExp(`\\b${you} (is|has)\\b`, 'g'), (_m, v: string) => `You ${v === 'is' ? 'are' : 'have'}`)
+    .replace(new RegExp(`\\b${you} (\\w+?)s\\b`, 'g'), 'You $1')
     .replace(new RegExp(`\\b${you}\\b`, 'g'), 'You')
     .replace(new RegExp(`\\b${them}\\b`, 'g'), 'Opponent');
 }
@@ -264,9 +233,11 @@ export function logLine(line: string, me: PlayerId): string {
 export function EventLine() {
   const last = useGame((s) => s.game.log[s.game.log.length - 1]);
   const me = useGame((s) => s.me);
+  // While a reveal or the end of the turn plays out, the latest line would give away what's coming.
+  const showing = useGame((s) => s.show.length > 0);
   return (
     <Text numberOfLines={1} style={styles.event}>
-      {last ? logLine(last, me) : ' '}
+      {last && !showing ? logLine(last, me) : ' '}
     </Text>
   );
 }
@@ -280,7 +251,7 @@ const styles = StyleSheet.create({
   body: { color: COLORS.text, fontSize: 14, textAlign: 'center', lineHeight: 20 },
   meta: { color: COLORS.muted, fontSize: 12, textAlign: 'center' },
   traits: { color: COLORS.gold, fontSize: 11, textAlign: 'center', letterSpacing: 1 },
-  reveal: { width: '100%', maxWidth: 340, maxHeight: '60%', backgroundColor: COLORS.panel, ...PIXEL_BORDER, borderColor: COLORS.gold, padding: 10 },
+  reveal: { alignItems: 'center' },
   row: { flexDirection: 'row', gap: 10, flexWrap: 'wrap', justifyContent: 'center' },
   button: { ...PIXEL_BORDER, borderColor: COLORS.border, paddingVertical: 10, paddingHorizontal: 16, alignItems: 'center', backgroundColor: COLORS.panelHigh },
   primary: { borderColor: COLORS.gold },
