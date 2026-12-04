@@ -187,6 +187,8 @@ export interface OracleStep {
   revealNext: number;
   /** Events waiting for "after revealing your oracles". */
   afterReveal: string[];
+  /** This turn's oracle discard is used. */
+  discardUsed?: boolean;
 }
 
 export interface BattleResult {
@@ -333,6 +335,8 @@ export type Action =
   | { type: 'distribute'; player: PlayerId; oracle: number }
   | { type: 'resetDistribution'; player: PlayerId }
   | { type: 'confirmDistribution'; player: PlayerId }
+  /** Once a turn, before moving any POWER: send a face-up oracle card with no POWER on it to your gods discard. */
+  | { type: 'discardOracle'; player: PlayerId; card: string }
   | { type: 'meditate'; player: PlayerId; card: string }
   | { type: 'equip'; player: PlayerId; card: string; target: string }
   | { type: 'assign'; player: PlayerId; card: string }

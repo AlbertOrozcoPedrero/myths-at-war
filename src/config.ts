@@ -9,6 +9,10 @@ export const CONFIG = {
     designDeckSize: 30,
     maxCopies: 2,
     maxUniqueCopies: 1,
+    /** Cards with these traits count as UNIQUE in deckbuilding (1 copy each). */
+    oneCopyTraits: ['GOD', 'GODDESS'] as string[],
+    /** At most this many cards with the trait in a deck, whatever their names. */
+    traitTotals: { BATTLE: 2 } as Record<string, number>,
     /** Cards must come from this many consecutive ERAS. */
     consecutiveEras: 2,
   },
@@ -103,7 +107,7 @@ export const CONFIG = {
     /** Game log lines sent with each state. */
     logLines: 60,
     /** Bumped when the messages change, so mismatched app versions say so. */
-    protocol: 1,
+    protocol: 2,
   },
 
     /** Board layout (docs/portrait-layout.md). Sizes are in density-independent pixels. */
@@ -119,10 +123,82 @@ export const CONFIG = {
     maxCardWidth: { oracles: 88, pantheon: 76, battle: 88 },
     /** Minimum card width for each detail level (below medium = small). */
     detailMinWidth: { large: 60, medium: 38 },
+    /** Largest width of a card in the spotlight. */
+    spotlightMaxWidth: 340,
+    /** Cards you can use or pick: one pulse of their white glow (ms), its faintest opacity, and how dim other cards get while you pick. */
+    pulseMs: 1200,
+    /** A tired character leans over: tilt (degrees), size and opacity. */
+    tiredTiltDeg: 20,
+    tiredScale: 0.86,
+    tiredOpacity: 0.75,
+    pulseLow: 0.3,
+    dimOpacity: 0.3,
+    /** How long a card takes to fade into the spotlight. */
+    spotlightInMs: 180,
+    /** Space between cards in a spotlight carousel. */
+    spotlightPageGap: 24,
+    /** Open hand: largest card width, cards per row before a second row, and how much of each card shows under the next. */
+    handMaxCardWidth: 130,
+    handPerRow: 6,
+    handOverlapShown: 0.62,
+    /** Drawing a card: the hand first makes room at its right end, then the card slides in from the right edge (ms). */
+    drawArrangeMs: 200,
+    drawFlyMs: 380,
+    /** How long a hand card takes to glide to a new spot when the hand changes. */
+    shelfMoveMs: 200,
+    /** How long the banner naming a new phase stays up. */
+    phaseBannerMs: 1000,
+    /** The banner opening over the middle line, and collapsing back into it (ms). */
+    phaseBannerOpenMs: 220,
+    phaseBannerCollapseMs: 380,
+    /** After collapsing, the banner stays on top of the real line this long before it goes (no blink). */
+    phaseBannerHandOverMs: 120,
+    phaseBannerHeight: 84,
+    /** The middle line of every scene: fixed, so it never moves between scenes. */
+    phaseLineHeight: 34,
+    /** Width of a card shown inside a choice (the top of your deck). */
+    revealCardWidth: 220,
+    /** Largest pantheon card in the who-starts choice. */
+    startCardMaxWidth: 150,
+    /** Screen height kept under a spotlight card: the gap, each button row, the carousel arrows, extra controls (deck editor). */
+    spotlightGapSpace: 16,
+    spotlightButtonSpace: 52,
+    spotlightPagerSpace: 44,
+    spotlightExtraSpace: 64,
     /** Fixed so the scene above never changes size between phases. */
     handShelfHeight: 52,
+    /** Card width on the closed hand shelf (only the top shows). */
+    shelfCardWidth: 52,
+    /** Closed hand arch: degrees of tilt between neighbouring cards (largest), the outermost tilt, and how far cards drop per step out from the middle. */
+    shelfFanStepDeg: 7,
+    /** How much each shelf card hides under the next one (px). */
+    shelfOverlap: 14,
+    shelfFanMaxDeg: 24,
+    shelfFanDrop: 2.2,
+    /** Equipment behind a character: each card sticks out this fraction of the card's height above it; at most this many show. */
+    gearTabFraction: 0.13,
+    gearTabsShown: 3,
+    /** Play log drawer: fraction of the screen width it covers, and its largest width. */
+    logDrawerWidth: 0.82,
+    logDrawerMaxWidth: 420,
     /** Pause before each bot move, so you can follow what it does. */
     botDelayMs: 650,
+    /** End of turn show: the two ATTACK totals pop up, pause, clash on the line, then the result holds. */
+    clashInMs: 300,
+    clashPauseMs: 300,
+    clashMs: 360,
+    resolutionHoldMs: 1700,
+    /** Oracle reveal: each oracle flips in turn, left to right; an event stays up, then shows it resolved and leaves. */
+    revealFlipMs: 360,
+    revealGapMs: 140,
+    eventHoldMs: 900,
+    eventResolveMs: 750,
+    /** Power offer: once both have picked, a pause, the opponent's coin flips, then both offers stay a moment. */
+    offerPauseMs: 300,
+    offerFlipMs: 420,
+    offerHoldMs: 1500,
+    /** How long the board stays on the reorganized pantheons after the banner. */
+    reorganizationHoldMs: 500,
     /** How long an error message stays on screen. */
     toastMs: 2200,
   },

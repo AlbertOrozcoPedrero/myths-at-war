@@ -1,10 +1,19 @@
 import { CONFIG } from '../config';
-import type { CardCatalog, Deck } from './types';
+import type { CardCatalog, CardDef, Deck } from './types';
+
+/** Most copies of a card a deck may hold: 1 for UNIQUE cards and for GODs and GODDESSes, 2 otherwise. */
+export function copyLimitOf(def: CardDef): number {
+  const { maxCopies, maxUniqueCopies, oneCopyTraits } = CONFIG.deck;
+  return def.unique || def.traits.some((t) => oneCopyTraits.includes(t)) ? maxUniqueCopies : maxCopies;
+}
+
+/** Traits with a deck-wide total (BATTLE: at most 2 cards, any names) that this card counts toward. */
+export const limitedTraitsOf = (def: CardDef) => def.traits.filter((t) => t in CONFIG.deck.traitTotals);
 
 /** Checks a deck against the deck-building rules (§2). Returns a list of problems; empty means legal. */
 export function validateDeck(deck: Deck, catalog: CardCatalog): string[] {
   const errors: string[] = [];
-  const { godsDeckSize, designDeckSize, maxCopies, maxUniqueCopies, consecutiveEras } = CONFIG.deck;
+  const { godsDeckSize, designDeckSize, consecutiveEras, traitTotals } = CONFIG.deck;
 
   const pantheon = catalog[deck.pantheon];
   if (!pantheon || pantheon.kind !== 'pantheon') {
@@ -32,8 +41,13 @@ export function validateDeck(deck: Deck, catalog: CardCatalog): string[] {
 
   for (const [defId, n] of counts) {
     const d = catalog[defId];
-    const limit = d.unique ? maxUniqueCopies : maxCopies;
+    const limit = copyLimitOf(d);
     if (n > limit) errors.push(`${d.name}: at most ${limit} ${limit === 1 ? 'copy' : 'copies'} (has ${n})`);
+  }
+
+  for (const [trait, limit] of Object.entries(traitTotals)) {
+    const n = [...counts].reduce((sum, [id, k]) => sum + (catalog[id].traits.includes(trait) ? k : 0), 0);
+    if (n > limit) errors.push(`At most ${limit} ${trait} cards in a deck (has ${n})`);
   }
 
   const eraList = [...eras];

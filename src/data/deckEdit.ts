@@ -1,6 +1,6 @@
 import { CONFIG } from '../config';
 import type { CardCatalog, CardDef } from '../engine';
-import { validateDeck } from '../engine/deckRules';
+import { copyLimitOf, limitedTraitsOf, validateDeck } from '../engine/deckRules';
 import { toDeck, type DeckList } from './decks';
 
 /** Which part of a deck a card goes in. */
@@ -17,7 +17,7 @@ export const partSize = (part: DeckPart) => (part === 'gods' ? CONFIG.deck.godsD
 export const countOf = (cards: Record<string, number>) => Object.values(cards).reduce((a, b) => a + b, 0);
 
 /** Most copies of a card a deck may hold. */
-export const copyLimit = (def: CardDef) => (def.unique ? CONFIG.deck.maxUniqueCopies : CONFIG.deck.maxCopies);
+export const copyLimit = copyLimitOf;
 
 /** Whether a card can go in a deck with this pantheon at all (cards locked to another mythology can't). */
 export function fitsPantheon(def: CardDef, pantheon: CardDef | undefined): boolean {
@@ -30,6 +30,11 @@ export function addProblem(list: DeckList, def: CardDef, catalog: CardCatalog): 
   if (!part) return 'Not a deck card';
   if (!fitsPantheon(def, catalog[list.pantheon])) return `Needs a ${def.mythology} pantheon`;
   if ((list[part][def.id] ?? 0) >= copyLimit(def)) return `At most ${copyLimit(def)} ${copyLimit(def) === 1 ? 'copy' : 'copies'}`;
+  for (const trait of limitedTraitsOf(def)) {
+    const limit = CONFIG.deck.traitTotals[trait];
+    const n = Object.entries(list[part]).reduce((sum, [id, k]) => sum + (catalog[id]?.traits.includes(trait) ? k : 0), 0);
+    if (n >= limit) return `At most ${limit} ${trait} cards in a deck`;
+  }
   if (countOf(list[part]) >= partSize(part)) return `The ${part} deck is full`;
   return null;
 }

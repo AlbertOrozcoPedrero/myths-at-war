@@ -26,11 +26,11 @@ describe('editing a deck', () => {
   const greek = emptyDeck('g', 'GT001');
 
   it('adds and removes copies within the limits', () => {
-    let d = changeCount(greek, CATALOG.GC006, 1, CATALOG);
-    d = changeCount(d, CATALOG.GC006, 1, CATALOG);
-    expect(addProblem(d, CATALOG.GC006, CATALOG)).toMatch(/At most 2/);
-    expect(changeCount(d, CATALOG.GC006, 1, CATALOG).gods.GC006).toBe(2);
-    d = changeCount(changeCount(d, CATALOG.GC006, -1, CATALOG), CATALOG.GC006, -1, CATALOG);
+    let d = changeCount(greek, CATALOG.GC007, 1, CATALOG); // MINOTAUR
+    d = changeCount(d, CATALOG.GC007, 1, CATALOG);
+    expect(addProblem(d, CATALOG.GC007, CATALOG)).toMatch(/At most 2/);
+    expect(changeCount(d, CATALOG.GC007, 1, CATALOG).gods.GC007).toBe(2);
+    d = changeCount(changeCount(d, CATALOG.GC007, -1, CATALOG), CATALOG.GC007, -1, CATALOG);
     expect(d.gods).toEqual({});
   });
 
@@ -38,6 +38,21 @@ describe('editing a deck', () => {
     const d = changeCount(greek, CATALOG.GQ009, 1, CATALOG);
     expect(d.design).toEqual({ GQ009: 1 });
     expect(addProblem(d, CATALOG.GQ009, CATALOG)).toMatch(/At most 1/);
+  });
+
+  it('GODs and GODDESSes are limited to one copy, like UNIQUE cards', () => {
+    const d = changeCount(greek, CATALOG.GC006, 1, CATALOG); // ARES, a GOD
+    expect(addProblem(d, CATALOG.GC006, CATALOG)).toMatch(/At most 1/);
+  });
+
+  it('holds at most 2 BATTLE cards in total, whatever their names', () => {
+    const battles = Object.values(CATALOG).filter((c) => c.traits.includes('BATTLE') && !c.requiresPantheon && c.era === CATALOG[greek.pantheon].era);
+    expect(battles.length).toBeGreaterThanOrEqual(3);
+    let d = changeCount(greek, battles[0], 1, CATALOG);
+    d = changeCount(d, battles[1], 1, CATALOG);
+    expect(addProblem(d, battles[2], CATALOG)).toMatch(/At most 2 BATTLE/);
+    const over = { ...d, design: { ...d.design, [battles[2].id]: 1 } };
+    expect(deckProblems(over, CATALOG)).toContainEqual(expect.stringMatching(/At most 2 BATTLE cards/));
   });
 
   it('stops at the deck size', () => {

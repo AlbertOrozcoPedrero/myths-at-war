@@ -30,7 +30,8 @@ export const DEFAULT_DECKS: DeckList[] = [
       NC002: 1, // THOR
       NC004: 1, // TYR
       NC015: 1, // HEIMDALL
-      NC006: 2, // BALDR
+      NC006: 1, // BALDR
+      NC016B: 1, // DVERGER
       NC005: 1, // EIR
       NC008: 1, // FRIGG
       NC009: 2, // SIGRUN
@@ -80,7 +81,8 @@ export const DEFAULT_DECKS: DeckList[] = [
       JC004: 1, // AME-NO-MI-KURAMI
       JC005: 1, // AME-NO-OSHIDO-MIMI
       JC006: 1, // TAKAMI-MUSUBI
-      JC014: 2, // SUSANOO
+      JC014: 1, // SUSANOO
+      JC016: 1, // HOUOU
       JC009: 2, // KARASU TENGU
       JC012: 2, // NOBUNAKA
       JC017: 2, // MASAKADO
@@ -127,7 +129,8 @@ export const DEFAULT_DECKS: DeckList[] = [
       GC002: 1, // POSEIDON
       GC005: 1, // APOLLO
       GC004: 1, // HADES
-      GC006: 2, // ARES
+      GC006: 1, // ARES
+      GC017: 1, // ULYSSES
       GC009: 1, // ATHENA
       GC010: 1, // HERA
       GC011: 2, // HERACLES
@@ -227,7 +230,8 @@ export const DEFAULT_DECKS: DeckList[] = [
       EC002: 1, // ISIS
       EC003: 1, // OSIRIS
       EC004: 1, // ANUBIS
-      EC008: 2, // HORUS
+      EC008: 1, // HORUS
+      EC006: 1, // BASTET
       EC005: 1, // HATHOR
       EC011: 1, // SCORPION KING
       EC012: 1, // IMHOTEP
@@ -329,15 +333,18 @@ export const DEFAULT_DECKS: DeckList[] = [
     pantheon: 'XT002', // UNDERWORLD
     gods: {
       NC007: 1, // YMIR
-      NC017: 2, // HELA
+      NC017: 1, // HELA
+      NC013B: 1, // SURTUR
       JC007B: 1, // O-TENGU
       JC008: 1, // YAMA-UBA
       JC009: 2, // KARASU TENGU
-      GC004: 2, // HADES
+      GC004: 1, // HADES
+      GC005: 1, // APOLLO
       AC006: 1, // MICTLANTECUHTLI
       AC008: 1, // TEZCATLIPOCA
       AC009: 2, // TLALOC
-      EC004: 2, // ANUBIS
+      EC004: 1, // ANUBIS
+      EC003: 1, // OSIRIS
       EC009: 1, // SETH
       XR001: 1, // COLOSSEUM
       XR002: 1, // WESTMINSTER

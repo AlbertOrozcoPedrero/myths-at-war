@@ -42,7 +42,8 @@ This document is the rules spec the engine (pure TypeScript `applyAction` reduce
 ## 2. Decks and deck building
 
 - **Gods deck:** 20 cards. **Design deck:** 30 cards.
-- **Copies:** at most 2 copies of a card; **UNIQUE** cards are limited to 1 per deck.
+- **Copies:** at most 2 copies of a card; **UNIQUE** cards are limited to 1 per deck. **GOD** and **GODDESS** cards count as UNIQUE here (1 copy each).
+- **BATTLE cards:** at most 2 per deck in total, whatever their names.
 - **Eras:** only cards from **2 consecutive ERAS** (I+II, II+III…).
 - **Mythology:** any card can go in any deck, unless it names a mythology as a trait (e.g. NORSE on Mjolnir). Then it needs a pantheon of that mythology.
 - **Foreign characters:** a character from a different mythology than your pantheon **loses 1 POWER** when it moves from an oracle to your pantheon.
@@ -67,7 +68,7 @@ This document is the rules spec the engine (pure TypeScript `applyAction` reduce
 
 Each turn has an **active player**. The roles swap every turn.
 
-### Phase 1 — Oracle & distribution
+### Phase 1 — Distribution (reveal your oracles, then place POWER)
 
 The active player goes first, then the opponent. Each player does three steps:
 
@@ -76,6 +77,7 @@ The active player goes first, then the opponent. Each player does three steps:
    - An **event** stays face-up in its oracle and resolves right away (its owner makes any choices). It then goes to the owner's **gods discard**.
    - That oracle reveals nothing more this turn; the reveal moves on to the next oracle.
    - Events that say "after revealing your oracles" (e.g. Northern Lights, Peret) wait until every oracle is revealed, then resolve.
+   - **Oracle discard (once a turn):** after the reveal (including events that wait for "after revealing your oracles") and before your first POWER move, you may send one face-up card with no POWER on it from one of your oracles to your gods discard. The card under it stays face-down until your next reveal.
 2. **Distribute.** Move POWER from your central reserve onto revealed oracle cards. Each 1 POWER moved costs 1 MOVE of the turn's allowance.
 
    | Turn | Active player | Other player |

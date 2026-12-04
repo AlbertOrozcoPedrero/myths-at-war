@@ -120,6 +120,36 @@ describe('oracle and distribution', () => {
     expect(s.oracleStep!.movesLeft).toBe(1);
   });
 
+  it('once a turn, before moving POWER, a face-up card with no POWER can go to the gods discard', () => {
+    let s = startedGame();
+    const me = () => s.players[0];
+    const i = me().oracles.findIndex((o) => o.revealed && o.cards.length > 1);
+    const [top, under] = me().oracles[i].cards;
+    const discard = { type: 'discardOracle', player: 0, card: top } as const;
+
+    // Not after moving POWER (Reset makes it allowed again).
+    s = applyAction(s, { type: 'distribute', player: 0, oracle: i });
+    expect(validate(s, discard)).toBe('Only before you move POWER');
+    s = applyAction(s, { type: 'resetDistribution', player: 0 });
+    expect(legalActions(s, 0)).toContainEqual(discard);
+
+    s = applyAction(s, discard);
+    expect(me().godsDiscard).toContain(top);
+    expect(me().oracles[i].cards[0]).toBe(under);
+    expect(me().oracles[i].revealed).toBe(false); // the next card waits for the next reveal
+
+    // Only once a turn.
+    const j = me().oracles.findIndex((o) => o.revealed);
+    if (j >= 0) expect(validate(s, { type: 'discardOracle', player: 0, card: me().oracles[j].cards[0] })).toBe('Only one oracle discard per turn');
+  });
+
+  it('the oracle discard needs a card with no POWER on it', () => {
+    const s = startedGame();
+    const o = s.players[0].oracles.find((x) => x.revealed)!;
+    s.cards[o.cards[0]].power = 1;
+    expect(validate(s, { type: 'discardOracle', player: 0, card: o.cards[0] })).toBe('It has POWER on it');
+  });
+
   it('brings in cards with enough POWER; others wait face-up and keep it', () => {
     let s = startedGame();
     const me = s.players[0];

@@ -103,6 +103,17 @@ export function validate(state: GameState, action: Action): string | null {
     case 'confirmDistribution':
       return state.phase === 'oracle' ? null : 'Not the distribution phase';
 
+    case 'discardOracle': {
+      const step = state.oracleStep;
+      if (state.phase !== 'oracle' || !step) return 'Not the distribution phase';
+      if (step.discardUsed) return 'Only one oracle discard per turn';
+      if (step.placed.some((n) => n > 0)) return 'Only before you move POWER';
+      const oracle = me.oracles.find((o) => o.revealed && o.cards[0] === action.card);
+      if (!oracle) return 'Not a face-up card in your oracles';
+      if (card(state, action.card).power > 0) return 'It has POWER on it';
+      return null;
+    }
+
     case 'meditate': {
       if (state.phase !== 'influence') return 'Only during influence';
       if (!me.pantheon.includes(action.card)) return 'Card is not in your pantheon';
@@ -179,6 +190,7 @@ export function legalActions(state: GameState, player: PlayerId): Action[] {
       break;
     case 'oracle':
       me.oracles.forEach((_, i) => candidates.push({ type: 'distribute', player, oracle: i }));
+      for (const o of me.oracles) if (o.revealed && o.cards[0]) candidates.push({ type: 'discardOracle', player, card: o.cards[0] });
       candidates.push({ type: 'resetDistribution', player }, { type: 'confirmDistribution', player });
       break;
     case 'influence':
@@ -263,6 +275,16 @@ export function applyAction(state: GameState, action: Action): GameState {
         step.movesLeft += n;
         step.placed[i] = 0;
       });
+      break;
+    }
+
+    case 'discardOracle': {
+      const oracle = me.oracles.find((o) => o.revealed && o.cards[0] === action.card)!;
+      oracle.cards.shift();
+      oracle.revealed = false; // the card under it stays face-down until the next reveal
+      s.players[s.cards[action.card].owner].godsDiscard.push(action.card); // its owner's discard (Nut)
+      s.oracleStep!.discardUsed = true;
+      s.log.push(`P${p} discards ${defOf(s, action.card).name} from an oracle`);
       break;
     }
 
