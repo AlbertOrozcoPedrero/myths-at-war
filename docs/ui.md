@@ -90,6 +90,10 @@ To add a step: add a kind to `ShowStep`, detect it in `commit`, give it a durati
 
 `cardActions`, `activeCards`, `choiceOptions`, `handTargets`, `usableGear`, `oracleAction`, `mainButton` and `actionLabel` turn the engine's `legalActions` into what the board shows. Components never check rules themselves.
 
+## Web version
+
+`src/app/_layout.tsx` stops long-press text selection and the browser's long-press menu everywhere. Text boxes and `<Text selectable>` (the room code, so it can be copied) are the exceptions. The phone app doesn't need this: text isn't selectable there unless marked `selectable`.
+
 ## Testing the UI
 
 - Run `npm test`, `npx tsc --noEmit` and `npx expo lint`.
