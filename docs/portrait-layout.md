@@ -36,8 +36,8 @@ Each scene is full screen and always has the **opponent on top, you on the botto
 
 | Scene | Opponent half | Your half | Home scene for |
 |---|---|---|---|
-| **Oracles** | their oracles | your oracles | Oracle & distribution |
-| **Pantheons** | their pantheon | your pantheon | Influence, Assignment |
+| **Oracles** | their oracles | your oracles | Distribution |
+| **Pantheons** | their pantheon | your pantheon | Power offer, Who starts, Influence, Assignment, Reorganization |
 | **Battlefield** | their army | your army, totals in the middle | Confrontation, Resolution |
 
 Later: a **Records** scene (discards, deck counts, log).

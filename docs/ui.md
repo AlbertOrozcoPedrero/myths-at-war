@@ -1,0 +1,100 @@
+# How the board works (UI guide)
+
+Read this before changing anything under `src/ui/` or `src/store/`. The rules are in `docs/game-mechanics.md` and the layout ideas are in `docs/portrait-layout.md`.
+
+## The big picture
+
+- **The engine (`src/engine/`) is pure.** `applyAction(state, action)` returns the next `GameState`. It does a whole step at once: revealing every oracle, or the full resolution plus reorganization of a battle.
+- **The store (`src/store/gameStore.ts`) is the only bridge.** It holds the current `game`, the UI state (scene, selection, open views), runs the bot and handles online play. Every new state goes through `commit(next)`.
+- **The UI plays the engine's jumps back as small scenes ("show steps")** so the player can follow what happened. The engine never waits for animations; the UI only replays them.
+- **Every timing and size is in `src/config.ts` → `CONFIG.ui`.** Never hard-code one in a component.
+
+## Screen layout (`src/ui/Board.tsx`)
+
+From top to bottom:
+
+1. `TopBar`: the opponent's pantheon, reserve, hand size and turn.
+2. `SceneSwitcher`: Oracles / Pantheons / Battlefield. A dot marks scenes where you have a choice.
+3. `EventLine`: the latest log line, worded from your side by `logLine` (`P0 wins` → `You win`). It stays blank while a show step plays, so it doesn't spoil what's coming.
+4. The scene (`Scenes.tsx`): opponent on top, you at the bottom, with the **middle line** (`PhaseLine`) in between. The line is always the same height, so it never jumps between scenes. The Battlefield puts the army totals on the line's ends.
+5. `HandShelf`: a fanned arch of your hand. Tap it to open `HandView`.
+6. `BottomBar`: your pantheon card, reserve, the phase label (`phaseLabel.ts`) and the main button.
+
+On top of the board, in order: `Toast`, `ActionMenu`, `LogDrawer` (swipe in from the right edge), `HandView`, `CardView`. During a show step, a transparent blocker covers everything; a tap skips the step.
+
+The home scene for each phase is in `scenes.ts`. The store moves the board there when the phase changes, and to the scene holding the options when the engine asks you to choose.
+
+## Phase names
+
+- On screen the phases are **Power offer, Who starts, Distribution** (the engine calls it `oracle`), **Influence, Assignment, Confrontation, Resolution, Reorganization** and **Game over**.
+- Resolution and Reorganization exist only as show steps, not as engine phases.
+- `phaseName()` gives the name; `shownPhaseName()` includes the show steps.
+
+## Phase banner and the middle line (`PhaseBanner.tsx`)
+
+- Each new phase gets a banner that opens out of the middle line, holds, then collapses back into it. Its edges split into the line's two halves and its name shrinks onto the line's label.
+- `bannerKey()` (in `phaseLabel.ts`) says which banner belongs on screen. The line hides its label until that banner has played (`bannerDone` in the store), so it never shows the name early.
+- The banner waits for cards being drawn to land first.
+
+## Show steps (`ShowStep` in `gameStore.ts`)
+
+`commit(prev, next)` compares the two states and queues steps in `store.show`:
+
+| Step | When | What plays | Component |
+|---|---|---|---|
+| `offers` | both POWER offers are in | the opponent's face-down coin flips; the higher offer glows | `OfferSide` / `FlipCoin` in `Scenes.tsx` |
+| `reveal` | oracles were revealed | oracles flip left to right; an event stays up, then shines, glows and lifts away | `planReveal()` in `revealPlan.ts`, `Revealing` in `OraclePile.tsx` |
+| `resolution` | a battle was fought | the armies as they fought; both ATTACK totals clash on the line, then the result | `TurnEndShow.tsx` |
+| `reorganization` | the turn ended | the readied Pantheons under their own banner | (banner only) |
+
+How the queue works:
+
+- The **store times each step** (`showStepMs`) and moves to the next one, so tests and the bot never depend on animations. The components only animate along.
+- While a step plays:
+  - the bot waits;
+  - nothing is highlighted or tappable;
+  - `resolution` and `offers` show the **state before** the jump (`step.before`), so armies and reserves don't change early;
+  - cards drawn at the end of a turn wait until `resolution` and `reorganization` are over (`holdsDraws`).
+- `resolution` and `reorganization` have their own banners (`ownBanner`). `reveal` and `offers` play under their phase's banner.
+
+To add a step: add a kind to `ShowStep`, detect it in `commit`, give it a duration in `showStepMs`, then render it where the scene is drawn.
+
+## Cards
+
+- **`CardFace`** is every small card. It has the art, the name strip and round corner badges in the card type's color, from `cornersOf()` in `cardStyle.ts`:
+  - ATTACK top left, POWER/MAX top right, COST bottom left;
+  - a resource on the board shows its POWER top right;
+  - card bonuses (`+1`) sit on the badges too.
+- **`SpotlightCard`** is the big readable card: name, traits, a divider, then the abilities.
+- **`Spotlight`** is the overlay: a card fades in, with buttons under it, never on it. With `more` pages it becomes a swipeable carousel. A unit (character plus equipment) and the hand both use it.
+- **`CardToken`** is a card on the board. Equipment sits behind the character as tabs. Other marks:
+  - ϟ when equipment can be used;
+  - ✓ when picked;
+  - ⚔ when assigned to battle;
+  - tired cards tilt by `tiredTiltDeg`; only the tired card tilts, not its equipment.
+- **`OraclePile`** is an oracle: the face-up top card (with live numbers) or a card back, a depth edge and a count.
+
+## Usable, targets and dimming (`Pulse.tsx`)
+
+- Anything you can use or pick now gets `PulseGlow`, a soft white pulse. One shared animation drives every glow.
+- While you're picking a target (an engine choice, or equipping from the hand), everything that isn't a target fades to `dimOpacity`.
+- Don't use colored borders for highlights: card colors already mean the card type.
+
+## Hand
+
+- `HandShelf` lays the hand out on an arch (`arch()`).
+- A drawn card first makes room at the right end (`drawArrangeMs`), then slides in from the right (`drawFlyMs`). `store.drawQueue` lands one card at a time.
+- `HandView` opens the hand big; tapping a card opens the hand carousel in the spotlight at that card.
+
+## Who decides what's possible (`interactions.ts`)
+
+`cardActions`, `activeCards`, `choiceOptions`, `handTargets`, `usableGear`, `oracleAction`, `mainButton` and `actionLabel` turn the engine's `legalActions` into what the board shows. Components never check rules themselves.
+
+## Testing the UI
+
+- Run `npm test`, `npx tsc --noEmit` and `npx expo lint`.
+- **Screenshots:**
+  1. Build the web version: `npx expo export -p web --dev --output-dir <dir>`.
+  2. Drive it with Playwright. The dev build exposes the store as `globalThis.__mythsGame`: call `getState().startGame(setup, seed)`, `setState({ game })` and `dispatch(action)`.
+  3. In this WSL setup Chromium needs `libnss3`, `libnspr4` and `libasound2` extracted with `apt-get download` + `dpkg -x`, then passed via `LD_LIBRARY_PATH`.
+- **On a phone:** run `npx expo start --tunnel --go`, then open the `exp://` link in Expo Go.
