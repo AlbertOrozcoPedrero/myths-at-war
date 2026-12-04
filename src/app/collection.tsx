@@ -14,10 +14,10 @@ import {
   type CostBucket,
   type SortKey,
 } from '../ui/collection/filter';
-import { CardDetails } from '../ui/components/CardDetails';
 import { CardFace } from '../ui/components/CardFace';
 import { Scrim } from '../ui/components/Overlays';
 import { PixelButton } from '../ui/components/PixelButton';
+import { Spotlight } from '../ui/components/Spotlight';
 import { COLORS, MYTHOLOGY_COLORS, PIXEL_BORDER } from '../ui/theme';
 
 const TYPES: { id: CardType; label: string }[] = [
@@ -115,7 +115,7 @@ export default function Collection() {
         ListEmptyComponent={<Text style={styles.empty}>No cards match. Try removing a filter.</Text>}
         renderItem={({ item }) => (
           <Pressable onPress={() => setOpen(item)}>
-            <CardFace def={item} width={cardWidth} />
+            <CardFace named def={item} width={cardWidth} />
           </Pressable>
         )}
       />
@@ -164,12 +164,7 @@ export default function Collection() {
         </Scrim>
       )}
 
-      {open && (
-        <Scrim onClose={() => setOpen(null)}>
-          <CardDetails def={open} />
-          <PixelButton label="Close" onPress={() => setOpen(null)} />
-        </Scrim>
-      )}
+      {open && <Spotlight def={open} onClose={() => setOpen(null)} />}
     </SafeAreaView>
   );
 }

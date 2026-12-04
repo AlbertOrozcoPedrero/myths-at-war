@@ -9,6 +9,8 @@ export const COLORS = {
   text: '#ece6f7',
   muted: '#9b91b4',
   gold: '#f2d16b',
+  /** The pulse around cards you can use or pick. */
+  glow: '#ffffff',
   me: '#5aa9e6',
   opponent: '#e8735f',
   target: '#7cf0a0',
@@ -26,6 +28,18 @@ export const MYTHOLOGY_COLORS: Record<Mythology, string> = {
   celtic: '#6aa84f',
   gray: '#8a8a94',
 };
+
+/**
+ * Frame color by card type. Characters (and pantheons) use their mythology's
+ * color instead (see cardStyle.typeColor).
+ */
+export const TYPE_COLORS = {
+  event: '#e8892b',
+  resource: '#8e5bd0',
+  action: '#c63a36',
+  equipment: '#3aa856',
+  summon: '#27408f',
+} as const;
 
 /** Pixel-style frame: square corners, solid 2px borders. */
 export const PIXEL_BORDER = { borderWidth: 2, borderRadius: 2 } as const;

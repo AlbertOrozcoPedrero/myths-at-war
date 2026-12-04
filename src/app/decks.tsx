@@ -19,7 +19,7 @@ function DeckRow({ deck, children, onPress }: { deck: DeckList; children?: React
   return (
     <View style={styles.row}>
       <Pressable onPress={onPress} style={styles.rowMain} accessibilityLabel={deck.name}>
-        <CardFace def={CATALOG[deck.pantheon]} width={44} />
+        <CardFace named def={CATALOG[deck.pantheon]} width={44} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={styles.deckName} numberOfLines={1}>
             {deck.name || 'Unnamed deck'}

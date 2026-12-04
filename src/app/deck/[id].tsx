@@ -7,10 +7,10 @@ import { addProblem, changeCount, copyLimit, countOf, deckProblems, fitsPantheon
 import type { CardDef, Mythology } from '../../engine';
 import { useDecks } from '../../store/deckStore';
 import { EMPTY_FILTER, filterCards, toggle } from '../../ui/collection/filter';
-import { CardDetails } from '../../ui/components/CardDetails';
 import { CardFace } from '../../ui/components/CardFace';
 import { Scrim } from '../../ui/components/Overlays';
 import { PixelButton } from '../../ui/components/PixelButton';
+import { Spotlight } from '../../ui/components/Spotlight';
 import { COLORS, MYTHOLOGY_COLORS, PIXEL_BORDER } from '../../ui/theme';
 
 type Tab = 'pantheon' | DeckPart;
@@ -125,7 +125,7 @@ export default function DeckEditor() {
           return (
             <Pressable onPress={() => setOpen(item)} accessibilityLabel={item.name}>
               <View style={[styles.cardBox, n > 0 && styles.cardBoxOn]}>
-                <CardFace def={item} width={cardWidth - 4} />
+                <CardFace named def={item} width={cardWidth - 4} />
               </View>
               {n > 0 && (
                 <View style={styles.badge}>
@@ -137,40 +137,36 @@ export default function DeckEditor() {
         }}
       />
 
-      {open && (
-        <Scrim onClose={() => setOpen(null)} align="flex-end">
-          <ScrollView style={{ maxHeight: 420 }}>
-            <CardDetails def={open} />
-          </ScrollView>
-          {open.kind === 'pantheon' ? (
-            <PixelButton
-              label={open.id === deck.pantheon ? 'This is your pantheon' : 'Use this pantheon'}
-              primary
-              disabled={open.id === deck.pantheon}
-              onPress={() => {
-                save(setPantheon(deck, open.id, CATALOG));
-                setMyths([open.mythology]);
-                setOpen(null);
-                setTab('gods');
-              }}
-            />
-          ) : (
-            <View style={{ gap: 6 }}>
-              <View style={styles.counter}>
-                <PixelButton label="−" disabled={count(open) === 0} onPress={() => change(open, -1)} style={styles.countButton} />
-                <Text style={styles.countText}>
-                  {count(open)} / {copyLimit(open)}
-                </Text>
-                <PixelButton label="+" primary disabled={!!addProblem(deck, open, CATALOG)} onPress={() => change(open, 1)} style={styles.countButton} />
-              </View>
-              {addProblem(deck, open, CATALOG) && count(open) < copyLimit(open) && (
-                <Text style={styles.hint}>{addProblem(deck, open, CATALOG)}</Text>
-              )}
+      {open &&
+        (open.kind === 'pantheon' ? (
+          <Spotlight
+            def={open}
+            onClose={() => setOpen(null)}
+            actions={[
+              {
+                label: open.id === deck.pantheon ? 'This is your pantheon' : 'Use this pantheon',
+                primary: true,
+                disabled: open.id === deck.pantheon,
+                onPress: () => {
+                  save(setPantheon(deck, open.id, CATALOG));
+                  setMyths([open.mythology]);
+                  setOpen(null);
+                  setTab('gods');
+                },
+              },
+            ]}
+          />
+        ) : (
+          <Spotlight def={open} onClose={() => setOpen(null)} note={addProblem(deck, open, CATALOG) && count(open) < copyLimit(open) ? addProblem(deck, open, CATALOG)! : undefined}>
+            <View style={styles.counter}>
+              <PixelButton label="−" disabled={count(open) === 0} onPress={() => change(open, -1)} style={styles.countButton} />
+              <Text style={styles.countText}>
+                {count(open)} / {copyLimit(open)}
+              </Text>
+              <PixelButton label="+" primary disabled={!!addProblem(deck, open, CATALOG)} onPress={() => change(open, 1)} style={styles.countButton} />
             </View>
-          )}
-          <PixelButton label="Close" onPress={() => setOpen(null)} />
-        </Scrim>
-      )}
+          </Spotlight>
+        ))}
 
       {showProblems && (
         <Scrim onClose={() => setShowProblems(false)}>

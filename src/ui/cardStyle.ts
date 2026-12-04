@@ -1,0 +1,61 @@
+import { cardType } from '../data/catalog';
+import type { CardDef } from '../engine';
+import { COLORS, MYTHOLOGY_COLORS, TYPE_COLORS } from './theme';
+
+/** The frame color that tells a card's type at a glance. */
+export function typeColor(def: CardDef): string {
+  const type = cardType(def);
+  if (type === 'character' || type === 'pantheon') return MYTHOLOGY_COLORS[def.mythology];
+  return TYPE_COLORS[type];
+}
+
+/** Dark or light text, whichever reads better on a background color. */
+export function textOn(color: string): string {
+  const n = parseInt(color.slice(1), 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? COLORS.bg : COLORS.text;
+}
+
+/** In-game numbers that replace the printed ones. */
+export interface LiveNumbers {
+  attack: number;
+  power: number;
+  maxPower: number;
+  /** COST after effects (cards waiting in an oracle). */
+  cost?: number;
+}
+
+/** What goes in each corner: ATTACK top left, POWER top right, COST bottom left. */
+export interface Corners {
+  attack?: string;
+  power?: string;
+  cost?: string;
+}
+
+const signed = (n: number) => `${n >= 0 ? '+' : ''}${n}`;
+
+export function cornersOf(def: CardDef, live?: LiveNumbers): Corners {
+  switch (def.kind) {
+    case 'character':
+      return {
+        attack: String(live ? live.attack : def.attack),
+        power: live ? `${live.power}/${live.maxPower}` : String(def.maxPower),
+        cost: String(live?.cost ?? def.cost),
+      };
+    case 'equipment':
+      return {
+        attack: def.attack ? signed(def.attack) : undefined,
+        power: def.maxPower ? signed(def.maxPower) : undefined,
+        cost: String(def.cost),
+      };
+    case 'resource':
+      // In an oracle, the POWER collected so far shows where POWER always goes.
+      return { power: live ? String(live.power) : undefined, cost: String(live?.cost ?? def.cost) };
+    case 'action':
+      return { cost: String(def.cost) };
+    case 'pantheon':
+      return { power: String(def.startingReserve) };
+    default:
+      return {};
+  }
+}

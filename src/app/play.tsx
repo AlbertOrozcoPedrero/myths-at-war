@@ -27,7 +27,7 @@ const RANDOM = 'random';
 function DeckTile({ deck, selected, onPress }: { deck: DeckList; selected: boolean; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={[styles.tile, selected && styles.tileOn]} accessibilityLabel={deck.name}>
-      <CardFace def={CATALOG[deck.pantheon]} width={64} />
+      <CardFace named def={CATALOG[deck.pantheon]} width={64} />
       <Text style={[styles.tileName, selected && styles.tileNameOn]} numberOfLines={1}>
         {deck.name}
       </Text>
