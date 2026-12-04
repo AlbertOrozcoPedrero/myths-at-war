@@ -1,9 +1,8 @@
-import { Image, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import type { CardDef } from '../../engine';
 import { cornersOf, textOn, typeColor, type Corners, type LiveNumbers } from '../cardStyle';
 import { COLORS, MYTHOLOGY_COLORS } from '../theme';
 import { PulseGlow } from './Pulse';
-import { TEMP_ART } from '../tempArt';
 
 /** Chip size for a card width: just big enough to read, leaving room for the art. */
 export const chipFont = (width: number) => Math.max(8, Math.min(16, Math.round(width * 0.12)));
@@ -35,13 +34,8 @@ export function CornerChips({ corners, width, color, bottomInset = 0, margin }: 
 /** Thickness of the type-colored frame. */
 export const frameWidth = (width: number) => Math.max(2, Math.round(width * 0.04));
 
-/**
- * Placeholder art until the illustrations arrive. Cards with a TEMP image (see `tempArt.ts`) show it;
- * the rest show the mythology color and the name's initial.
- */
+/** Placeholder art until the illustrations arrive: the mythology color and the name's initial. */
 export function Art({ def, size }: { def: CardDef; size: number }) {
-  const temp = TEMP_ART[def.id];
-  if (temp) return <Image source={temp} style={styles.art} resizeMode="cover" />;
   return (
     <View style={[styles.art, { backgroundColor: MYTHOLOGY_COLORS[def.mythology] }]}>
       <Text style={[styles.initial, { fontSize: size }]}>{def.name[0]}</Text>
@@ -93,7 +87,7 @@ export function CardFace({ def, width, live, named, outline, glow, style }: Prop
 
 const styles = StyleSheet.create({
   card: { borderRadius: 3, overflow: 'hidden' },
-  art: { flex: 1, width: '100%', alignItems: 'center', justifyContent: 'center' },
+  art: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   initial: { color: COLORS.bg, fontWeight: 'bold', opacity: 0.85 },
   nameStrip: { backgroundColor: 'rgba(20,17,28,0.88)', paddingVertical: 2, paddingRight: 3 },
   name: { color: COLORS.text, fontWeight: 'bold' },
