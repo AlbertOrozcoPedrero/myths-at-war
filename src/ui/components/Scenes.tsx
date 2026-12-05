@@ -4,6 +4,7 @@ import { CONFIG } from '../../config';
 import { armyAttack, other, type Oracle, type PlayerId } from '../../engine';
 import { useGame, type ShowStep } from '../../store/gameStore';
 import { activeCards, cardActions, usableGear, choiceOptions, handTargets, isMultiPick, oracleAction } from '../interactions';
+import { bannerKey } from '../phaseLabel';
 import type { SceneId } from '../scenes';
 import { COLORS } from '../theme';
 import { CardFace } from './CardFace';
@@ -26,6 +27,8 @@ export function Scene({ scene }: { scene: SceneId }) {
   const selectedHand = useGame((s) => s.selectedHand);
   const { dispatch, openMenu, inspect, selectHand, togglePick } = useGame.getState();
   const picked = useGame((s) => s.picked);
+  // This phase's banner has played (it waits for the opening deal first).
+  const bannerPlayed = useGame((s) => s.bannerDone === bannerKey(s.gameNo, s.game, s.show[0]));
 
   const opp = other(me);
   const max = CONFIG.ui.maxCardWidth[scene];
@@ -131,6 +134,8 @@ export function Scene({ scene }: { scene: SceneId }) {
       if (show?.kind === 'offers' || state.phase === 'offer') {
         // Power offer: your coins at the bottom, the opponent's hidden pick at the top (revealed once both picked).
         const reveal = show?.kind === 'offers' ? show : undefined;
+        // The coins wait for the opening deal and the banner, so nothing interrupts them.
+        if (!reveal && !bannerPlayed) break;
         top = <OfferSide p={opp} reveal={reveal} />;
         bottom = <OfferSide p={me} reveal={reveal} />;
         break;

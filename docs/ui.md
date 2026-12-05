@@ -16,11 +16,11 @@ From top to bottom:
 1. `TopBar`: the opponent's pantheon, reserve, hand size and turn.
 2. `SceneSwitcher`: Oracles / Pantheons / Battlefield. A dot marks scenes where you have a choice.
 3. `EventLine`: the latest log line, worded from your side by `logLine` (`P0 wins` → `You win`). It stays blank while a show step plays, so it doesn't spoil what's coming.
-4. The scene (`Scenes.tsx`): opponent on top, you at the bottom, with the **middle line** (`PhaseLine`) in between. The line is always the same height, so it never jumps between scenes. The Battlefield puts the army totals on the line's ends.
+4. The scene (`Scenes.tsx`): opponent on top, you at the bottom, with the **middle line** (`PhaseLine`, which is also the phase banner) in between. The line is always the same height, so it never jumps between scenes. The Battlefield puts the army totals on the line's ends.
 5. `HandShelf`: a fanned arch of your hand. Tap it to open `HandView`.
 6. `BottomBar`: your pantheon card, reserve, the phase label (`phaseLabel.ts`) and the main button.
 
-On top of the board, in order: `Toast`, `ActionMenu`, `LogDrawer` (swipe in from the right edge), `HandView`, `CardView`. During a show step, a transparent blocker covers everything; a tap skips the step.
+On top of the scene: `TurnEndShow` and `DrawAnimation` (the design deck while cards are drawn). On top of the board, in order: `Toast`, `ActionMenu`, `LogDrawer` (swipe in from the right edge), `HandView`, `CardView`. During a show step, a transparent blocker covers everything; a tap skips the step.
 
 The home scene for each phase is in `scenes.ts`. The store moves the board there when the phase changes, and to the scene holding the options when the engine asks you to choose.
 
@@ -32,9 +32,14 @@ The home scene for each phase is in `scenes.ts`. The store moves the board there
 
 ## Phase banner and the middle line (`PhaseBanner.tsx`)
 
-- Each new phase gets a banner that opens out of the middle line, holds, then collapses back into it. Its edges split into the line's two halves and its name shrinks onto the line's label.
-- `bannerKey()` (in `phaseLabel.ts`) says which banner belongs on screen. The line hides its label until that banner has played (`bannerDone` in the store), so it never shows the name early.
-- The banner waits for cards being drawn to land first.
+- **One component, two states.** `PhaseLine` is the middle line *and* the banner:
+  - **line** (resting): two thin rules with the phase name small between them; the ends can hold extra info (the battle totals);
+  - **banner** (open): a dark band across the scene, the rules become its gold top and bottom edges, the name grows big (its font size really changes, so it stays crisp) with `TURN n` above it.
+- When a phase starts it opens into the banner, holds, then folds back: the edges split around the name and slide onto the line while the name shrinks into the label. The ends' extra info steps aside meanwhile.
+- Every scene renders it in the same place, so it is never rebuilt when the scene changes and there's nothing to hand over. It draws over the scene's halves (`zIndex`) when open.
+- `bannerKey()` (in `phaseLabel.ts`) says which banner belongs on screen. The line hides its name until that banner has played (`bannerDone` in the store), so it never shows it early. The Power offer's coins also wait for it.
+- The banner waits for cards being drawn to land first. Order at the start of a game: the opening deal, the "Power offer" banner, then the coins.
+- Timing: `phaseBannerOpenMs`, `phaseBannerMs`, `phaseBannerCollapseMs`, height `phaseBannerHeight`.
 
 ## Show steps (`ShowStep` in `gameStore.ts`)
 
@@ -94,6 +99,7 @@ To add a step: add a kind to `ShowStep`, detect it in `commit`, give it a durati
 
 - `HandShelf` lays the hand out on an arch (`arch()`).
 - A drawn card first makes room at the right end (`drawArrangeMs`), then slides in from the right (`drawFlyMs`). `store.drawQueue` lands one card at a time.
+- A deal of several cards (the opening hand) comes in all at once: every card is already at its final spot and starts `dealStaggerMs` after the one before, flying `dealFlyMs` (about 0.6 s for five cards). Hand cards are keyed by game too, since card ids repeat between games.
 - `HandView` opens the hand big; tapping a card opens the hand carousel in the spotlight at that card.
 
 ## Who decides what's possible (`interactions.ts`)

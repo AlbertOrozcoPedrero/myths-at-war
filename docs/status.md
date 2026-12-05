@@ -21,7 +21,8 @@ _Last updated: 2026-12-05._
   - the spotlight and carousels; the spotlight card follows the printed cards' details (ringed badges, mythology icon in ATTACK, a myth-tinted effect box for characters, flavor quote at the bottom when it fits);
   - a pixel-art icon per mythology;
   - the hand arch, its draw animation and the hand carousel;
-  - phase banners that collapse into the middle line;
+  - the middle line, which opens into each phase's banner and folds back (one component);
+  - a fast opening deal (all cards at once), then the Power offer banner, then the coins;
   - the play log drawer;
   - the pulse and dim marking;
   - tired cards lean left and darken; equipment shows as small type badges under the character, which stays full size;

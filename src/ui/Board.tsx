@@ -7,7 +7,6 @@ import { DrawAnimation } from './components/DrawAnimation';
 import { HandShelf } from './components/HandShelf';
 import { HandView } from './components/HandView';
 import { LogDrawer } from './components/LogDrawer';
-import { PhaseBanner } from './components/PhaseBanner';
 import { TurnEndShow } from './components/TurnEndShow';
 import { ActionMenu, CardView, ChoicePanel, EventLine, PhasePrompt, Toast } from './components/Overlays';
 import { SceneSwitcher } from './components/SceneSwitcher';
@@ -69,7 +68,6 @@ export function Board() {
         {!dealing && !show && <ChoicePanel />}
         <TurnEndShow />
         <DrawAnimation />
-        <PhaseBanner />
       </View>
       <HandShelf />
       <BottomBar

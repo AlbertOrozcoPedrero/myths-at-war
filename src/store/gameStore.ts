@@ -68,10 +68,7 @@ export interface GameStore {
   /** The end-of-turn show; the first step is on screen. Input waits until it's over (a tap skips a step). */
   show: ShowStep[];
   skipShow: () => void;
-  /** The phase banner is showing (the middle line hides under it). */
-  bannerUp: boolean;
-  setBannerUp: (up: boolean) => void;
-  /** The last banner that has played (see bannerKey); the middle line hides its name until then. */
+  /** The last banner that has played (see bannerKey); the middle line hides its name until then, and the Power offer's coins wait for it. */
   bannerDone: string | null;
   setBannerDone: (key: string) => void;
   landDraw: () => void;
@@ -228,10 +225,8 @@ export const useGame = create<GameStore>()((set, get) => {
     handSpot: null,
     drawQueue: [],
     gameNo: 0,
-    bannerUp: false,
     show: [],
     skipShow: () => get().show.length > 0 && endStep(),
-    setBannerUp: (up) => set({ bannerUp: up }),
     bannerDone: null,
     setBannerDone: (key) => set({ bannerDone: key }),
     landDraw: () => set({ drawQueue: get().drawQueue.slice(1) }),

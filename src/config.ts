@@ -164,6 +164,9 @@ export const CONFIG = {
     /** Drawing a card: the hand first makes room at its right end, then the card slides in from the right edge (ms). */
     drawArrangeMs: 200,
     drawFlyMs: 380,
+    /** A deal of several cards (the opening hand): each card starts dealStaggerMs after the one before and flies dealFlyMs. */
+    dealStaggerMs: 70,
+    dealFlyMs: 320,
     /** How long a hand card takes to glide to a new spot when the hand changes. */
     shelfMoveMs: 200,
     /** How long the banner naming a new phase stays up. */
@@ -171,8 +174,6 @@ export const CONFIG = {
     /** The banner opening over the middle line, and collapsing back into it (ms). */
     phaseBannerOpenMs: 220,
     phaseBannerCollapseMs: 380,
-    /** After collapsing, the banner stays on top of the real line this long before it goes (no blink). */
-    phaseBannerHandOverMs: 120,
     phaseBannerHeight: 84,
     /** The middle line of every scene: fixed, so it never moves between scenes. */
     phaseLineHeight: 34,
