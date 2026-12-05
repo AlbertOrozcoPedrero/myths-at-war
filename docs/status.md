@@ -33,8 +33,18 @@ _Last updated: 2026-12-05._
   - who starts picked by tapping a pantheon card;
   - the oracle reveal played left to right; a resolved event lifts out glowing, then burns away like a photo held to a flame (a Skia shader); oracles are always the same size; a card played from an oracle flies up and fades out at the middle line;
   - the Resolution clash and the Reorganization step at the end of each turn.
+- **Card art** (pixel-art illustrations, made with ChatGPT in 2x2 grids and cut with `scripts/card-art/split.js`; `scripts/card-art/map.js` regenerates `src/ui/cardArt.ts`; cards without art show the mythology color and the name's initial):
+  - Norse 53/66, Japanese 64/74, Greek 54/71, Aztec 49/62: every card in the prebuilt decks plus most others;
+  - poses vary on purpose (facing left or right, seated, leaping, casting), not one stance for every god.
 
 ## Next (ideas, not started)
+
+- **Card art, rest of the first four mythologies** (ChatGPT's free image quota is about 25 images a day):
+  - Greek: Atlantis, Pallanteum, Phlegethon, Stygian Lagoon, Deucalion's Cataclysm, Golden Fleece, Apple of Discord, Bow of Ses, Shield of Perseus, and the actions GA002, GA007, GA008, GA012, GA014, GA015, GA017, GA019;
+  - Aztec: Mictlan, El Dorado, Arvad, Xipe-Totec, Kadru, Isse, Maize Mazes, New Fire Ritual, Judgment of Ammit, and the actions AA007, AA008, AA014, AA015;
+  - Norse: Nidavellir, Gridr, Alviss, Bergelmir, Hreidmar, Brenna, Yvette, Sigtuna, Amulet of Brokkr, Winged Helm, Zohl, Brokkr's Forge, Jormungandr;
+  - Japanese: Izanagi, Izanami, Kasai, Kawataro, Rokurokubi, Takeyama, Hebi, Izanami's Curse, Jorogumo, Protection of Orochi;
+  - then the other mythologies. Greek GA003 (Sphinx's Riddle) has stray "?" marks in its art; maybe redo it.
 
 - **Mythology icons** in other mythology marks (today in characters' ATTACK badges and pantheons' top-left badge).
 
