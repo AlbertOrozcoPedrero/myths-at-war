@@ -178,7 +178,7 @@ export const CELTIC: Record<string, CardAbilities> = {
     confrontation(
       [],
       [
-        { type: 'chooseNumber', prompt: 'How much POWER to remove?', min: 1, max: 2, into: 'n' },
+        { type: 'chooseNumber', prompt: 'How much POWER to remove?', min: 0, max: 2, into: 'n' },
         { type: 'removePower', amount: { number: 'n' }, target: choose('Choose a card in an oracle', { who: 'any', zones: ['oracle'], kinds: ANY_KIND }) },
       ],
     ),
@@ -324,7 +324,7 @@ export const CELTIC: Record<string, CardAbilities> = {
         {
           type: 'createEquipment',
           token: { key: 'lady-of-the-lake-weapon', name: 'WEAPON OF THE LAKE', kind: 'equipment', slot: 'weapon', attack: 1, maxPower: 0 },
-          target: choose('Choose a character of your mythology', { yourMythology: true, freeSlot: 'weapon' }),
+          target: choose('Choose your character of your mythology', { who: 'you', yourMythology: true, freeSlot: 'weapon' }),
         },
       ],
     ),
@@ -384,7 +384,7 @@ export const CELTIC: Record<string, CardAbilities> = {
   ],
 
   // WICKER MAN — INFLUENCE: Cancel a character's ability (like Plague of Frogs).
-  KA026: [influence([], [{ type: 'silence', duration: 'turn', target: choose('Choose a character to cancel', { zones: IN_PLAY, hasAbility: true }) }])],
+  KA026: [influence([], [{ type: 'silence', duration: 'turn', oneAbility: true, target: choose('Choose a character to cancel', { zones: IN_PLAY, hasAbility: true }) }])],
 };
 
 /** Always-on abilities of these cards. */

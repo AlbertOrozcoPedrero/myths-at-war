@@ -673,7 +673,10 @@ function reorganize(s: GameState) {
   s.reorganizations = (s.reorganizations ?? 0) + 1;
   for (const b of [...s.borrowed]) returnBorrowed(s, b.card);
   const stay = s.stayOnBattlefield ?? [];
-  const noReady = s.noReady ?? [];
+  // Call of the Zombie: blocked until a later turn's Reorganization; this turn's ones ready now.
+  const until = s.cantReadyUntil ?? {};
+  const noReady = [...(s.noReady ?? []), ...Object.keys(until).filter((id) => until[id] > s.turn)];
+  s.cantReadyUntil = Object.fromEntries(Object.entries(until).filter(([, t]) => t > s.turn));
   for (const pl of s.players) {
     // Esharra, Sharur: some fighters stay on the battlefield until the next confrontation.
     pl.pantheon.push(...pl.battlefield.filter((id) => !stay.includes(id)));
@@ -684,6 +687,8 @@ function reorganize(s: GameState) {
       for (const a of c.attachments) if (!noReady.includes(a)) s.cards[a].tired = false;
       if (characterDef(s, id)) c.power = Math.min(c.power, maxPowerOf(s, id));
     }
+    // NEWS cards ready too (World Destruction can tire them).
+    for (const id of pl.oracles.flatMap((o) => o.news ?? [])) if (s.cards[id] && !noReady.includes(id)) s.cards[id].tired = false;
     // Empty oracles disappear; NEWS cards on them go to their owner's design discard.
     for (const o of pl.oracles)
       if (o.cards.length === 0) for (const n of o.news ?? []) s.players[s.cards[n].owner].designDiscard.push(n);

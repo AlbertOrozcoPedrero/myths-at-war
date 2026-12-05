@@ -38,12 +38,12 @@ const noReadyInPlay: Effect = {
 };
 
 /** ERA II abilities, aligned with each card's printed abilities. null = not playable yet. */
-export const NATIVE_AMERICAN: Record<string, CardAbilities> = {
+export const NATIVE: Record<string, CardAbilities> = {
   // ADLIVUN — CONFRONTATION: Choose your character: its ATTACK counts even if it is drained.
   TT001: [confrontation([], [{ type: 'mark', as: 'drainedFighter', target: choose('Choose your character', { who: 'you' }) }])],
 
   // THE CELESTIAL ISLAND — CONFRONTATION: Create a character (Spirit 2 ATTACK / 0 cost / 2 MAX POWER / 1 POWER). Destroy it at the end of CONFRONTATION.
-  TT002: [confrontation([], [{ type: 'createCharacter', token: spirit('celestial-island-spirit', 2, 2, 1), destroyAfterBattle: true }])],
+  TT002: [confrontation([], [{ type: 'createCharacter', token: spirit('celestial-island-spirit', 2, 2, 1), onBattlefield: true, destroyAfterBattle: true }])],
 
   // SEDNA — CONFRONTATION: Drain your character with at least 1 POWER: drain an enemy character.
   TC001: [
@@ -94,7 +94,7 @@ export const NATIVE_AMERICAN: Record<string, CardAbilities> = {
       [
         {
           type: 'if',
-          test: { card: it('c'), filter: { mythology: 'native-american' } },
+          test: { card: it('c'), filter: { mythology: 'native' } },
           then: [{ type: 'modify', addTraits: ['SPIRIT'], permanent: true, target: it('c') }],
           else: [{ type: 'modify', addTraits: ['SPIRIT'], target: it('c') }],
         },
@@ -235,7 +235,7 @@ export const NATIVE_AMERICAN: Record<string, CardAbilities> = {
   TA003: [
     confrontation(
       [],
-      [{ type: 'modify', attack: { distinctMythologies: { who: 'enemy', zones: IN_PLAY, kinds: ['character', 'resource', 'equipment'] } }, target: payer }],
+      [{ type: 'modify', attack: { distinctMythologies: { who: 'enemy', zones: IN_PLAY, kinds: ['character'] } }, target: payer }],
     ),
   ],
 
@@ -272,7 +272,7 @@ export const NATIVE_AMERICAN: Record<string, CardAbilities> = {
 };
 
 /** Always-on abilities of these cards. */
-export const NATIVE_AMERICAN_STATICS: Record<string, StaticAbility[]> = {
+export const NATIVE_STATICS: Record<string, StaticAbility[]> = {
   // TOMAHAWK — Can only be equipped to a WARRIOR.
   TQ003: [{ type: 'equipRestriction', traits: ['WARRIOR'] }],
 };

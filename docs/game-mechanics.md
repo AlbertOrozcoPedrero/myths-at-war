@@ -1,6 +1,6 @@
 # Myths at War — Game Mechanics
 
-A turn-based, 1-vs-1 card game where mythologies fight. Each player leads a pantheon (Norse, Japanese, Egyptian, Aztec, Greek, Cthulhu, Celtic, Hindu, Mesopotamian, Native American, Vodou…) and tries to drain the opponent's POWER.
+A turn-based, 1-vs-1 card game where mythologies fight. Each player leads a pantheon (Norse, Japanese, Egyptian, Aztec, Greek, Cthulhu, Celtic, Hindu, Sumerian, Native, Voodoo…) and tries to drain the opponent's POWER.
 
 This document is the rules spec the engine (pure TypeScript `applyAction` reducer in `src/engine/`) implements. Every number in it lives in `src/config.ts`.
 
@@ -183,6 +183,8 @@ Possible actions (passing ends nothing by itself and is not an action):
 | **Drained** | Has 0 POWER (Spanish *agotado*). Not the same as **tired** (*cansado*, turned sideways). |
 | **Destroy** | The card goes to its owner's discard. Tokens vanish. |
 | **All players** | Both players (the game is always 1 vs 1). |
+| **Friendly** | Yours (a friendly character = one of your characters). |
+| **Extra cost** | Paid on top of the normal cost, before the action happens. If you can't pay it, you can't take the action. Card texts say "have an extra cost of …". |
 
 - **God:** a character with the trait GOD or GODDESS. "Your god", "a God" and "gods only" include goddesses.
 - **Mortal:** any character that is not a GOD or GODDESS (demons, creatures and Great Old Ones included). No card prints a MORTAL trait.
@@ -198,13 +200,13 @@ Possible actions (passing ends nothing by itself and is not an action):
 - **Destroy a drained mortal (Sigrun, Annihilation, Dunwich Horror):** any mortal with 0 POWER on the battlefield, yours included.
 - **Time Leap ("You become the starting player"):** you become the active player for the rest of this turn; next turn the roles swap as usual.
 - **Moving a card from an oracle to the pantheon (Kirin):** any of your face-up mortals, even with 0 POWER. It keeps the POWER it had and the foreign penalty does not apply.
-- **Created characters (Aosaginobi):** a mortal of the creating card's mythology with no traits; it enters your pantheon ready. "Destroy it at the end of the turn" removes it at the End of turn.
+- **Created characters (Aosaginobi):** a mortal of the creating card's mythology; it has only the traits the card names ("a Spirit" has SPIRIT, "an ASHIGARU character" has ASHIGARU, Nemeton's has DRUID and SUMMONER). It enters ready, in your pantheon from an INFLUENCE ability and on the battlefield from a CONFRONTATION one, with the POWER printed (0 if none). *(Confirmed.)* "Destroy it at the end of the turn" removes it at the End of turn.
 - **Static abilities** work while the card is in play (or attached to a character in play); a pantheon's work all game.
 - **Transfers (Imsety, Hapy):** distribution moves. Imsety gives its owner +1 move; Hapy gives both players -1.
 - **Belenus:** nothing the opponent does (cards or abilities) can remove his POWER.
 - **The Order:** nothing can add POWER to your reserve, the opponent's opening offer included.
 - **Remove X POWER with no card named** ("All players remove 1 POWER", Shemu, Chicomecoatl, Plague of Locusts): from the central reserve, like "Gain X".
-- **Cancel an ability** (Mictlan, Plague of Frogs): until end of turn. "Permanently remove an ability" (Cthulhu, Shub-Niggurath, Yig, Yog-Sothoth) lasts all game.
+- **Cancel a character's ability** (Plague of Frogs, Wicker Man, Gridr, Inanna): **one** ability, until end of turn. If the character has two, the player picks which. Always-on abilities (e.g. Enkidu's "cannot meditate") can't be cancelled this way. *(Confirmed.)* **Cancel a pantheon's ability** (Mictlan, Descent into the Underworld): the pantheon card's ability, until end of turn. "Permanently remove an ability" (Cthulhu, Shub-Niggurath, Yig, Yog-Sothoth) lasts all game.
 - **"…removing as much POWER as its cost"** (Book of the Dead, Shining Trapezohedron, Architect's Plans): paid from your central reserve.
 - **ATTACK bonuses and penalties** (Theseus, The Theft of Fire, Scorpion King's Mace): only changes from abilities, design cards and events. Equipment keeps its ATTACK.
 - **Back from the discard to the pantheon** (Hela, Charon, Bennu…): with 0 POWER, like Sleipnir.
@@ -250,10 +252,10 @@ Possible actions (passing ends nothing by itself and is not an action):
 - **325 ERA II cards** were added from `scripts/cards/cards.new.json` (brief: `scripts/cards/HANDOFF-new-cards.md`). They carry `"playable": false` in `src/data/cards.json`: they show in the collection but can't go in a deck until their abilities are written as data. When you encode a card, remove its `playable` flag; the coverage test then checks it.
 - **Duplicates:** checked by id, printed code, English and Spanish name (accent- and punctuation-blind, fuzzy too) and ability text against the existing catalog. None. A test now fails if two cards share a name.
 - **Sitting Bull (TC019) and Sosondowah (TC020)** are two different cards; Sitting Bull's Spanish name is misprinted as SESONDOWAH. *(Confirmed.)*
-- **Abode of Apsu** is Mesopotamian (was UA001, now **MA010**) and **Yoni** is Hindu (was UA005, now **HA008**). *(Confirmed.)* Old deck codes and saved decks are read through `RENAMED_IDS` in `src/data/catalog.ts`.
+- **Abode of Apsu** is Sumerian (was UA001, now **MA010**) and **Yoni** is Hindu (was UA005, now **HA008**). *(Confirmed.)* Old deck codes and saved decks are read through `RENAMED_IDS` in `src/data/catalog.ts`.
 - **Belenus (KC002)** no longer has a printed code: CP002 was a guess, and CP002 is printed on Danu (KC003).
 - **Mythology traits:** HINDU, SUMERIAN, NATIVE and VOODOO lock a card to that pantheon, like NORSE.
-- **Answered `verify` notes** *(confirmed)*: Ankou costs 4; Judgment of Ammit is Aztec (now **AS006**); Nammu is Mesopotamian (now **MR007**); Winged Helm is Norse (now **NQ009**); Ganesha's bonus covers the whole Distribution; Peace Pipe's choice is made by the character's controller; an ability with no "Tire" in its cost is used once a turn without tiring.
+- **Answered `verify` notes** *(confirmed)*: Ankou costs 4; Judgment of Ammit is Aztec (now **AS006**); Nammu is Sumerian (now **MR007**); Winged Helm is Norse (now **NQ009**); Ganesha's bonus covers the whole Distribution; Peace Pipe's choice is made by the character's controller; an ability with no "Tire" in its cost is used once a turn without tiring.
 - **Gajendra** *(confirmed, text changed)*: "Your opponent's next action that targets one or more characters must target Gajendra." Actions that target nothing are still allowed.
 
 #### ERA II rules *(confirmed)*
@@ -266,24 +268,29 @@ Possible actions (passing ends nothing by itself and is not an action):
 - **Assignment costs:** some cards make moving a character to the battlefield cost POWER (from the reserve) or require reserve.
 - **Durations:** anything that doesn't say "permanently" lasts until the end of the turn.
 
-- **Izanami's Curse:** using a pantheon's ability costs 1 extra reserve POWER, paid like the other extra costs (it can't be used if you can't pay).
-- **Created SPIRIT characters** (The Celestial Island, Hahgwehdiyu, Longhouse, Manitou…) have the trait SPIRIT, so the cards that look for SPIRITs find them.
+- **Extra costs** *(confirmed, texts normalized)*: Izanami's Curse, Chicomecoatl, Eclipse, Jason's Ships, Transformation into Gros-Bon-Ange and Djakou all say "have an extra cost of …". A player who can't pay can't take the action (or can't target Djakou).
+- **Mythology names match their traits** *(confirmed)*: the new mythologies are **Sumerian** (trait SUMERIAN), **Native** (trait NATIVE) and **Voodoo** (trait VOODOO). "Sumerian character" or "if it is Native" means that mythology.
 - **PORTAL cards** have their static first and the "put into play" ability second; playing one runs its first written ability.
 
-#### Interpretations in the ERA II card data (confirm or correct)
+#### ERA II card readings *(confirmed with the owner, 2026-12-05)*
 
-- **Default zones:** CONFRONTATION cards that name no zone ("your mortal", "your SPIRIT characters", "your MONSTER characters": Tawiskaron, The Creator, Kingu, Danu, Druidic Ritual, Damballa Wedo, Lenglensou, Gridr, Geb) reach only the battlefield.
-- **"Any player's" when the text doesn't say whose:** Surya (a drained character), Galatea, Sargon, Ninurta, Etemenanki, Nabu, Diancecht, Twyn Path, Lady of the Lake, Finn McCool (either pantheon). Amenhotep III readies only **your** resources.
-- **Hindu:** World Destruction tires characters, resources and equipment (not pantheon or PORTAL cards). Shiva's "remove 1 POWER from all your characters" is an effect on all of them in play. Hanuman's token is a 1-POWER SPIRIT.
-- **Celtic:** Cromlech is once a turn per card (not once for any Cromlech). Nemeton's DRUID starts with 0 POWER. Mistletoe Rite's -1 MAX POWER is a cost. Arthur's Honour's KNIGHT trait is permanent, like its ATTACK. Gae Bolg: 1 or 2 face-up oracle cards. Wicker Man cancels all the character's abilities this turn.
-- **Mesopotamian:** Ishtar's "Sumerian character" means Mesopotamian mythology. Tiamat's "up to 3" is 1 to 3. Umu's "all equipment" includes summons. Descent into the Underworld silences the opponent's pantheon card this turn. Nergal's Plague skips a player with nothing to tire. Inanna cancels all of the target's abilities this turn (the engine can't cancel just one yet).
-- **Native American:** The Celestial Island creates its Spirit in your pantheon. Hiawatha and Deganawidah counts the opponent's characters, resources and equipment (not the pantheon card or gray cards). Gaoh's "if it is Native" means Native American mythology. Tribal Dance's +1 transfer is this turn only.
-- **Vodou:** Call of the Zombie: effects can't ready the character, and it readies normally at reorganization. Gros-Bon-Ange ends on a tie. Papa Legba takes a face-up character or resource from your oracle. Kalfu's Smile counts characters in play on both sides. Belie Belcan's "enemy army" is the enemy's fighters.
-- **Others:** Isse removes the text of a face-up oracle card or a card in a pantheon (not the pantheon card), for good. Tlahtocolli Sacrifice puts half the cost (rounded down) on one of your characters in an oracle. Takeyama's ASHIGARU token has the ASHIGARU trait. Nyarlathotep removes up to 3.
+- **Zones:** CONFRONTATION cards that name no zone ("your mortal", "your SPIRIT characters": Tawiskaron, The Creator, Kingu, Danu, Druidic Ritual, Geb) reach only the battlefield. A cost like "Destroy your mortal" comes from the ability's zone (INFLUENCE: pantheon; CONFRONTATION: battlefield).
+- **Whose card:** when the text says neither "your"/"friendly" nor "enemy", either player's cards count (Surya, Galatea, Sargon, Gridr, Ninurta, Diancecht, Twyn Path, Finn McCool).
+- **"Up to X"** (Tiamat, Gae Bolg): 0 to X.
+- **"For the rest of the turn"** abilities printed as INFLUENCE (Akupara, Amulet of Brokkr) are used once a turn and last until the End of turn.
+- **World Destruction:** tires every card in play: characters, resources, equipment, PORTAL and NEWS cards. Pantheon cards are not cards in play.
+- **Call of the Zombie:** the character can't be readied (by effects or Reorganization) until next turn's Reorganization.
+- **Isse:** until end of turn, removes the text of a card in an oracle or a pantheon (not a pantheon card).
+- **Hiawatha and Deganawidah:** counts the mythologies among the opponent's characters.
+- **Cromlech:** once a turn per card ("this card's ability").
+- **Lady of the Lake, Amenhotep III:** friendly cards only.
+- **Shiva:** all your characters in play give 1 POWER each if they have any.
+- **Tlahtocolli Sacrifice:** half the cost (rounded down) goes on a friendly character or resource in your oracle.
+- **Also as encoded:** Mistletoe Rite's -1 MAX POWER is a cost; Arthur's Honour's KNIGHT is permanent; Umu tires summons too; Gros-Bon-Ange ends on a tie; Papa Legba can feed a face-up character or resource in your oracle; Kalfu's Smile counts both sides; Agwe moves a character from a pantheon; Nergal's Plague skips a player with nothing to tire; Descent into the Underworld cancels the opponent's pantheon card.
 
-#### Not playable yet (18 cards: the engine can't express them yet)
+#### Not playable yet (16 cards: the engine can't express them yet)
 
-Nidavellir, Amulet of Brokkr, Brigid, Laughter of the Woods, Loka, Red Fort of Agra, Akupara, Tower of Babel, Cloak of Light, Etana and the Eagle, Votive Axe, The Turtle's Back, Papa Legba's House, Sale of the Soul, Ritual Dagger, Bodily Weakness, Ecstasy, Maneki Neko. Each needs a small new piece of the effect language (e.g. an "until your next INFLUENCE" duration, a per-card "can't gain POWER", "destroy at end of turn", "search the design deck into the hand"); see the comments next to each card in `src/data/abilities/`.
+Nidavellir, Brigid, Laughter of the Woods, Loka, Red Fort of Agra, Tower of Babel, Cloak of Light, Etana and the Eagle, Votive Axe, The Turtle's Back, Papa Legba's House, Sale of the Soul, Ritual Dagger, Bodily Weakness, Ecstasy, Maneki Neko. Each needs a small new piece of the effect language (e.g. an "until your next INFLUENCE" duration, a per-card "can't gain POWER", "destroy at end of turn", "search the design deck into the hand"); see the comments next to each card in `src/data/abilities/`.
 
 #### Still open
 
@@ -294,6 +301,6 @@ Nidavellir, Amulet of Brokkr, Brigid, Laughter of the Woods, Loka, Red Fort of A
 ## 7. Content target
 
 - **Cards:** all ERA I cards and the ERA II cards we have (most ERA II cards are not playable yet).
-- **Mythologies:** Norse, Japanese, Egyptian, Aztec, Greek, Cthulhu, Celtic, Hindu, Mesopotamian, Native American, Vodou and Gray (no mythology).
+- **Mythologies:** Norse, Japanese, Egyptian, Aztec, Greek, Cthulhu, Celtic, Hindu, Sumerian, Native, Voodoo and Gray (no mythology).
 - **Prebuilt decks:** Asgard (Norse), Takamagahara (Japanese), Nut (Egypt), Tlalocan (Aztecs), Olympus (Greeks), R'lyeh (Cthulhu) and Underworld (Demons from every mythology).
 - **Card data:** card abilities are structured data in `src/data/abilities/`, with the effect DSL in `src/data/effects.ts`. The engine walker is in `src/engine/abilities.ts`. All game tunables are in `src/config.ts`.

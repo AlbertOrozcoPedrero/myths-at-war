@@ -1,5 +1,6 @@
 import type { StaticAbility } from '../../engine/effects/types';
 import {
+  carrier,
   addPower,
   all,
   ANY_KIND,
@@ -34,7 +35,7 @@ export const ERA2_CLASSIC: Record<string, CardAbilities> = {
   NT003: [null],
 
   // GRIDR — CONFRONTATION: Cancel a character's ability.
-  NC018: [confrontation([], [{ type: 'silence', duration: 'turn', target: choose("Choose a character to cancel", { hasAbility: true }) }])],
+  NC018: [confrontation([], [{ type: 'silence', duration: 'turn', oneAbility: true, target: choose("Choose a character to cancel", { hasAbility: true }) }])],
 
   // ALVISS — INFLUENCE: Give +1 ATTACK permanently to an Armour.
   NC019: [
@@ -78,8 +79,7 @@ export const ERA2_CLASSIC: Record<string, CardAbilities> = {
   ],
 
   // AMULET OF BROKKR — INFLUENCE: This character can use its ability even while tired.
-  // Always on (carrierUsesTired, in the statics); printed as INFLUENCE, so it has no activated ability here.
-  NQ008: [null],
+  NQ008: [influence([], [{ type: 'rule', rule: { kind: 'usesTired' }, target: carrier, duration: 'turn' }])],
 
   // WINGED HELM — static: This character has the trait VALKYRIE.
   NQ009: [null],
@@ -210,7 +210,7 @@ export const ERA2_CLASSIC: Record<string, CardAbilities> = {
   AC019: [
     influence(
       [],
-      [{ type: 'silence', duration: 'permanent', target: choose('Choose a card in an oracle or a pantheon', { zones: ['oracle', 'pantheon'], kinds: ANY_KIND, hasAbility: true }) }],
+      [{ type: 'silence', duration: 'turn', target: choose('Choose a card in an oracle or a pantheon', { zones: ['oracle', 'pantheon'], kinds: ANY_KIND, hasAbility: true }) }],
     ),
   ],
 
@@ -242,7 +242,7 @@ export const ERA2_CLASSIC: Record<string, CardAbilities> = {
   AA015: [
     confrontation(
       [destroyCost(choose('Choose your mortal to destroy', { who: 'you', mortal: true }, 'm'))],
-      [{ type: 'addPower', amount: { stat: 'cost', of: it('m'), half: true }, target: choose('Choose your character in your oracle', { who: 'you', zones: ['oracle'] }) }],
+      [{ type: 'addPower', amount: { stat: 'cost', of: it('m'), half: true }, target: choose('Choose your character or resource in your oracle', { who: 'you', zones: ['oracle'], kinds: ['character', 'resource'] }) }],
     ),
   ],
 
@@ -407,8 +407,6 @@ export const ERA2_CLASSIC: Record<string, CardAbilities> = {
 
 /** Always-on abilities of these cards. */
 export const ERA2_CLASSIC_STATICS: Record<string, StaticAbility[]> = {
-  // AMULET OF BROKKR — This character can use its ability even while tired.
-  NQ008: [{ type: 'carrierUsesTired' }],
   // WINGED HELM — This character has the trait VALKYRIE.
   NQ009: [{ type: 'grantTraits', traits: ['VALKYRIE'] }],
   // IZANAMI'S CURSE — A player who uses their pantheon's ability removes 1 POWER from their reserve.

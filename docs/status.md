@@ -12,7 +12,7 @@ _Last updated: 2026-12-05._
 - **Bot:** tries every legal move and plays the one that scores best.
 - **Cards and decks:**
   - the full catalog and a collection screen with filters;
-  - the ERA II expansion: 325 more cards and four new mythologies (Hindu, Mesopotamian, Native American, Vodou). **307 are playable**; 18 still need engine pieces (list in `docs/game-mechanics.md`, "ERA II expansion data"). New rules: exile, voodoo counters, PORTAL and NEWS cards, hand limit 7, phase order, assignment costs;
+  - the ERA II expansion: 325 more cards and four new mythologies (Hindu, Sumerian, Native, Voodoo). **309 are playable**; 16 still need engine pieces (list in `docs/game-mechanics.md`, "ERA II expansion data"). New rules: exile, voodoo counters, PORTAL and NEWS cards, hand limit 7, phase order, assignment costs;
   - seven prebuilt decks (Asgard, Takamagahara, Olympus, Tlalocan, Nut, R'lyeh, Underworld);
   - a deck builder with saved decks and deck codes.
 - **Online play:** one phone hosts and a friend joins with a code, through a Cloudflare Worker relay. The web version is live (see `docs/online.md`).
@@ -31,7 +31,7 @@ _Last updated: 2026-12-05._
 
 ## Next (ideas, not started)
 
-- **ERA II:** the last 18 cards (each needs a small new effect), a prebuilt deck per new mythology, then pixel art (`scripts/cards/HANDOFF-new-cards.md` part 3). The board doesn't show exile, voodoo counters or NEWS cards specially yet (they work in the engine).
+- **ERA II:** the last 16 cards (each needs a small new effect), a prebuilt deck per new mythology, then pixel art (`scripts/cards/HANDOFF-new-cards.md` part 3). The board doesn't show exile, voodoo counters or NEWS cards specially yet (they work in the engine).
 
 - **Reorganization animation:** cards flying back from the Battlefield to the Pantheons and straightening up. Today the step only shows the result.
 - **Bot:** make it use the oracle discard (it never does yet).
@@ -41,7 +41,6 @@ _Last updated: 2026-12-05._
 ## Open questions
 
 - **Turn phases:** settled (five phases + End of turn; see `docs/game-mechanics.md` section 4). Still to revisit: whether Assignment is really part of Confrontation.
-- The ERA II interpretations listed in `docs/game-mechanics.md` ("Interpretations in the ERA II card data") need the owner's confirmation.
 - Whether any of the new cards is really ERA I: all 325 were marked ERA II from the photos, and nothing in the data says otherwise.
 - When a card's effect or a rule is unclear, **ask the user**; don't guess. Record the answer in `docs/game-mechanics.md`.
 

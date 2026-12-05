@@ -25,6 +25,7 @@ import {
   isGod,
   activeStatics,
   isSilenced,
+  abilitySilenced,
   locate,
   maxPowerOf,
   mythologyOf,
@@ -306,7 +307,16 @@ const allKinds = (f: CardFilter): CardFilter => ({ kinds: ALL_KINDS, ...f });
 
 /** Cards a player may pick: The Cats of Ulthar's character can't be chosen this turn. */
 export function choosable(state: GameState, ctx: Ctx, f: CardFilter): string[] {
-  return candidates(state, ctx, f).filter((id) => !(state.untargetable ?? []).includes(id));
+  const tax = (id: string) => rulesOf(state, 'targetTax').reduce((n, r) => n + (r.rule.card === id ? (r.rule.amount ?? 0) : 0), 0);
+  // Djakou: a card with an extra cost to target can't be chosen by a player who can't pay it.
+  // Akupara: other characters' abilities can't choose it.
+  const byCharacter = !!state.cards[ctx.source] && !!characterDef(state, ctx.source);
+  return candidates(state, ctx, f).filter(
+    (id) =>
+      !(state.untargetable ?? []).includes(id) &&
+      tax(id) <= state.players[ctx.controller].reserve &&
+      !(byCharacter && id !== ctx.source && rulesOf(state, 'shieldFromCharacters').some((r) => r.rule.card === id)),
+  );
 }
 
 /** Cards a fixed target points to (self, carrier, payer, a variable or "all"). Null if it needs a choice. */
@@ -415,7 +425,8 @@ export function abilityProblem(state: GameState, player: PlayerId, card: string,
   const inPlay = loc.zone === 'pantheonCard' || loc.zone === 'pantheon' || loc.zone === 'battlefield' || loc.zone === 'attached';
   const owner = inPlay || (ability.fromDiscard && loc.zone === 'godsDiscard') ? loc.owner : null;
   if (owner !== player) return 'Only your cards in play can use abilities';
-  const carrierCanUseTired = state.cards[card].attachments.some((a) => hasStatic(state, a, 'carrierUsesTired'));
+  const carrierCanUseTired =
+    state.cards[card].attachments.some((a) => hasStatic(state, a, 'carrierUsesTired')) || rulesOf(state, 'usesTired').some((r) => r.rule.card === card);
   if (state.cards[card].tired && !ability.whileTired && !carrierCanUseTired) return 'Card is tired';
   if (loc.zone === 'attached' && hasStatic(state, card, 'onlyFromPantheon') && !state.players[player].pantheon.includes(loc.carrier))
     return 'Only while its carrier is in the pantheon';
@@ -486,7 +497,7 @@ export function startMove(s: GameState, player: PlayerId, move: 'meditate' | 'eq
 
 /** Why a card's abilities can't be used because of a cancel or a lasting rule. */
 function silenceProblem(state: GameState, card: string, index: number): string | null {
-  if (isSilenced(state, card)) return 'Its abilities are cancelled';
+  if (abilitySilenced(state, card, index)) return 'That ability is cancelled';
   const loc = locate(state, card);
   if (index < GAINED && loc.zone !== 'attached' && loc.zone !== 'none') {
     const pulque = state.cards[card].attachments.some((a) => !isSilenced(state, a) && hasStatic(state, a, 'silenceCarrier'));
@@ -930,6 +941,13 @@ export function advance(s: GameState): 'done' | 'waiting' {
  * Effects that ask something once their targets are known (which trait, what to do with a
  * peeked card, the order of an oracle, which ability, which army). 'go' = apply it now.
  */
+/** Cancels one ability of a card (Wicker Man, Plague of Frogs, Gridr, Inanna). */
+function cancelOneAbility(s: GameState, card: string, index: number, permanent: boolean) {
+  s.silenced.push({ card, index, permanent });
+  const text = defOf(s, card).abilities?.[index]?.text;
+  s.log.push(`${defOf(s, card).name}'s ability is cancelled${text ? `: ${text}` : ''}`);
+}
+
 function afterTargetsQuestion(s: GameState, ctx: Ctx, e: Effect): 'go' | 'skip' | 'waiting' {
   const ids = (t: Target) => (fixedTargets(s, ctx, t) ?? []).filter((id) => s.cards[id]);
   const base = { player: ctx.controller, source: ctx.source, cancellable: false };
@@ -958,6 +976,21 @@ function afterTargetsQuestion(s: GameState, ctx: Ctx, e: Effect): 'go' | 'skip' 
       const labels = inGame.filter((m) => m !== mythologyOf(s, to)).sort();
       if (labels.length === 0) return 'skip';
       s.pending = { ...base, prompt: `New mythology for ${defOf(s, to).name}`, labels, into: MYTH };
+      return 'waiting';
+    }
+    case 'silence': {
+      // "Cancel a character's ability": one ability; with two, the player picks which. Statics stay.
+      if (!e.oneAbility) return 'go';
+      const to = ids(e.target)[0];
+      if (!to) return 'skip';
+      const printed = abilityIndexes(s, to).filter((i) => i < GAINED && !abilitySilenced(s, to, i));
+      if (printed.length === 0) return 'skip';
+      if (printed.length === 1) {
+        cancelOneAbility(s, to, printed[0], e.duration === 'permanent');
+        return 'skip';
+      }
+      const texts = defOf(s, to).abilities ?? [];
+      s.pending = { ...base, prompt: 'Which ability is cancelled?', labels: printed.map((i) => texts[i]?.text ?? `Ability ${i + 1}`), into: `${PICK_ABILITY}:${printed.join(',')}` };
       return 'waiting';
     }
     case 'useRemovedAbility': {
@@ -1182,6 +1215,9 @@ export function answerOption(s: GameState, option: number): 'done' | 'waiting' {
     } else if (p.into === MYTH && effect.type === 'changeMythology') {
       for (const id of fixedTargets(s, ctx, effect.target) ?? []) s.modifiers.push({ card: id, mythology: label as Mythology });
       s.log.push(`Becomes ${label}`);
+    } else if (p.into.startsWith(PICK_ABILITY) && effect.type === 'silence') {
+      const to = (fixedTargets(s, ctx, effect.target) ?? [])[0];
+      if (to) cancelOneAbility(s, to, Number(p.into.split(':')[1].split(',')[option]), effect.duration === 'permanent');
     } else if (p.into.startsWith(PICK_ABILITY) && effect.type === 'useRemovedAbility') {
       const from = (fixedTargets(s, ctx, effect.from) ?? [])[0];
       const index = Number(p.into.split(':')[1].split(',')[option]);
@@ -1340,7 +1376,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
       break;
     case 'ready':
       for (const id of ids()) {
-        if ((s.cantReady ?? []).includes(id)) continue; // Call of the Zombie
+        if ((s.cantReadyUntil ?? {})[id] !== undefined) continue; // Call of the Zombie
         s.cards[id].tired = false;
         if (e.resetUses) resetUses(s, id);
       }
@@ -1601,7 +1637,8 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
       break;
     case 'rule': {
       const rule = cloneJson(e.rule);
-      if (e.target && 'card' in rule) (rule as { card?: string }).card = (fixedTargets(s, ctx, e.target) ?? [])[0];
+      // A rule aimed at one card (Djakou, Alhazred's Lamp, Akupara) remembers which card.
+      if (e.target) (rule as { card?: string }).card = (fixedTargets(s, ctx, e.target) ?? [])[0];
       if (!e.target && (rule.kind === 'mustTarget' || (rule.kind === 'nextAssignCost' && rule.after === 'self'))) {
         if (rule.kind === 'mustTarget') rule.card = ctx.source;
         else rule.after = ctx.source;
@@ -1808,7 +1845,12 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
       s.log.push(`The phase order changes: ${(e.when === 'nextTurn' ? s.nextTurnOrder! : s.turnOrder!).join(', ')}`);
       break;
     case 'mark': {
-      const list = { drainedFighter: 'drainedFighters', noAttack: 'noAttack', noReady: 'noReady', cantReady: 'cantReady', stayOnBattlefield: 'stayOnBattlefield' } as const;
+      if (e.as === 'cantReady') {
+        // Readies again at next turn's Reorganization.
+        for (const id of ids()) (s.cantReadyUntil ??= {})[id] = s.turn + 1;
+        break;
+      }
+      const list = { drainedFighter: 'drainedFighters', noAttack: 'noAttack', noReady: 'noReady', stayOnBattlefield: 'stayOnBattlefield' } as const;
       const key = list[e.as];
       (s[key] ??= []).push(...ids());
       break;
@@ -2020,7 +2062,7 @@ export function putCounters(s: GameState, id: string, n: number, owner: PlayerId
     kind: 'equipment',
     name: VOODOO,
     era: 2,
-    mythology: 'vodou',
+    mythology: 'voodoo',
     traits: ['VOODOO'],
     slot: 'other',
     cost: 0,
@@ -2093,7 +2135,6 @@ export function endOfTurnCleanup(s: GameState) {
   s.modifiers = s.modifiers.filter((m) => m.permanent);
   s.drainedFighters = [];
   s.noAttack = [];
-  s.cantReady = [];
   s.meditated = [];
   s.putIntoPlay = [[], []];
   s.assignCosts = {};

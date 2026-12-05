@@ -27,9 +27,9 @@ export const MYTHOLOGY_COLORS: Record<Mythology, string> = {
   cthulhu: '#3f8f8a',
   celtic: '#6aa84f',
   hindu: '#ff9933',
-  mesopotamian: '#2d5fa8',
-  'native-american': '#3fb8a4',
-  vodou: '#6b2d8f',
+  sumerian: '#2d5fa8',
+  'native': '#3fb8a4',
+  voodoo: '#6b2d8f',
   gray: '#8a8a94',
 };
 

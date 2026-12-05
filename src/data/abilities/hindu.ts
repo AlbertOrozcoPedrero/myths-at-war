@@ -138,7 +138,12 @@ export const HINDU: Record<string, CardAbilities> = {
   HE001: [reveal([{ type: 'phaseOrder', when: 'thisTurn', move: 'reorganization', before: 'confrontation' }])],
 
   // WORLD DESTRUCTION — Tire all cards in play.
-  HE002: [reveal([{ type: 'tire', target: all({ zones: IN_PLAY, kinds: ['character', 'resource', 'equipment'] }) }])],
+  // Every card in play: characters, resources, equipment, PORTAL and NEWS cards (pantheon cards aren't cards in play).
+  HE002: [
+    reveal([
+      { type: 'tire', target: all({ zones: [...IN_PLAY!, 'news'], kinds: ['character', 'resource', 'equipment', 'action'] }) },
+    ]),
+  ],
 
   // WORLD RENEWAL — This turn, the CONFRONTATION phase is played before INFLUENCE if it has not been played yet.
   HE003: [reveal([{ type: 'phaseOrder', when: 'thisTurn', move: 'confrontation', before: 'influence' }])],
@@ -168,7 +173,9 @@ export const HINDU: Record<string, CardAbilities> = {
 
   // AKUPARA — INFLUENCE: This character can't be targeted by other characters' abilities.
   // Not encodable exactly: `untargetable` blocks every card and ability (yours and design cards too), the card only blocks other characters' abilities.
-  HS001: [null],
+
+  // AKUPARA — INFLUENCE: For the rest of the turn, this character can't be targeted by other characters' abilities.
+  HS001: [influence([], [{ type: 'rule', rule: { kind: 'shieldFromCharacters' }, target: carrier, duration: 'turn' }])],
 
   // HIRANYAKASHIPU — INFLUENCE: Destroy Hiranyakashipu: after the reorganization phase, reveal all oracles and discard events without effect.
   // (Duration 'permanent': the rule is consumed at the start of the next turn; 'turn' would end before it fires.)

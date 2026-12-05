@@ -16,9 +16,9 @@ export type Mythology =
   | 'cthulhu'
   | 'celtic'
   | 'hindu'
-  | 'mesopotamian'
-  | 'native-american'
-  | 'vodou'
+  | 'sumerian'
+  | 'native'
+  | 'voodoo'
   | 'gray';
 
 // ---------------------------------------------------------------------------
@@ -322,7 +322,8 @@ export interface GameState {
   /** Lasting rules (no meditating, cancelled festivals…). */
   rules: ActiveRule[];
   /** Cards (or every card with a name) whose abilities don't work. */
-  silenced: { card?: string; name?: string; permanent: boolean }[];
+  /** Cancelled abilities. With `index`, only that one ability of the card (Wicker Man); statics are never cancelled that way. */
+  silenced: { card?: string; name?: string; index?: number; permanent: boolean }[];
   /** Characters no card or ability can choose this turn. */
   untargetable: string[];
   /** Tired fighters whose ATTACK counts as if ready this turn. */
@@ -366,8 +367,8 @@ export interface GameState {
   noAttack?: string[];
   /** Cards that don't ready at the next reorganization (Knight of Cornwall, Shaman's Visions). */
   noReady?: string[];
-  /** Cards that can't be readied by effects this turn (Call of the Zombie). */
-  cantReady?: string[];
+  /** Cards that can't be readied (by effects or Reorganization) until the Reorganization of the given turn (Call of the Zombie). */
+  cantReadyUntil?: Record<string, number>;
   /** Characters that stay on the battlefield at the next reorganization (Esharra, Sharur). */
   stayOnBattlefield?: string[];
   /** Characters that meditated this turn (Libations). */

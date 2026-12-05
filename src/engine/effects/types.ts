@@ -248,7 +248,7 @@ export type StaticAbility =
   | { type: 'carrierUsesTired' }
   /** Your characters matching the filter can't be destroyed (Death of Madhu and Kaitabha). */
   | { type: 'indestructibleAura'; filter: CardFilter }
-  /** A player who uses their pantheon's ability loses POWER from their reserve (Izanami's Curse). */
+  /** Pantheon abilities have an extra cost of POWER from the player's reserve (Izanami's Curse). */
   | { type: 'pantheonAbilityTax'; amount: number }
   /** Gain POWER once a turn after putting a GOD, a mortal, a weapon and a summon into play (Ishtar's Healing). */
   | { type: 'fourKinds'; amount: number }
@@ -330,7 +330,11 @@ export type RuleSpec =
   /** Actions that target this card cost more: the player choosing it pays from their reserve (Djakou). */
   | { kind: 'targetTax'; amount: number; card?: string }
   /** Tire this card at the end of the influence phase (Denial of Will). */
-  | { kind: 'tireAtEndOfInfluence'; card?: string };
+  | { kind: 'tireAtEndOfInfluence'; card?: string }
+  /** This turn, other characters' abilities can't choose the card (Akupara). Design cards, resources and equipment still can. */
+  | { kind: 'shieldFromCharacters'; card?: string }
+  /** This turn, the card can use its abilities while tired (Amulet of Brokkr). */
+  | { kind: 'usesTired'; card?: string };
 
 /** How long a rule or card-specific change lasts. */
 export type Duration = 'turn' | 'untilYourNextInfluence' | 'permanent' | 'once';
@@ -503,6 +507,7 @@ export type Effect =
   | { type: 'phaseOrder'; move: TurnPhase; before?: TurnPhase; after?: TurnPhase; when: 'thisTurn' | 'nextTurn' }
   /** Lists of cards for this turn: ATTACK counts while drained, ATTACK doesn't count, won't ready, can't be readied, stays fighting. */
   | { type: 'mark'; target: Target; as: 'drainedFighter' | 'noAttack' | 'noReady' | 'cantReady' | 'stayOnBattlefield' }
+  /* cantReady: can't be readied until next turn's Reorganization (Call of the Zombie). */
   /** Turn an oracle's top card face down (Brahma). */
   | { type: 'hideOracle'; target: Target }
   /** Put the bottom card of an oracle on top (Ahmose); the target is that oracle's top card. */

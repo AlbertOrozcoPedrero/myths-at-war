@@ -17,7 +17,7 @@ import {
 } from './helpers';
 
 /** ERA II abilities, aligned with each card's printed abilities. null = not playable yet. */
-export const MESOPOTAMIAN: Record<string, CardAbilities> = {
+export const SUMERIAN: Record<string, CardAbilities> = {
   // ---- Pantheons ----
 
   // ESHARRA — CONFRONTATION: Choose one of your characters: it cannot be moved until the next CONFRONTATION phase (it stays on the battlefield).
@@ -73,17 +73,17 @@ export const MESOPOTAMIAN: Record<string, CardAbilities> = {
     confrontation(
       [],
       [
-        { type: 'chooseNumber', prompt: 'How much POWER to remove?', min: 1, max: 3, into: 'x' },
+        { type: 'chooseNumber', prompt: 'How much POWER to remove?', min: 0, max: 3, into: 'x' },
         { type: 'removePower', amount: { number: 'x' }, target: choose('Choose a God', { god: true }) },
       ],
     ),
   ],
 
   // INANNA — CONFRONTATION: Remove 1 POWER from Inanna: cancel a character's ability.
-  MC007: [confrontation([pay(1, self)], [{ type: 'silence', duration: 'turn', target: choose('Choose a character to cancel', { hasAbility: true }) }])],
+  MC007: [confrontation([pay(1, self)], [{ type: 'silence', duration: 'turn', oneAbility: true, target: choose('Choose a character to cancel', { hasAbility: true }) }])],
 
   // ISHTAR — INFLUENCE: Ready your Sumerian character.
-  MC008: [influence([], [{ type: 'ready', target: choose('Choose your tired Sumerian character', { who: 'you', mythology: 'mesopotamian', tired: true }) }])],
+  MC008: [influence([], [{ type: 'ready', target: choose('Choose your tired Sumerian character', { who: 'you', mythology: 'sumerian', tired: true }) }])],
 
   // NINURTA — static: Can carry two weapons.
   //           CONFRONTATION: Tire a character with fewer equipment than Ninurta.
@@ -265,7 +265,7 @@ export const MESOPOTAMIAN: Record<string, CardAbilities> = {
 };
 
 /** Always-on abilities of these cards. */
-export const MESOPOTAMIAN_STATICS: Record<string, StaticAbility[]> = {
+export const SUMERIAN_STATICS: Record<string, StaticAbility[]> = {
   // NINURTA — Can carry two weapons.
   MC009: [{ type: 'weaponSlots', amount: 2 }],
   // ASHURBANIPAL — Cannot be destroyed.

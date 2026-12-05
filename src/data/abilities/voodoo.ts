@@ -23,7 +23,7 @@ const removeCounter = (on?: Target): Cost => destroyCost(choose('Choose a voodoo
 const IN_DISCARD: CardFilter = { kinds: ANY_KIND, zones: ['discard', 'designDiscard'] };
 
 /** ERA II abilities, aligned with each card's printed abilities. null = not playable yet. */
-export const VODOU: Record<string, CardAbilities> = {
+export const VOODOO: Record<string, CardAbilities> = {
   // CITY OF KAPKO — INFLUENCE: Move a card from an opponent's discard pile to your exile: gain 1 POWER.
   VT001: [
     influence([], [{ type: 'exile', to: 'you', target: choose("Choose a card in an opponent's discard pile", { ...IN_DISCARD, who: 'enemy' }) }, gain(1)]),
@@ -221,6 +221,6 @@ export const VODOU: Record<string, CardAbilities> = {
 };
 
 /** Always-on abilities of these cards. */
-export const VODOU_STATICS: Record<string, StaticAbility[]> = {
+export const VOODOO_STATICS: Record<string, StaticAbility[]> = {
   VA009: [{ type: 'oracleVoodoo' }],
 };

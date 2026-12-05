@@ -9,9 +9,9 @@ import { OTHERS } from './others';
 import { CELTIC } from './celtic';
 import { ERA2_CLASSIC } from './era2Classic';
 import { HINDU } from './hindu';
-import { MESOPOTAMIAN } from './mesopotamian';
-import { NATIVE_AMERICAN } from './nativeAmerican';
-import { VODOU } from './vodou';
+import { SUMERIAN } from './sumerian';
+import { NATIVE } from './native';
+import { VOODOO } from './voodoo';
 
 /** Structured abilities by card id. Cards not listed have no activated abilities. */
 export const ABILITIES: Record<string, CardAbilities> = {
@@ -25,7 +25,7 @@ export const ABILITIES: Record<string, CardAbilities> = {
   ...ERA2_CLASSIC,
   ...CELTIC,
   ...HINDU,
-  ...MESOPOTAMIAN,
-  ...NATIVE_AMERICAN,
-  ...VODOU,
+  ...SUMERIAN,
+  ...NATIVE,
+  ...VOODOO,
 };

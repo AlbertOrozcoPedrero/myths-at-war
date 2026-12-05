@@ -2,9 +2,9 @@ import type { StaticAbility } from '../../engine/effects/types';
 import { CELTIC_STATICS } from './celtic';
 import { ERA2_CLASSIC_STATICS } from './era2Classic';
 import { HINDU_STATICS } from './hindu';
-import { MESOPOTAMIAN_STATICS } from './mesopotamian';
-import { NATIVE_AMERICAN_STATICS } from './nativeAmerican';
-import { VODOU_STATICS } from './vodou';
+import { SUMERIAN_STATICS } from './sumerian';
+import { NATIVE_STATICS } from './native';
+import { VOODOO_STATICS } from './voodoo';
 
 /**
  * Always-on abilities, by card id. "Can only be equipped to a god" and
@@ -55,7 +55,7 @@ export const STATICS: Record<string, StaticAbility[]> = {
   ...ERA2_CLASSIC_STATICS,
   ...CELTIC_STATICS,
   ...HINDU_STATICS,
-  ...MESOPOTAMIAN_STATICS,
-  ...NATIVE_AMERICAN_STATICS,
-  ...VODOU_STATICS,
+  ...SUMERIAN_STATICS,
+  ...NATIVE_STATICS,
+  ...VOODOO_STATICS,
 };

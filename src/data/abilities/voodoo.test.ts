@@ -4,7 +4,7 @@ import { countersOn, putCounters } from '../../engine/effects/engine';
 import { applyAction, createGame, validate } from '../../engine/index';
 import type { GameState, PlayerId } from '../../engine/types';
 
-// Vodou cards that need voodoo counters or cards in an exile, which the busy-board test lacks.
+// Voodoo cards that need voodoo counters or cards in an exile, which the busy-board test lacks.
 const MORTAL = Object.values(CATALOG).find((d) => d.kind === 'character' && !d.traits.some((t) => t === 'GOD' || t === 'GODDESS') && !(d.effects ?? []).some(Boolean) && !d.unplayable)!.id;
 
 function game(phase: 'influence' | 'confrontation'): GameState {
@@ -34,7 +34,7 @@ function run(s: GameState, card: string, answers: string[][], ability = 0): Game
 }
 const counters = (s: GameState, id: string) => s.cards[id].attachments.filter((a) => s.defs[s.cards[a].defId].name === 'VOODOO COUNTER');
 
-describe('vodou abilities', () => {
+describe('voodoo abilities', () => {
   it('Ghede: remove two voodoo counters from a character to destroy it', () => {
     let s = game('confrontation');
     const ghede = put(s, 0, 'VC001', 'battlefield');

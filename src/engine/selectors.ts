@@ -27,7 +27,12 @@ export function rulesOf<K extends RuleSpec['kind']>(state: GameState, kind: K): 
 /** Whether a card's abilities are cancelled (by an effect, a named cancel, or Pulque on its carrier for printed ones). */
 export function isSilenced(state: GameState, id: string): boolean {
   const name = defOf(state, id).name.toUpperCase();
-  return (state.silenced ?? []).some((x) => x.card === id || (x.name !== undefined && x.name.toUpperCase() === name));
+  return (state.silenced ?? []).some((x) => (x.card === id && x.index === undefined) || (x.name !== undefined && x.name.toUpperCase() === name));
+}
+
+/** Whether one ability of a card is cancelled: the whole card, or just that ability (Wicker Man, Plague of Frogs). */
+export function abilitySilenced(state: GameState, id: string, index: number): boolean {
+  return isSilenced(state, id) || (state.silenced ?? []).some((x) => x.card === id && x.index === index);
 }
 
 /** Who holds the card right now (another player may control it). */

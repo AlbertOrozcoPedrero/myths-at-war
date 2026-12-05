@@ -22,7 +22,7 @@ function put(s: GameState, p: PlayerId, defId: string, power = 0, zone: 'pantheo
 const use = (s: GameState, card: string, ability = 0, player: PlayerId = 0) => applyAction(s, { type: 'useAbility', player, card, ability });
 const pick = (s: GameState, card: string, player: PlayerId = 0) => applyAction(s, { type: 'choose', player, cards: [card] });
 
-describe('Mesopotamian abilities', () => {
+describe('Sumerian abilities', () => {
   it('Nammu: the opponent gets Nammu, you take one of their resources', () => {
     let s = influence();
     const nammu = put(s, 0, 'MR007');

@@ -13,9 +13,9 @@
   "X": "gray",
   "U": "neutral/unknown",
   "H": "hindu",
-  "M": "mesopotamian",
-  "T": "native-american",
-  "V": "vodou"
+  "M": "sumerian",
+  "T": "native",
+  "V": "voodoo"
  },
  "typeLetters": {
   "T": "pantheon",
@@ -1297,7 +1297,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "This character can use its ability even while tired.",
+     "text": "For the rest of the turn, this character can use its abilities even while tired.",
      "original": "INFLUENCIA: Este personaje puede usar su habilidad aunque este cansado."
     }
    ],
@@ -3849,7 +3849,7 @@
    "effects": [
     {
      "timing": "static",
-     "text": "A player who uses their pantheon's ability removes 1 POWER from their reserve.",
+     "text": "Pantheon abilities have an extra cost of 1 POWER from the player's reserve.",
      "original": "El jugador que use la habilidad de su panteón elimina 1P de su reserva."
     },
     {
@@ -5587,7 +5587,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "All players must remove 1 POWER from one of their characters as an additional cost for each action played until the end of this confrontation.",
+     "text": "Until the end of this confrontation, actions have an extra cost of 1 POWER from one of the player's characters.",
      "original": "ENFRENTAMIENTO: Todos los jugadores deben eliminar 1P de uno de sus personajes como coste adicional por cada acción jugada hasta final de este enfrentamiento."
     }
    ],
@@ -6097,7 +6097,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Tire Chicomecoatl: your opponent removes 1 POWER for each confrontation action they take until the end of this confrontation.",
+     "text": "Tire Chicomecoatl: until the end of this confrontation, your opponent's CONFRONTATION actions have an extra cost of 1 POWER from their reserve.",
      "original": "ENFRENTAMIENTO: Cansa a Chicomecoatl, el oponente elimina 1P por cada acción de enfrentamiento que realice hasta el final de este enfrentamiento."
     }
    ],
@@ -6499,7 +6499,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Remove the text of a card in an oracle or a pantheon.",
+     "text": "Until the end of the turn, remove the text of a card in an oracle or in a pantheon (not a pantheon card).",
      "original": "INFLUENCIA: Elimina el texto de una carta en un oráculo o panteón."
     }
    ],
@@ -8252,7 +8252,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Ready a resource with cost 2 or less; you may use it again this turn.",
+     "text": "Ready a friendly resource with cost 2 or less; you may use it again this turn.",
      "original": "ENFRENTAMIENTO: Prepara un recurso de coste 2 o menos, puedes volver a usarlo este turno."
     }
    ],
@@ -11106,7 +11106,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "All players remove 1 POWER for each INFLUENCE action they play.",
+     "text": "This turn, INFLUENCE actions have an extra cost of 1 POWER from the player's reserve.",
      "original": "INFLUENCIA: Todos los jugadores eliminan 1P por cada acción de INFLUENCIA que realicen."
     }
    ],
@@ -12370,7 +12370,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Tire Cromlech: if this ability has not been used this turn, you become the starting player.",
+     "text": "Tire Cromlech: if this card's ability has not been used this turn, you become the starting player.",
      "original": "INFLUENCIA: Cansa Cromlech; si no se ha jugado esta habilidad este turno, pasas a ser el jugador inicial."
     }
    ],
@@ -13333,7 +13333,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Create a weapon (+1 ATTACK / +0 MAX POWER / 0 cost) and equip it to a character of your mythology.",
+     "text": "Create a weapon (+1 ATTACK / +0 MAX POWER / 0 cost) and equip it to a friendly character of your mythology.",
      "original": "ENFRENTAMIENTO: Crea un arma de +1F/+0PM/0C y equípasela a un personaje de tu Mitología."
     }
    ],
@@ -14417,7 +14417,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "This character can't be targeted by other characters' abilities.",
+     "text": "For the rest of the turn, this character can't be targeted by other characters' abilities.",
      "original": "INFLUENCIA: Este personaje no puede ser objetivo de habilidades de otros personajes."
     }
    ],
@@ -14735,7 +14735,7 @@
    "name": "ESHARRA",
    "nameEs": "ESHARRA",
    "kind": "pantheon",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [],
    "initialReserve": 18,
@@ -14759,7 +14759,7 @@
    "name": "IRKALLA",
    "nameEs": "IRKALLA",
    "kind": "pantheon",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [],
    "initialReserve": 19,
@@ -14783,7 +14783,7 @@
    "name": "ENKI",
    "nameEs": "ENKI",
    "kind": "character",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "GOD",
@@ -14812,7 +14812,7 @@
    "name": "ANU",
    "nameEs": "ANU",
    "kind": "character",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "GOD",
@@ -14841,7 +14841,7 @@
    "name": "ENLIL",
    "nameEs": "ENLIL",
    "kind": "character",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "GOD",
@@ -14871,7 +14871,7 @@
    "name": "ERESHKIGAL",
    "nameEs": "ERESHKIGAL",
    "kind": "character",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "GODDESS",
@@ -14901,7 +14901,7 @@
    "name": "NERGAL",
    "nameEs": "NERGAL",
    "kind": "character",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "GOD",
@@ -14930,7 +14930,7 @@
    "name": "TIAMAT",
    "nameEs": "TIAMAT",
    "kind": "character",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "GODDESS",
@@ -14960,7 +14960,7 @@
    "name": "INANNA",
    "nameEs": "INANNA",
    "kind": "character",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "GODDESS",
@@ -14989,7 +14989,7 @@
    "name": "ISHTAR",
    "nameEs": "ISHTAR",
    "kind": "character",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "GODDESS",
@@ -15018,7 +15018,7 @@
    "name": "NINURTA",
    "nameEs": "NINURTA",
    "kind": "character",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "GOD",
@@ -15052,7 +15052,7 @@
    "name": "GILGAMESH",
    "nameEs": "GILGAMESH",
    "kind": "character",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "KING",
@@ -15081,7 +15081,7 @@
    "name": "LAMASSU",
    "nameEs": "LAMASSU",
    "kind": "character",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "MONSTER"
@@ -15109,7 +15109,7 @@
    "name": "LILITH",
    "nameEs": "LILITH",
    "kind": "character",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "GODDESS",
@@ -15144,7 +15144,7 @@
    "name": "MARDUK",
    "nameEs": "MARDUK",
    "kind": "character",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "GOD",
@@ -15174,7 +15174,7 @@
    "name": "SHAMASH",
    "nameEs": "SHAMASH",
    "kind": "character",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "GOD",
@@ -15203,7 +15203,7 @@
    "name": "APKALLU",
    "nameEs": "APKALLU",
    "kind": "character",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "SAGE"
@@ -15231,7 +15231,7 @@
    "name": "KINGU",
    "nameEs": "KINGU",
    "kind": "character",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "DEMON",
@@ -15265,7 +15265,7 @@
    "name": "SARGON",
    "nameEs": "SARGON",
    "kind": "character",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "KING",
@@ -15295,7 +15295,7 @@
    "name": "NABU",
    "nameEs": "NABU",
    "kind": "character",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "GOD"
@@ -15323,7 +15323,7 @@
    "name": "UGALLU",
    "nameEs": "UGALLU",
    "kind": "character",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "CREATURE",
@@ -15346,7 +15346,7 @@
    "name": "ASHURBANIPAL",
    "nameEs": "ASURBANIPAL",
    "kind": "character",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "KING",
@@ -15375,7 +15375,7 @@
    "name": "ENKIDU",
    "nameEs": "ENKIDU",
    "kind": "character",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "MONSTER"
@@ -15403,7 +15403,7 @@
    "name": "CEDAR FOREST",
    "nameEs": "BOSQUE DE LOS CEDROS",
    "kind": "resource",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [],
    "cost": 1,
@@ -15427,7 +15427,7 @@
    "name": "ERIDU",
    "nameEs": "ERIDU",
    "kind": "resource",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "SUMERIAN"
@@ -15453,7 +15453,7 @@
    "name": "ETEMENANKI",
    "nameEs": "ETEMENANKI",
    "kind": "resource",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "TEMPLE"
@@ -15479,7 +15479,7 @@
    "name": "HANGING GARDENS OF BABYLON",
    "nameEs": "JARDINES DE BABILONIA",
    "kind": "resource",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [],
    "cost": 1,
@@ -15503,7 +15503,7 @@
    "name": "TOWER OF BABEL",
    "nameEs": "TORRE DE BABEL",
    "kind": "resource",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "TEMPLE",
@@ -15531,7 +15531,7 @@
    "name": "UR",
    "nameEs": "UR",
    "kind": "resource",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "CITY"
@@ -15557,7 +15557,7 @@
    "name": "NAMMU",
    "nameEs": "NAMMU",
    "kind": "resource",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [],
    "cost": 1,
@@ -15583,7 +15583,7 @@
    "name": "DESCENT INTO THE UNDERWORLD",
    "nameEs": "DESCENSO AL INFIERNO",
    "kind": "event",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "PLAGUE"
@@ -15610,7 +15610,7 @@
    "name": "HAMMURABI",
    "nameEs": "HAMMURABI",
    "kind": "event",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "FESTIVAL"
@@ -15636,7 +15636,7 @@
    "name": "LIBATIONS",
    "nameEs": "LIBACIONES",
    "kind": "event",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "FESTIVAL"
@@ -15662,7 +15662,7 @@
    "name": "CLOAK OF LIGHT",
    "nameEs": "MANTO DE LUZ",
    "kind": "equipment",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "ARMOR"
@@ -15690,7 +15690,7 @@
    "name": "SHARUR",
    "nameEs": "SHARUR",
    "kind": "equipment",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "WEAPON"
@@ -15718,7 +15718,7 @@
    "name": "TABLET OF DESTINIES",
    "nameEs": "TABLILLA DEL DESTINO",
    "kind": "equipment",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "UNIQUE",
@@ -15747,7 +15747,7 @@
    "name": "ANZU",
    "nameEs": "ANZU",
    "kind": "summon",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "LEGEND",
@@ -15775,7 +15775,7 @@
    "name": "CONSECRATED STATUE",
    "nameEs": "ESTATUA CONSAGRADA",
    "kind": "summon",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "LEGEND",
@@ -15803,7 +15803,7 @@
    "name": "ETANA AND THE EAGLE",
    "nameEs": "ETANA Y EL ÁGUILA",
    "kind": "summon",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "LEGEND",
@@ -15831,7 +15831,7 @@
    "name": "MUSHUSSU",
    "nameEs": "MUSHUSSU",
    "kind": "summon",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "LEGEND",
@@ -15859,7 +15859,7 @@
    "name": "FLIGHT OF ADAPA",
    "nameEs": "EL VUELO DE ADAPA",
    "kind": "action",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [],
    "cost": 1,
@@ -15884,7 +15884,7 @@
    "name": "ISHTAR'S GAZE",
    "nameEs": "MIRADA DE ISHTAR",
    "kind": "action",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [],
    "cost": 0,
@@ -15909,7 +15909,7 @@
    "name": "ISHTAR'S HEALING",
    "nameEs": "SANACIÓN DE ISHTAR",
    "kind": "action",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "PORTAL",
@@ -15942,7 +15942,7 @@
    "name": "LION HUNT",
    "nameEs": "CAZA DEL LEÓN",
    "kind": "action",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [],
    "cost": 1,
@@ -15967,7 +15967,7 @@
    "name": "NERGAL'S PLAGUE",
    "nameEs": "PLAGA DE NERGAL",
    "kind": "action",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [],
    "cost": 0,
@@ -15992,7 +15992,7 @@
    "name": "PAZUZU AND LAMASHTU",
    "nameEs": "PAZUZU Y LAMASHTU",
    "kind": "action",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [],
    "cost": 1,
@@ -16017,7 +16017,7 @@
    "name": "REBELLION OF THE IGIGI",
    "nameEs": "REBELIÓN DE IGIGI",
    "kind": "action",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [],
    "cost": 0,
@@ -16042,7 +16042,7 @@
    "name": "THE GREAT GATHERING",
    "nameEs": "LA GRAN REUNIÓN",
    "kind": "action",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "BATTLE"
@@ -16069,7 +16069,7 @@
    "name": "UMU",
    "nameEs": "UMU",
    "kind": "action",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "ENVIRONMENT"
@@ -16097,7 +16097,7 @@
    "name": "ABODE OF APSU",
    "nameEs": "MORADA DE APSU",
    "kind": "action",
-   "mythology": "mesopotamian",
+   "mythology": "sumerian",
    "era": 2,
    "traits": [
     "BATTLE"
@@ -16116,7 +16116,7 @@
    "artist": "Marina Polo",
    "copies": null,
    "photo": "IMG_2987",
-   "verify": "ERA II; code unreadable; mythology set to Mesopotamian by the owner (was UA001)"
+   "verify": "ERA II; code unreadable; mythology set to Sumerian by the owner (was UA001)"
   },
   {
    "id": "TT001",
@@ -16124,7 +16124,7 @@
    "name": "ADLIVUN",
    "nameEs": "ADLIDEN",
    "kind": "pantheon",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [],
    "initialReserve": 18,
@@ -16148,7 +16148,7 @@
    "name": "THE CELESTIAL ISLAND",
    "nameEs": "LA ISLA CELESTE",
    "kind": "pantheon",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [],
    "initialReserve": 19,
@@ -16172,7 +16172,7 @@
    "name": "SEDNA",
    "nameEs": "SEDNA",
    "kind": "character",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [
     "GODDESS",
@@ -16201,7 +16201,7 @@
    "name": "ATAENSIC",
    "nameEs": "ATAENSIC",
    "kind": "character",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [
     "GODDESS",
@@ -16231,7 +16231,7 @@
    "name": "TAWISKARON",
    "nameEs": "TAWISKARON",
    "kind": "character",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [
     "GOD",
@@ -16261,7 +16261,7 @@
    "name": "HAHGWEHDIYU",
    "nameEs": "HAHGWEHDIYU",
    "kind": "character",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [
     "GOD",
@@ -16291,7 +16291,7 @@
    "name": "THE CREATOR",
    "nameEs": "EL CREADOR",
    "kind": "character",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [
     "GOD",
@@ -16321,7 +16321,7 @@
    "name": "HENO",
    "nameEs": "HENO",
    "kind": "character",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [
     "GOD",
@@ -16350,7 +16350,7 @@
    "name": "YA-O-GAH, THE BEAR",
    "nameEs": "YAOGAH, EL OSO",
    "kind": "character",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [
     "SPIRIT",
@@ -16380,7 +16380,7 @@
    "name": "CRAZY HORSE",
    "nameEs": "CABALLO LOCO",
    "kind": "character",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [
     "CHIEF",
@@ -16409,7 +16409,7 @@
    "name": "DA-JO-JI, THE PANTHER",
    "nameEs": "DAJOJI, LA PANTERA",
    "kind": "character",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [
     "SPIRIT",
@@ -16438,7 +16438,7 @@
    "name": "GAOH",
    "nameEs": "GAHO",
    "kind": "character",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [
     "GIANT",
@@ -16467,7 +16467,7 @@
    "name": "JOGAOH",
    "nameEs": "JOGÄOH",
    "kind": "character",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [
     "CREATURE"
@@ -16495,7 +16495,7 @@
    "name": "MANITOU",
    "nameEs": "MANITÚ",
    "kind": "character",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [
     "SPIRIT"
@@ -16523,7 +16523,7 @@
    "name": "GA-GAAH, THE CROW",
    "nameEs": "GA-GAAH EL CUERVO",
    "kind": "character",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [
     "SPIRIT"
@@ -16551,7 +16551,7 @@
    "name": "GENDEWITHA",
    "nameEs": "GENDEWITHA",
    "kind": "character",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [
     "SUMMONER"
@@ -16579,7 +16579,7 @@
    "name": "NEOGA, THE DEER",
    "nameEs": "NEOGA EL CIERVO",
    "kind": "character",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [
     "SPIRIT",
@@ -16608,7 +16608,7 @@
    "name": "OSKEHA, THE FERRET",
    "nameEs": "LOSKEHA EL HURÓN",
    "kind": "character",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [
     "SPIRIT"
@@ -16637,7 +16637,7 @@
    "name": "WALKING BEAR",
    "nameEs": "OSO CAMINANTE",
    "kind": "character",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [
     "WARRIOR",
@@ -16667,7 +16667,7 @@
    "name": "HIAWATHA",
    "nameEs": "HAIWATHA",
    "kind": "character",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [
     "SHAMAN",
@@ -16696,7 +16696,7 @@
    "name": "SITTING BULL",
    "nameEs": "SESONDOWAH",
    "kind": "character",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [
     "CHIEF",
@@ -16720,7 +16720,7 @@
    "name": "SOSONDOWAH",
    "nameEs": "SESONDOWAH",
    "kind": "character",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [
     "WARRIOR",
@@ -16749,7 +16749,7 @@
    "name": "WENDIGO",
    "nameEs": "WENDIGO",
    "kind": "character",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [
     "SUMMONER",
@@ -16778,7 +16778,7 @@
    "name": "KWAKWAKA'WAKW",
    "nameEs": "KWAKWAKA'WAKW",
    "kind": "resource",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [
     "UNIQUE",
@@ -16806,7 +16806,7 @@
    "name": "LONGHOUSE",
    "nameEs": "LONGHOUSE",
    "kind": "resource",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [],
    "cost": 1,
@@ -16830,7 +16830,7 @@
    "name": "THE GREAT APPLE TREE",
    "nameEs": "EL GRAN MANZANO",
    "kind": "resource",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [],
    "cost": 1,
@@ -16854,7 +16854,7 @@
    "name": "TIPI",
    "nameEs": "TIPI",
    "kind": "resource",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [],
    "cost": 2,
@@ -16879,7 +16879,7 @@
    "name": "PEACE PIPE RITE",
    "nameEs": "RITO DE LA PIPA DE LA PAZ",
    "kind": "event",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [],
    "cost": null,
@@ -16904,7 +16904,7 @@
    "name": "SCALPING RITE",
    "nameEs": "RITO DE ARRANCAR CABELLERAS",
    "kind": "event",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [],
    "cost": null,
@@ -16928,7 +16928,7 @@
    "name": "TRIBAL DANCE",
    "nameEs": "DANZA TRIBAL",
    "kind": "event",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [],
    "cost": null,
@@ -16952,7 +16952,7 @@
    "name": "PEACE PIPE",
    "nameEs": "PIPA DE LA PAZ",
    "kind": "equipment",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [
     "UNIQUE",
@@ -16981,7 +16981,7 @@
    "name": "SCALPING KNIFE",
    "nameEs": "CUCHILLO DE CABELLERA",
    "kind": "equipment",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [
     "WEAPON"
@@ -17009,7 +17009,7 @@
    "name": "TOMAHAWK",
    "nameEs": "TOMAHAWK",
    "kind": "equipment",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [
     "WEAPON"
@@ -17037,7 +17037,7 @@
    "name": "VOTIVE AXE",
    "nameEs": "HACHA VOTIVA",
    "kind": "equipment",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [
     "WEAPON"
@@ -17065,7 +17065,7 @@
    "name": "AGRIMONY",
    "nameEs": "AGRIMONÍA",
    "kind": "summon",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [
     "UNIQUE"
@@ -17092,7 +17092,7 @@
    "name": "ALGONQUIN TAILORING",
    "nameEs": "SASTRERIA ALOQUINA",
    "kind": "summon",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [
     "UNIQUE"
@@ -17119,7 +17119,7 @@
    "name": "BONE ORNAMENTS",
    "nameEs": "ADORNOS DE HUESO",
    "kind": "summon",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [
     "UNIQUE"
@@ -17146,7 +17146,7 @@
    "name": "OYANDONE",
    "nameEs": "OYANDONE",
    "kind": "summon",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [
     "UNIQUE"
@@ -17173,7 +17173,7 @@
    "name": "FLIGHT OF THE EAGLE",
    "nameEs": "EL VUELO DEL ÁGUILA",
    "kind": "action",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [],
    "cost": 0,
@@ -17198,7 +17198,7 @@
    "name": "GHOST DANCE",
    "nameEs": "DANZA DE LOS ESPÍRITUS",
    "kind": "action",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [],
    "cost": 0,
@@ -17223,7 +17223,7 @@
    "name": "HIAWATHA AND DEGANAWIDAH",
    "nameEs": "HAIWATHA Y DEGANAWIDAH",
    "kind": "action",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [],
    "cost": 0,
@@ -17231,7 +17231,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Give +1 ATTACK to your character for each different mythology your opponent has in play.",
+     "text": "Give +1 ATTACK to your character for each different mythology among your opponent's characters in play.",
      "original": "ENFRENTAMIENTO: Da +1F a tu personaje por cada mitología distinta que tu oponente tenga en juego."
     }
    ],
@@ -17248,7 +17248,7 @@
    "name": "RITE OF PASSAGE",
    "nameEs": "RITO DEL PASO",
    "kind": "action",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [],
    "cost": 0,
@@ -17273,7 +17273,7 @@
    "name": "SHAMAN'S VISIONS",
    "nameEs": "VISIONES DEL CHAMÁN",
    "kind": "action",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [],
    "cost": 1,
@@ -17298,7 +17298,7 @@
    "name": "THE TURTLE'S BACK",
    "nameEs": "LA ESPALDA DE LA TORTUGA",
    "kind": "action",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [],
    "cost": 0,
@@ -17323,7 +17323,7 @@
    "name": "THE TWELVE YEARS",
    "nameEs": "LOS DOCE AÑOS",
    "kind": "action",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [],
    "cost": 0,
@@ -17348,7 +17348,7 @@
    "name": "THE UNDERWORLD",
    "nameEs": "EL MUNDO SUBTERRANEO",
    "kind": "action",
-   "mythology": "native-american",
+   "mythology": "native",
    "era": 2,
    "traits": [],
    "cost": 0,
@@ -17373,7 +17373,7 @@
    "name": "CITY OF KAPKO",
    "nameEs": "CIUDAD DE KAPKO",
    "kind": "pantheon",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [],
    "initialReserve": 17,
@@ -17398,7 +17398,7 @@
    "name": "THE CROSSROADS",
    "nameEs": "EL CRUCE",
    "kind": "pantheon",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [],
    "initialReserve": 18,
@@ -17422,7 +17422,7 @@
    "name": "GHEDE",
    "nameEs": "GHEDE",
    "kind": "character",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [
     "GOD",
@@ -17451,7 +17451,7 @@
    "name": "DAMBALLA WEDO",
    "nameEs": "DAMBALLA WEDO",
    "kind": "character",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [
     "GOD",
@@ -17480,7 +17480,7 @@
    "name": "ERZULIE FREDA",
    "nameEs": "ERZULIE FREDA",
    "kind": "character",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [
     "GODDESS",
@@ -17509,7 +17509,7 @@
    "name": "PAPA LEGBA",
    "nameEs": "PAPA LEGBA",
    "kind": "character",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [
     "GOD",
@@ -17539,7 +17539,7 @@
    "name": "AGWE",
    "nameEs": "AGWA",
    "kind": "character",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [
     "GOD",
@@ -17568,7 +17568,7 @@
    "name": "AYIZAN",
    "nameEs": "AYISÁN",
    "kind": "character",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [
     "GODDESS",
@@ -17597,7 +17597,7 @@
    "name": "BARON SAMEDI",
    "nameEs": "BARÓN SAMEDI",
    "kind": "character",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [
     "GOD",
@@ -17626,7 +17626,7 @@
    "name": "MAMAN BRIGITTE",
    "nameEs": "MAMAN BRIGITTE",
    "kind": "character",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [
     "GODDESS",
@@ -17656,7 +17656,7 @@
    "name": "AGAOU",
    "nameEs": "AGAOU",
    "kind": "character",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [
     "GOD",
@@ -17685,7 +17685,7 @@
    "name": "DON PEDRO",
    "nameEs": "DON PETRO",
    "kind": "character",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [
     "LOA"
@@ -17713,7 +17713,7 @@
    "name": "JEREZ HOUGAN",
    "nameEs": "JEREZ HOUGAN",
    "kind": "character",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [
     "SUMMONER"
@@ -17741,7 +17741,7 @@
    "name": "JOSEPH DANGER",
    "nameEs": "JOSEPH DANGER",
    "kind": "character",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [
     "DEMON"
@@ -17769,7 +17769,7 @@
    "name": "FILOMEZ",
    "nameEs": "FILOMEZ",
    "kind": "character",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [
     "SUMMONER"
@@ -17797,7 +17797,7 @@
    "name": "LENGLENSOU",
    "nameEs": "LENGLENSOU",
    "kind": "character",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [
     "LOA"
@@ -17825,7 +17825,7 @@
    "name": "MAMBO",
    "nameEs": "MAMBO",
    "kind": "character",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [
     "SUMMONER"
@@ -17853,7 +17853,7 @@
    "name": "OGOUN",
    "nameEs": "OGOUN",
    "kind": "character",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [
     "GOD",
@@ -17882,7 +17882,7 @@
    "name": "BELIE BELCAN",
    "nameEs": "BELIE BELCÁN",
    "kind": "character",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [
     "GOD"
@@ -17910,7 +17910,7 @@
    "name": "INVOCANTE",
    "nameEs": "INVOCANTE",
    "kind": "character",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [],
    "cost": 1,
@@ -17936,7 +17936,7 @@
    "name": "CLERMERIZ",
    "nameEs": "CLERMERIZ",
    "kind": "character",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [
     "SUMMONER"
@@ -17958,7 +17958,7 @@
    "name": "JEAN ZOMBIE",
    "nameEs": "JEAN ZOMBIE",
    "kind": "character",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [
     "MONSTER"
@@ -17980,7 +17980,7 @@
    "name": "PAPA LEGBA'S HOUSE",
    "nameEs": "LA CASA DE PAPA LEGBA",
    "kind": "resource",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [
     "UNIQUE",
@@ -18007,7 +18007,7 @@
    "name": "SUMMONING CIRCLE",
    "nameEs": "CÍRCULO DE INVOCACIÓN",
    "kind": "resource",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [],
    "cost": 2,
@@ -18032,7 +18032,7 @@
    "name": "THE CEMETERY",
    "nameEs": "EL CEMENTERIO",
    "kind": "resource",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [],
    "cost": 2,
@@ -18057,7 +18057,7 @@
    "name": "SALE OF THE SOUL",
    "nameEs": "VENTA DEL ALMA",
    "kind": "event",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [],
    "cost": null,
@@ -18081,7 +18081,7 @@
    "name": "SOUL TRANSFER",
    "nameEs": "TRASPASO DEL ALMA",
    "kind": "event",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [],
    "cost": null,
@@ -18106,7 +18106,7 @@
    "name": "TRANSFORMATION INTO GROS-BON-ANGE",
    "nameEs": "TRANSFORMACIÓN EN GROS-BON-ANGE",
    "kind": "event",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [
     "PLAGUE"
@@ -18115,7 +18115,7 @@
    "effects": [
     {
      "timing": "reveal",
-     "text": "CONFRONTATION actions have an additional cost of discarding a card.",
+     "text": "This turn, CONFRONTATION actions have an extra cost of discarding a card.",
      "original": "Las acciones de enfrentamiento tienen como coste adicional descartar una carta."
     }
    ],
@@ -18133,7 +18133,7 @@
    "name": "DJAKOU",
    "nameEs": "DJAKOU",
    "kind": "equipment",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [],
    "cost": 1,
@@ -18142,7 +18142,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Actions that target this character cost 1 POWER more.",
+     "text": "Actions that target this character have an extra cost of 1 POWER from the player's reserve.",
      "original": "INFLUENCIA: Incrementa en 1P el coste de las acciones que hagan objetivo a este personaje."
     }
    ],
@@ -18159,7 +18159,7 @@
    "name": "GRIS-GRIS",
    "nameEs": "GRISGRIS",
    "kind": "equipment",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [
     "AMULET"
@@ -18187,7 +18187,7 @@
    "name": "RITUAL DAGGER",
    "nameEs": "DAGA RITUAL",
    "kind": "equipment",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [
     "WEAPON"
@@ -18215,7 +18215,7 @@
    "name": "THE GRIMOIRE",
    "nameEs": "EL GRIMORIO",
    "kind": "equipment",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [
     "BOOK"
@@ -18243,7 +18243,7 @@
    "name": "OFFERINGS",
    "nameEs": "OFRENDAS",
    "kind": "summon",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [
     "UNIQUE"
@@ -18270,7 +18270,7 @@
    "name": "SOUL BINDING",
    "nameEs": "LIGAMENTO DEL ALMA",
    "kind": "summon",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [
     "UNIQUE"
@@ -18297,7 +18297,7 @@
    "name": "VOODOO VEVE",
    "nameEs": "VEVE VOODOO",
    "kind": "summon",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [
     "UNIQUE"
@@ -18324,7 +18324,7 @@
    "name": "BODILY WEAKNESS",
    "nameEs": "DEBILIDAD CORPORAL",
    "kind": "action",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [],
    "cost": 1,
@@ -18349,7 +18349,7 @@
    "name": "BODY CONTROL",
    "nameEs": "CONTROL CORPORAL",
    "kind": "action",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [],
    "cost": 1,
@@ -18374,7 +18374,7 @@
    "name": "CALL OF THE ZOMBIE",
    "nameEs": "LA LLAMADA DEL ZOMBIE",
    "kind": "action",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [],
    "cost": 0,
@@ -18382,7 +18382,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Choose a character: it doesn't ready until the next REORGANIZATION.",
+     "text": "Choose a character: it can't be readied until the REORGANIZATION of next turn.",
      "original": "INFLUENCIA: Elige un personaje; no se prepara hasta la próxima REORGANIZACIÓN."
     }
    ],
@@ -18399,7 +18399,7 @@
    "name": "DENIAL OF WILL",
    "nameEs": "NEGACIÓN DE LA VOLUNTAD",
    "kind": "action",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [],
    "cost": 1,
@@ -18424,7 +18424,7 @@
    "name": "GROS-BON-ANGE",
    "nameEs": "GROS-BON-ANGE",
    "kind": "action",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [],
    "cost": 1,
@@ -18449,7 +18449,7 @@
    "name": "KALFU'S SMILE",
    "nameEs": "SONRISA DE KALFU",
    "kind": "action",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [],
    "cost": 1,
@@ -18474,7 +18474,7 @@
    "name": "SOGBO AND BADE",
    "nameEs": "SOGBO Y BADE",
    "kind": "action",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [],
    "cost": 0,
@@ -18499,7 +18499,7 @@
    "name": "TI-BON-ANGE",
    "nameEs": "TI-BON-ANGE",
    "kind": "action",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [],
    "cost": 1,
@@ -18524,7 +18524,7 @@
    "name": "YORUBA TRADITION",
    "nameEs": "TRADICIÓN YORUBA",
    "kind": "action",
-   "mythology": "vodou",
+   "mythology": "voodoo",
    "era": 2,
    "traits": [
     "NEWS"

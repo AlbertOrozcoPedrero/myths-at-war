@@ -48,15 +48,15 @@ export const MYTHOLOGIES: Mythology[] = [
   'cthulhu',
   'celtic',
   'hindu',
-  'mesopotamian',
-  'native-american',
-  'vodou',
+  'sumerian',
+  'native',
+  'voodoo',
   'gray',
 ];
 
 /** Cards whose id changed; old saved decks and deck codes are read through this. */
 export const RENAMED_IDS: Record<string, string> = {
-  UA001: 'MA010', // ABODE OF APSU: unknown → Mesopotamian
+  UA001: 'MA010', // ABODE OF APSU: unknown → Sumerian
   UA005: 'HA008', // YONI: unknown → Hindu
 };
 
@@ -72,9 +72,9 @@ const MYTHOLOGY_TRAITS: Record<string, Mythology> = {
   CELTIC: 'celtic',
   'CTHULHU MYTHOS': 'cthulhu',
   HINDU: 'hindu',
-  SUMERIAN: 'mesopotamian',
-  NATIVE: 'native-american',
-  VOODOO: 'vodou',
+  SUMERIAN: 'sumerian',
+  NATIVE: 'native',
+  VOODOO: 'voodoo',
 };
 
 /** "neutral" and "unknown" cards have no readable mythology; they are treated as gray (no mythology). */

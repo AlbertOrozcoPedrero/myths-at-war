@@ -175,7 +175,7 @@ export const EGYPTIAN: Record<string, CardAbilities> = {
   EQ007: [influence([], [{ type: 'moveToPantheon', payCost: 'reserve', target: choose('Choose your character in the discard', { who: 'you', zones: ['discard'] }) }])],
 
   // PLAGUE OF FROGS — Cancel a character's ability (until end of turn).
-  ES001: [influence([], [{ type: 'silence', duration: 'turn', target: choose('Choose a character to cancel', { zones: IN_PLAY, hasAbility: true }) }])],
+  ES001: [influence([], [{ type: 'silence', duration: 'turn', oneAbility: true, target: choose('Choose a character to cancel', { zones: IN_PLAY, hasAbility: true }) }])],
 
   // BLOOD IN THE NILE — Tire this summoner: tire an opposing resource.
   ES002: [influence([tire(carrier)], [{ type: 'tire', target: choose('Choose an enemy resource', { who: 'enemy', kinds: ['resource'], zones: ['pantheon'], tired: false }) }])],
