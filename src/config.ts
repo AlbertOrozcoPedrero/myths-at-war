@@ -126,6 +126,8 @@ export const CONFIG = {
     maxCardWidth: { oracles: 88, pantheon: 76, battle: 88 },
     /** Minimum card width for each detail level (below medium = small). */
     detailMinWidth: { large: 60, medium: 38 },
+    /** Small cards (hand, board, collection): how far the corner badges sit in from the edges, as a fraction of the card's width. */
+    cardBadgeInset: 0.008,
     /** Largest width of a card in the spotlight. */
     spotlightMaxWidth: 340,
     /** Spotlight card, as fractions of its width: the name band, the corner badges and how far they sit in from the edges. The frame is as thick as the badges need to hide the inner corners. */

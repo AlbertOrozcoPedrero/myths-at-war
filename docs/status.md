@@ -20,6 +20,7 @@ _Last updated: 2026-12-05._
   - card faces with round type-colored badges;
   - the spotlight and carousels; the spotlight card follows the printed cards' details (ringed badges, mythology icon in ATTACK, a myth-tinted effect box for characters, flavor quote at the bottom when it fits);
   - a pixel-art icon per mythology;
+  - small cards (collection, hand, oracles, field) use the spotlight's ringed badges, right in the corners, with the mythology icon in a character's ATTACK, and alone in a pantheon's top-left badge;
   - the hand arch, its draw animation and the hand carousel;
   - the middle line, which opens into each phase's banner and folds back (one component);
   - a fast opening deal (all cards at once), then the Power offer banner, then the coins;
@@ -35,7 +36,7 @@ _Last updated: 2026-12-05._
 
 ## Next (ideas, not started)
 
-- **Mythology icons** on the pantheon cards and other mythology marks (today only in the spotlight's ATTACK badge).
+- **Mythology icons** in other mythology marks (today in characters' ATTACK badges and pantheons' top-left badge).
 
 - **ERA II:** the last 16 cards (each needs a small new effect), a prebuilt deck per new mythology, then pixel art (`scripts/cards/HANDOFF-new-cards.md` part 3). The board doesn't show exile, voodoo counters or NEWS cards specially yet (they work in the engine).
 

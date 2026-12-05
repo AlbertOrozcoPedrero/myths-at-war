@@ -2,10 +2,10 @@ import { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CONFIG } from '../../config';
 import type { CardDef } from '../../engine';
-import { cornersOf, mix, typeColor, type LiveNumbers } from '../cardStyle';
+import { cornersOf, mix, mythIconOf, typeColor, type LiveNumbers } from '../cardStyle';
 import { COLORS } from '../theme';
 import { Art } from './CardFace';
-import { MythIcon } from './MythIcon';
+import { NumberBadge } from './NumberBadge';
 
 const TIMING_LABEL: Record<string, string> = {
   influence: 'INFLUENCE',
@@ -32,35 +32,6 @@ function effectPalette(def: CardDef, color: string) {
     return { bg: mix(color, PAPER, 1 - CONFIG.ui.spotlightWash), traits: INK, rule: INK, ruleOpacity: 0.35, text: INK, label: INK, flavor: '#3a3440' };
   }
   return { bg: COLORS.panel, traits: COLORS.gold, rule: COLORS.gold, ruleOpacity: 0.45, text: COLORS.text, label: COLORS.gold, flavor: COLORS.muted };
-}
-
-/** A round number badge like the printed cards': white ring, a light-to-dark shine, and (for ATTACK) the mythology's icon behind the number. */
-function RingBadge({ value, size, color, icon, style }: { value: string; size: number; color: string; icon?: CardDef['mythology']; style: object }) {
-  const dark = mix(color, '#000000', 0.6);
-  const light = mix(color, '#ffffff', 0.4);
-  const fit = value.length <= 2 ? 1 : value.length === 3 ? 0.78 : 0.64;
-  return (
-    <View
-      style={[
-        styles.badge,
-        {
-          width: size, height: size, borderRadius: size / 2, borderWidth: Math.max(2, Math.round(size * 0.075)),
-          backgroundColor: color,
-          backgroundImage: `radial-gradient(circle at 35% 30%, ${light} 0%, ${color} 45%, ${dark} 100%)`,
-          boxShadow: `0px 0px 0px ${Math.max(1, size * 0.04)}px ${dark}, 0px 2px 5px rgba(0,0,0,0.8)`,
-        },
-        style,
-      ]}
-    >
-      {icon && (
-        // Clipped to the inside of the ring, so the icon never spills over the circle.
-        <View style={[styles.badgeIcon, { borderRadius: size / 2 }]}>
-          <MythIcon mythology={icon} size={size * 0.56} color={dark} />
-        </View>
-      )}
-      <Text numberOfLines={1} style={[styles.badgeText, { fontSize: size * 0.5 * fit }]}>{value}</Text>
-    </View>
-  );
 }
 
 /**
@@ -155,11 +126,11 @@ export function SpotlightCard({ def, width, live }: { def: CardDef; width: numbe
         </View>
       </View>
       {/* Drawn over the frame, not inside it, so the badges sit close to the corners. */}
-      {corners.attack !== undefined && (
-        <RingBadge value={corners.attack} size={badge} color={color} icon={def.kind === 'character' ? def.mythology : undefined} style={{ top: inset, left: inset }} />
+      {(corners.attack !== undefined || mythIconOf(def)) && (
+        <NumberBadge value={corners.attack ?? ''} size={badge} color={color} icon={mythIconOf(def)} style={{ top: inset, left: inset }} />
       )}
-      {corners.power !== undefined && <RingBadge value={corners.power} size={badge} color={color} style={{ top: inset, right: inset }} />}
-      {corners.cost !== undefined && <RingBadge value={corners.cost} size={badge} color={color} style={{ bottom: inset, left: inset }} />}
+      {corners.power !== undefined && <NumberBadge value={corners.power} size={badge} color={color} style={{ top: inset, right: inset }} />}
+      {corners.cost !== undefined && <NumberBadge value={corners.cost} size={badge} color={color} style={{ bottom: inset, left: inset }} />}
     </View>
   );
 }
@@ -179,7 +150,4 @@ const styles = StyleSheet.create({
   area: { flex: 1 },
   flavor: { position: 'absolute', bottom: BOX_BOTTOM, fontSize: 11.5, lineHeight: 15, fontStyle: 'italic', textAlign: 'center' },
   muted: { fontSize: 12, textAlign: 'center' },
-  badge: { position: 'absolute', alignItems: 'center', justifyContent: 'center', borderColor: '#eef2f8' },
-  badgeIcon: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', opacity: 0.85 },
-  badgeText: { color: '#ffffff', fontWeight: 'bold', textShadowColor: '#000000', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },
 });

@@ -23,6 +23,11 @@ export function mix(color: string, toward: string, amount: number): string {
   return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * amount).toString(16).padStart(2, '0')).join('');
 }
 
+/** The mythology icon a card shows in its ATTACK corner: behind a character's ATTACK, or alone on a pantheon (which has no ATTACK). */
+export function mythIconOf(def: CardDef): CardDef['mythology'] | undefined {
+  return def.kind === 'character' || def.kind === 'pantheon' ? def.mythology : undefined;
+}
+
 /** In-game numbers that replace the printed ones. */
 export interface LiveNumbers {
   attack: number;
