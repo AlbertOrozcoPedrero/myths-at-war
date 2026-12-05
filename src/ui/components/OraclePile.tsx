@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useState, type ReactNode } from 'react';
 import { Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
 import { CONFIG } from '../../config';
 import { attackOf, costOf, maxPowerOf, type CardDef, type GameState, type Oracle } from '../../engine';
@@ -6,6 +6,8 @@ import type { OracleReveal } from '../revealPlan';
 import { COLORS, PIXEL_BORDER } from '../theme';
 import { CardFace } from './CardFace';
 import { CardBack } from './DrawAnimation';
+import { EventBurn } from './EventBurn';
+import { PowerFloats } from './PowerFloats';
 import { PulseGlow } from './Pulse';
 
 interface Props {
@@ -29,9 +31,11 @@ const native = Platform.OS !== 'web';
  * depth edge and how many cards are left.
  */
 export function OraclePile({ state, oracle, width, height, highlight, dim, reveal }: Props) {
-  const depth = Math.min(3, oracle.cards.length - 1);
   const edge = 2;
-  const cardW = Math.floor(Math.min(width - depth * edge, (height - depth * edge) / CONFIG.ui.cardAspect));
+  const maxDepth = 3;
+  const depth = Math.max(0, Math.min(maxDepth, oracle.cards.length - 1));
+  // Always leave room for the deepest stack, so the card is the same size however many cards are left.
+  const cardW = Math.floor(Math.min(width - maxDepth * edge, (height - maxDepth * edge) / CONFIG.ui.cardAspect));
   const cardH = cardW * CONFIG.ui.cardAspect;
   const topId = oracle.cards[0];
   const top = topId ? state.cards[topId] : null;
@@ -41,27 +45,41 @@ export function OraclePile({ state, oracle, width, height, highlight, dim, revea
       ? { attack: def.kind === 'character' ? attackOf(state, topId) : 0, power: top.power, maxPower: def.kind === 'character' ? maxPowerOf(state, topId) : 0, cost: costOf(state, topId) }
       : undefined;
 
+  // The card in the oracle stays mounted in the same place at all times, so its picture never reloads
+  // (no blink when the reveal ends or the glow comes and goes). The reveal and the glow are layers.
   const current =
-    oracle.revealed && def ? (
-      <CardFace def={def} width={cardW} live={live} glow={highlight} />
-    ) : oracle.cards.length > 0 ? (
-      <View>
-        {highlight && <PulseGlow />}
-        <CardBack width={cardW} />
-      </View>
-    ) : null;
+    oracle.revealed && def ? <CardFace def={def} width={cardW} live={live} /> : oracle.cards.length > 0 ? <CardBack width={cardW} /> : null;
+  const anim = useReveal(reveal);
+  const plan = reveal?.plan;
+  const faceDef = plan ? state.defs[state.cards[plan.top].defId] : null;
+  const isEvent = !!plan && plan.events.length > 0;
+  const size = { width: cardW, height: cardH };
 
   return (
     <View style={[{ width, height }, dim && { opacity: CONFIG.ui.dimOpacity }]}>
       {Array.from({ length: depth }, (_, i) => (
         <View key={i} style={[styles.edge, { width: cardW, height: cardH, left: (depth - i) * edge, top: (depth - i) * edge }]} />
       ))}
-      <View style={styles.top}>
-        {reveal ? (
-          <Revealing key={reveal.step} plan={reveal.plan} delay={reveal.delay} width={cardW} faceDef={state.defs[state.cards[reveal.plan.top].defId]} current={current} />
-        ) : (
-          current
+      {/* The slot glows, not the card. */}
+      {highlight && !reveal && (
+        <View pointerEvents="none" style={[styles.top, size]}>
+          <PulseGlow />
+        </View>
+      )}
+      <View style={[styles.top, size]}>
+        <Animated.View style={[StyleSheet.absoluteFill, { opacity: anim.faceOpacity, transform: [{ scaleX: anim.scaleX }] }]}>
+          {current}
+          {isEvent && faceDef && <EventLayer anim={anim} def={faceDef} width={cardW} height={cardH} under={current} />}
+        </Animated.View>
+        {plan && plan.flipAt !== null && (
+          <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: anim.backOpacity, transform: [{ scaleX: anim.scaleX }] }]}>
+            <CardBack width={cardW} />
+          </Animated.View>
         )}
+      </View>
+      {/* POWER placed on (or taken off) the face-up card floats up from its badge. */}
+      <View pointerEvents="none" style={[styles.top, { width: cardW, height: cardH, zIndex: 30 }]}>
+        <PowerFloats cardId={oracle.revealed ? topId ?? null : null} power={oracle.revealed && top ? top.power : 0} width={cardW} height={cardH} />
       </View>
       {oracle.cards.length > 0 && (
         <View style={styles.count}>
@@ -72,17 +90,29 @@ export function OraclePile({ state, oracle, width, height, highlight, dim, revea
   );
 }
 
-/**
- * An oracle being revealed: its card back flips over to show the card. An event stays face-up, then
- * shows it resolved (a shine sweeps across, it glows, lifts and fades away), uncovering what's left.
- */
-function Revealing({ plan, delay, width, faceDef, current }: { plan: OracleReveal; delay: number; width: number; faceDef: CardDef; current: ReactNode }) {
-  const u = CONFIG.ui;
-  const [flip] = useState(() => new Animated.Value(plan.flipAt === null ? 1 : 0));
-  const [done] = useState(() => new Animated.Value(0));
-  const isEvent = plan.events.length > 0;
+type RevealAnim = ReturnType<typeof useReveal>;
 
-  useEffect(() => {
+/**
+ * The reveal's timing, kept by the oracle so nothing remounts: the card back flips over to show the
+ * card; an event stays face-up, glows once to show it resolved, then burns away like paper. Outside a
+ * reveal everything rests at "face-up, nothing burning".
+ */
+function useReveal(reveal: Props['reveal']) {
+  const u = CONFIG.ui;
+  const [flip] = useState(() => new Animated.Value(1));
+  const [done] = useState(() => new Animated.Value(0));
+  // The burn changes sizes, which only the JS driver can animate, so it has its own value.
+  const [burn] = useState(() => new Animated.Value(0));
+  const step = reveal?.step;
+  const plan = reveal?.plan;
+  const delay = reveal?.delay ?? 0;
+
+  // Before the first frame of a reveal, so the face never shows before its back.
+  useLayoutEffect(() => {
+    flip.setValue(plan && plan.flipAt !== null ? 0 : 1);
+    done.setValue(0);
+    burn.setValue(0);
+    if (!plan) return;
     const steps: Animated.CompositeAnimation[] = [];
     let at = 0;
     if (plan.flipAt !== null) {
@@ -90,64 +120,48 @@ function Revealing({ plan, delay, width, faceDef, current }: { plan: OracleRevea
       at = delay + plan.flipAt + u.revealFlipMs;
     }
     const resolveAt = plan.events[0]?.resolveAt;
+    const parts: Animated.CompositeAnimation[] = [Animated.sequence(steps)];
     if (resolveAt !== undefined) {
-      steps.push(Animated.delay(Math.max(0, delay + resolveAt - at)), Animated.timing(done, { toValue: 1, duration: u.eventResolveMs, easing: Easing.out(Easing.quad), useNativeDriver: native }));
+      const start = delay + resolveAt;
+      steps.push(Animated.delay(Math.max(0, start - at)), Animated.timing(done, { toValue: 1, duration: u.eventResolveMs, easing: Easing.out(Easing.quad), useNativeDriver: native }));
+      // The burn starts as the glow fades and takes the rest of the time, spreading steadily.
+      const glow = u.eventResolveMs * u.eventGlowShare;
+      parts.push(Animated.sequence([Animated.delay(start + glow), Animated.timing(burn, { toValue: 1, duration: u.eventResolveMs - glow, easing: Easing.linear, useNativeDriver: false })]));
     }
-    const anim = Animated.sequence(steps);
+    const anim = Animated.parallel(parts);
     anim.start();
     return () => anim.stop();
-  }, [plan, delay, flip, done, u.revealFlipMs, u.eventResolveMs]);
+  }, [step, plan, delay, flip, done, burn, u.revealFlipMs, u.eventResolveMs, u.eventGlowShare]);
 
-  const height = width * u.cardAspect;
-  // The flip: the back narrows to an edge, the face widens out of it.
-  const scaleX = flip.interpolate({ inputRange: [0, 0.5, 1], outputRange: [1, 0, 1] });
-  const backOpacity = flip.interpolate({ inputRange: [0, 0.5, 0.501, 1], outputRange: [1, 1, 0, 0] });
-  const faceOpacity = flip.interpolate({ inputRange: [0, 0.5, 0.501, 1], outputRange: [0, 0, 1, 1] });
+  return {
+    done,
+    burn,
+    // The flip: the back narrows to an edge, the face widens out of it.
+    scaleX: flip.interpolate({ inputRange: [0, 0.5, 1], outputRange: [1, 0, 1] }),
+    backOpacity: flip.interpolate({ inputRange: [0, 0.5, 0.501, 1], outputRange: [1, 1, 0, 0] }),
+    faceOpacity: flip.interpolate({ inputRange: [0, 0.5, 0.501, 1], outputRange: [0, 0, 1, 1] }),
+  };
+}
+
+/** A resolved event over the oracle's card: a soft glow and a shine, then it burns away to uncover the card. */
+function EventLayer({ anim, def, width, height, under }: { anim: RevealAnim; def: CardDef; width: number; height: number; under: ReactNode }) {
+  const { done, burn } = anim;
   return (
-    <View style={{ width, height }}>
-      {/* What's left once the event is gone (or the card itself, for anything but an event). */}
-      {isEvent ? (
-        <Animated.View style={[StyleSheet.absoluteFill, { opacity: done.interpolate({ inputRange: [0, 0.01, 1], outputRange: [0, 1, 1] }) }]}>{current}</Animated.View>
-      ) : (
-        <Animated.View style={[StyleSheet.absoluteFill, { opacity: faceOpacity, transform: [{ scaleX }] }]}>{current}</Animated.View>
-      )}
-      {isEvent && (
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Animated.View style={[styles.resolvedGlow, { opacity: done.interpolate({ inputRange: [0, 0.15, 0.4], outputRange: [0, 1, 0], extrapolate: 'clamp' }) }]} />
+      <EventBurn style={CONFIG.ui.eventBurnStyle} burn={burn} def={def} width={width} height={height} under={under} />
+      <View style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]}>
         <Animated.View
           style={[
-            StyleSheet.absoluteFill,
+            styles.shine,
+            { width: width * 0.45, height: height * 1.6, top: -height * 0.3 },
             {
-              opacity: Animated.multiply(faceOpacity, done.interpolate({ inputRange: [0, 0.55, 1], outputRange: [1, 1, 0] })),
-              transform: [
-                { scaleX },
-                { translateY: done.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 0, -height * 0.18] }) },
-                { scale: done.interpolate({ inputRange: [0, 0.3, 1], outputRange: [1, 1.08, 1.02] }) },
-              ],
+              opacity: done.interpolate({ inputRange: [0, 0.03, 0.25, 0.3], outputRange: [0, 0.9, 0.9, 0], extrapolate: 'clamp' }),
+              transform: [{ translateX: done.interpolate({ inputRange: [0, 0.28], outputRange: [-width * 0.6, width * 1.2], extrapolate: 'clamp' }) }, { rotate: '20deg' }],
             },
           ]}
-        >
-          {/* Resolved: a soft glow swells around it... */}
-          <Animated.View style={[styles.resolvedGlow, { opacity: done.interpolate({ inputRange: [0, 0.3, 0.7], outputRange: [0, 1, 0] }) }]} />
-          <CardFace def={faceDef} width={width} />
-          {/* ...and a bright shine sweeps across it. */}
-          <View style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]} pointerEvents="none">
-            <Animated.View
-              style={[
-                styles.shine,
-                { width: width * 0.45, height: height * 1.6, top: -height * 0.3 },
-                {
-                  opacity: done.interpolate({ inputRange: [0, 0.05, 0.5, 0.6], outputRange: [0, 0.9, 0.9, 0] }),
-                  transform: [{ translateX: done.interpolate({ inputRange: [0, 0.5], outputRange: [-width * 0.6, width * 1.2], extrapolate: 'clamp' }) }, { rotate: '20deg' }],
-                },
-              ]}
-            />
-          </View>
-        </Animated.View>
-      )}
-      {plan.flipAt !== null && (
-        <Animated.View style={[StyleSheet.absoluteFill, { opacity: backOpacity, transform: [{ scaleX }] }]}>
-          <CardBack width={width} />
-        </Animated.View>
-      )}
+        />
+      </View>
     </View>
   );
 }

@@ -11,6 +11,12 @@ export const COLORS = {
   gold: '#f2d16b',
   /** The pulse around cards you can use or pick. */
   glow: '#ffffff',
+  /** Floating POWER changes: gained, lost. */
+  powerUp: '#5ee07a',
+  powerDown: '#ff5a5a',
+  /** A burning event card browns. */
+  scorch: '#5a2a08',
+  ember: '#ffb03b',
   me: '#5aa9e6',
   opponent: '#e8735f',
   target: '#7cf0a0',
@@ -47,3 +53,18 @@ export const TYPE_COLORS = {
 
 /** Pixel-style frame: square corners, solid 2px borders. */
 export const PIXEL_BORDER = { borderWidth: 2, borderRadius: 2 } as const;
+
+/**
+ * Equipment hint on a character in play: one small icon per piece of equipment, by its type (trait).
+ * U+FE0E asks for the plain text glyph, not a color emoji.
+ */
+export const GEAR_ICONS: Record<string, string> = {
+  WEAPON: '\u2694\uFE0E',
+  ARMOR: '\u265C\uFE0E',
+  AMULET: '\u2742',
+  CHARIOT: '\u2638\uFE0E',
+  BOOK: '\u2756',
+  POISON: '\u2620\uFE0E',
+  CAULDRON: '\u2668\uFE0E',
+};
+export const GEAR_ICON_DEFAULT = '\u2726';

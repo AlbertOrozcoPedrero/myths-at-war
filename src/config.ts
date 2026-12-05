@@ -140,10 +140,13 @@ export const CONFIG = {
     spotlightWash: 0.22,
     /** Cards you can use or pick: one pulse of their white glow (ms), its faintest opacity, and how dim other cards get while you pick. */
     pulseMs: 1200,
-    /** A tired character leans over: tilt (degrees), size and opacity. */
-    tiredTiltDeg: 20,
+    /** A tired card leans left: tilt (degrees, negative = left), size, and how dark it gets (0–1). */
+    /** A change of a card's POWER floats up from its badge: how long (ms) and how far (share of the card's height). */
+    powerFloatMs: 1100,
+    powerFloatRise: 0.45,
+    tiredTiltDeg: -20,
     tiredScale: 0.86,
-    tiredOpacity: 0.75,
+    tiredShade: 0.45,
     pulseLow: 0.3,
     dimOpacity: 0.3,
     /** How long a card takes to fade into the spotlight. */
@@ -189,8 +192,8 @@ export const CONFIG = {
     shelfFanMaxDeg: 24,
     shelfFanDrop: 2.2,
     /** Equipment behind a character: each card sticks out this fraction of the card's height above it; at most this many show. */
-    gearTabFraction: 0.13,
-    gearTabsShown: 3,
+    /** Equipment badges shown on a character in play (more show as +n). */
+    gearIconsShown: 3,
     /** Play log drawer: fraction of the screen width it covers, and its largest width. */
     logDrawerWidth: 0.82,
     logDrawerMaxWidth: 420,
@@ -205,7 +208,11 @@ export const CONFIG = {
     revealFlipMs: 360,
     revealGapMs: 140,
     eventHoldMs: 900,
-    eventResolveMs: 750,
+    eventResolveMs: 1800,
+    /** Share of that spent glowing (it resolved) before the card burns away. */
+    eventGlowShare: 0.3,
+    /** How a resolved event burns away: 'holes', 'edge', 'embers' or 'pixels' (see EventBurn). */
+    eventBurnStyle: 'holes' as 'holes' | 'edge' | 'embers' | 'pixels',
     /** Power offer: once both have picked, a pause, the opponent's coin flips, then both offers stay a moment. */
     offerPauseMs: 300,
     offerFlipMs: 420,

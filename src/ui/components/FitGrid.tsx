@@ -15,10 +15,12 @@ interface Props<T> {
   renderItem: (item: T, size: { width: number; height: number }) => ReactNode;
   keyOf: (item: T) => string;
   emptyLabel?: string;
+  /** Size the cards as if there were at least this many (oracles keep their size when one runs out). */
+  minSlots?: number;
 }
 
 /** Lays out cards with the fit rule: as big as possible, any count, never overflowing. */
-export function FitGrid<T>({ layoutKey, items, maxCardWidth, renderItem, keyOf, emptyLabel = 'Empty' }: Props<T>) {
+export function FitGrid<T>({ layoutKey, items, maxCardWidth, renderItem, keyOf, emptyLabel = 'Empty', minSlots = 0 }: Props<T>) {
   const [area, setArea] = useState(() => measured.get(layoutKey) ?? { width: 0, height: 0 });
   const onLayout = (e: LayoutChangeEvent) => {
     const width = Math.round(e.nativeEvent.layout.width);
@@ -26,15 +28,17 @@ export function FitGrid<T>({ layoutKey, items, maxCardWidth, renderItem, keyOf, 
     measured.set(layoutKey, { width, height });
     if (width !== area.width || height !== area.height) setArea({ width, height });
   };
-  const fit = fitGrid(area.width, area.height, items.length, maxCardWidth);
+  const fit = fitGrid(area.width, area.height, Math.max(items.length, minSlots), maxCardWidth);
   const gap = CONFIG.ui.gridGap;
+  // With fewer cards than slots, the row is only as wide as the cards, so it stays centered.
+  const cols = Math.min(fit.cols, Math.max(1, items.length));
 
   return (
     <View style={styles.area} onLayout={onLayout}>
       {items.length === 0 ? (
         <Text style={styles.empty}>{emptyLabel}</Text>
       ) : fit.cardWidth > 0 ? (
-        <View style={{ width: fit.cols * fit.cardWidth + (fit.cols - 1) * gap, flexDirection: 'row', flexWrap: 'wrap', gap }}>
+        <View style={{ width: cols * fit.cardWidth + (cols - 1) * gap, flexDirection: 'row', flexWrap: 'wrap', gap }}>
           {items.map((item) => (
             <View key={keyOf(item)} style={{ width: fit.cardWidth, height: fit.cardHeight }}>
               {renderItem(item, { width: fit.cardWidth, height: fit.cardHeight })}

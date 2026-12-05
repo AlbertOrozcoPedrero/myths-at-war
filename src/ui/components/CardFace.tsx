@@ -1,4 +1,6 @@
-import { Image, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { memo } from 'react';
+import { Image } from 'expo-image';
+import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import type { CardDef } from '../../engine';
 import { CARD_ART } from '../cardArt';
 import { cornersOf, textOn, typeColor, type Corners, type LiveNumbers } from '../cardStyle';
@@ -38,7 +40,9 @@ export const frameWidth = (width: number) => Math.max(2, Math.round(width * 0.04
 /** The card's illustration, filling the frame; cards without one yet show the mythology color and the name's initial. */
 export function Art({ def, size }: { def: CardDef; size: number }) {
   const art = CARD_ART[def.id];
-  if (art) return <Image source={art} style={styles.image} resizeMode="cover" />;
+  // expo-image keeps decoded pictures in memory, so a card that appears again (opening the hand, a
+  // card moving, the end of a reveal) shows at once instead of loading and blinking. No fade-in.
+  if (art) return <Image source={art as number} style={styles.image} contentFit="cover" cachePolicy="memory-disk" transition={null} />;
   return (
     <View style={[styles.art, { backgroundColor: MYTHOLOGY_COLORS[def.mythology] }]}>
       <Text style={[styles.initial, { fontSize: size }]}>{def.name[0]}</Text>
@@ -57,16 +61,24 @@ interface Props {
   outline?: string;
   /** Pulse a white glow around it: you can use or pick this card. */
   glow?: boolean;
+  /** Darken the card (0–1): a tired card. */
+  shade?: number;
   style?: StyleProp<ViewStyle>;
 }
 
-/** A card: type-colored frame, full art and corner numbers (and the name, where asked). */
-export function CardFace({ def, width, live, named, outline, glow, style }: Props) {
+/**
+ * A card: type-colored frame, full art and corner numbers (and the name, where asked).
+ * Always the same layout whether it glows or not, so turning the glow on and off never rebuilds the card
+ * (that reloaded its image, which flickered). It's also skipped when nothing it shows has changed.
+ */
+export const CardFace = memo(CardFaceView, sameCard);
+
+function CardFaceView({ def, width, live, named, outline, glow, shade, style }: Props) {
   const frame = frameWidth(width);
   const color = typeColor(def);
   const font = chipFont(width);
   const card = (
-    <View style={[styles.card, { width, height: width * 1.4, borderWidth: frame, borderColor: outline ?? color, backgroundColor: color }, !glow && style]}>
+    <View style={[styles.card, { width, height: width * 1.4, borderWidth: frame, borderColor: outline ?? color, backgroundColor: color }]}>
       <Art def={def} size={width * 0.3} />
       {named && (
         <View style={[styles.nameStrip, { paddingLeft: def.kind === 'event' || def.kind === 'pantheon' ? 3 : font * 2.3 }]}>
@@ -76,16 +88,38 @@ export function CardFace({ def, width, live, named, outline, glow, style }: Prop
         </View>
       )}
       <CornerChips corners={cornersOf(def, live)} width={width} color={color} />
+      {!!shade && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: `rgba(0,0,0,${shade})` }]} />}
     </View>
   );
-  if (!glow) return card;
   // The glow sits outside the card's frame, so it needs a wrapper the card's size.
   return (
     <View style={style}>
-      <PulseGlow />
+      {glow && <PulseGlow />}
       {card}
     </View>
   );
+}
+
+/** Whether two sets of props draw the same card (the engine hands out new objects on every move). */
+function sameCard(a: Props, b: Props): boolean {
+  const la = a.live;
+  const lb = b.live;
+  const sameLive = la === lb || (!!la && !!lb && la.attack === lb.attack && la.power === lb.power && la.maxPower === lb.maxPower && la.cost === lb.cost);
+  return (
+    a.def.id === b.def.id &&
+    a.width === b.width &&
+    a.named === b.named &&
+    a.outline === b.outline &&
+    a.glow === b.glow &&
+    a.shade === b.shade &&
+    sameLive &&
+    shallowEqual(StyleSheet.flatten(a.style) ?? {}, StyleSheet.flatten(b.style) ?? {})
+  );
+}
+
+function shallowEqual(a: object, b: object): boolean {
+  const ka = Object.keys(a) as (keyof typeof a)[];
+  return ka.length === Object.keys(b).length && ka.every((k) => JSON.stringify(a[k]) === JSON.stringify(b[k]));
 }
 
 const styles = StyleSheet.create({

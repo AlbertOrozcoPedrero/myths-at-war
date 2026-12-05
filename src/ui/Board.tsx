@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useGame } from '../store/gameStore';
@@ -13,6 +14,7 @@ import { SceneSwitcher } from './components/SceneSwitcher';
 import { Scene } from './components/Scenes';
 import { cardActions, choiceScenes, mainButton } from './interactions';
 import { phaseLabel, shownPhaseName } from './phaseLabel';
+import { preloadArt } from './preloadArt';
 import { homeScene } from './scenes';
 import { COLORS } from './theme';
 
@@ -28,6 +30,8 @@ export function Board() {
   const show = useGame((s) => s.show[0]);
   // The offers' reveal keeps the reserves as they were until both coins are face-up.
   const shown = show?.kind === 'resolution' || show?.kind === 'offers' ? show.before : state;
+  // Load every picture of this game's cards up front (both decks), so cards never blink on first show.
+  useEffect(() => preloadArt(Object.keys(state.defs)), [state.defs]);
   const scene = show ? (show.kind === 'resolution' ? 'battle' : show.kind === 'reveal' ? 'oracles' : 'pantheon') : view;
 
   const home = homeScene(state.phase);

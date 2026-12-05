@@ -43,7 +43,7 @@ The home scene for each phase is in `scenes.ts`. The store moves the board there
 | Step | When | What plays | Component |
 |---|---|---|---|
 | `offers` | both POWER offers are in | the opponent's face-down coin flips; the higher offer glows | `OfferSide` / `FlipCoin` in `Scenes.tsx` |
-| `reveal` | oracles were revealed | oracles flip left to right; an event stays up, then shines, glows and lifts away | `planReveal()` in `revealPlan.ts`, `Revealing` in `OraclePile.tsx` |
+| `reveal` | oracles were revealed | oracles flip left to right; an event stays up, glows once, then burns away (`EventBurn`, style `eventBurnStyle`: holes, edge, embers or pixels; compare them at the dev-only `/burn-lab` page) | `planReveal()` in `revealPlan.ts`, `useReveal` and `EventLayer` in `OraclePile.tsx` |
 | `resolution` | a battle was fought | the armies as they fought; both ATTACK totals clash on the line, then the result | `TurnEndShow.tsx` |
 | `reorganization` | a Reorganization was played (`GameState.reorganizations` went up: usually after the battle, before Assignment with Samsara) | the readied Pantheons under their own banner | (banner only) |
 
@@ -72,13 +72,17 @@ To add a step: add a kind to `ShowStep`, detect it in `commit`, give it a durati
   - no card code, artist or game name on the card.
 - **Mythology icons** (`src/ui/mythIcons.ts`, drawn by `MythIcon`): one 16 x 16 pixel-art silhouette per mythology, after the symbols on the printed cards: Norse hammer, Japanese torii, Egyptian ankh, Aztec step pyramid, Greek temple, Cthulhu tentacled head, Celtic cross, Hindu lotus, Sumerian eight-pointed star, Native feather, Voodoo skull. Gray has none. Used in the spotlight's ATTACK badge; meant for pantheons and other mythology marks too.
 - **`Spotlight`** is the overlay: a card fades in, with buttons under it, never on it. With `more` pages it becomes a swipeable carousel. A unit (character plus equipment) and the hand both use it.
-- **`CardToken`** is a card on the board. Equipment sits behind the character as tabs. Other marks:
+- **`CardToken`** is a card on the board, always full size. A character's equipment shows as small round badges on its bottom edge, one per piece with an icon for its type (`GEAR_ICONS` in `theme.ts`: ⚔ weapon, ♜ armor, ❂ amulet, ☸ chariot…), up to `gearIconsShown` then `+n`; a usable one pulses, a tired one is dim. Tap the card to see the whole unit. Other marks:
   - ϟ when equipment can be used;
   - ✓ when picked;
   - ⚔ when assigned to battle;
-  - tired cards tilt by `tiredTiltDeg`; only the tired card tilts, not its equipment.
+  - tired cards lean left by `tiredTiltDeg` and darken (`tiredShade`) but stay solid; the equipment badges don't tilt (equipment on a tired character isn't tired);
+  - a change of a card's POWER floats up from its POWER badge as `+2P` (green) or `−1P` (red): `PowerFloats` watches the number, so every effect shows without engine support.
+- **`CardFace` keeps one layout whether it glows or not** and skips redrawing when nothing it shows changed (`memo` with `sameCard`). Changing its layout rebuilt the card and reloaded the image, which flickered.
+- **Card pictures never blink.** `CardFace` draws art with `expo-image` (`cachePolicy="memory-disk"`, no fade), and `Board` calls `preloadArt()` (`src/ui/preloadArt.ts`) with the game's cards when a game starts, so every picture is in memory before it's first shown (opening the hand, a reveal). Rule of thumb: never swap a card's component for another to animate it; keep it mounted in the same place and put the animation in layers over it.
 - **Collection** (`src/app/collection.tsx`): every card, filtered by type, mythology, cost, ability, ERA, unique, needs checking and **not playable yet**. A card that isn't playable says so under its spotlight. The deck builder hides those cards and mythologies with no playable card.
-- **`OraclePile`** is an oracle: the face-up top card (with live numbers) or a card back, a depth edge and a count.
+- **`OraclePile`** is an oracle: the face-up top card (with live numbers) or a card back, a depth edge and a count. The card stays mounted through reveals: the flip, the event (glow, shine, burn) and the card back are layers driven by animation values the oracle owns (`useReveal`). The slot glows, not the card.
+  Its card is always the same size: it leaves room for the deepest stack, and the oracle grid is sized for at least `CONFIG.setup.oracleCount` piles (`FitGrid`'s `minSlots`), so cards don't grow as oracles run out.
 
 ## Usable, targets and dimming (`Pulse.tsx`)
 

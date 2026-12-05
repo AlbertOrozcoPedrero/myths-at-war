@@ -24,10 +24,12 @@ _Last updated: 2026-12-05._
   - phase banners that collapse into the middle line;
   - the play log drawer;
   - the pulse and dim marking;
-  - tired cards tilted;
+  - tired cards lean left and darken; equipment shows as small type badges under the character, which stays full size;
+  - POWER gained or lost floats up from the card as +nP / −nP;
+  - card pictures load once per game and never blink;
   - the Power offer on the board with a hidden pick and a coin flip;
   - who starts picked by tapping a pantheon card;
-  - the oracle reveal played left to right with events resolving in place;
+  - the oracle reveal played left to right; a resolved event burns away like paper (four styles to pick from at `/burn-lab`); oracles are always the same size;
   - the Resolution clash and the Reorganization step at the end of each turn.
 
 ## Next (ideas, not started)
@@ -42,6 +44,9 @@ _Last updated: 2026-12-05._
 - **Balance passes** using bot-vs-bot simulations.
 
 ## Open questions
+
+- **Event burn style:** the user still has to pick A holes, B edge, C embers or D pixels (`eventBurnStyle` in `src/config.ts`, default holes). Then remove `/burn-lab`.
+- **Piles view:** how to see both players' decks, discards and exile. Proposed: a fourth "Piles" scene tab with each player's Design deck, Design discard, Gods discard and Exile (top card and count; tap a pile to browse it). Not decided.
 
 - **Turn phases:** settled (five phases + End of turn; see `docs/game-mechanics.md` section 4). Still to revisit: whether Assignment is really part of Confrontation.
 - Whether any of the new cards is really ERA I: all 325 were marked ERA II from the photos, and nothing in the data says otherwise.

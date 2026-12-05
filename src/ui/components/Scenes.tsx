@@ -98,6 +98,7 @@ export function Scene({ scene }: { scene: SceneId }) {
       keyOf={({ i }) => String(i)}
       maxCardWidth={max}
       emptyLabel="No oracles left"
+      minSlots={CONFIG.setup.oracleCount}
       renderItem={({ o, i }: { o: Oracle; i: number }, size) => (
         <Pressable
           onPress={() => pressOracle(p, i, o)}
