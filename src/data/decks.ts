@@ -362,8 +362,8 @@ export const DEFAULT_DECKS: DeckList[] = [
       UA002: 2, // ANNIHILATION
       UA003: 2, // PAIN AND LIFE
       UA004: 2, // WILDFIRE
-      UA005: 1, // YONI
-      UA001: 1, // ABODE OF APSU
+      HA008: 1, // YONI
+      MA010: 1, // ABODE OF APSU
       GA011: 2, // CHARON
       EA001: 1, // MUMMIFICATION
       EA009: 1, // THE MUMMY'S CURSE

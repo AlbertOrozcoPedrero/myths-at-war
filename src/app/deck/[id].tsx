@@ -2,11 +2,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ALL_CARDS, CATALOG } from '../../data/catalog';
+import { ALL_CARDS, CATALOG, MYTHOLOGIES } from '../../data/catalog';
 import { addProblem, changeCount, copyLimit, countOf, deckProblems, fitsPantheon, partOf, partSize, setPantheon, type DeckPart } from '../../data/deckEdit';
 import type { CardDef, Mythology } from '../../engine';
 import { useDecks } from '../../store/deckStore';
-import { EMPTY_FILTER, filterCards, toggle } from '../../ui/collection/filter';
+import { EMPTY_FILTER, filterCards, mythologyLabel, toggle } from '../../ui/collection/filter';
 import { CardFace } from '../../ui/components/CardFace';
 import { Scrim } from '../../ui/components/Overlays';
 import { PixelButton } from '../../ui/components/PixelButton';
@@ -14,7 +14,8 @@ import { Spotlight } from '../../ui/components/Spotlight';
 import { COLORS, MYTHOLOGY_COLORS, PIXEL_BORDER } from '../../ui/theme';
 
 type Tab = 'pantheon' | DeckPart;
-const MYTHS: Mythology[] = ['norse', 'japanese', 'greek', 'egyptian', 'aztec', 'cthulhu', 'celtic', 'gray'];
+/** Mythologies with at least one card that can go in a deck. */
+const MYTHS: Mythology[] = MYTHOLOGIES.filter((m) => ALL_CARDS.some((d) => d.mythology === m && !d.unplayable));
 
 function Chip({ label, on, onPress, color }: { label: string; on: boolean; onPress: () => void; color?: string }) {
   return (
@@ -44,7 +45,7 @@ export default function DeckEditor() {
     if (!deck) return [];
     const types = tab === 'pantheon' ? (['pantheon'] as const) : tab === 'gods' ? (['character', 'resource', 'event'] as const) : (['equipment', 'summon', 'action'] as const);
     return filterCards(ALL_CARDS, { ...EMPTY_FILTER, query, mythologies: myths, types: [...types] }).filter(
-      (d) => (tab === 'pantheon' || fitsPantheon(d, pantheon)) && (!inDeckOnly || tab === 'pantheon' || (deck[tab][d.id] ?? 0) > 0),
+      (d) => !d.unplayable && (tab === 'pantheon' || fitsPantheon(d, pantheon)) && (!inDeckOnly || tab === 'pantheon' || (deck[tab][d.id] ?? 0) > 0),
     );
   }, [deck, tab, query, myths, inDeckOnly, pantheon]);
 
@@ -107,7 +108,7 @@ export default function DeckEditor() {
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipBar} contentContainerStyle={styles.chipRow}>
         {MYTHS.map((m) => (
-          <Chip key={m} label={m} color={MYTHOLOGY_COLORS[m]} on={myths.includes(m)} onPress={() => setMyths(toggle(myths, m))} />
+          <Chip key={m} label={mythologyLabel(m)} color={MYTHOLOGY_COLORS[m]} on={myths.includes(m)} onPress={() => setMyths(toggle(myths, m))} />
         ))}
       </ScrollView>
 

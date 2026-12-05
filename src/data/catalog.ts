@@ -34,9 +34,33 @@ export interface RawCard {
   artist?: string;
   variant?: string;
   verify?: string;
+  /** false = abilities not written as data yet (see CardDef.unplayable). */
+  playable?: boolean;
 }
 
-const MYTHOLOGIES: Mythology[] = ['norse', 'japanese', 'egyptian', 'aztec', 'greek', 'cthulhu', 'celtic', 'gray'];
+/** Every mythology, in collection order. */
+export const MYTHOLOGIES: Mythology[] = [
+  'norse',
+  'japanese',
+  'greek',
+  'egyptian',
+  'aztec',
+  'cthulhu',
+  'celtic',
+  'hindu',
+  'mesopotamian',
+  'native-american',
+  'vodou',
+  'gray',
+];
+
+/** Cards whose id changed; old saved decks and deck codes are read through this. */
+export const RENAMED_IDS: Record<string, string> = {
+  UA001: 'MA010', // ABODE OF APSU: unknown → Mesopotamian
+  UA005: 'HA008', // YONI: unknown → Hindu
+};
+
+export const currentId = (id: string) => RENAMED_IDS[id] ?? id;
 
 /** Traits that name a mythology: the card then needs a pantheon of that mythology (§2). */
 const MYTHOLOGY_TRAITS: Record<string, Mythology> = {
@@ -47,6 +71,10 @@ const MYTHOLOGY_TRAITS: Record<string, Mythology> = {
   GREEK: 'greek',
   CELTIC: 'celtic',
   'CTHULHU MYTHOS': 'cthulhu',
+  HINDU: 'hindu',
+  SUMERIAN: 'mesopotamian',
+  NATIVE: 'native-american',
+  VOODOO: 'vodou',
 };
 
 /** "neutral" and "unknown" cards have no readable mythology; they are treated as gray (no mythology). */
@@ -94,6 +122,7 @@ export function toCardDef(c: RawCard): CardDef {
     discount: discountOf(c),
     statics: STATICS[c.id],
     info,
+    unplayable: c.playable === false || undefined,
   };
   const n = (v: number | null | undefined) => v ?? 0;
 

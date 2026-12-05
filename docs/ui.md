@@ -72,6 +72,7 @@ To add a step: add a kind to `ShowStep`, detect it in `commit`, give it a durati
   - ✓ when picked;
   - ⚔ when assigned to battle;
   - tired cards tilt by `tiredTiltDeg`; only the tired card tilts, not its equipment.
+- **Collection** (`src/app/collection.tsx`): every card, filtered by type, mythology, cost, ability, ERA, unique, needs checking and **not playable yet**. A card that isn't playable says so under its spotlight. The deck builder hides those cards and mythologies with no playable card.
 - **`OraclePile`** is an oracle: the face-up top card (with live numbers) or a card back, a depth edge and a count.
 
 ## Usable, targets and dimming (`Pulse.tsx`)

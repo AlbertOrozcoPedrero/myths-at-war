@@ -2,8 +2,8 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ALL_CARDS, type CardType } from '../data/catalog';
-import type { CardDef, Mythology } from '../engine';
+import { ALL_CARDS, MYTHOLOGIES, type CardType } from '../data/catalog';
+import type { CardDef } from '../engine';
 import {
   activeFilterCount,
   EMPTY_FILTER,
@@ -13,6 +13,7 @@ import {
   type CollectionFilter,
   type CostBucket,
   type SortKey,
+  mythologyLabel,
 } from '../ui/collection/filter';
 import { CardFace } from '../ui/components/CardFace';
 import { Scrim } from '../ui/components/Overlays';
@@ -29,7 +30,7 @@ const TYPES: { id: CardType; label: string }[] = [
   { id: 'summon', label: 'Summons' },
   { id: 'action', label: 'Design cards' },
 ];
-const MYTHS: Mythology[] = ['norse', 'japanese', 'greek', 'egyptian', 'aztec', 'cthulhu', 'celtic', 'gray'];
+const NOT_PLAYABLE_NOTE = 'Not playable yet: its abilities are not in the game, so it can\'t go in a deck.';
 const COSTS: CostBucket[] = [0, 1, 2, 3, 4, 5, 6];
 const ABILITIES: { id: AbilityFilter; label: string }[] = [
   { id: 'influence', label: 'Influence' },
@@ -125,8 +126,8 @@ export default function Collection() {
           <ScrollView style={{ maxHeight: 520 }} contentContainerStyle={{ gap: 10 }}>
             <Text style={styles.section}>Mythology</Text>
             <View style={styles.wrap}>
-              {MYTHS.map((m) => (
-                <Chip key={m} label={m} color={MYTHOLOGY_COLORS[m]} on={f.mythologies.includes(m)} onPress={() => patch({ mythologies: toggle(f.mythologies, m) })} />
+              {MYTHOLOGIES.map((m) => (
+                <Chip key={m} label={mythologyLabel(m)} color={MYTHOLOGY_COLORS[m]} on={f.mythologies.includes(m)} onPress={() => patch({ mythologies: toggle(f.mythologies, m) })} />
               ))}
             </View>
             <Text style={styles.section}>Cost</Text>
@@ -151,20 +152,21 @@ export default function Collection() {
             <View style={styles.wrap}>
               <Chip label="Unique only" on={f.uniqueOnly} onPress={() => patch({ uniqueOnly: !f.uniqueOnly })} />
               <Chip label="Needs checking" on={f.needsCheck} onPress={() => patch({ needsCheck: !f.needsCheck })} />
+              <Chip label="Not playable yet" on={f.unplayableOnly} onPress={() => patch({ unplayableOnly: !f.unplayableOnly })} />
             </View>
           </ScrollView>
           <View style={styles.tools}>
             <PixelButton
               label="Clear filters"
               small
-              onPress={() => patch({ mythologies: [], costs: [], abilities: [], eras: [], uniqueOnly: false, needsCheck: false })}
+              onPress={() => patch({ mythologies: [], costs: [], abilities: [], eras: [], uniqueOnly: false, needsCheck: false, unplayableOnly: false })}
             />
             <PixelButton label={`Show ${cards.length} cards`} primary onPress={() => setShowFilters(false)} style={{ flex: 1 }} />
           </View>
         </Scrim>
       )}
 
-      {open && <Spotlight def={open} onClose={() => setOpen(null)} />}
+      {open && <Spotlight def={open} onClose={() => setOpen(null)} note={open.unplayable ? NOT_PLAYABLE_NOTE : undefined} />}
     </SafeAreaView>
   );
 }

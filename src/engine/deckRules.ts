@@ -19,6 +19,7 @@ export function validateDeck(deck: Deck, catalog: CardCatalog): string[] {
   if (!pantheon || pantheon.kind !== 'pantheon') {
     return [`${deck.pantheon} is not a pantheon card`];
   }
+  if (pantheon.unplayable) errors.push(`${pantheon.name} isn't playable yet`);
 
   if (deck.gods.length !== godsDeckSize) errors.push(`Gods deck must have ${godsDeckSize} cards (has ${deck.gods.length})`);
   if (deck.design.length !== designDeckSize)
@@ -31,6 +32,7 @@ export function validateDeck(deck: Deck, catalog: CardCatalog): string[] {
     const d = catalog[defId];
     if (!d) return errors.push(`Unknown card ${defId}`);
     if (!allowed.includes(d.kind)) return errors.push(`${d.name} can't go in the ${deckName} deck`);
+    if (d.unplayable) errors.push(`${d.name} isn't playable yet`);
     counts.set(defId, (counts.get(defId) ?? 0) + 1);
     eras.add(d.era);
     if (d.requiresPantheon && d.mythology !== pantheon.mythology)

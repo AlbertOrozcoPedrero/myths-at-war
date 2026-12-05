@@ -1,4 +1,5 @@
 import type { CardCatalog } from '../engine';
+import { currentId } from './catalog';
 import type { DeckList } from './decks';
 
 /**
@@ -21,7 +22,8 @@ const writeCards = (cards: Record<string, number>) =>
 function readCards(text: string, catalog: CardCatalog): Record<string, number> | string {
   const cards: Record<string, number> = {};
   for (const part of text.split(',').filter(Boolean)) {
-    const [id, n = '1'] = part.split('*');
+    const [oldId, n = '1'] = part.split('*');
+    const id = currentId(oldId);
     const count = Number(n);
     if (!catalog[id]) return `Unknown card ${id}`;
     if (!Number.isInteger(count) || count < 1 || count > 9) return `Bad count for ${id}`;
@@ -38,7 +40,8 @@ export function encodeDeck(list: DeckList): string {
 export function decodeDeck(code: string, id: string, catalog: CardCatalog): DeckList | { error: string } {
   const fields = code.trim().split(SEP);
   if (fields[0] !== PREFIX || fields.length !== 5) return { error: 'That is not a Myths at War deck code' };
-  const [, rawName, pantheon, godsText, designText] = fields;
+  const [, rawName, rawPantheon, godsText, designText] = fields;
+  const pantheon = currentId(rawPantheon);
   if (catalog[pantheon]?.kind !== 'pantheon') return { error: `Unknown pantheon ${pantheon}` };
   let name: string;
   try {

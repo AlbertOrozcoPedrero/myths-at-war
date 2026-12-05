@@ -123,8 +123,8 @@ export const OTHERS: Record<string, CardAbilities> = {
   UA004: [confrontation([], [removePower(1, all({ zones: ['battlefield'] }))])],
 
   // ABODE OF APSU — The battle winner may move a God from their discard to the pantheon, or gain 4 POWER.
-  UA001: [influence([], [{ type: 'battleMode', mode: 'apsu' }])],
+  MA010: [influence([], [{ type: 'battleMode', mode: 'apsu' }])],
 
   // YONI — Name a card: cards with that name are cancelled this turn.
-  UA005: [influence([], [{ type: 'silenceName' }])],
+  HA008: [influence([], [{ type: 'silenceName' }])],
 };

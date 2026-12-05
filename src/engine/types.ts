@@ -15,6 +15,10 @@ export type Mythology =
   | 'greek'
   | 'cthulhu'
   | 'celtic'
+  | 'hindu'
+  | 'mesopotamian'
+  | 'native-american'
+  | 'vodou'
   | 'gray';
 
 // ---------------------------------------------------------------------------
@@ -70,6 +74,11 @@ interface DefBase {
   discount?: { amount: number; name?: string; trait?: string };
   /** Extra printed details, for the collection and card view. */
   info?: CardInfo;
+  /**
+   * Printed, but its abilities aren't written as data yet: shown in the
+   * collection, kept out of the deck builder and illegal in decks.
+   */
+  unplayable?: boolean;
 }
 
 export interface PantheonDef extends DefBase {

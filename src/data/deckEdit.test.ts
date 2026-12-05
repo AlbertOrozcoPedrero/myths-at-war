@@ -20,6 +20,10 @@ describe('deck codes', () => {
     expect(decodeDeck('MAW1~A~NT001~ZZ999~', 'x', CATALOG)).toEqual({ error: 'Unknown card ZZ999' });
     expect(decodeDeck('MAW1~A~NC001~~', 'x', CATALOG)).toHaveProperty('error');
   });
+
+  it('reads old codes with cards that changed id', () => {
+    expect(decodeDeck('MAW1~A~NT001~~UA001,UA005*2', 'x', CATALOG)).toMatchObject({ design: { MA010: 1, HA008: 2 } });
+  });
 });
 
 describe('editing a deck', () => {

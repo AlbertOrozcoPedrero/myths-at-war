@@ -46,3 +46,6 @@ expo-qr.png
 relay/public/
 relay/.wrangler/
 relay/.env
+
+# Windows download markers
+*:Zone.Identifier

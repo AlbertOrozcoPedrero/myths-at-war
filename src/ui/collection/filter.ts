@@ -15,6 +15,8 @@ export interface CollectionFilter {
   abilities: AbilityFilter[];
   uniqueOnly: boolean;
   needsCheck: boolean;
+  /** Only cards whose abilities aren't in the game yet. */
+  unplayableOnly: boolean;
   sort: SortKey;
 }
 
@@ -27,13 +29,14 @@ export const EMPTY_FILTER: CollectionFilter = {
   abilities: [],
   uniqueOnly: false,
   needsCheck: false,
+  unplayableOnly: false,
   sort: 'catalog',
 };
 
 /** Number of filters set in the filter sheet (not search, type chips or sort), for the "Filters · n" badge. */
 export function activeFilterCount(f: CollectionFilter): number {
   return (
-    f.mythologies.length + f.eras.length + f.costs.length + f.abilities.length + (f.uniqueOnly ? 1 : 0) + (f.needsCheck ? 1 : 0)
+    f.mythologies.length + f.eras.length + f.costs.length + f.abilities.length + (f.uniqueOnly ? 1 : 0) + (f.needsCheck ? 1 : 0) + (f.unplayableOnly ? 1 : 0)
   );
 }
 
@@ -72,6 +75,7 @@ export function filterCards(cards: CardDef[], f: CollectionFilter): CardDef[] {
     }
     if (f.uniqueOnly && !d.unique) return false;
     if (f.needsCheck && !d.info?.verify) return false;
+    if (f.unplayableOnly && !d.unplayable) return false;
     if (words.length) {
       const text = searchable(d);
       if (!words.every((w) => text.includes(w))) return false;
@@ -94,6 +98,9 @@ export function filterCards(cards: CardDef[], f: CollectionFilter): CardDef[] {
     return diff !== 0 && !Number.isNaN(diff) ? diff : a.name.localeCompare(b.name);
   });
 }
+
+/** A mythology as players read it (chips capitalize each word). */
+export const mythologyLabel = (m: Mythology) => m.replace('-', ' ');
 
 /** Toggles a value in a list (for filter chips). */
 export function toggle<T>(list: T[], value: T): T[] {

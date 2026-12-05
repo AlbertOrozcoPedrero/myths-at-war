@@ -1,6 +1,6 @@
 # Myths at War — Game Mechanics
 
-A turn-based, 1-vs-1 card game where mythologies fight. Each player leads a pantheon (Norse, Japanese, Egyptian, Aztec, Greek, Cthulhu, Celtic…) and tries to drain the opponent's POWER.
+A turn-based, 1-vs-1 card game where mythologies fight. Each player leads a pantheon (Norse, Japanese, Egyptian, Aztec, Greek, Cthulhu, Celtic, Hindu, Mesopotamian, Native American, Vodou…) and tries to drain the opponent's POWER.
 
 This document is the rules spec the engine (pure TypeScript `applyAction` reducer in `src/engine/`) implements. Every number in it lives in `src/config.ts`.
 
@@ -227,11 +227,21 @@ Possible actions (passing ends nothing by itself and is not an action):
 - **Loki (move rule):** in the pantheon he can only move himself to the battlefield; on the battlefield he can move any of your characters from the pantheon.
 - **Death of the Firstborn:** the opponent picks which of their characters with that MAX POWER is destroyed. *(Confirmed.)*
 
+### ERA II expansion data (2026-12-05)
+
+- **325 ERA II cards** were added from `scripts/cards/cards.new.json` (brief: `scripts/cards/HANDOFF-new-cards.md`). They carry `"playable": false` in `src/data/cards.json`: they show in the collection but can't go in a deck until their abilities are written as data. When you encode a card, remove its `playable` flag; the coverage test then checks it.
+- **Duplicates:** checked by id, printed code, English and Spanish name (accent- and punctuation-blind, fuzzy too) and ability text against the existing catalog. None. A test now fails if two cards share a name.
+- **Sitting Bull (TC019) and Sosondowah (TC020)** are two different cards; Sitting Bull's Spanish name is misprinted as SESONDOWAH. *(Confirmed.)*
+- **Abode of Apsu** is Mesopotamian (was UA001, now **MA010**) and **Yoni** is Hindu (was UA005, now **HA008**). *(Confirmed.)* Old deck codes and saved decks are read through `RENAMED_IDS` in `src/data/catalog.ts`.
+- **Belenus (KC002)** no longer has a printed code: CP002 was a guess, and CP002 is printed on Danu (KC003).
+- **Mythology traits:** HINDU, SUMERIAN, NATIVE and VOODOO lock a card to that pantheon, like NORSE.
+- Still to check on the real cards: the `verify` notes (Collection → Filters → Needs checking).
+
 ---
 
 ## 7. Content target
 
-- **Cards:** all ERA I cards, plus a few ERA II ones.
-- **Mythologies:** Norse, Japanese, Egyptian, Aztec, Greek, Cthulhu, Celtic and Gray (no mythology).
+- **Cards:** all ERA I cards and the ERA II cards we have (most ERA II cards are not playable yet).
+- **Mythologies:** Norse, Japanese, Egyptian, Aztec, Greek, Cthulhu, Celtic, Hindu, Mesopotamian, Native American, Vodou and Gray (no mythology).
 - **Prebuilt decks:** Asgard (Norse), Takamagahara (Japanese), Nut (Egypt), Tlalocan (Aztecs), Olympus (Greeks), R'lyeh (Cthulhu) and Underworld (Demons from every mythology).
 - **Card data:** card abilities are structured data in `src/data/abilities/`, with the effect DSL in `src/data/effects.ts`. The engine walker is in `src/engine/abilities.ts`. All game tunables are in `src/config.ts`.

@@ -1,7 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { currentId } from '../data/catalog';
 import type { DeckList } from '../data/decks';
+
+const renameIds = (cards: Record<string, number>) =>
+  Object.fromEntries(Object.entries(cards).map(([id, n]) => [currentId(id), n]));
 
 interface DeckStore {
   /** Decks the player built, newest first. Saved on the phone. */
@@ -24,6 +28,17 @@ export const useDecks = create<DeckStore>()(
         })),
       remove: (id) => set((s) => ({ decks: s.decks.filter((d) => d.id !== id) })),
     }),
-    { name: 'myths-decks', version: 1, storage: createJSONStorage(() => AsyncStorage) },
+    {
+      name: 'myths-decks',
+      version: 2,
+      storage: createJSONStorage(() => AsyncStorage),
+      // v2: some cards changed id (see RENAMED_IDS).
+      migrate: (saved) => {
+        const s = saved as { decks?: DeckList[] };
+        return {
+          decks: (s.decks ?? []).map((d) => ({ ...d, pantheon: currentId(d.pantheon), gods: renameIds(d.gods), design: renameIds(d.design) })),
+        } as DeckStore;
+      },
+    },
   ),
 );
