@@ -19,6 +19,7 @@ _Last updated: 2026-12-05._
 - **Board design (see `docs/ui.md`):**
   - card faces with round type-colored badges;
   - the spotlight and carousels;
+  - a pixel-art icon per mythology;
   - the hand arch, its draw animation and the hand carousel;
   - phase banners that collapse into the middle line;
   - the play log drawer;

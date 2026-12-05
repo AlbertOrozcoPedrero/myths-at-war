@@ -66,6 +66,7 @@ To add a step: add a kind to `ShowStep`, detect it in `commit`, give it a durati
   - a resource on the board shows its POWER top right;
   - card bonuses (`+1`) sit on the badges too.
 - **`SpotlightCard`** is the big readable card: name, traits, a divider, then the abilities.
+- **Mythology icons** (`src/ui/mythIcons.ts`, drawn by `MythIcon`): one 16 x 16 pixel-art silhouette per mythology, after the symbols on the printed cards: Norse hammer, Japanese torii, Egyptian ankh, Aztec step pyramid, Greek temple, Cthulhu tentacled head, Celtic cross, Hindu lotus, Sumerian eight-pointed star, Native feather, Voodoo skull. Gray has none. Meant for the spotlight's ATTACK badge, pantheons and other mythology marks.
 - **`Spotlight`** is the overlay: a card fades in, with buttons under it, never on it. With `more` pages it becomes a swipeable carousel. A unit (character plus equipment) and the hand both use it.
 - **`CardToken`** is a card on the board. Equipment sits behind the character as tabs. Other marks:
   - ϟ when equipment can be used;
