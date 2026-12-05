@@ -146,6 +146,9 @@ export const CONFIG = {
     /** A change of a card's POWER floats up from its badge: how long (ms) and how far (share of the card's height). */
     powerFloatMs: 1100,
     powerFloatRise: 0.45,
+    /** A card lifting out of an oracle (played, or a resolved event before it burns): how far up (card heights) and how much bigger. */
+    liftRise: 0.12,
+    liftScale: 1.1,
     /** A card played from an oracle: it lifts out glowing (deployLiftShare of the time), then flies up deployRise card heights (about to the middle line) and fades out there. */
     deployFlyMs: 450,
     deployLiftShare: 0.2,
@@ -167,8 +170,8 @@ export const CONFIG = {
     drawArrangeMs: 200,
     drawFlyMs: 380,
     /** A deal of several cards (the opening hand): each card starts dealStaggerMs after the one before and flies dealFlyMs. */
-    dealStaggerMs: 70,
-    dealFlyMs: 320,
+    dealStaggerMs: 110,
+    dealFlyMs: 420,
     /** How long a hand card takes to glide to a new spot when the hand changes. */
     shelfMoveMs: 200,
     /** How long the banner naming a new phase stays up. */
@@ -211,15 +214,14 @@ export const CONFIG = {
     clashPauseMs: 300,
     clashMs: 360,
     resolutionHoldMs: 1700,
-    /** Oracle reveal: each oracle flips in turn, left to right; an event stays up, then shows it resolved and leaves. */
+    /** Oracle reveal: each oracle flips in turn, left to right; an event stays up, then lifts out glowing and burns away. */
     revealFlipMs: 360,
     revealGapMs: 140,
     eventHoldMs: 900,
-    eventResolveMs: 1800,
-    /** Share of that spent glowing (it resolved) before the card burns away. */
-    eventGlowShare: 0.3,
-    /** How a resolved event burns away: 'holes', 'edge', 'embers' or 'pixels' (see EventBurn). */
-    eventBurnStyle: 'holes' as 'holes' | 'edge' | 'embers' | 'pixels',
+    /** A resolved event lifts out glowing (eventLiftMs) and starts burning while it lifts (eventBurnDelayMs after the lift starts), burning for eventBurnMs. */
+    eventLiftMs: 250,
+    eventBurnDelayMs: 150,
+    eventBurnMs: 800,
     /** Power offer: once both have picked, a pause, the opponent's coin flips, then both offers stay a moment. */
     offerPauseMs: 300,
     offerFlipMs: 420,

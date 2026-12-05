@@ -85,8 +85,8 @@ function Flight({ def, live, width, onDone }: { def: CardDef; live?: LiveNumbers
         {
           opacity: t.interpolate({ inputRange: [0, 1.45, 2], outputRange: [1, 1, 0] }), // fades out as it reaches the middle line
           transform: [
-            { translateY: t.interpolate({ inputRange: [0, 1, 2], outputRange: [0, -height * 0.12, rise] }) },
-            { scale: t.interpolate({ inputRange: [0, 1, 2], outputRange: [1, 1.1, 0.9] }) },
+            { translateY: t.interpolate({ inputRange: [0, 1, 2], outputRange: [0, -height * u.liftRise, rise] }) },
+            { scale: t.interpolate({ inputRange: [0, 1, 2], outputRange: [1, u.liftScale, 0.9] }) },
           ],
         },
       ]}

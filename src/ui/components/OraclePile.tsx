@@ -1,11 +1,11 @@
-import { useLayoutEffect, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
 import { CONFIG } from '../../config';
 import { attackOf, costOf, maxPowerOf, type CardDef, type GameState, type Oracle } from '../../engine';
-import type { OracleReveal } from '../revealPlan';
+import { eventMs, type OracleReveal } from '../revealPlan';
 import { COLORS, PIXEL_BORDER } from '../theme';
 import { CardFace } from './CardFace';
-import { CardBack } from './DrawAnimation';
+import { CardBack } from './CardBack';
 import { DeployFlight } from './DeployFlight';
 import { EventBurn } from './EventBurn';
 import { PowerFloats } from './PowerFloats';
@@ -70,7 +70,7 @@ export function OraclePile({ state, oracle, width, height, highlight, dim, revea
       <View style={[styles.top, size]}>
         <Animated.View style={[StyleSheet.absoluteFill, { opacity: anim.faceOpacity, transform: [{ scaleX: anim.scaleX }] }]}>
           {current}
-          {isEvent && faceDef && <EventLayer anim={anim} def={faceDef} width={cardW} height={cardH} under={current} />}
+          {isEvent && faceDef && <EventLayer anim={anim} def={faceDef} width={cardW} height={cardH} />}
         </Animated.View>
         {plan && plan.flipAt !== null && (
           <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: anim.backOpacity, transform: [{ scaleX: anim.scaleX }] }]}>
@@ -126,15 +126,14 @@ function useReveal(reveal: Props['reveal']) {
     const parts: Animated.CompositeAnimation[] = [Animated.sequence(steps)];
     if (resolveAt !== undefined) {
       const start = delay + resolveAt;
-      steps.push(Animated.delay(Math.max(0, start - at)), Animated.timing(done, { toValue: 1, duration: u.eventResolveMs, easing: Easing.out(Easing.quad), useNativeDriver: native }));
-      // The burn starts as the glow fades and takes the rest of the time, spreading steadily.
-      const glow = u.eventResolveMs * u.eventGlowShare;
-      parts.push(Animated.sequence([Animated.delay(start + glow), Animated.timing(burn, { toValue: 1, duration: u.eventResolveMs - glow, easing: Easing.linear, useNativeDriver: false })]));
+      steps.push(Animated.delay(Math.max(0, start - at)), Animated.timing(done, { toValue: 1, duration: eventMs(), easing: Easing.linear, useNativeDriver: native }));
+      // The burn starts while the card is still lifting, spreading steadily.
+      parts.push(Animated.sequence([Animated.delay(start + u.eventBurnDelayMs), Animated.timing(burn, { toValue: 1, duration: u.eventBurnMs, easing: Easing.linear, useNativeDriver: false })]));
     }
     const anim = Animated.parallel(parts);
     anim.start();
     return () => anim.stop();
-  }, [step, plan, delay, flip, done, burn, u.revealFlipMs, u.eventResolveMs, u.eventGlowShare]);
+  }, [step, plan, delay, flip, done, burn, u.revealFlipMs, u.eventBurnDelayMs, u.eventBurnMs]);
 
   return {
     done,
@@ -146,32 +145,29 @@ function useReveal(reveal: Props['reveal']) {
   };
 }
 
-/** A resolved event over the oracle's card: a soft glow and a shine, then it burns away to uncover the card. */
-function EventLayer({ anim, def, width, height, under }: { anim: RevealAnim; def: CardDef; width: number; height: number; under: ReactNode }) {
+/**
+ * A resolved event over the oracle's card: it lifts out glowing, like a card being played, then burns
+ * away where it hangs, uncovering the oracle's next card underneath.
+ */
+function EventLayer({ anim, def, width, height }: { anim: RevealAnim; def: CardDef; width: number; height: number }) {
   const { done, burn } = anim;
+  const u = CONFIG.ui;
+  // Shares of the event's time (0..1 of `done`): the lift, and the first half of the burn, over which
+  // the glow fades.
+  const total = eventMs();
+  const lifted = u.eventLiftMs / total;
+  const glowGone = (u.eventBurnDelayMs + u.eventBurnMs * 0.5) / total;
+  const lift = (from: number, to: number) => done.interpolate({ inputRange: [0, lifted], outputRange: [from, to], extrapolate: 'clamp', easing: Easing.out(Easing.quad) });
   return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Animated.View style={[styles.resolvedGlow, { opacity: done.interpolate({ inputRange: [0, 0.15, 0.4], outputRange: [0, 1, 0], extrapolate: 'clamp' }) }]} />
-      <EventBurn style={CONFIG.ui.eventBurnStyle} burn={burn} def={def} width={width} height={height} under={under} />
-      <View style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]}>
-        <Animated.View
-          style={[
-            styles.shine,
-            { width: width * 0.45, height: height * 1.6, top: -height * 0.3 },
-            {
-              opacity: done.interpolate({ inputRange: [0, 0.03, 0.25, 0.3], outputRange: [0, 0.9, 0.9, 0], extrapolate: 'clamp' }),
-              transform: [{ translateX: done.interpolate({ inputRange: [0, 0.28], outputRange: [-width * 0.6, width * 1.2], extrapolate: 'clamp' }) }, { rotate: '20deg' }],
-            },
-          ]}
-        />
-      </View>
-    </View>
+    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { transform: [{ translateY: lift(0, -height * u.liftRise) }, { scale: lift(1, u.liftScale) }] }]}>
+      <Animated.View style={[styles.liftGlow, { opacity: done.interpolate({ inputRange: [0, lifted, glowGone], outputRange: [0, 1, 0], extrapolate: 'clamp' }) }]} />
+      <EventBurn burn={burn} def={def} width={width} height={height} />
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  resolvedGlow: { ...StyleSheet.absoluteFill, margin: -4, borderRadius: 4, borderWidth: 2, borderColor: COLORS.glow, boxShadow: '0px 0px 16px 6px rgba(255,236,170,0.75)' },
-  shine: { position: 'absolute', left: 0, backgroundColor: 'rgba(255,255,255,0.55)' },
+  liftGlow: { ...StyleSheet.absoluteFill, margin: -3, borderRadius: 4, borderWidth: 2, borderColor: COLORS.glow, boxShadow: '0px 0px 16px 6px rgba(255,236,170,0.75)' },
   edge: { position: 'absolute', ...PIXEL_BORDER, borderColor: COLORS.border, backgroundColor: COLORS.cardBack },
   top: { position: 'absolute', left: 0, top: 0 },
   count: { position: 'absolute', right: 0, bottom: 0, backgroundColor: COLORS.bg, paddingHorizontal: 3, borderWidth: 1, borderColor: COLORS.border },

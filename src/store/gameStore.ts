@@ -130,7 +130,7 @@ export const useGame = create<GameStore>()((set, get) => {
     const asked = next.pending?.player === me && JSON.stringify(next.pending) !== JSON.stringify(prev.pending);
     const answered = prev.pending?.player === me && !next.pending;
     const travel = asked ? choiceScenes(next, me) : [];
-    // Cards you drew from your design deck fly into your hand (see DrawAnimation).
+    // Cards you drew from your design deck fly into your hand (see HandShelf).
     const before = prev.players[me];
     const after = next.players[me];
     const drawnCount = Math.max(0, before.designDeck.length - after.designDeck.length);

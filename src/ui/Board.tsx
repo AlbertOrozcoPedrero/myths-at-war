@@ -3,7 +3,6 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useGame } from '../store/gameStore';
 import { BottomBar, TopBar } from './components/Bars';
-import { DrawAnimation } from './components/DrawAnimation';
 import { HandShelf } from './components/HandShelf';
 import { HandView } from './components/HandView';
 import { LogDrawer } from './components/LogDrawer';
@@ -67,7 +66,6 @@ export function Board() {
         {!dealing && !show && <PhasePrompt />}
         {!dealing && !show && <ChoicePanel />}
         <TurnEndShow />
-        <DrawAnimation />
       </View>
       <HandShelf />
       <BottomBar

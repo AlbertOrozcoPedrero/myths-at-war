@@ -16,9 +16,12 @@ Needs `npx wrangler login` once on this computer (already done), then:
 npm run deploy
 ```
 
-This builds the web version into `relay/public` and uploads the Worker and the web files together.
+This copies Skia's web engine into `public/` (`npm run skia:web`), builds the web version into `relay/public` and uploads the Worker and the web files together.
 
 ## Testing locally
+```bash
+npm run skia:web
+```
 ```bash
 npx expo export --platform web --output-dir relay/public
 ```

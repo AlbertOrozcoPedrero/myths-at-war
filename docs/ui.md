@@ -20,7 +20,7 @@ From top to bottom:
 5. `HandShelf`: a fanned arch of your hand. Tap it to open `HandView`.
 6. `BottomBar`: your pantheon card, reserve, the phase label (`phaseLabel.ts`) and the main button.
 
-On top of the scene: `TurnEndShow` and `DrawAnimation` (the design deck while cards are drawn). On top of the board, in order: `Toast`, `ActionMenu`, `LogDrawer` (swipe in from the right edge), `HandView`, `CardView`. During a show step, a transparent blocker covers everything; a tap skips the step.
+On top of the scene: `TurnEndShow`. On top of the board, in order: `Toast`, `ActionMenu`, `LogDrawer` (swipe in from the right edge), `HandView`, `CardView`. During a show step, a transparent blocker covers everything; a tap skips the step.
 
 The home scene for each phase is in `scenes.ts`. The store moves the board there when the phase changes, and to the scene holding the options when the engine asks you to choose.
 
@@ -48,7 +48,7 @@ The home scene for each phase is in `scenes.ts`. The store moves the board there
 | Step | When | What plays | Component |
 |---|---|---|---|
 | `offers` | both POWER offers are in | the opponent's face-down coin flips; the higher offer glows | `OfferSide` / `FlipCoin` in `Scenes.tsx` |
-| `reveal` | oracles were revealed | oracles flip left to right; an event stays up, glows once, then burns away (`EventBurn`, style `eventBurnStyle`: holes, edge, embers or pixels; compare them at the dev-only `/burn-lab` page) | `planReveal()` in `revealPlan.ts`, `useReveal` and `EventLayer` in `OraclePile.tsx` |
+| `reveal` | oracles were revealed | oracles flip left to right; an event stays up, then lifts out glowing like a played card (`liftRise`, `liftScale`, `eventLiftMs`) and already starts burning as it lifts (`eventBurnDelayMs`), burning away like a photo held to a flame (`eventBurnMs`; `EventBurn`, see Skia below) | `planReveal()` in `revealPlan.ts`, `useReveal` and `EventLayer` in `OraclePile.tsx` |
 | `resolution` | a battle was fought | the armies as they fought; both ATTACK totals clash on the line, then the result | `TurnEndShow.tsx` |
 | `reorganization` | a Reorganization was played (`GameState.reorganizations` went up: usually after the battle, before Assignment with Samsara) | the readied Pantheons under their own banner | (banner only) |
 
@@ -99,12 +99,18 @@ To add a step: add a kind to `ShowStep`, detect it in `commit`, give it a durati
 
 - `HandShelf` lays the hand out on an arch (`arch()`).
 - A drawn card first makes room at the right end (`drawArrangeMs`), then slides in from the right (`drawFlyMs`). `store.drawQueue` lands one card at a time.
-- A deal of several cards (the opening hand) comes in all at once: every card is already at its final spot and starts `dealStaggerMs` after the one before, flying `dealFlyMs` (about 0.6 s for five cards). Hand cards are keyed by game too, since card ids repeat between games.
+- A deal of several cards (the opening hand) comes in all at once: every card is already at its final spot and starts `dealStaggerMs` after the one before, flying `dealFlyMs` (about 0.9 s for five cards). No deck is drawn: the cards just come in from the right. Hand cards are keyed by game too, since card ids repeat between games.
 - `HandView` opens the hand big; tapping a card opens the hand carousel in the spotlight at that card.
 
 ## Who decides what's possible (`interactions.ts`)
 
 `cardActions`, `activeCards`, `choiceOptions`, `handTargets`, `usableGear`, `oracleAction`, `mainButton` and `actionLabel` turn the engine's `legalActions` into what the board shows. Components never check rules themselves.
+
+## Skia (shaders)
+
+- `@shopify/react-native-skia` draws effects plain views can't. Today: the event burn (`src/ui/burn/FireCanvas.tsx`), a shader that draws the card (frame color and art) and eats it along a ragged noise front, browning ahead of it, glowing orange to yellow at it, with a few sparks behind. Each card always burns the same way (start edge and pattern from its id, `burnSeed()` in `burn/noise.ts`). Until the fire starts (and until Skia has loaded the picture), the normal `CardFace` covers the canvas, so the card looks like every other card and never shows a blank frame. A card without art burns in its mythology color.
+- Phones: built into Expo Go, nothing to load.
+- Web: Skia needs its engine, `canvaskit.wasm` (8 MB, about 3 MB compressed), downloaded once the first time something needs it (`loadSkia()` in `src/ui/skia.web.ts`). `npm run skia:web` copies it into `public/` (git ignores it; `npm run deploy` runs it). Code that imports Skia must only run after `loadSkia()`: `EventBurn` requires `FireCanvas` lazily and shows the plain card until then.
 
 ## Web version
 
@@ -114,7 +120,7 @@ To add a step: add a kind to `ShowStep`, detect it in `commit`, give it a durati
 
 - Run `npm test`, `npx tsc --noEmit` and `npx expo lint`.
 - **Screenshots:**
-  1. Build the web version: `npx expo export -p web --dev --output-dir <dir>`.
+  1. Build the web version: `npm run skia:web`, then `npx expo export -p web --dev --output-dir <dir>`. Serve `.wasm` files as `application/wasm`.
   2. Drive it with Playwright. The dev build exposes the store as `globalThis.__mythsGame`: call `getState().startGame(setup, seed)`, `setState({ game })` and `dispatch(action)`.
   3. In this WSL setup Chromium needs `libnss3`, `libnspr4` and `libasound2` extracted with `apt-get download` + `dpkg -x`, then passed via `LD_LIBRARY_PATH`.
 - **On a phone:** run `npx expo start --tunnel --go`, then open the `exp://` link in Expo Go.

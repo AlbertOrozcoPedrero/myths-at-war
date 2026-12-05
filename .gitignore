@@ -49,3 +49,6 @@ relay/.env
 
 # Windows download markers
 *:Zone.Identifier
+
+# Skia engine for the web, copied by `npm run skia:web`
+public/canvaskit.wasm

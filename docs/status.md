@@ -31,7 +31,7 @@ _Last updated: 2026-12-05._
   - card pictures load once per game and never blink;
   - the Power offer on the board with a hidden pick and a coin flip;
   - who starts picked by tapping a pantheon card;
-  - the oracle reveal played left to right; a resolved event burns away like paper (four styles to pick from at `/burn-lab`); oracles are always the same size; a card played from an oracle flies up and fades out at the middle line;
+  - the oracle reveal played left to right; a resolved event lifts out glowing, then burns away like a photo held to a flame (a Skia shader); oracles are always the same size; a card played from an oracle flies up and fades out at the middle line;
   - the Resolution clash and the Reorganization step at the end of each turn.
 
 ## Next (ideas, not started)
@@ -42,12 +42,12 @@ _Last updated: 2026-12-05._
 
 - **Reorganization animation:** cards flying back from the Battlefield to the Pantheons and straightening up. Today the step only shows the result.
 - **Bot:** make it use the oracle discard (it never does yet).
+- **Web load size:** Skia's code (about 0.3 MB compressed) is in the main web bundle; move it into a chunk loaded with its engine (`import()` came out empty in the dev export, so try the release export).
 - **Android build** through EAS (an APK to install), then iOS.
 - **Balance passes** using bot-vs-bot simulations.
 
 ## Open questions
 
-- **Event burn style:** the user still has to pick A holes, B edge, C embers or D pixels (`eventBurnStyle` in `src/config.ts`, default holes). Then remove `/burn-lab`.
 - **Piles view:** how to see both players' decks, discards and exile. Proposed: a fourth "Piles" scene tab with each player's Design deck, Design discard, Gods discard and Exile (top card and count; tap a pile to browse it). Not decided.
 
 - **Turn phases:** settled (five phases + End of turn; see `docs/game-mechanics.md` section 4). Still to revisit: whether Assignment is really part of Confrontation.

@@ -12,6 +12,12 @@ export interface OracleReveal {
   events: { id: string; resolveAt: number }[];
 }
 
+/** How long a resolved event takes to lift out and burn away (the two overlap). */
+export function eventMs(): number {
+  const u = CONFIG.ui;
+  return Math.max(u.eventLiftMs, u.eventBurnDelayMs + u.eventBurnMs);
+}
+
 export interface RevealPlan {
   player: PlayerId;
   oracles: OracleReveal[];
@@ -53,13 +59,13 @@ export function planReveal(prev: GameState, next: GameState): RevealPlan | null 
       // A freshly flipped event stays up a moment so you can see it before it resolves.
       if (flips) t += u.eventHoldMs;
       o.events.push({ id, resolveAt: t });
-      t += u.eventResolveMs;
+      t += eventMs();
     }
     t += u.revealGapMs;
   }
   for (const { o, id } of late) {
     o.events.push({ id, resolveAt: t });
-    t += u.eventResolveMs;
+    t += eventMs();
   }
   return oracles.length > 0 ? { player: p, oracles, duration: t } : null;
 }
