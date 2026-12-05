@@ -133,8 +133,9 @@ Possible actions (passing ends nothing by itself and is not an action):
 1. Everything returns from the battlefield to the pantheon and **readies**.
 2. Characters drop to their MAX POWER. "Until end of turn" effects end.
 3. Empty oracles disappear. Turn-limited uses reset.
-4. Both players **draw 1** from the design deck. An empty deck skips the draw; there is no hand limit.
-5. The other player becomes the active player and the next turn starts.
+4. Both players **draw 1** from the design deck. An empty deck skips the draw.
+5. **Hand limit 7** (`config.handLimit`): after the draw, a player with more than 7 cards discards down to 7, choosing which. *(Confirmed.)*
+6. The other player becomes the active player and the next turn starts.
 
 ---
 
@@ -235,7 +236,41 @@ Possible actions (passing ends nothing by itself and is not an action):
 - **Abode of Apsu** is Mesopotamian (was UA001, now **MA010**) and **Yoni** is Hindu (was UA005, now **HA008**). *(Confirmed.)* Old deck codes and saved decks are read through `RENAMED_IDS` in `src/data/catalog.ts`.
 - **Belenus (KC002)** no longer has a printed code: CP002 was a guess, and CP002 is printed on Danu (KC003).
 - **Mythology traits:** HINDU, SUMERIAN, NATIVE and VOODOO lock a card to that pantheon, like NORSE.
-- Still to check on the real cards: the `verify` notes (Collection → Filters → Needs checking).
+- **Answered `verify` notes** *(confirmed)*: Ankou costs 4; Judgment of Ammit is Aztec (now **AS006**); Nammu is Mesopotamian (now **MR007**); Winged Helm is Norse (now **NQ009**); Ganesha's bonus covers the whole Distribution; Peace Pipe's choice is made by the character's controller; an ability with no "Tire" in its cost is used once a turn without tiring.
+- **Gajendra** *(confirmed, text changed)*: "Your opponent's next action that targets one or more characters must target Gajendra." Actions that target nothing are still allowed.
+
+#### ERA II rules *(confirmed)*
+
+- **Exile:** a separate zone per player. A card exiled by an effect is controlled by whoever exiled it (it counts as theirs for effects that look at exile). Exiled cards don't come back unless a card says so.
+- **Voodoo counters:** an equipment token (cost 0, -1 ATTACK, +0 MAX POWER) put on an enemy character. It reads "destroy this card if you win a confrontation": when the carrier's army wins a battle, every voodoo counter on that side goes away. Otherwise they stay between turns. If the character leaves play, its counters go with it.
+- **PORTAL** cards put a card into play directly; **NEWS** cards sit face-up on an oracle (any oracle, yours or the opponent's) and are discarded when that oracle empties. Both are cards in play: their statics work and they can be destroyed.
+- **Phase order** (World Renewal, Samsara): the engine keeps the turn's phase order in `turnOrder`; a card can change it for next turn (`nextTurnOrder`).
+- **World Renewal:** the extra moves count for assignment moves too.
+- **Assignment costs:** some cards make moving a character to the battlefield cost POWER (from the reserve) or require reserve.
+- **Durations:** anything that doesn't say "permanently" lasts until the end of the turn.
+
+- **Izanami's Curse:** using a pantheon's ability costs 1 extra reserve POWER, paid like the other extra costs (it can't be used if you can't pay).
+- **Created SPIRIT characters** (The Celestial Island, Hahgwehdiyu, Longhouse, Manitou…) have the trait SPIRIT, so the cards that look for SPIRITs find them.
+- **PORTAL cards** have their static first and the "put into play" ability second; playing one runs its first written ability.
+
+#### Interpretations in the ERA II card data (confirm or correct)
+
+- **Default zones:** CONFRONTATION cards that name no zone ("your mortal", "your SPIRIT characters", "your MONSTER characters": Tawiskaron, The Creator, Kingu, Danu, Druidic Ritual, Damballa Wedo, Lenglensou, Gridr, Geb) reach only the battlefield.
+- **"Any player's" when the text doesn't say whose:** Surya (a drained character), Galatea, Sargon, Ninurta, Etemenanki, Nabu, Diancecht, Twyn Path, Lady of the Lake, Finn McCool (either pantheon). Amenhotep III readies only **your** resources.
+- **Hindu:** World Destruction tires characters, resources and equipment (not pantheon or PORTAL cards). Shiva's "remove 1 POWER from all your characters" is an effect on all of them in play. Hanuman's token is a 1-POWER SPIRIT.
+- **Celtic:** Cromlech is once a turn per card (not once for any Cromlech). Nemeton's DRUID starts with 0 POWER. Mistletoe Rite's -1 MAX POWER is a cost. Arthur's Honour's KNIGHT trait is permanent, like its ATTACK. Gae Bolg: 1 or 2 face-up oracle cards. Wicker Man cancels all the character's abilities this turn.
+- **Mesopotamian:** Ishtar's "Sumerian character" means Mesopotamian mythology. Tiamat's "up to 3" is 1 to 3. Umu's "all equipment" includes summons. Descent into the Underworld silences the opponent's pantheon card this turn. Nergal's Plague skips a player with nothing to tire. Inanna cancels all of the target's abilities this turn (the engine can't cancel just one yet).
+- **Native American:** The Celestial Island creates its Spirit in your pantheon. Hiawatha and Deganawidah counts the opponent's characters, resources and equipment (not the pantheon card or gray cards). Gaoh's "if it is Native" means Native American mythology. Tribal Dance's +1 transfer is this turn only.
+- **Vodou:** Call of the Zombie: effects can't ready the character, and it readies normally at reorganization. Gros-Bon-Ange ends on a tie. Papa Legba takes a face-up character or resource from your oracle. Kalfu's Smile counts characters in play on both sides. Belie Belcan's "enemy army" is the enemy's fighters.
+- **Others:** Isse removes the text of a face-up oracle card or a card in a pantheon (not the pantheon card), for good. Tlahtocolli Sacrifice puts half the cost (rounded down) on one of your characters in an oracle. Takeyama's ASHIGARU token has the ASHIGARU trait. Nyarlathotep removes up to 3.
+
+#### Not playable yet (19 cards: the engine can't express them yet)
+
+Nidavellir, Amulet of Brokkr, Brigid, Laughter of the Woods, Loka, Red Fort of Agra, Samsara, Akupara, Tower of Babel, Cloak of Light, Etana and the Eagle, Votive Axe, The Turtle's Back, Papa Legba's House, Sale of the Soul, Ritual Dagger, Bodily Weakness, Ecstasy, Maneki Neko. Each needs a small new piece of the effect language (e.g. an "until your next INFLUENCE" duration, a per-card "can't gain POWER", "destroy at end of turn", "search the design deck into the hand"); see the comments next to each card in `src/data/abilities/`.
+
+#### Still open
+
+- **Samsara (HE001):** swaps the active player. Not encoded until the turn phases are defined better: is "active player swap" its own phase or part of Reorganization? *(Owner to decide.)*
 
 ---
 

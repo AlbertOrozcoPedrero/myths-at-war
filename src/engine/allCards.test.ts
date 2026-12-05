@@ -8,7 +8,7 @@ import type { Deck, GameState } from './types';
  * (its pantheons, characters, resources, events, equipment and actions, plus the
  * gray and unaligned cards), so every ability gets used by the bots.
  */
-const defs = Object.values(CATALOG);
+const defs = Object.values(CATALOG).filter((d) => !d.unplayable);
 const GODS = ['character', 'resource', 'event'];
 
 function deckFor(letters: string[], pantheonIndex: number): Deck {
@@ -27,9 +27,9 @@ function deckFor(letters: string[], pantheonIndex: number): Deck {
 function check(s: GameState) {
   const seen = new Set<string>();
   for (const pl of s.players) {
-    expect(pl.reserve).toBeGreaterThanOrEqual(0);
+    if (pl.reserve < 0) throw new Error(`reserve ${pl.reserve} after: ${s.log.slice(-8).join(" | ")}`);
     const attached = [...pl.pantheon, ...pl.battlefield].flatMap((id) => s.cards[id].attachments);
-    for (const id of [...pl.oracles.flatMap((o) => o.cards), ...pl.pantheon, ...pl.battlefield, ...pl.hand, ...pl.designDeck, ...pl.godsDiscard, ...pl.designDiscard, ...attached]) {
+    for (const id of [...pl.oracles.flatMap((o) => [...o.cards, ...(o.news ?? [])]), ...(pl.exile ?? []), ...pl.pantheon, ...pl.battlefield, ...pl.hand, ...pl.designDeck, ...pl.godsDiscard, ...pl.designDiscard, ...attached]) {
       expect(seen.has(id)).toBe(false);
       seen.add(id);
       if (s.cards[id].power < 0) throw new Error(`${s.defs[s.cards[id].defId].name} has ${s.cards[id].power} POWER after: ${s.log.slice(-6).join(' | ')}`);
@@ -39,7 +39,10 @@ function check(s: GameState) {
   expect(seen.size + 2).toBe(Object.keys(s.cards).length);
 }
 
-const MYTHS = [['N'], ['J'], ['G'], ['A'], ['E'], ['C'], ['K', 'N']];
+// A mythology joins once it has a playable pantheon (ERA II cards are encoded bit by bit).
+const MYTHS = [['N'], ['J'], ['G'], ['A'], ['E'], ['C'], ['K', 'N'], ['H'], ['M'], ['T'], ['V']].filter((l) =>
+  defs.some((d) => d.kind === 'pantheon' && l.includes(d.id[0])),
+);
 
 describe('bot-vs-bot with every card', () => {
   it('games between all mythologies finish without breaking the rules', () => {

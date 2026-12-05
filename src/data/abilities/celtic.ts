@@ -1,8 +1,400 @@
 import type { StaticAbility } from '../../engine/effects/types';
-import type { CardAbilities } from './helpers';
+import {
+  addPower,
+  all,
+  ANY_KIND,
+  carrier,
+  choose,
+  confrontation,
+  destroyCost,
+  drainCost,
+  gain,
+  IN_PLAY,
+  influence,
+  it,
+  pay,
+  payer,
+  removePower,
+  reveal,
+  self,
+  tire,
+  type CardAbilities,
+} from './helpers';
 
 /** ERA II abilities, aligned with each card's printed abilities. null = not playable yet. */
-export const CELTIC: Record<string, CardAbilities> = {};
+export const CELTIC: Record<string, CardAbilities> = {
+  // ---- Characters ----
+
+  // DANU — CONFRONTATION: Gain 1 POWER on your characters with the trait SUMMONER.
+  KC003: [confrontation([], [{ type: 'addPower', amount: 1, target: all({ who: 'you', traits: ['SUMMONER'] }) }])],
+
+  // LUGH — CONFRONTATION: Give +1 ATTACK to all your characters with the trait HERO in your army.
+  KC004: [confrontation([], [{ type: 'modify', attack: 1, target: all({ who: 'you', traits: ['HERO'] }) }])],
+
+  // BALOR — CONFRONTATION: Destroy a drained mortal.
+  KC005: [confrontation([], [{ type: 'destroy', target: choose('Choose a drained mortal to destroy', { mortal: true, drained: true }) }])],
+
+  // CERNUNNOS — INFLUENCE: Gain 1 POWER on a character with the trait CREATURE in your oracle.
+  KC006: [influence([], [addPower(1, choose('Choose your CREATURE in an oracle', { who: 'you', zones: ['oracle'], traits: ['CREATURE'] }))])],
+
+  // MORRIGAN — CONFRONTATION: Gain 2 POWER on your character.
+  KC007: [confrontation([], [addPower(2, choose('Choose your character', { who: 'you' }))])],
+
+  // NUADA — CONFRONTATION: Double the ATTACK of a weapon equipped on Nuada.
+  KC008: [
+    confrontation(
+      [],
+      [
+        {
+          type: 'modify',
+          target: choose("Choose Nuada's weapon", { kinds: ['equipment'], slot: 'weapon', on: self }, 'weapon'),
+          attack: { stat: 'attack', of: it('weapon') },
+        },
+      ],
+    ),
+  ],
+
+  // ANKOU — INFLUENCE: Destroy your Celtic character: move your mortal from your discard pile to your pantheon.
+  KC009: [
+    influence(
+      [destroyCost(choose('Choose your Celtic character to destroy', { who: 'you', mythology: 'celtic' }))],
+      [{ type: 'moveToPantheon', target: choose('Choose a mortal in your discard', { who: 'you', zones: ['discard'], mortal: true }) }],
+    ),
+  ],
+
+  // ARTHUR — INFLUENCE: Equip a weapon to Arthur without paying its cost.
+  KC010: [
+    influence([], [{ type: 'equipFrom', equipment: choose('Choose a weapon in your hand', { zones: ['hand'], kinds: ['equipment'], slot: 'weapon' }), to: self, free: true }]),
+  ],
+
+  // BRIGID — CONFRONTATION: If you win the confrontation, gain POWER equal to half the margin of victory.
+  // Not playable yet: needs a trigger after the battle resolves and an amount for the margin.
+  KC011: [null],
+
+  // CU CHULAINN — CONFRONTATION: Give +1 ATTACK to Cú Chulainn for each tired character on the battlefield.
+  KC012: [confrontation([], [{ type: 'modify', attack: { count: { who: 'any', zones: ['battlefield'], tired: true } }, target: self }])],
+
+  // DIANCECHT — INFLUENCE: Change a resource's ability from INFLUENCE to CONFRONTATION.
+  KC013: [influence([], [{ type: 'swapTiming', target: choose('Choose a resource', { kinds: ['resource'], zones: ['pantheon'], hasAbility: true }) }])],
+
+  // EPONA — CONFRONTATION: Remove all ATTACK bonuses from a character.
+  KC014: [confrontation([], [{ type: 'clearAttackChanges', which: 'bonuses', target: choose('Choose a character', {}) }])],
+
+  // GUTTUATR — INFLUENCE: Destroy your mortal: give +3 ATTACK to Guttuatr.
+  KC015: [influence([destroyCost(choose('Choose your mortal to destroy', { who: 'you', mortal: true, not: ['self'] }))], [{ type: 'modify', attack: 3, target: self }])],
+
+  // GWYDION — CONFRONTATION: Gain 1 POWER for each summoner in your army.
+  KC016: [confrontation([], [gain({ count: { who: 'you', traits: ['SUMMONER'] } })])],
+
+  // LANCELOT — INFLUENCE: Gain 1 POWER on Lancelot.
+  KC017: [influence([], [addPower(1, self)])],
+
+  // MERLIN — CONFRONTATION: Draw a card.
+  KC018: [confrontation([], [{ type: 'draw', amount: 1 }])],
+
+  // ANGUS — INFLUENCE: No action can target Angus.
+  KC019: [influence([], [{ type: 'untargetable', target: self }])],
+
+  // FINN MCCOOL — INFLUENCE: Change a pantheon's ability from INFLUENCE to CONFRONTATION.
+  KC020: [
+    influence(
+      [],
+      [
+        {
+          type: 'choice',
+          prompt: 'Which pantheon?',
+          labels: ['Your pantheon', "Your opponent's pantheon"],
+          branches: [[{ type: 'swapTiming', target: { ref: 'yourPantheon' } }], [{ type: 'swapTiming', target: { ref: 'enemyPantheon' } }]],
+        },
+      ],
+    ),
+  ],
+
+  // MANANNAN — CONFRONTATION: Give -1 ATTACK to an enemy character.
+  KC021: [confrontation([], [{ type: 'modify', attack: -1, target: choose('Choose an enemy character', { who: 'enemy' }) }])],
+
+  // TRISTAN — CONFRONTATION: Reduce the margin of victory by 1.
+  KC022: [confrontation([], [{ type: 'rule', rule: { kind: 'marginDelta', amount: -1 }, duration: 'turn' }])],
+
+  // CATHBAD — CONFRONTATION: Tire Cathbad: give +1 ATTACK to your druids.
+  KC023: [confrontation([tire(self)], [{ type: 'modify', attack: 1, target: all({ who: 'you', traits: ['DRUID'] }) }])],
+
+  // ---- Resources ----
+
+  // CROMLECH — INFLUENCE: Tire Cromlech: if this ability has not been used this turn, you become the starting player.
+  // (Read as: once per turn, like every ability.)
+  KR001: [influence([tire(self)], [{ type: 'becomeActive' }])],
+
+  // FOREST OF NEVET — INFLUENCE: Tire Forest of Nevet: gain 1 POWER on your summoner.
+  KR002: [influence([tire(self)], [addPower(1, choose('Choose your summoner', { who: 'you', traits: ['SUMMONER'] }))])],
+
+  // GIANT'S CAUSEWAY — static: Costs 1 POWER more for Asgard (read from the text).
+  //   INFLUENCE: Tire Giant's Causeway: gain 1 POWER on a god with cost higher than 5 in your oracle.
+  KR003: [null, influence([tire(self)], [addPower(1, choose('Choose your god (cost 6+) in an oracle', { who: 'you', zones: ['oracle'], god: true, minCost: 6 }))])],
+
+  // HADRIAN'S WALL — CONFRONTATION: Tire Hadrian's Wall: gain 1 POWER on one or two characters in your pantheon.
+  KR004: [
+    confrontation(
+      [tire(self)],
+      [{ type: 'addPower', amount: 1, target: { choose: { who: 'you', zones: ['pantheon'] }, prompt: 'Choose one or two characters in your pantheon', min: 1, max: 2 } }],
+    ),
+  ],
+
+  // LIA FAIL — INFLUENCE: Tire Lia Fail: give +2 ATTACK and 1 POWER to your character.
+  KR005: [
+    influence(
+      [tire(self)],
+      [
+        { type: 'modify', attack: 2, target: choose('Choose your character', { who: 'you' }, 'c') },
+        addPower(1, it('c')),
+      ],
+    ),
+  ],
+
+  // NEMETON — INFLUENCE: Create a character with the traits DRUID and SUMMONER (0 ATTACK / 0 cost / 2 MAX POWER).
+  // (No "Tire" printed: once per turn. The token enters with 0 POWER.)
+  KR006: [
+    influence([], [{ type: 'createCharacter', token: { key: 'nemeton-druid', name: 'DRUID', attack: 0, power: 0, maxPower: 2, cost: 0, traits: ['DRUID', 'SUMMONER'] } }]),
+  ],
+
+  // TWYN PATH — INFLUENCE: Tire Twyn Path: change a resource's abilities from INFLUENCE to CONFRONTATION.
+  KR007: [influence([tire(self)], [{ type: 'swapTiming', target: choose('Choose a resource', { kinds: ['resource'], zones: ['pantheon'], hasAbility: true }) }])],
+
+  // ---- Events ----
+
+  // BELTANE — Change the abilities of all resources from INFLUENCE to CONFRONTATION until end of turn.
+  KE001: [reveal([{ type: 'rule', rule: { kind: 'swapKinds', kinds: ['resource'] }, duration: 'turn' }])],
+
+  // LUGHNASADH — Discard all festivals without effect until the end of the next TRANSFER phase.
+  KE002: [reveal([{ type: 'rule', rule: { kind: 'festivalsCancelled' }, duration: 'untilYourNextInfluence' }])],
+
+  // ---- Equipment ----
+
+  // BEAR CLOAK — static: This character has the trait CREATURE.
+  KQ001: [null],
+
+  // GAE BOLG — CONFRONTATION: Remove up to 2 POWER from an oracle.
+  KQ003: [
+    confrontation(
+      [],
+      [
+        { type: 'chooseNumber', prompt: 'How much POWER to remove?', min: 1, max: 2, into: 'n' },
+        { type: 'removePower', amount: { number: 'n' }, target: choose('Choose a card in an oracle', { who: 'any', zones: ['oracle'], kinds: ANY_KIND }) },
+      ],
+    ),
+  ],
+
+  // JAVELIN — static: Can only be used from the pantheon.
+  //   CONFRONTATION: Remove 1 POWER from an enemy character.
+  KQ004: [null, confrontation([], [removePower(1, choose('Choose an enemy character', { who: 'enemy' }))], { fromPantheon: true })],
+
+  // MAGIC CAULDRON — static: Costs 1 POWER less for DRUIDs (read from the text).
+  //   INFLUENCE: Tire this character: give +2 ATTACK to your character.
+  KQ005: [null, influence([tire(carrier)], [{ type: 'modify', attack: 2, target: choose('Choose your character', { who: 'you' }) }])],
+
+  // SHIELD — static: This character's other equipment cannot be tired or destroyed.
+  KQ006: [null],
+
+  // SPEAR OF LUGH — static: Can only be equipped to a god (read from the text).
+  //   CONFRONTATION: Tire or ready a character.
+  KQ007: [
+    null,
+    confrontation(
+      [],
+      [
+        {
+          type: 'choice',
+          prompt: 'Tire or ready a character?',
+          labels: ['Tire', 'Ready'],
+          branches: [
+            [{ type: 'tire', target: choose('Choose a character to tire', { tired: false }) }],
+            [{ type: 'ready', target: choose('Choose a character to ready', { tired: true }) }],
+          ],
+        },
+      ],
+    ),
+  ],
+
+  // ---- Summons ----
+
+  // DRUIDIC RITUAL — CONFRONTATION: Destroy your mortal: draw a card.
+  KS001: [confrontation([destroyCost(choose('Choose your mortal to destroy', { who: 'you', mortal: true }))], [{ type: 'draw', amount: 1 }])],
+
+  // FAVOUR OF THE UNDINES — INFLUENCE: Look at the top card of an unrevealed oracle; you may put it at the bottom of that oracle.
+  KS002: [influence([], [{ type: 'peekOracle', mayBottom: true, target: choose('Choose an unrevealed oracle', { who: 'any', zones: ['oracleHidden'], kinds: ANY_KIND }) }])],
+
+  // GEASA — INFLUENCE: Give +1 ATTACK to a weapon.
+  KS003: [influence([], [{ type: 'modify', attack: 1, target: choose('Choose a weapon', { kinds: ['equipment'], slot: 'weapon' }) }])],
+
+  // MISTLETOE RITE — INFLUENCE: Give -1 MAX POWER permanently to this summoner (minimum 0): give +1 ATTACK permanently to a god.
+  // (The summoner needs at least 1 MAX POWER to pay.)
+  KS004: [
+    influence(
+      [],
+      [
+        {
+          type: 'if',
+          test: { amount: { stat: 'maxPower', of: carrier }, atLeast: 1 },
+          then: [
+            { type: 'modify', maxPower: -1, permanent: true, target: carrier },
+            { type: 'modify', attack: 1, permanent: true, target: choose('Choose a god', { god: true }) },
+          ],
+        },
+      ],
+    ),
+  ],
+
+  // QUEIMADA — INFLUENCE: Remove a trait from an enemy character.
+  KS005: [influence([], [{ type: 'removeTrait', target: choose('Choose an enemy character', { who: 'enemy' }) }])],
+
+  // ---- Design cards (played from the hand) ----
+
+  // ARD RI — CONFRONTATION: Each player gains 2 POWER on a character in the confrontation.
+  KA002: [confrontation([], [{ type: 'eachPlayer', effects: [addPower(2, choose('Choose your character in the confrontation', { who: 'you' }))] }])],
+
+  // ARTHUR'S HONOUR — INFLUENCE: Give +1 ATTACK permanently and the trait KNIGHT to your character.
+  KA003: [influence([], [{ type: 'modify', attack: 1, addTraits: ['KNIGHT'], permanent: true, target: choose('Choose your character', { who: 'you' }) }])],
+
+  // BALOR'S GAZE — CONFRONTATION: Tire a character with 0 MAX POWER.
+  KA004: [confrontation([], [{ type: 'tire', target: choose('Choose a character with 0 MAX POWER', { maxMaxPower: 0, tired: false }) }])],
+
+  // BANSHEE HOWL — INFLUENCE: Remove 2 POWER from a character with the trait GOD.
+  KA005: [influence([], [removePower(2, choose('Choose a god', { god: true }))])],
+
+  // BATTLE FRENZY — CONFRONTATION: Give +3 ATTACK to your tired character.
+  KA006: [confrontation([], [{ type: 'modify', attack: 3, target: payer }], { payer: { tired: true } })],
+
+  // BLESSING OF THE MATRONAE — CONFRONTATION: Remove 1 POWER from your mortal: gain 2 POWER on your God.
+  KA007: [confrontation([pay(1, choose('Choose your mortal', { who: 'you', mortal: true }))], [addPower(2, payer)], { payer: { god: true } })],
+
+  // BLOOD CAULDRON — INFLUENCE: Remove 1 POWER from two characters of different mythologies.
+  KA008: [
+    influence(
+      [],
+      [
+        removePower(1, choose('Choose a character (1 of 2)', {}, 'first')),
+        removePower(1, choose('Choose a character of another mythology (2 of 2)', { otherMythologyThan: 'first', not: ['first'] })),
+      ],
+    ),
+  ],
+
+  // CHALLENGE OF THE CYTHARUL — CONFRONTATION: Gain POWER equal to your discarded mortals (maximum 3).
+  KA009: [confrontation([], [gain({ count: { who: 'you', zones: ['discard'], mortal: true }, max: 3 })])],
+
+  // CONCHOBAR'S DECISION — CONFRONTATION: Give 1 POWER to all your characters in your pantheon.
+  KA010: [confrontation([], [{ type: 'addPower', amount: 1, target: all({ who: 'you', zones: ['pantheon'] }) }])],
+
+  // CREDNE'S HEALING — CONFRONTATION: Equip a weapon on your character from your discard pile.
+  KA011: [
+    confrontation(
+      [],
+      [{ type: 'equipFrom', equipment: choose('Choose a weapon in your discard', { who: 'you', zones: ['designDiscard'], kinds: ['equipment'], slot: 'weapon' }), to: payer }],
+      { payer: { freeSlot: 'weapon' } },
+    ),
+  ],
+
+  // DOCTRINE OF THE SOUL — PORTAL. static: Your summoners with at least one summon equipped gain +1 ATTACK.
+  //   INFLUENCE: Put this card into play permanently in your pantheon.
+  KA012: [null, influence([], [{ type: 'putIntoPlay' }])],
+
+  // DRUIDIC COUNSEL — CONFRONTATION: Drain your summoner: redistribute the removed POWER among your characters.
+  KA013: [
+    confrontation(
+      [drainCost(choose('Choose your summoner to drain', { who: 'you', traits: ['SUMMONER'] }))],
+      [{ type: 'distribute', amount: { removed: true }, target: choose('Give 1 POWER to your character', { who: 'you' }) }],
+    ),
+  ],
+
+  // IBAR AIBAR — CONFRONTATION: Destroy a summon on the battlefield or in a pantheon.
+  KA014: [confrontation([], [{ type: 'destroy', target: choose('Choose a summon to destroy', { kinds: ['equipment'], summon: true, zones: IN_PLAY }) }])],
+
+  // KNIGHT OF CORNWALL — CONFRONTATION: Tire your character in your pantheon: choose an enemy resource; it won't ready in the next reorganization phase.
+  KA015: [
+    confrontation(
+      [tire(choose('Choose your character in your pantheon to tire', { who: 'you', zones: ['pantheon'] }))],
+      [{ type: 'mark', as: 'noReady', target: choose('Choose an enemy resource', { who: 'enemy', kinds: ['resource'], zones: ['pantheon'] }) }],
+    ),
+  ],
+
+  // LADY OF THE LAKE — CONFRONTATION: Create a weapon (+1 ATTACK / +0 MAX POWER / 0 cost) and equip it to a character of your mythology.
+  KA016: [
+    confrontation(
+      [],
+      [
+        {
+          type: 'createEquipment',
+          token: { key: 'lady-of-the-lake-weapon', name: 'WEAPON OF THE LAKE', kind: 'equipment', slot: 'weapon', attack: 1, maxPower: 0 },
+          target: choose('Choose a character of your mythology', { yourMythology: true, freeSlot: 'weapon' }),
+        },
+      ],
+    ),
+  ],
+
+  // LAUGHTER OF THE WOODS — CONFRONTATION: Use the ability of a character in your pantheon as if it were on the battlefield.
+  // Not playable yet: borrowAbility can't be limited to CONFRONTATION abilities, nor count as that card's use.
+  KA017: [null],
+
+  // LUNAR CALENDAR — INFLUENCE: Change the abilities of all equipment from INFLUENCE to CONFRONTATION.
+  KA018: [influence([], [{ type: 'rule', rule: { kind: 'swapKinds', kinds: ['equipment'] }, duration: 'turn' }])],
+
+  // OGHAM SCRIPT — INFLUENCE: Play a removed ability of one of your cards.
+  KA019: [
+    influence([], [{ type: 'useRemovedAbility', from: choose('Choose your card with a removed ability', { who: 'you', zones: IN_PLAY, kinds: ['character', 'resource', 'equipment'], hasRemoved: true }) }]),
+  ],
+
+  // OISIN'S CURSE — CONFRONTATION: Choose a character with 0 MAX POWER: its ATTACK doesn't count in this resolution.
+  KA020: [
+    confrontation(
+      [{ type: 'select', target: choose('Choose a character with 0 MAX POWER', { maxMaxPower: 0 }, 'c') }],
+      [{ type: 'mark', as: 'noAttack', target: it('c') }],
+    ),
+  ],
+
+  // SICKLE AND LAUREL — INFLUENCE: Your opponents discard a card from their hand if possible.
+  KA021: [influence([], [{ type: 'discardChosen', player: 'opponent', amount: 1 }])],
+
+  // TALES OF THE ELDERS — CONFRONTATION: Tire two enemy characters of different mythologies.
+  KA022: [
+    confrontation(
+      [],
+      [
+        { type: 'tire', target: choose('Choose an enemy to tire (1 of 2)', { who: 'enemy' }, 'first') },
+        { type: 'tire', target: choose('Choose an enemy of another mythology to tire (2 of 2)', { who: 'enemy', otherMythologyThan: 'first', not: ['first'] }) },
+      ],
+    ),
+  ],
+
+  // TRANSFORMATION — INFLUENCE: Choose a character in an oracle or pantheon: change its mythology to another one in the game.
+  KA023: [
+    influence(
+      [{ type: 'select', target: choose('Choose a character in an oracle or pantheon', { zones: ['oracle', 'pantheon'] }, 'c') }],
+      [{ type: 'changeMythology', target: it('c') }],
+    ),
+  ],
+
+  // VOYAGE OF BRENDAN — CONFRONTATION: Immediately play two consecutive actions.
+  KA024: [confrontation([], [{ type: 'extraActions', amount: 2 }])],
+
+  // WAR PAINT — CONFRONTATION: Tire your mortal: tire an enemy mortal.
+  KA025: [
+    confrontation(
+      [tire(choose('Choose your mortal to tire', { who: 'you', mortal: true }))],
+      [{ type: 'tire', target: choose('Choose an enemy mortal to tire', { who: 'enemy', mortal: true }) }],
+    ),
+  ],
+
+  // WICKER MAN — INFLUENCE: Cancel a character's ability (like Plague of Frogs).
+  KA026: [influence([], [{ type: 'silence', duration: 'turn', target: choose('Choose a character to cancel', { zones: IN_PLAY, hasAbility: true }) }])],
+};
 
 /** Always-on abilities of these cards. */
-export const CELTIC_STATICS: Record<string, StaticAbility[]> = {};
+export const CELTIC_STATICS: Record<string, StaticAbility[]> = {
+  // BEAR CLOAK — This character has the trait CREATURE.
+  KQ001: [{ type: 'grantTraits', traits: ['CREATURE'] }],
+  // JAVELIN — Can only be used from the pantheon.
+  KQ004: [{ type: 'onlyFromPantheon' }],
+  // SHIELD — This character's other equipment cannot be tired or destroyed.
+  KQ006: [{ type: 'shieldOthers' }],
+  // DOCTRINE OF THE SOUL — Your summoners with at least one summon equipped gain +1 ATTACK.
+  KA012: [{ type: 'aura', traits: ['SUMMONER'], carriesSummon: true, attack: 1 }],
+};

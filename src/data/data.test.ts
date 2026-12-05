@@ -61,8 +61,8 @@ describe('default decks', () => {
   it('rejects cards that are not playable yet', () => {
     const list = DEFAULT_DECKS[0];
     const deck = toDeck(list);
-    const errors = validateDeck({ ...deck, gods: ['NC018', ...deck.gods.slice(1)] }, CATALOG);
-    expect(errors).toContain("GRIDR isn't playable yet");
+    const errors = validateDeck({ ...deck, gods: ['HE001', ...deck.gods.slice(1)] }, CATALOG);
+    expect(errors).toContain("SAMSARA isn't playable yet");
   });
 
   it.each(DEFAULT_DECKS.map((d) => [d.name, d] as const))('%s is legal', (_, list) => {

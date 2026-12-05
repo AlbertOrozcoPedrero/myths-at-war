@@ -176,6 +176,11 @@ export function matches(state: GameState, ctx: Ctx, id: string, f: CardFilter, a
     return loc.zone === z;
   });
   if (!inZone) return false;
+  // Whose card it is is known even when it's face down (Ghoul).
+  if (f.ownerOf) {
+    const o = ctx.vars[f.ownerOf]?.[0];
+    if (o && holder !== state.cards[o].owner) return false;
+  }
   if (hidden) return true; // nothing is known about a face-down card
 
   const kinds = f.kinds ?? ['character'];
@@ -184,6 +189,7 @@ export function matches(state: GameState, ctx: Ctx, id: string, f: CardFilter, a
   if (f.traits && !f.traits.some((t) => hasTrait(state, id, t))) return false;
   if (f.withoutTraits && f.withoutTraits.some((t) => hasTrait(state, id, t))) return false;
   if (f.mythology && mythologyOf(state, id) !== f.mythology) return false;
+  if (f.stolen !== undefined && (holder !== c.owner) !== f.stolen) return false;
   if (f.yourMythology && mythologyOf(state, id) !== state.players[ctx.controller].mythology) return false;
   if (f.god !== undefined && isGod(state, id) !== f.god) return false;
   if (f.mortal !== undefined && (d.kind === 'character' && !isGod(state, id)) !== f.mortal) return false;
@@ -226,10 +232,6 @@ export function matches(state: GameState, ctx: Ctx, id: string, f: CardFilter, a
   }
   if (f.fewerEquipmentThan && c.attachments.length >= (state.cards[ctx.source]?.attachments.length ?? 0)) return false;
   if (f.attackAboveMaxPower && !(characterDef(state, id) && attackOf(state, id) > maxPowerOf(state, id))) return false;
-  if (f.ownerOf) {
-    const o = ctx.vars[f.ownerOf]?.[0];
-    if (o && holder !== state.cards[o].owner) return false;
-  }
   if (f.fighting !== undefined && state.players.some((pl) => pl.battlefield.includes(id)) !== f.fighting) return false;
   if (f.hasRemoved && !(state.silenced ?? []).some((x) => x.card === id && x.permanent) && !state.modifiers.some((m) => m.card === id && m.permanent && m.removeTraits))
     return false;
@@ -369,6 +371,8 @@ function canPay(state: GameState, ctx: Ctx, cost: Cost): boolean {
   if ('ref' in cost.target && cost.target.ref === 'payer' && !ctx.vars[PAYER]) return true; // checked by the payer filter
   if ('var' in cost.target && !ctx.vars[cost.target.var]) return true; // a card picked by an earlier cost
   const filter = costChoiceFilter(state, ctx, cost);
+  // A choice tied to a card picked by an earlier cost (a counter on the chosen character) is checked when it comes.
+  if (filter?.on && 'var' in filter.on && !ctx.vars[filter.on.var]) return true;
   if (filter) {
     const min = 'choose' in cost.target ? (cost.target.min ?? 1) : 1;
     return choosable(state, ctx, filter).length >= min;
@@ -428,9 +432,24 @@ export function abilityProblem(state: GameState, player: PlayerId, card: string,
   const extra = rulesOf(state, 'extraUse').some((r) => r.owner === player && characterDef(state, card) && !isGod(state, card)) ? 1 : 0;
   if (uses >= (ability.usesPerTurn ?? 1) + extra) return 'Already used this turn';
 
-  const full = { ...ability, costs: [...actionTax(state, player), ...ability.costs] };
+  const full = { ...ability, costs: withReserveSummed([...abilityTax(state, player, card), ...ability.costs]) };
   const ctx: Ctx = { controller: player, source: card, timing: ability.timing, vars: {}, nums: {} };
   return costsAndTargetsProblem(state, ctx, full) ?? mustTargetProblem(state, ctx, ability);
+}
+
+/** Extra costs for using an ability: the action taxes, plus Izanami's Curse on a pantheon's ability. */
+function abilityTax(state: GameState, player: PlayerId, card: string): Cost[] {
+  const out = actionTax(state, player);
+  if (locate(state, card).zone === 'pantheonCard')
+    for (const st of activeStatics(state)) if (st.ability.type === 'pantheonAbilityTax') out.push({ type: 'reserve', amount: st.ability.amount });
+  return out;
+}
+
+/** Several reserve costs must be affordable together, so they are checked as one. */
+function withReserveSummed(costs: Cost[]): Cost[] {
+  const reserve = costs.reduce((n, c) => n + (c.type === 'reserve' ? c.amount : 0), 0);
+  const rest = costs.filter((c) => c.type !== 'reserve');
+  return reserve > 0 ? [{ type: 'reserve', amount: reserve }, ...rest] : rest;
 }
 
 /** Why the extra costs for an action (Jason's Ships, Chicomecoatl, Eclipse) can't be paid now, or null. */
@@ -487,7 +506,7 @@ export function playProblem(state: GameState, player: PlayerId, card: string): s
   if (!state.players[player].hand.includes(card)) return 'Card is not in your hand';
   const d = defOf(state, card);
   if (d.kind !== 'action') return 'Not a design card you can play';
-  const ability = abilityAt(state, card, 0);
+  const ability = abilityAt(state, card, playIndex(state, card));
   if (!ability) return 'That card is not playable yet';
   if (ability.unplayable) return 'No effect in a 1-vs-1 game';
   if (ability.movesFighters && rulesOf(state, 'noBattlefieldMoves').length > 0) return 'No more moves to or from the battlefield this turn';
@@ -495,7 +514,7 @@ export function playProblem(state: GameState, player: PlayerId, card: string): s
   if (state.phase !== d.timing) return `Only during ${d.timing}`;
   if (state.priority !== player) return 'Not your turn to act';
   if (d.timing === 'confrontation' && state.players[player].battlefield.length === 0) return 'You need a fighter to play it';
-  const full = { ...ability, costs: [...actionTax(state, player), ...ability.costs] };
+  const full = { ...ability, costs: withReserveSummed([...actionTax(state, player), ...ability.costs]) };
   const ctx: Ctx = { controller: player, source: card, timing: d.timing, vars: {}, nums: {} };
   return costsAndTargetsProblem(state, ctx, full) ?? mustTargetProblem(state, ctx, ability);
 }
@@ -565,16 +584,19 @@ export function startAbility(s: GameState, player: PlayerId, card: string, index
   const key = usageKey(card, index);
   s.used[key] = (s.used[key] ?? 0) + 1;
   s.log.push(`P${player} uses ${defOf(s, card).name}`);
-  // Izanami's Curse: using a pantheon's ability costs reserve POWER.
-  if (locate(s, card).zone === 'pantheonCard')
-    for (const st of activeStatics(s)) if (st.ability.type === 'pantheonAbilityTax') s.players[player].reserve = Math.max(0, s.players[player].reserve - st.ability.amount);
-  return begin(s, player, card, index, 'alternate', actionTax(s, player));
+  return begin(s, player, card, index, 'alternate', abilityTax(s, player, card));
 }
 
 /** Plays a design card from the hand. It stays in the hand until it resolves (so cancelling keeps it). */
 export function startPlayCard(s: GameState, player: PlayerId, card: string): 'done' | 'waiting' {
   s.log.push(`P${player} plays ${defOf(s, card).name}`);
-  return begin(s, player, card, 0, 'alternate', actionTax(s, player));
+  return begin(s, player, card, playIndex(s, card), 'alternate', actionTax(s, player));
+}
+
+/** The ability a design card runs when played: the first one written (a PORTAL's slot 0 is its static). */
+function playIndex(state: GameState, card: string): number {
+  const i = (defOf(state, card).effects ?? []).findIndex(Boolean);
+  return i < 0 ? 0 : i;
 }
 
 /** Resolves an event revealed in an oracle (or waiting for "after revealing"). Its owner makes the choices. */
@@ -795,7 +817,7 @@ export function advance(s: GameState): 'done' | 'waiting' {
       case 'if': {
         r.steps.shift();
         const branch = testCondition(s, ctx, effect.test) ? effect.then : (effect.else ?? []);
-        r.steps.unshift(...effectSteps(branch));
+        r.steps.unshift(...effectSteps(branch, step.source, step.controller));
         continue steps;
       }
       case 'redistribute': {
@@ -1142,7 +1164,7 @@ export function answerOption(s: GameState, option: number): 'done' | 'waiting' {
   } else if (p.into === CHOICE && effect?.type === 'choice') {
     r.steps.shift();
     s.log.push(`${p.player === r.controller ? 'Chosen' : 'The opponent chooses'}: ${effect.labels[option]}`);
-    r.steps.unshift(...effectSteps(effect.branches[option] ?? []));
+    r.steps.unshift(...effectSteps(effect.branches[option] ?? [], step.kind === 'effect' ? step.source : undefined, step.kind === 'effect' ? step.controller : undefined));
   } else if (p.into === NUMBER && effect?.type === 'chooseNumber') {
     r.steps.shift();
     (r.nums ??= {})[effect.into] = effect.min + option;

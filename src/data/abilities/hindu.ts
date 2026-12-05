@@ -1,8 +1,243 @@
 import type { StaticAbility } from '../../engine/effects/types';
-import type { CardAbilities } from './helpers';
+import {
+  addPower,
+  all,
+  ANY_KIND,
+  carrier,
+  choose,
+  confrontation,
+  destroyCost,
+  gain,
+  IN_PLAY,
+  influence,
+  it,
+  pay,
+  removePower,
+  reserve,
+  reveal,
+  self,
+  tire,
+  type CardAbilities,
+} from './helpers';
 
 /** ERA II abilities, aligned with each card's printed abilities. null = not playable yet. */
-export const HINDU: Record<string, CardAbilities> = {};
+export const HINDU: Record<string, CardAbilities> = {
+  // LOKA — static: Your characters can meditate in CONFRONTATION.
+  //        INFLUENCE: Give the trait GOD to a character until your next INFLUENCE phase.
+  // Not encodable yet: no static for meditating in CONFRONTATION, and `modify` has no "until your next INFLUENCE" duration.
+  HT001: [null, null],
+
+  // NARAKA — CONFRONTATION: Tire your character with the trait SUMMONER: draw a card.
+  HT002: [confrontation([tire(choose('Choose your SUMMONER to tire', { who: 'you', traits: ['SUMMONER'] }))], [{ type: 'draw', amount: 1 }])],
+
+  // ---- Characters ----
+
+  // VISHNU — CONFRONTATION: Your Hindu character gains as much POWER as needed to reach its MAX POWER.
+  HC001: [confrontation([], [{ type: 'fillPower', target: choose('Choose your Hindu character', { who: 'you', mythology: 'hindu' }) }])],
+
+  // DURGA — CONFRONTATION: Destroy your mortal: draw cards equal to half its MAX POWER.
+  HC002: [
+    confrontation(
+      [destroyCost(choose('Choose your mortal to destroy', { who: 'you', mortal: true, zones: IN_PLAY }, 'm'))],
+      [{ type: 'draw', amount: { stat: 'maxPower', of: it('m'), half: true } }],
+    ),
+  ],
+
+  // LAKSHMI — CONFRONTATION: All characters on the battlefield gain 1 POWER.
+  HC003: [confrontation([], [addPower(1, all({ zones: ['battlefield'] }))])],
+
+  // BHUDEVI — CONFRONTATION: Give -2 ATTACK to your character that is not drained: gain 2 POWER on your character in your oracle.
+  HC004: [
+    confrontation(
+      [{ type: 'select', target: choose('Choose your character (not drained) to get -2 ATTACK', { who: 'you', drained: false }, 'c') }],
+      [
+        { type: 'modify', attack: -2, target: it('c') },
+        addPower(2, choose('Choose your character in your oracle', { who: 'you', zones: ['oracle'] })),
+      ],
+    ),
+  ],
+
+  // HANUMAN — INFLUENCE: Remove 1 POWER from Hanuman: create a spirit (character 1 ATTACK / 2 MAX POWER) and gain 1 POWER on it.
+  HC005: [
+    influence(
+      [pay(1, self)],
+      [{ type: 'createCharacter', token: { key: 'hanuman-spirit', name: 'SPIRIT', attack: 1, power: 1, maxPower: 2 } }],
+    ),
+  ],
+
+  // SHIVA — static: Can carry two weapons.
+  //         CONFRONTATION: Remove 1 POWER from all your characters: gain as much POWER as you removed.
+  HC006: [null, confrontation([], [removePower(1, all({ who: 'you', zones: IN_PLAY })), gain({ removed: true })])],
+
+  // GAJENDRA — CONFRONTATION: Your opponent's next action that targets one or more characters must target Gajendra.
+  HC007: [confrontation([], [{ type: 'rule', rule: { kind: 'mustTarget' }, duration: 'turn' }])],
+
+  // GANESHA — INFLUENCE: Tire Ganesha: next turn all players play the TRANSFER phase after CONFRONTATION.
+  HC008: [influence([tire(self)], [{ type: 'phaseOrder', when: 'nextTurn', order: ['influence', 'assignment', 'confrontation', 'oracle'] }])],
+
+  // BRAHMA — INFLUENCE: Reveal, or turn face down, a card in an oracle that has no POWER on it.
+  HC009: [
+    influence(
+      [],
+      [
+        {
+          type: 'choice',
+          prompt: 'Reveal or turn face down?',
+          labels: ['Reveal a face-down card', 'Turn a face-up card face down'],
+          branches: [
+            [{ type: 'revealOracle', target: choose('Choose a face-down oracle card', { who: 'any', zones: ['oracleHidden'], kinds: ANY_KIND }) }],
+            [{ type: 'hideOracle', target: choose('Choose a face-up oracle card with no POWER', { who: 'any', zones: ['oracle'], kinds: ANY_KIND, drained: true }) }],
+          ],
+        },
+      ],
+    ),
+  ],
+
+  // KALI — static: Can carry up to eight weapons.
+  HC010: [null],
+
+  // KRISHNA — INFLUENCE: Tire your mortal: give 2 POWER to your God.
+  HC011: [influence([tire(choose('Choose your mortal to tire', { who: 'you', mortal: true }))], [addPower(2, choose('Choose your God', { who: 'you', god: true }))])],
+
+  // KUBERA — CONFRONTATION: Gain 2 POWER.
+  HC012: [confrontation([], [gain(2)])],
+
+  // MATAJI — INFLUENCE: Copy the ability of a mortal in your discard pile.
+  HC013: [
+    influence([], [{ type: 'copyAbility', from: choose('Choose a mortal in your discard', { who: 'you', zones: ['discard'], mortal: true, hasAbility: true }), to: self }]),
+  ],
+
+  // VINATA — CONFRONTATION: Tire a character with the trait GOD.
+  HC014: [confrontation([], [{ type: 'tire', target: choose('Choose a God to tire', { god: true, tired: false }) }])],
+
+  // BALI — CONFRONTATION: Permanently regain control of a character.
+  // (Your own character that the opponent controls. Needs the `stolen` filter to work in matches().)
+  HC015: [
+    confrontation([], [{ type: 'takeControl', until: 'permanent', target: choose('Choose your character the opponent controls', { who: 'enemy', stolen: true, zones: IN_PLAY }) }]),
+  ],
+
+  // ---- Resources ----
+
+  // NARMADA — CONFRONTATION: Tire Narmada: ready your character.
+  HR002: [confrontation([tire(self)], [{ type: 'ready', target: choose('Choose your tired character', { who: 'you', tired: true }) }])],
+
+  // PATALA — INFLUENCE: Tire Patala: tire an equipment.
+  HR003: [influence([tire(self)], [{ type: 'tire', target: choose('Choose an equipment to tire', { kinds: ['equipment'], tired: false }) }])],
+
+  // PRAJAPATI — static: Your hand limit increases by 1.
+  HR004: [null],
+
+  // RED FORT OF AGRA — INFLUENCE: Tire Red Fort of Agra: look at the top two cards of your design deck; draw one.
+  // Not encodable yet: no "look at the top N of your design deck, take one" effect.
+  HR005: [null],
+
+  // ---- Events ----
+
+  // SAMSARA — This turn, the REORGANIZATION phase is played before CONFRONTATION if it has not been played yet.
+  // Open question (left null on purpose).
+  HE001: [null],
+
+  // WORLD DESTRUCTION — Tire all cards in play.
+  HE002: [reveal([{ type: 'tire', target: all({ zones: IN_PLAY, kinds: ['character', 'resource', 'equipment'] }) }])],
+
+  // WORLD RENEWAL — This turn, the CONFRONTATION phase is played before INFLUENCE if it has not been played yet.
+  HE003: [reveal([{ type: 'phaseOrder', when: 'thisTurn', order: ['oracle', 'assignment', 'confrontation', 'influence'] }])],
+
+  // ---- Equipment ----
+
+  // AMRITA — INFLUENCE: Permanently return a removed trait or ability to a character.
+  HQ001: [influence([], [{ type: 'restore', target: choose('Choose a character that lost a trait or ability', { zones: IN_PLAY, hasRemoved: true }) }])],
+
+  // KUMBHA — static (gods only, from the text); INFLUENCE: Destroy Kumbha: move your Hindu God from your discard pile to your pantheon.
+  HQ002: [
+    null,
+    influence(
+      [destroyCost(self)],
+      [{ type: 'moveToPantheon', target: choose('Choose your Hindu God in your discard', { who: 'you', zones: ['discard'], mythology: 'hindu', god: true }) }],
+    ),
+  ],
+
+  // LINGA — static: Can only be equipped to mortals.
+  //         CONFRONTATION: Remove 1 POWER from your reserve: gain 1 POWER on this character.
+  HQ003: [null, confrontation([reserve(1)], [addPower(1, carrier)])],
+
+  // SUDARSHANA CHAKRA — static (gods only, from the text); INFLUENCE: Destroy a drained mortal.
+  HQ004: [null, influence([], [{ type: 'destroy', target: choose('Choose a drained mortal to destroy', { mortal: true, drained: true, zones: IN_PLAY }) }])],
+
+  // ---- Summons ----
+
+  // AKUPARA — INFLUENCE: This character can't be targeted by other characters' abilities.
+  // Not encodable exactly: `untargetable` blocks every card and ability (yours and design cards too), the card only blocks other characters' abilities.
+  HS001: [null],
+
+  // HIRANYAKASHIPU — INFLUENCE: Destroy Hiranyakashipu: after the reorganization phase, reveal all oracles and discard events without effect.
+  // (Duration 'permanent': the rule is consumed at the start of the next turn; 'turn' would end before it fires.)
+  HS002: [influence([destroyCost(self)], [{ type: 'rule', rule: { kind: 'revealAllNextTurn', discardEvents: true }, duration: 'permanent' }])],
+
+  // VETALA — CONFRONTATION: Remove 1 POWER from an enemy character.
+  HS003: [confrontation([], [removePower(1, choose('Choose an enemy character', { who: 'enemy' }))])],
+
+  // YAKSHAS — INFLUENCE: Destroy Yakshas: after the reorganization phase, reveal all oracles.
+  HS004: [influence([destroyCost(self)], [{ type: 'rule', rule: { kind: 'revealAllNextTurn', discardEvents: false }, duration: 'permanent' }])],
+
+  // ---- Design cards ----
+
+  // CODES — INFLUENCE: Give the trait SUMMONER to a character permanently.
+  HA001: [influence([], [{ type: 'modify', addTraits: ['SUMMONER'], permanent: true, target: choose('Choose a character to become a SUMMONER', {}) }])],
+
+  // DEATH OF MADHU AND KAITABHA — PORTAL. static: Your mortal characters cannot be destroyed.
+  //   INFLUENCE: Put this card into play permanently in your pantheon.
+  HA002: [null, influence([], [{ type: 'putIntoPlay' }])],
+
+  // DIWALI — PORTAL. static: Your characters in play cannot be controlled by other players.
+  //   INFLUENCE: Put this card into play permanently in your pantheon.
+  HA003: [null, influence([], [{ type: 'putIntoPlay' }])],
+
+  // HIRANYAGARBHA — INFLUENCE: Tire your resource: gain 2 POWER on your character.
+  HA004: [
+    influence(
+      [tire(choose('Choose your resource to tire', { who: 'you', kinds: ['resource'], zones: ['pantheon'] }))],
+      [addPower(2, choose('Choose your character', { who: 'you' }))],
+    ),
+  ],
+
+  // REINCARNATION — INFLUENCE: Your character copies the ability of a mortal in your discard pile.
+  HA005: [
+    influence(
+      [],
+      [
+        {
+          type: 'copyAbility',
+          from: choose('Choose a mortal in your discard', { who: 'you', zones: ['discard'], mortal: true, hasAbility: true }),
+          to: choose('Choose your character to copy it', { who: 'you' }),
+        },
+      ],
+    ),
+  ],
+
+  // SONG OF SARASVATI — CONFRONTATION: Each player moves one of their characters to the pantheon.
+  HA006: [
+    confrontation([], [{ type: 'eachPlayer', effects: [{ type: 'moveToPantheon', target: choose('Choose one of your fighters to move to your pantheon', { who: 'you', zones: ['battlefield'] }) }] }], {
+      movesFighters: true,
+    }),
+  ],
+
+  // SURYA — CONFRONTATION: Move a drained character to the battlefield.
+  HA007: [confrontation([], [{ type: 'moveToBattlefield', target: choose('Choose a drained character to move to the battlefield', { drained: true, zones: ['pantheon'] }) }], { movesFighters: true })],
+};
 
 /** Always-on abilities of these cards. */
-export const HINDU_STATICS: Record<string, StaticAbility[]> = {};
+export const HINDU_STATICS: Record<string, StaticAbility[]> = {
+  // SHIVA — Can carry two weapons.
+  HC006: [{ type: 'weaponSlots', amount: 2 }],
+  // KALI — Can carry up to eight weapons.
+  HC010: [{ type: 'weaponSlots', amount: 8 }],
+  // PRAJAPATI — Your hand limit increases by 1.
+  HR004: [{ type: 'handLimit', amount: 1 }],
+  // LINGA — Can only be equipped to mortals.
+  HQ003: [{ type: 'equipRestriction', mortal: true }],
+  // DEATH OF MADHU AND KAITABHA — Your mortal characters cannot be destroyed.
+  HA002: [{ type: 'indestructibleAura', filter: { mortal: true } }],
+  // DIWALI — Your characters in play cannot be controlled by other players.
+  HA003: [{ type: 'uncontrollable' }],
+};
