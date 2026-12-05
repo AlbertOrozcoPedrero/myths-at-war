@@ -55,6 +55,9 @@ export const CONFIG = {
   /** Design cards each player draws during reorganization. */
   drawPerTurn: 1,
 
+  /** Cards a player may keep at the end of the reorganization, after drawing (they discard down to it). */
+  handLimit: 7,
+
   /** Reserve POWER that wins the game during reorganization ("GOD OF GODS"). */
   winPower: 30,
 

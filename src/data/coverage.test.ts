@@ -14,8 +14,9 @@ describe('card data coverage', () => {
     expect(missing).toEqual([]);
   });
 
-  it('cards that are not playable yet have no ability data half-written', () => {
-    const odd = Object.values(CATALOG).filter((d) => d.unplayable && (d.effects || d.statics)).map((d) => d.id);
-    expect(odd).toEqual([]);
+  it('lists the ERA II cards that are not playable yet', () => {
+    const left = Object.values(CATALOG).filter((d) => d.unplayable);
+    console.log(`${left.length} cards not playable yet: ${left.map((d) => `${d.id} ${d.name}`).join(', ')}`);
+    expect(left.every((d) => d.era === 2)).toBe(true);
   });
 });

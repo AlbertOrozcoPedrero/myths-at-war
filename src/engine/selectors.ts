@@ -1,6 +1,6 @@
 import { CONFIG } from '../config';
 import type { RuleSpec, StaticAbility } from './effects/types';
-import type { ActiveRule, CardDef, CardInstance, CharacterDef, GameState, PlayerId } from './types';
+import type { ActiveRule, CardDef, CardInstance, CharacterDef, GameState, Mythology, PlayerId } from './types';
 
 export const other = (p: PlayerId): PlayerId => (p === 0 ? 1 : 0);
 
@@ -74,11 +74,18 @@ export function traitsOf(state: GameState, id: string): string[] {
     (defOf(state, a).statics ?? []).flatMap((s) => (s.type === 'grantTraits' ? s.traits : [])),
   );
   const printed = defOf(state, id).traits.filter((t) => only.every((keep) => keep.includes(t)));
-  return [...new Set([...printed, ...added, ...granted])];
+  const removed = new Set(mods.flatMap((m) => m.removeTraits ?? []));
+  return [...new Set([...printed, ...added, ...granted])].filter((t) => !removed.has(t));
 }
 
 export function hasTrait(state: GameState, id: string, trait: string): boolean {
   return traitsOf(state, id).includes(trait);
+}
+
+/** A card's mythology now (Transformation can change it until end of turn). */
+export function mythologyOf(state: GameState, id: string): Mythology {
+  const changed = state.modifiers.filter((m) => m.card === id && m.mythology).pop();
+  return changed?.mythology ?? defOf(state, id).mythology;
 }
 
 /** GOD or GODDESS. */
@@ -103,8 +110,12 @@ function auraBonus(state: GameState, id: string, stat: 'attack' | 'maxPower'): n
     if (a.type !== 'aura' || s.owner !== holder || !a[stat]) continue;
     if (a.traits && !a.traits.some((t) => hasTrait(state, id, t))) continue;
     if (a.god && !isGod(state, id)) continue;
+    if (a.carriesSummon && !card(state, id).attachments.some((x) => { const d = defOf(state, x); return d.kind === 'equipment' && !!d.summon; })) continue;
     total += a[stat]!;
   }
+  // Garou: stronger while the starting player doesn't control it.
+  if (stat === 'attack' && holder !== state.active)
+    for (const st of defOf(state, id).statics ?? []) if (st.type === 'attackUnlessActive' && !isSilenced(state, id)) total += st.amount;
   return total;
 }
 
@@ -114,6 +125,8 @@ export type Location =
   | { zone: 'oracle'; owner: PlayerId; oracle: number; top: boolean }
   | { zone: 'attached'; owner: PlayerId; carrier: string }
   | { zone: 'pantheonCard'; owner: PlayerId }
+  | { zone: 'exile'; owner: PlayerId }
+  | { zone: 'news'; owner: PlayerId; oracle: number }
   | { zone: 'none' };
 
 export function locate(state: GameState, id: string): Location {
@@ -128,6 +141,8 @@ export function locate(state: GameState, id: string): Location {
     }
     for (const c of [...pl.pantheon, ...pl.battlefield])
       if (state.cards[c].attachments.includes(id)) return { zone: 'attached', owner: p, carrier: c };
+    if ((pl.exile ?? []).includes(id)) return { zone: 'exile', owner: p };
+    for (let i = 0; i < pl.oracles.length; i++) if ((pl.oracles[i].news ?? []).includes(id)) return { zone: 'news', owner: p, oracle: i };
   }
   return { zone: 'none' };
 }
@@ -187,6 +202,10 @@ export function costOf(state: GameState, id: string, carrier?: string): number {
     applies = sameName(state.defs[state.players[card(state, id).owner].pantheonCard].name, disc.name);
   }
   let cost = applies && disc ? d.cost - disc.amount : d.cost;
+  cost += state.modifiers.reduce((sum, m) => (m.card === id ? sum + (m.cost ?? 0) : sum), 0);
+  // Cerberus's Watch: a NEWS on its oracle makes it cost more.
+  const where = locate(state, id);
+  if (where.zone === 'oracle') for (const st of newsStatics(state, where.owner, where.oracle)) if (st.type === 'oracleCost') cost += st.amount;
   // Discounts from the owner's statics (Underworld for DEMONs, Market of Thebes for weapons).
   const owner = controllerOf(state, id);
   if (d.kind === 'equipment') for (const r of rulesOf(state, 'nextEquipDiscount')) if (r.owner === owner) cost -= r.rule.amount;
@@ -206,6 +225,11 @@ export function equipProblem(state: GameState, equipment: string, target: string
   if (!characterDef(state, target)) return 'Only characters carry equipment';
   if (eq.summon && !hasTrait(state, target, 'SUMMONER')) return 'Only SUMMONERs carry summons';
   if (eq.godsOnly && !isGod(state, target)) return 'Gods only';
+  for (const st of eq.statics ?? []) {
+    if (st.type !== 'equipRestriction') continue;
+    if (st.mortal && isGod(state, target)) return 'Mortals only';
+    if (st.traits && !st.traits.some((t) => hasTrait(state, target, t))) return `Only for ${st.traits.join(' or ')}`;
+  }
   if (eq.slot === 'weapon' && hasStatic(state, target, 'noWeapons')) return "Can't carry weapons";
   // MAX POWER can't go below 0 (Howard counts as having more for summons).
   const capacity = eq.summon
@@ -213,14 +237,35 @@ export function equipProblem(state: GameState, equipment: string, target: string
     : 0;
   if (eq.maxPower < 0 && rawMaxPower(state, target) + capacity + eq.maxPower < 0) return 'MAX POWER would go below 0';
   if (eq.slot !== 'other') {
-    const taken = card(state, target).attachments.some((a) => {
+    const carried = card(state, target).attachments.filter((a) => {
       const d = defOf(state, a);
-      return d.kind === 'equipment' && d.slot === eq.slot;
-    });
-    if (taken) return `Already carries a ${eq.slot}`;
+      return a !== equipment && d.kind === 'equipment' && d.slot === eq.slot;
+    }).length;
+    if (carried >= slotsFor(state, target, eq.slot)) return `Already carries a ${eq.slot}`;
   }
   if (!ignoreCost && card(state, target).power < costOf(state, equipment, target)) return 'Not enough POWER on the character';
   return null;
+}
+
+/** How many weapons (or armors) a character can carry: 1, more with Artemis, Shiva, Kali. */
+export function slotsFor(state: GameState, id: string, slot: 'weapon' | 'armor' | 'other'): number {
+  if (slot === 'other') return Infinity;
+  if (slot === 'armor' || isSilenced(state, id)) return 1;
+  return Math.max(1, ...(defOf(state, id).statics ?? []).map((s) => (s.type === 'weaponSlots' ? s.amount : 1)));
+}
+
+/** Static abilities of the NEWS cards lying on an oracle. */
+export function newsStatics(state: GameState, player: PlayerId, oracle: number): StaticAbility[] {
+  const news = state.players[player].oracles[oracle]?.news ?? [];
+  return news.filter((id) => !isSilenced(state, id)).flatMap((id) => defOf(state, id).statics ?? []);
+}
+
+/** The reserve that wins GOD OF GODS (Tactical Advantage raises it). */
+export const winPower = (state: GameState) => CONFIG.winPower + (state.winPowerBonus ?? 0);
+
+/** A player's hand limit (Prajapati raises it). */
+export function handLimitOf(state: GameState, player: PlayerId): number {
+  return activeStatics(state).reduce<number>((n, s) => (s.owner === player && s.ability.type === 'handLimit' ? n + s.ability.amount : n), CONFIG.handLimit);
 }
 
 /** Adds POWER to a player's reserve unless a static forbids it (The Order). */
@@ -244,20 +289,23 @@ export function movesWithStatics(state: GameState, player: PlayerId, base: numbe
     if (s.ability.type !== 'moves') continue;
     if (s.ability.who === 'all' || s.owner === player) moves += s.ability.amount;
   }
+  moves += state.extraMoves?.[player] ?? 0;
+  for (const r of rulesOf(state, 'moves')) if (r.owner === player) moves += r.rule.amount;
   return Math.max(0, moves);
 }
 
 /** A character is foreign if its mythology differs from its owner's pantheon, or either is gray. */
 export function isForeign(state: GameState, id: string): boolean {
   const mine = state.players[controllerOf(state, id)].mythology;
-  const theirs = defOf(state, id).mythology;
+  const theirs = mythologyOf(state, id);
   return mine === 'gray' || theirs === 'gray' || mine !== theirs;
 }
 
 /** What one fighter adds to its army. */
 export function fighterAttack(state: GameState, id: string): number {
   const c = card(state, id);
-  if (c.power <= 0) return 0;
+  if ((state.noAttack ?? []).includes(id)) return 0; // Oisin's Curse
+  if (c.power <= 0 && !(state.drainedFighters ?? []).includes(id)) return 0; // Adlivun lets a drained fighter count
   const atk = attackOf(state, id);
   const tired = c.tired && !(state.readyFighters ?? []).includes(id); // Volgdanu
   return tired ? Math.floor(atk / CONFIG.tiredAttackDivisor) : atk;

@@ -7,16 +7,17 @@
  * player from a filter, "all" cards matching a filter, or a card chosen
  * earlier in the same ability (a variable).
  */
-import type { CardDef, EquipmentSlot, Mythology } from '../types';
+import type { CardDef, EquipmentSlot, Mythology, TurnPhase } from '../types';
 
 /** Whose cards, seen from the player using the ability. */
 export type Who = 'you' | 'enemy' | 'any';
 
 /**
  * `oracle` = the face-up top card of an oracle; `oracleHidden` = a face-down top card;
- * `discard` = gods discard pile; `designDiscard` = design discard pile; `hand` = your hand.
+ * `discard` = gods discard pile; `designDiscard` = design discard pile; `hand` = your hand;
+ * `exile` = a player's exile; `news` = NEWS cards lying on oracles.
  */
-export type Zone = 'pantheon' | 'battlefield' | 'oracle' | 'oracleHidden' | 'discard' | 'designDiscard' | 'hand';
+export type Zone = 'pantheon' | 'battlefield' | 'oracle' | 'oracleHidden' | 'discard' | 'designDiscard' | 'hand' | 'exile' | 'news';
 
 export interface CardFilter {
   who?: Who;
@@ -79,6 +80,22 @@ export interface CardFilter {
   not?: string[];
   /** Has at least one usable kind of ability (for copying). */
   hasAbility?: boolean;
+  /** Carries at least this many voodoo counters. */
+  minCounters?: number;
+  /** Compare ATTACK with another card (Hreidmar: less ATTACK than him). */
+  attackVs?: { ref: 'self' | 'carrier' | 'payer'; cmp: 'lt' | 'le' | 'eq' };
+  /** Carries fewer equipment than this card (Ninurta). */
+  fewerEquipmentThan?: 'self';
+  /** ATTACK higher than MAX POWER (Flight of Adapa). */
+  attackAboveMaxPower?: boolean;
+  /** Oracle tops of the player who owns the card chosen earlier under this name (Ghoul). */
+  ownerOf?: string;
+  /** In the confrontation: on the battlefield (either side). */
+  fighting?: boolean;
+  /** Has a removed (permanently silenced) ability or trait (Ogham Script, Amrita). */
+  hasRemoved?: boolean;
+  /** Is a token created by an effect this game (Olympian Betrayal: "created characters"). */
+  created?: boolean;
 }
 
 export type Target =
@@ -90,6 +107,8 @@ export type Target =
   | { ref: 'payer' }
   /** The opponent's pantheon card (Mictlan, Cthulhu). */
   | { ref: 'enemyPantheon' }
+  /** Your pantheon card (Bow of Ses). */
+  | { ref: 'yourPantheon' }
   /**
    * Chosen by a player. `as` names the choice so later steps can use it ("it").
    * `min`/`max` allow picking several cards (default exactly 1).
@@ -124,7 +143,13 @@ export type Amount =
   /** Distinct traits among matching cards (Enlightenment). */
   | { distinctTraits: CardFilter; among: string[] }
   /** The difference between your count and the opponent's (never below 0). */
-  | { lead: CardFilter };
+  | { lead: CardFilter }
+  /** Distinct mythologies among matching cards (Hiawatha and Deganawidah); gray doesn't count. */
+  | { distinctMythologies: CardFilter }
+  /** Voodoo counters on the first card of a target. */
+  | { counters: Target }
+  /** Cards over the player's hand limit. */
+  | { overHandLimit: true };
 
 /** What must be paid before the ":" of an ability. */
 export type Cost =
@@ -152,6 +177,8 @@ export interface TokenSpec {
   slot: EquipmentSlot;
   attack: number;
   maxPower: number;
+  traits?: string[];
+  statics?: StaticAbility[];
 }
 
 /** A character created by an effect. It takes the creating card's mythology. */
@@ -162,6 +189,8 @@ export interface CharacterTokenSpec {
   power: number;
   maxPower: number;
   traits?: string[];
+  /** Printed cost (default 0). */
+  cost?: number;
 }
 
 /**
@@ -172,7 +201,7 @@ export type StaticAbility =
   /** Equipment: the carrier has these traits. */
   | { type: 'grantTraits'; traits: string[] }
   /** Your characters in play matching the filter get these changes. */
-  | { type: 'aura'; traits?: string[]; god?: boolean; attack?: number; maxPower?: number }
+  | { type: 'aura'; traits?: string[]; god?: boolean; attack?: number; maxPower?: number; carriesSummon?: boolean }
   /** Your characters with these traits cost less in the oracle. */
   | { type: 'costDiscount'; traits: string[]; amount: number }
   /** Your weapons cost less to equip. */
@@ -197,8 +226,44 @@ export type StaticAbility =
   | { type: 'reserveEachTurn'; amount: number }
   /** Equipment: its carrier's printed abilities can't be used (Pulque). */
   | { type: 'silenceCarrier' }
-  /** Characters with these traits can't be controlled by another player (Camelot). */
-  | { type: 'uncontrollable'; traits: string[] };
+  /** Characters with these traits (or all, with no traits) can't be controlled by another player (Camelot, Diwali). */
+  | { type: 'uncontrollable'; traits?: string[] }
+  /** More weapons than one (Artemis: 2, Kali: 8). */
+  | { type: 'weaponSlots'; amount: number }
+  /** Enters play tired (Franky). */
+  | { type: 'entersTired' }
+  /** Can't meditate (Enkidu). */
+  | { type: 'noMeditate' }
+  /** Can't be assigned to the battlefield (Hunahpu). */
+  | { type: 'cannotAssign' }
+  /** Equipment: destroyed when its carrier's player wins a confrontation (voodoo counter). */
+  | { type: 'destroyOnWin' }
+  /** Equipment: other players' actions can't remove POWER from the carrier (Shield of Perseus). */
+  | { type: 'protectCarrier' }
+  /** Equipment: the carrier's other equipment can't be tired or destroyed (Shield). */
+  | { type: 'shieldOthers' }
+  /** Equipment: its abilities only work while the carrier is in the pantheon (Javelin). */
+  | { type: 'onlyFromPantheon' }
+  /** Equipment: the carrier can use its abilities while tired (Amulet of Brokkr). */
+  | { type: 'carrierUsesTired' }
+  /** Your characters matching the filter can't be destroyed (Death of Madhu and Kaitabha). */
+  | { type: 'indestructibleAura'; filter: CardFilter }
+  /** A player who uses their pantheon's ability loses POWER from their reserve (Izanami's Curse). */
+  | { type: 'pantheonAbilityTax'; amount: number }
+  /** Gain POWER once a turn after putting a GOD, a mortal, a weapon and a summon into play (Ishtar's Healing). */
+  | { type: 'fourKinds'; amount: number }
+  /** Hand limit change (Prajapati). */
+  | { type: 'handLimit'; amount: number }
+  /** NEWS: resources and characters in this oracle cost more (Cerberus's Watch). */
+  | { type: 'oracleCost'; amount: number }
+  /** NEWS: events revealed in this oracle are discarded without effect (Kelpie Sighting). */
+  | { type: 'oracleCancelsEvents' }
+  /** NEWS: characters entering play from this oracle get a voodoo counter (Yoruba Tradition). */
+  | { type: 'oracleVoodoo' }
+  /** Garou: +ATTACK while the starting player doesn't control it. */
+  | { type: 'attackUnlessActive'; amount: number }
+  /** Equipment: only characters like this can carry it (Linga: mortals; Tomahawk: WARRIORs). */
+  | { type: 'equipRestriction'; traits?: string[]; mortal?: boolean };
 
 /**
  * Rules that last for a while (this turn, until your next influence phase, …).
@@ -219,8 +284,8 @@ export type RuleSpec =
   | { kind: 'reserveProtected'; phase: 'influence' }
   /** Revealed FESTIVAL events are discarded without effect. */
   | { kind: 'festivalsCancelled' }
-  /** The next event revealed is discarded without resolving. */
-  | { kind: 'nextEventCancelled' }
+  /** The next event revealed is discarded without resolving (`opponent`: only an event of the rule owner's opponent, Apophis). */
+  | { kind: 'nextEventCancelled'; opponent?: boolean }
   /** Each time a player takes an action in this phase (anything except passing), they pay extra. */
   | { kind: 'actionTax'; phase: 'influence' | 'confrontation'; who: 'all' | 'opponent'; pay: 'reserve' | 'character' }
   /** Every POWER gain is at most 1. */
@@ -234,7 +299,38 @@ export type RuleSpec =
   /** Couger: other players can't take control of your characters. */
   | { kind: 'uncontrollable' }
   /** Rise of Amun: your characters assigned this turn get +1 ATTACK and are destroyed after the battle. */
-  | { kind: 'assignedBonus'; attack: number; destroyAfterBattle: boolean };
+  | { kind: 'assignedBonus'; attack: number; destroyAfterBattle: boolean }
+  /** Assigning matching characters costs more (or less). `foreign`: only characters of another mythology than their controller's pantheon. */
+  | { kind: 'assignCost'; amount: number; filter?: CardFilter; foreign?: boolean }
+  /**
+   * The next `count` characters assigned (by anyone, or only this rule's owner with `own`) cost more or less.
+   * `after`: it only starts once that card is assigned (Kawataro).
+   */
+  | { kind: 'nextAssignCost'; amount: number; count: number; filter?: CardFilter; own?: boolean; after?: string }
+  /** Characters can't be assigned while their controller's reserve is below this (Peace Pipe Rite). */
+  | { kind: 'assignNeedsReserve'; amount: number }
+  /** Change to the margin of victory (Apkallu, Tristan). */
+  | { kind: 'marginDelta'; amount: number }
+  /** The next confrontation's winner gains distribution moves for good (Gros-Bon-Ange). */
+  | { kind: 'winnerGainsMoves'; amount: number }
+  /** Extra distribution moves this turn. */
+  | { kind: 'moves'; amount: number }
+  /** Abilities of these kinds of cards are CONFRONTATION abilities instead of INFLUENCE (Beltane, Lunar Calendar). */
+  | { kind: 'swapKinds'; kinds: ('resource' | 'equipment')[] }
+  /** Only meditating characters can gain POWER (Libations). */
+  | { kind: 'gainOnlyMeditating' }
+  /** The abilities of this owner's mortals can be used one more time (Hammurabi). */
+  | { kind: 'extraUse'; mortal: boolean }
+  /** The opponent's next action that targets characters must target this card (Gajendra). */
+  | { kind: 'mustTarget'; card?: string }
+  /** At the start of next turn every oracle is revealed; `discardEvents` discards revealed events without effect. */
+  | { kind: 'revealAllNextTurn'; discardEvents: boolean }
+  /** Confrontation actions also cost a discard (Transformation Into Gros-Bon-Ange). */
+  | { kind: 'discardTax'; phase: 'confrontation' }
+  /** Actions that target this card cost more: the player choosing it pays from their reserve (Djakou). */
+  | { kind: 'targetTax'; amount: number; card?: string }
+  /** Tire this card at the end of the influence phase (Denial of Will). */
+  | { kind: 'tireAtEndOfInfluence'; card?: string };
 
 /** How long a rule or card-specific change lasts. */
 export type Duration = 'turn' | 'untilYourNextInfluence' | 'permanent' | 'once';
@@ -285,7 +381,7 @@ export type Effect =
   | { type: 'copyTrait'; from: Target; target: Target }
   | { type: 'createEquipment'; token: TokenSpec; target: Target }
   /** Create characters in your pantheon, ready. */
-  | { type: 'createCharacter'; token: CharacterTokenSpec; count?: Amount; destroyAtEndOfTurn?: boolean; destroyAfterBattle?: boolean }
+  | { type: 'createCharacter'; token: CharacterTokenSpec; count?: Amount; destroyAtEndOfTurn?: boolean; destroyAfterBattle?: boolean; onBattlefield?: boolean; as?: string }
   /** Look at the top card of your design deck; you may put it at the bottom. */
   | { type: 'peekDesignTop' }
   /** Look at the top card of your design deck; if it matches, reveal it and put it in your hand. */
@@ -366,13 +462,58 @@ export type Effect =
   /** Put a card from an oracle into its owner's discard (an event that resolved mid-ability). */
   | { type: 'discardCard'; target: Target }
   /** A basic move made after its extra costs are paid (meditate, equip, assign). */
-  | { type: 'playerMove'; move: 'meditate' | 'equip' | 'assign'; card: string; target?: string };
+  | { type: 'playerMove'; move: 'meditate' | 'equip' | 'assign'; card: string; target?: string }
+  // ---- ERA II ----
+  /** Move cards (from a discard, or a character in play) into an exile: yours, or the card owner's. */
+  | { type: 'exile'; target: Target; to: 'you' | 'owner' }
+  /** Put voodoo counters on characters. */
+  | { type: 'voodoo'; target: Target; amount: Amount }
+  /** PORTAL: this design card stays in your pantheon for good. */
+  | { type: 'putIntoPlay' }
+  /** NEWS: put this design card on an oracle for good (the target is that oracle's top card). */
+  | { type: 'putOnOracle'; oracle: Target }
+  /** Each player in turn (you first) does these effects as if they used them. */
+  | { type: 'eachPlayer'; effects: Effect[] }
+  /** A player discards cards of their choice from their hand. */
+  | { type: 'discardChosen'; player: PlayerRef; amount: Amount }
+  /** Swap two numbers of a card (Brokkr's Forge, The Hunter). Until end of turn. */
+  | { type: 'swapStats'; target: Target; stats: ['attack', 'maxPower' | 'cost']; permanent?: boolean }
+  /** Copy another card's ATTACK until end of turn (Wendigo). */
+  | { type: 'copyAttack'; from: Target; to: Target }
+  /** Take one trait away from a card (you pick which). */
+  | { type: 'removeTrait'; target: Target; permanent?: boolean }
+  /** Give back removed abilities and traits (Amrita, Bow of Ses). */
+  | { type: 'restore'; target: Target }
+  /** Use a removed ability of one of your cards (Ogham Script). */
+  | { type: 'useRemovedAbility'; from: Target }
+  /** A character becomes an exact copy of another card until end of turn (Soul Transfer). */
+  | { type: 'becomeCopy'; target: Target; from: Target }
+  /** Change a card's mythology to another one in the game, until end of turn. */
+  | { type: 'changeMythology'; target: Target }
+  /** Equip an equipment from your hand or design discard on a character (paying its cost unless `free`). */
+  | { type: 'equipFrom'; equipment: Target; to: Target; free?: boolean }
+  /** Change distribution moves (transfers): this turn, or for good. */
+  | { type: 'transfers'; player: PlayerRef; amount: number; permanent: boolean }
+  /** Raise the GOD OF GODS reserve for good. */
+  | { type: 'raiseWinPower'; amount: number }
+  /** Change the order of phases: this turn (from now on) or next turn. */
+  | { type: 'phaseOrder'; order: TurnPhase[]; when: 'thisTurn' | 'nextTurn' }
+  /** Lists of cards for this turn: ATTACK counts while drained, ATTACK doesn't count, won't ready, can't be readied, stays fighting. */
+  | { type: 'mark'; target: Target; as: 'drainedFighter' | 'noAttack' | 'noReady' | 'cantReady' | 'stayOnBattlefield' }
+  /** Turn an oracle's top card face down (Brahma). */
+  | { type: 'hideOracle'; target: Target }
+  /** Put the bottom card of an oracle on top (Ahmose); the target is that oracle's top card. */
+  | { type: 'bottomToTop'; target: Target }
+  /** The next actions of this player come in a row (Voyage of Brendan). */
+  | { type: 'extraActions'; amount: number };
 
 export type Condition =
   /** The first card of the target matches the filter. */
   | { card: Target; filter: CardFilter }
   /** An amount is at least n. */
-  | { amount: Amount; atLeast: number };
+  | { amount: Amount; atLeast: number }
+  /** This ability's player won the last confrontation (Brigid: "if you win the confrontation"). */
+  | { wonBattle: true };
 
 /**
  * Battle resolutions that replace the normal margin loss. The battle winner applies them.

@@ -87,10 +87,25 @@ const GODS_ONLY = /can only be equipped to a god/i;
 /** Reads "Costs X POWER less for <name>." or "… for characters with the trait <TRAIT>." */
 function discountOf(c: RawCard): CardDef['discount'] {
   for (const e of c.effects) {
-    const m = /Costs (\d+) POWER less for (?:characters with the trait ([A-Z ]+)|(.+?))\./i.exec(e.text);
-    if (m) return m[2] ? { amount: Number(m[1]), trait: m[2].trim() } : { amount: Number(m[1]), name: m[3].trim() };
+    const m = /Costs (\d+) POWER (less|more) for (?:characters with the trait ([A-Z ]+)|(.+?))\./i.exec(e.text);
+    if (!m) continue;
+    const amount = Number(m[1]) * (m[2].toLowerCase() === 'more' ? -1 : 1);
+    return m[3] ? { amount, trait: m[3].trim() } : { amount, name: m[4].trim() };
   }
   return undefined;
+}
+
+/**
+ * A card waiting for its abilities ("playable": false in the JSON) becomes playable once every
+ * printed ability has data: INFLUENCE / CONFRONTATION / event ones in ABILITIES, always-on ones
+ * in STATICS (or read from the text: gods-only equipment and "costs X less").
+ */
+function fullyEncoded(c: RawCard): boolean {
+  const effects = ABILITIES[c.id] ?? [];
+  return c.effects.every((e, i) => {
+    if (e.timing !== 'static') return !!effects[i] && effects[i]!.timing === e.timing;
+    return !!STATICS[c.id] || GODS_ONLY.test(e.text) || /Costs \d+ POWER (less|more) for/i.test(e.text);
+  });
 }
 
 export function toCardDef(c: RawCard): CardDef {
@@ -122,7 +137,7 @@ export function toCardDef(c: RawCard): CardDef {
     discount: discountOf(c),
     statics: STATICS[c.id],
     info,
-    unplayable: c.playable === false || undefined,
+    unplayable: (c.playable === false && !fullyEncoded(c)) || undefined,
   };
   const n = (v: number | null | undefined) => v ?? 0;
 

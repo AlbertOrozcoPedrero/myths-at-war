@@ -1309,6 +1309,36 @@
    "playable": false
   },
   {
+   "id": "NQ009",
+   "printedCode": null,
+   "name": "WINGED HELM",
+   "nameEs": "YELMO ALADO",
+   "kind": "equipment",
+   "mythology": "norse",
+   "era": 2,
+   "traits": [
+    "ARMOR"
+   ],
+   "cost": 1,
+   "attack": 0,
+   "maxPower": 1,
+   "effects": [
+    {
+     "timing": "static",
+     "text": "This character has the trait VALKYRIE.",
+     "original": "Da la clave Valkiria a este personaje."
+    }
+   ],
+   "flavor": "At a sign from Skadi, they all got ready.",
+   "flavorOriginal": "A una señal de Skadi todas se prepararon.",
+   "artist": "Miguel Vigo",
+   "copies": null,
+   "photo": "IMG_3043",
+   "verify": null,
+   "playable": false,
+   "oldId": "KQ008"
+  },
+  {
    "id": "NS001",
    "oldId": "NI001",
    "printedCode": "NI001",
@@ -7137,6 +7167,36 @@
    "verify": "code inferred; artist VERIFY"
   },
   {
+   "id": "AS006",
+   "printedCode": null,
+   "name": "JUDGMENT OF AMMIT",
+   "nameEs": "JUICIO DE AMMYT",
+   "kind": "summon",
+   "mythology": "aztec",
+   "era": 2,
+   "traits": [
+    "SACRIFICE",
+    "UNIQUE"
+   ],
+   "cost": 0,
+   "maxPower": -2,
+   "effects": [
+    {
+     "timing": "confrontation",
+     "text": "Destroy one of your equipments: destroy an enemy equipment.",
+     "original": "ENFRENTAMIENTO: Destruye uno de tus equipos; destruye un equipo enemigo."
+    }
+   ],
+   "flavor": "She only devoured the heart if the deceased's soul was guilty; if not, it was rewarded with eternal life.",
+   "flavorOriginal": "Solo devoraba el corazón si el alma del difunto era culpable, si no lo era, era recompensado con la vida eterna.",
+   "artist": "Cris Charneco",
+   "copies": null,
+   "photo": "IMG_3049",
+   "verify": null,
+   "playable": false,
+   "oldId": "ES009"
+  },
+  {
    "id": "AA001",
    "oldId": "AA001",
    "printedCode": "AA001",
@@ -7499,7 +7559,7 @@
    "artist": "Marc Simó",
    "copies": null,
    "photo": "IMG_3058",
-   "verify": "code AA017; duration not stated",
+   "verify": null,
    "playable": false
   },
   {
@@ -8986,35 +9046,6 @@
    "artist": "Jonathan Pérez",
    "copies": null,
    "photo": "IMG_3049",
-   "playable": false
-  },
-  {
-   "id": "ES009",
-   "printedCode": null,
-   "name": "JUDGMENT OF AMMIT",
-   "nameEs": "JUICIO DE AMMYT",
-   "kind": "summon",
-   "mythology": "egyptian",
-   "era": 2,
-   "traits": [
-    "SACRIFICE",
-    "UNIQUE"
-   ],
-   "cost": 0,
-   "maxPower": -2,
-   "effects": [
-    {
-     "timing": "confrontation",
-     "text": "Destroy one of your equipments: destroy an enemy equipment.",
-     "original": "ENFRENTAMIENTO: Destruye uno de tus equipos; destruye un equipo enemigo."
-    }
-   ],
-   "flavor": "She only devoured the heart if the deceased's soul was guilty; if not, it was rewarded with eternal life.",
-   "flavorOriginal": "Solo devoraba el corazón si el alma del difunto era culpable, si no lo era, era recompensado con la vida eterna.",
-   "artist": "Cris Charneco",
-   "copies": null,
-   "photo": "IMG_3049",
-   "verify": "code partly read (AI006 or EI006?) - VERIFY mythology",
    "playable": false
   },
   {
@@ -11848,7 +11879,7 @@
    "artist": null,
    "copies": null,
    "photo": "IMG_3019",
-   "verify": "cost partly hidden (4?)",
+   "verify": null,
    "playable": false
   },
   {
@@ -12684,7 +12715,7 @@
    "effects": [
     {
      "timing": "static",
-     "text": "Costs 1 POWER less for druids.",
+     "text": "Costs 1 POWER less for characters with the trait DRUID.",
      "original": "Cuesta 1P menos para druidas."
     },
     {
@@ -12761,35 +12792,6 @@
    "artist": "Javier Santamaría Carpio",
    "copies": null,
    "photo": "IMG_3046",
-   "playable": false
-  },
-  {
-   "id": "KQ008",
-   "printedCode": null,
-   "name": "WINGED HELM",
-   "nameEs": "YELMO ALADO",
-   "kind": "equipment",
-   "mythology": "celtic",
-   "era": 2,
-   "traits": [
-    "ARMOR"
-   ],
-   "cost": 1,
-   "attack": 0,
-   "maxPower": 1,
-   "effects": [
-    {
-     "timing": "static",
-     "text": "This character has the trait VALKYRIE.",
-     "original": "Da la clave Valkiria a este personaje."
-    }
-   ],
-   "flavor": "At a sign from Skadi, they all got ready.",
-   "flavorOriginal": "A una señal de Skadi todas se prepararon.",
-   "artist": "Miguel Vigo",
-   "copies": null,
-   "photo": "IMG_3043",
-   "verify": "code CX006 (Celtic) although Valkyrie theme - VERIFY",
    "playable": false
   },
   {
@@ -13390,7 +13392,7 @@
    "artist": null,
    "copies": null,
    "photo": "IMG_3049",
-   "verify": "duration not stated (this turn?)",
+   "verify": null,
    "playable": false
   },
   {
@@ -13845,7 +13847,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Your opponent must target Gajendra with their next action, or pass.",
+     "text": "Your opponent's next action that targets one or more characters must target Gajendra.",
      "original": "ENFRENTAMIENTO: Tu oponente debe hacer objetivo a Gajendra con su siguiente acción o pasar."
     }
    ],
@@ -13884,7 +13886,7 @@
    "artist": "Asier del Rosal",
    "copies": null,
    "photo": "IMG_3022",
-   "verify": "TRANSFER phase = distribution phase? VERIFY",
+   "verify": null,
    "playable": false
   },
   {
@@ -14087,31 +14089,6 @@
    "artist": "Aisha Ullah",
    "copies": null,
    "photo": "IMG_3023",
-   "playable": false
-  },
-  {
-   "id": "HR001",
-   "printedCode": null,
-   "name": "NAMMU",
-   "nameEs": "NAMMU",
-   "kind": "resource",
-   "mythology": "hindu",
-   "era": 2,
-   "traits": [],
-   "cost": 1,
-   "effects": [
-    {
-     "timing": "influence",
-     "text": "Tire Nammu: give control of this resource to your opponent permanently; take control of an opposing resource permanently.",
-     "original": "INFLUENCIA: Cansa Nammu; da el control de este recurso a tu oponente permanentemente, toma el control de un recurso de un contrario permanentemente."
-    }
-   ],
-   "flavor": "The abyss of the waters, the origin of everything.",
-   "flavorOriginal": "El abismo de las aguas, el origen de todo.",
-   "artist": "Marina Polo",
-   "copies": null,
-   "photo": "IMG_3040",
-   "verify": "printed code looks like HR004 (Hindu) though Nammu is Sumerian - VERIFY mythology",
    "playable": false
   },
   {
@@ -15575,6 +15552,32 @@
    "playable": false
   },
   {
+   "id": "MR007",
+   "printedCode": null,
+   "name": "NAMMU",
+   "nameEs": "NAMMU",
+   "kind": "resource",
+   "mythology": "mesopotamian",
+   "era": 2,
+   "traits": [],
+   "cost": 1,
+   "effects": [
+    {
+     "timing": "influence",
+     "text": "Tire Nammu: give control of this resource to your opponent permanently; take control of an opposing resource permanently.",
+     "original": "INFLUENCIA: Cansa Nammu; da el control de este recurso a tu oponente permanentemente, toma el control de un recurso de un contrario permanentemente."
+    }
+   ],
+   "flavor": "The abyss of the waters, the origin of everything.",
+   "flavorOriginal": "El abismo de las aguas, el origen de todo.",
+   "artist": "Marina Polo",
+   "copies": null,
+   "photo": "IMG_3040",
+   "verify": null,
+   "playable": false,
+   "oldId": "HR001"
+  },
+  {
    "id": "ME001",
    "printedCode": null,
    "name": "DESCENT INTO THE UNDERWORLD",
@@ -15598,7 +15601,7 @@
    "artist": "Marc Selva",
    "copies": null,
    "photo": "IMG_3037",
-   "verify": "duration not stated (this turn?)",
+   "verify": null,
    "playable": false
   },
   {
@@ -16794,7 +16797,7 @@
    "artist": "Cristina Bombolla",
    "copies": null,
    "photo": "IMG_3042",
-   "verify": "no \"Tire\" cost printed - VERIFY",
+   "verify": null,
    "playable": false
   },
   {
@@ -16867,7 +16870,7 @@
    "artist": "Amelia S.",
    "copies": null,
    "photo": "IMG_3041",
-   "verify": "no \"Tire\" cost printed - VERIFY",
+   "verify": null,
    "playable": false
   },
   {
@@ -16892,7 +16895,7 @@
    "artist": "Joan Redondo",
    "copies": null,
    "photo": "IMG_3038",
-   "verify": "\"con menos de 2P en su reserva\" read as controller reserve - VERIFY",
+   "verify": null,
    "playable": false
   },
   {
@@ -18020,7 +18023,7 @@
    "artist": "Helen Ferroni",
    "copies": null,
    "photo": "IMG_3041",
-   "verify": "no \"Tire\" cost printed - VERIFY",
+   "verify": null,
    "playable": false
   },
   {
@@ -18045,7 +18048,7 @@
    "artist": "Alex Jerez",
    "copies": null,
    "photo": "IMG_3041",
-   "verify": "no \"Tire\" cost printed - VERIFY",
+   "verify": null,
    "playable": false
   },
   {
@@ -18094,7 +18097,7 @@
    "artist": "Alex Jerez",
    "copies": null,
    "photo": "IMG_3038",
-   "verify": "duration not stated",
+   "verify": null,
    "playable": false
   },
   {
@@ -18121,7 +18124,7 @@
    "artist": "Carles Hernández",
    "copies": null,
    "photo": "IMG_3038",
-   "verify": "duration not stated",
+   "verify": null,
    "playable": false
   },
   {

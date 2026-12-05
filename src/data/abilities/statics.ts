@@ -1,4 +1,10 @@
 import type { StaticAbility } from '../../engine/effects/types';
+import { CELTIC_STATICS } from './celtic';
+import { ERA2_CLASSIC_STATICS } from './era2Classic';
+import { HINDU_STATICS } from './hindu';
+import { MESOPOTAMIAN_STATICS } from './mesopotamian';
+import { NATIVE_AMERICAN_STATICS } from './nativeAmerican';
+import { VODOU_STATICS } from './vodou';
 
 /**
  * Always-on abilities, by card id. "Can only be equipped to a god" and
@@ -46,4 +52,10 @@ export const STATICS: Record<string, StaticAbility[]> = {
   KT003: [{ type: 'uncontrollable', traits: ['KNIGHT'] }],
   // PULQUE — A character carrying Pulque can't use its printed abilities.
   AQ007: [{ type: 'silenceCarrier' }],
+  ...ERA2_CLASSIC_STATICS,
+  ...CELTIC_STATICS,
+  ...HINDU_STATICS,
+  ...MESOPOTAMIAN_STATICS,
+  ...NATIVE_AMERICAN_STATICS,
+  ...VODOU_STATICS,
 };

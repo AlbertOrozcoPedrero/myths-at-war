@@ -160,6 +160,8 @@ export interface Oracle {
   cards: string[];
   /** Whether the top card is face-up. */
   revealed: boolean;
+  /** NEWS design cards put on this oracle for good (Kelpie Sighting). */
+  news?: string[];
 }
 
 export interface PlayerState {
@@ -176,6 +178,8 @@ export interface PlayerState {
   designDeck: string[];
   godsDiscard: string[];
   designDiscard: string[];
+  /** Exiled cards (destierro): out of the game unless a card brings them back. May hold other players' cards. */
+  exile?: string[];
 }
 
 export type Phase =
@@ -215,6 +219,12 @@ export interface Modifier {
   addTraits?: string[];
   /** Every printed trait except these is gone while this lasts. */
   onlyTraits?: string[];
+  /** Traits taken away while this lasts (Queimada). */
+  removeTraits?: string[];
+  /** Change to the card's cost (The Hunter). */
+  cost?: number;
+  /** The card counts as this mythology while this lasts (Transformation). */
+  mythology?: Mythology;
   permanent?: boolean;
 }
 
@@ -247,9 +257,11 @@ export interface Resolving {
   nums: Record<string, number>;
   /**
    * What happens when it finishes: in alternating phases play passes to the other player;
-   * `reveal` continues revealing oracles; `battle` finishes the battle.
+   * `reveal` continues revealing oracles; `battle` finishes the battle; `handLimit` goes on with the reorganization.
    */
-  then: 'alternate' | 'reveal' | 'battle';
+  then: 'alternate' | 'reveal' | 'battle' | 'handLimit';
+  /** Gajendra: this action's character targets must include this card. */
+  mustTarget?: string;
 }
 
 /** A choice the engine is waiting for. */
@@ -332,7 +344,40 @@ export interface GameState {
   }[];
   /** Moves made this game (cards, abilities, meditating, equipping, assigning). */
   moveCount: number;
+
+  // ---- ERA II mechanics (optional so older saved states still load) ----
+  /** Permanent change to each player's distribution moves (transfers): Boils and Sores, Gros-Bon-Ange. */
+  extraMoves?: [number, number];
+  /** Added to the GOD OF GODS reserve for good (Tactical Advantage). */
+  winPowerBonus?: number;
+  /** This turn's phases, in order (World Renewal and Ganesha change it). */
+  turnOrder?: TurnPhase[];
+  /** The phase order for next turn, if a card changed it (Ganesha). */
+  nextTurnOrder?: TurnPhase[];
+  /** What each assigned character pays to move to the battlefield, decided when it was assigned. */
+  assignCosts?: Record<string, number>;
+  /** Fighters whose ATTACK counts even with 0 POWER this turn (Adlivun, Walking Bear). */
+  drainedFighters?: string[];
+  /** Fighters whose ATTACK doesn't count in this battle (Oisin's Curse). */
+  noAttack?: string[];
+  /** Cards that don't ready at the next reorganization (Knight of Cornwall, Shaman's Visions). */
+  noReady?: string[];
+  /** Cards that can't be readied by effects this turn (Call of the Zombie). */
+  cantReady?: string[];
+  /** Characters that stay on the battlefield at the next reorganization (Esharra, Sharur). */
+  stayOnBattlefield?: string[];
+  /** Characters that meditated this turn (Libations). */
+  meditated?: string[];
+  /** Cards that are a copy of another card this turn (Soul Transfer): their printed card id. */
+  copies?: { card: string; defId: string }[];
+  /** What each player put into play this turn (Ishtar's Healing). */
+  putIntoPlay?: [string[], string[]];
+  /** Extra actions in a row for a player before play passes (Voyage of Brendan). */
+  extraActions?: { player: PlayerId; left: number } | null;
 }
+
+/** The phases a turn is made of; reorganization always ends it. */
+export type TurnPhase = 'oracle' | 'influence' | 'assignment' | 'confrontation';
 
 // ---------------------------------------------------------------------------
 // Actions

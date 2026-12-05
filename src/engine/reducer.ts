@@ -13,15 +13,21 @@ import {
   movesWithStatics,
   isForeign,
   locate,
+  hasStatic,
   hasTrait,
   maxPowerOf,
   other,
   rulesOf,
+  handLimitOf,
+  winPower,
 } from './selectors';
 import {
   abilityAt,
   abilityIndexes,
   abilityProblem,
+  advance,
+  assignCost,
+  enteredFromOracle,
   answerChoice,
   answerOption,
   cancelAbility,
@@ -38,9 +44,13 @@ import {
   startBattleStep,
   startEvent,
   startPlayCard,
+  VOODOO,
 } from './effects/engine';
 import type { BattleMode, Effect } from './effects/types';
-import type { Action, GameState, PlayerId } from './types';
+import type { Action, GameState, PlayerId, TurnPhase } from './types';
+
+/** The normal order of a turn's phases; reorganization always comes last. */
+export const DEFAULT_TURN: TurnPhase[] = ['oracle', 'influence', 'assignment', 'confrontation'];
 
 export class EngineError extends Error {}
 
@@ -120,6 +130,7 @@ export function validate(state: GameState, action: Action): string | null {
       if (!characterDef(state, action.card)) return 'Only characters can meditate';
       if (card(state, action.card).tired) return 'Card is tired';
       if (rulesOf(state, 'noMeditate').length > 0) return 'No one can meditate this turn';
+      if (hasStatic(state, action.card, 'noMeditate')) return "This character can't meditate";
       return taxProblem(state, action.player, action.card);
     }
 
@@ -138,9 +149,12 @@ export function validate(state: GameState, action: Action): string | null {
         return 'Must be one of your characters in the pantheon';
       if (state.assigned.includes(action.card)) return 'Already assigned';
       if (state.cantAssign.includes(action.card)) return "Can't be assigned this turn";
+      if (hasStatic(state, action.card, 'cannotAssign')) return "This character can't be assigned";
+      if (rulesOf(state, 'assignNeedsReserve').some((r) => me.reserve < r.rule.amount)) return 'Not enough POWER in your reserve to assign';
       const c = card(state, action.card);
       if (c.tired) return 'Tired characters cannot be assigned';
       if (c.power <= 0) return 'Characters need POWER to fight';
+      if (c.power < assignCost(state, action.card, action.player)) return 'Not enough POWER to be assigned';
       return taxProblem(state, action.player, action.card);
     }
 
@@ -291,7 +305,7 @@ export function applyAction(state: GameState, action: Action): GameState {
     case 'confirmDistribution':
       confirmDistribution(s, p);
       if (p === s.active) startOracleStep(s, other(p));
-      else startAlternatingPhase(s, 'influence');
+      else startNextPhase(s);
       break;
 
     case 'meditate':
@@ -320,6 +334,7 @@ export function applyAction(state: GameState, action: Action): GameState {
     case 'chooseOption': {
       const { then, source } = s.resolving!;
       const result = action.type === 'choose' ? answerChoice(s, action.cards) : answerOption(s, action.option);
+      // The hand-limit discard has no alternating move behind it.
       if (result === 'done') afterResolved(s, then, source);
       break;
     }
@@ -337,12 +352,23 @@ export function applyAction(state: GameState, action: Action): GameState {
 // ---------------------------------------------------------------------------
 
 /** Continues the game after something that stopped for a choice has resolved. */
-function afterResolved(s: GameState, then: 'alternate' | 'reveal' | 'battle', source: string) {
+function afterResolved(s: GameState, then: 'alternate' | 'reveal' | 'battle' | 'handLimit', source: string) {
   if (then === 'alternate') afterAlternatingAction(s);
   else if (then === 'reveal') {
     discardEvent(s, source);
     continueReveal(s);
-  } else finishBattle(s);
+  } else if (then === 'handLimit') endTurn(s);
+  else finishBattle(s);
+}
+
+/** Starts the next phase of this turn's order (or its first one), or the reorganization when none is left. */
+function startNextPhase(s: GameState, fromStart = false) {
+  const order = s.turnOrder ?? DEFAULT_TURN;
+  const next = fromStart ? order[0] : order[order.indexOf(s.phase as TurnPhase) + 1];
+  if (!next) return reorganize(s);
+  if (next === 'oracle') return startOracleStep(s, s.active);
+  if (next === 'assignment') s.assigned = [];
+  startAlternatingPhase(s, next);
 }
 
 function resolveOffers(s: GameState) {
@@ -378,7 +404,8 @@ function startGame(s: GameState, first: PlayerId) {
   s.turn = 1;
   s.active = first;
   s.log.push(`P${first} plays first`);
-  startOracleStep(s, first);
+  s.turnOrder = [...DEFAULT_TURN];
+  startNextPhase(s, true);
 }
 
 /** Begins a player's oracle step: reveal every oracle, then wait for distribution. */
@@ -453,12 +480,14 @@ function confirmDistribution(s: GameState, p: PlayerId) {
     if (d.kind !== 'character' && d.kind !== 'resource') continue;
     if (c.power < costOf(s, id)) continue; // waits face-up, keeping its POWER
 
+    const index = me.oracles.indexOf(oracle);
     oracle.cards.shift();
     oracle.revealed = false;
     if (d.kind === 'resource') c.power = 0;
     else if (isForeign(s, id)) c.power = Math.max(0, c.power - CONFIG.foreignPenalty);
     me.pantheon.push(id);
     s.log.push(`P${p}: ${d.name} enters the pantheon`);
+    enteredFromOracle(s, id, p, { owner: p, index });
   }
   s.oracleStep = null;
 }
@@ -472,18 +501,27 @@ function startAlternatingPhase(s: GameState, phase: 'influence' | 'assignment' |
 
 function afterAlternatingAction(s: GameState) {
   s.passes = 0;
+  // Voyage of Brendan: a few actions in a row.
+  const extra = s.extraActions;
+  if (extra && extra.player === s.priority && extra.left > 0) {
+    extra.left -= 1;
+    return;
+  }
+  s.extraActions = null;
   s.priority = other(s.priority);
 }
 
 function endAlternatingPhase(s: GameState) {
   switch (s.phase) {
     case 'influence':
-      s.assigned = [];
-      startAlternatingPhase(s, 'assignment');
+      // Denial of Will: tired at the end of influence.
+      for (const r of rulesOf(s, 'tireAtEndOfInfluence')) if (r.rule.card && s.cards[r.rule.card]) s.cards[r.rule.card].tired = true;
+      s.rules = s.rules.filter((r) => r.rule.kind !== 'tireAtEndOfInfluence');
+      startNextPhase(s);
       break;
     case 'assignment':
       moveToBattlefield(s);
-      startAlternatingPhase(s, 'confrontation');
+      startNextPhase(s);
       break;
     case 'confrontation':
       resolveBattle(s);
@@ -497,7 +535,11 @@ function moveToBattlefield(s: GameState) {
     const holder = controllerOf(s, id);
     const owner = s.players[holder];
     if (c.tired || c.power <= 0 || !owner.pantheon.includes(id)) continue;
-    if (!freeAssign(s, id, holder)) c.power -= CONFIG.assignmentCost;
+    if (!freeAssign(s, id, holder)) {
+      const cost = s.assignCosts?.[id] ?? CONFIG.assignmentCost;
+      if (c.power < cost) continue;
+      c.power -= cost;
+    }
     owner.pantheon = owner.pantheon.filter((x) => x !== id);
     owner.battlefield.push(id);
     if (!s.fought.includes(id)) s.fought.push(id);
@@ -524,12 +566,25 @@ function resolveBattle(s: GameState) {
   // Puk: anything taken "until your next move" goes back before the battle resolves.
   for (const b of [...s.borrowed]) if (b.until === 'nextMove') returnBorrowed(s, b.card);
   const attack: [number, number] = [armyAttack(s, 0), armyAttack(s, 1)];
-  const margin = Math.abs(attack[0] - attack[1]);
   const winner: PlayerId | null = attack[0] === attack[1] ? null : attack[0] > attack[1] ? 0 : 1;
+  // Apkallu, Tristan: the margin of victory goes up or down (never below 0).
+  const delta = rulesOf(s, 'marginDelta').reduce((sum, r) => sum + r.rule.amount, 0);
+  const margin = winner === null ? 0 : Math.max(0, Math.abs(attack[0] - attack[1]) + delta);
   s.lastBattle = { turn: s.turn, attack, winner, margin };
   s.log.push(`Battle ${attack[0]}–${attack[1]}` + (winner === null ? ', tie' : `, P${winner} wins by ${margin}`));
 
   if (winner !== null) {
+    // Voodoo counters on the winner's characters are destroyed.
+    const pl = s.players[winner];
+    for (const id of [...pl.pantheon, ...pl.battlefield])
+      for (const a of [...s.cards[id].attachments]) if (s.defs[s.cards[a].defId].name === VOODOO) destroy(s, a);
+    // Gros-Bon-Ange: the winner gets more distribution moves for good.
+    for (const r of rulesOf(s, 'winnerGainsMoves')) {
+      const extra = (s.extraMoves ??= [0, 0]);
+      extra[winner] += r.rule.amount;
+      s.log.push(`P${winner}'s transfers increase by ${r.rule.amount}`);
+    }
+    s.rules = s.rules.filter((r) => r.rule.kind !== 'winnerGainsMoves');
     const mode = s.battleMode;
     if (!mode) {
       const loser = s.players[other(winner)];
@@ -606,32 +661,61 @@ function finishBattle(s: GameState) {
     s.phase = 'gameOver';
     return;
   }
-  reorganize(s);
+  startNextPhase(s);
 }
 
 function reorganize(s: GameState) {
   for (const b of [...s.borrowed]) returnBorrowed(s, b.card);
+  const stay = s.stayOnBattlefield ?? [];
+  const noReady = s.noReady ?? [];
   for (const pl of s.players) {
-    pl.pantheon.push(...pl.battlefield);
-    pl.battlefield = [];
-    for (const id of pl.pantheon) {
+    // Esharra, Sharur: some fighters stay on the battlefield until the next confrontation.
+    pl.pantheon.push(...pl.battlefield.filter((id) => !stay.includes(id)));
+    pl.battlefield = pl.battlefield.filter((id) => stay.includes(id));
+    for (const id of [...pl.pantheon, ...pl.battlefield]) {
       const c = s.cards[id];
-      c.tired = false;
-      for (const a of c.attachments) s.cards[a].tired = false;
+      if (!noReady.includes(id)) c.tired = false; // Knight of Cornwall, Shaman's Visions
+      for (const a of c.attachments) if (!noReady.includes(a)) s.cards[a].tired = false;
       if (characterDef(s, id)) c.power = Math.min(c.power, maxPowerOf(s, id));
     }
+    // Empty oracles disappear; NEWS cards on them go to their owner's design discard.
+    for (const o of pl.oracles)
+      if (o.cards.length === 0) for (const n of o.news ?? []) s.players[s.cards[n].owner].designDiscard.push(n);
     pl.oracles = pl.oracles.filter((o) => o.cards.length > 0);
     const drawn = pl.designDeck.splice(0, CONFIG.drawPerTurn);
     pl.hand.push(...drawn);
   }
+  s.stayOnBattlefield = [];
+  s.noReady = [];
+  s.phase = 'confrontation';
 
+  // Hand limit: players over it discard down to it (they choose).
+  if (s.players.some((pl, p) => pl.hand.length > handLimitOf(s, p as PlayerId))) {
+    s.resolving = {
+      controller: s.active,
+      source: s.players[s.active].pantheonId,
+      ability: -1,
+      steps: [{ kind: 'effect', effect: { type: 'discardChosen', player: 'each', amount: { overHandLimit: true } } }],
+      choosingCosts: false,
+      vars: {},
+      nums: {},
+      then: 'handLimit',
+    };
+    if (advance(s) === 'waiting') return;
+  }
+  endTurn(s);
+}
+
+/** The end of the reorganization: effects end, GOD OF GODS is checked and the next turn starts. */
+function endTurn(s: GameState) {
   // After POWER is trimmed to MAX: "until end of turn" effects end and uses reset.
   endOfTurnCleanup(s);
   reserveEachTurn(s);
 
   // GOD OF GODS
   const [r0, r1] = [s.players[0].reserve, s.players[1].reserve];
-  if ((r0 >= CONFIG.winPower || r1 >= CONFIG.winPower) && r0 !== r1) {
+  const goal = winPower(s);
+  if ((r0 >= goal || r1 >= goal) && r0 !== r1) {
     s.winner = r0 > r1 ? 0 : 1;
     s.phase = 'gameOver';
     s.log.push(`P${s.winner} becomes GOD OF GODS`);
@@ -640,5 +724,32 @@ function reorganize(s: GameState) {
 
   s.active = other(s.active);
   s.turn += 1;
-  startOracleStep(s, s.active);
+  s.turnOrder = [...(s.nextTurnOrder ?? DEFAULT_TURN)];
+  s.nextTurnOrder = undefined;
+  revealAllOracles(s);
+  startNextPhase(s, true);
+}
+
+/** Hiranyakashipu, Yakshas: every oracle is revealed at the start of the turn. */
+function revealAllOracles(s: GameState) {
+  const rules = rulesOf(s, 'revealAllNextTurn');
+  if (rules.length === 0) return;
+  const discardEvents = rules.some((r) => r.rule.discardEvents);
+  s.rules = s.rules.filter((r) => r.rule.kind !== 'revealAllNextTurn');
+  for (const pl of s.players)
+    for (const o of pl.oracles) {
+      if (o.revealed || o.cards.length === 0) continue;
+      const top = o.cards[0];
+      if (defOf(s, top).kind !== 'event') {
+        o.revealed = true;
+        continue;
+      }
+      if (discardEvents) {
+        s.log.push(`${defOf(s, top).name} is discarded without effect`);
+        o.cards.shift();
+        s.players[s.cards[top].owner].godsDiscard.push(top);
+      }
+      // Without Hiranyakashipu, events stay face down and resolve when their owner reveals them.
+    }
+  s.log.push('Every oracle is revealed');
 }
