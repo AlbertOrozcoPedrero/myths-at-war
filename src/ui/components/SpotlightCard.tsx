@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CONFIG } from '../../config';
 import type { CardDef } from '../../engine';
@@ -21,9 +21,10 @@ const FLAVOR_GAP = 6;
 /** Effect box: side padding and the space under its text. */
 const BOX_PAD = 10;
 const BOX_BOTTOM = 6;
-/** Ability text size. */
+/** Ability text size and how much it shrinks per step when it doesn't fit. */
 const TEXT_SIZE = 13;
 const TEXT_LINE = 18;
+const TEXT_STEP = 0.05;
 
 /** Colors of the effect box: a character's is its mythology color watered down with black text; other cards keep the dark panel. */
 function effectPalette(def: CardDef, color: string) {
@@ -91,6 +92,21 @@ export function SpotlightCard({ def, width, live }: { def: CardDef; width: numbe
   const hasCost = corners.cost !== undefined;
   const boxBottom = hasCost ? badge + inset - frame + 4 : BOX_BOTTOM;
   const costSide = hasCost ? inset + badge - frame - 1 + 4 : BOX_PAD;
+  // Abilities too long for the box shrink step by step until they fit (down to spotlightMinTextScale; past that the box scrolls).
+  // The quote never causes shrinking: it simply hides.
+  // Measured again after each step (the content size changes), so it keeps shrinking until the text fits. A new card starts at full size.
+  const sizeKey = `${def.id}:${width}`;
+  const [fit, setFit] = useState({ key: sizeKey, scale: 1 });
+  const textScale = fit.key === sizeKey ? fit.scale : 1;
+  // Latest measurements, so whichever layout event comes last sees both.
+  const measured = useRef({ area: 0, content: 0 });
+  const shrinkToFit = () => {
+    const { area, content } = measured.current;
+    const min = CONFIG.ui.spotlightMinTextScale;
+    if (area > 0 && content > area + 0.5 && textScale > min) {
+      setFit({ key: sizeKey, scale: Math.max(min, Math.round((textScale - TEXT_STEP) * 100) / 100) });
+    }
+  };
   const flavorFits = areaH > 0 && flavorH > 0 && abilitiesH + FLAVOR_GAP + Math.max(0, flavorH - (boxBottom - BOX_BOTTOM)) <= areaH;
   return (
     <View style={{ width, height }}>
@@ -111,15 +127,15 @@ export function SpotlightCard({ def, width, live }: { def: CardDef; width: numbe
               <View style={[styles.divider, { backgroundColor: pal.rule, opacity: pal.ruleOpacity }]} />
             </>
           )}
-          <View style={styles.area} onLayout={(e) => { const h = e.nativeEvent.layout.height; setAreaH(h); }}>
+          <View style={styles.area} onLayout={(e) => { const h = e.nativeEvent.layout.height; measured.current.area = h; setAreaH(h); shrinkToFit(); }}>
             <ScrollView>
               <View
-                style={{ gap: 6 }}
-                onLayout={(e) => { const h = e.nativeEvent.layout.height; setAbilitiesH(h); }}
+                style={{ gap: 6 * textScale }}
+                onLayout={(e) => { const h = e.nativeEvent.layout.height; measured.current.content = h; setAbilitiesH(h); shrinkToFit(); }}
               >
                 {abilities.length === 0 && <Text style={[styles.muted, { color: pal.flavor }]}>No abilities.</Text>}
                 {abilities.map((a, i) => (
-                  <Text key={i} style={{ color: pal.text, fontSize: TEXT_SIZE, lineHeight: TEXT_LINE }}>
+                  <Text key={i} style={{ color: pal.text, fontSize: TEXT_SIZE * textScale, lineHeight: TEXT_LINE * textScale }}>
                     {a.timing !== 'static' || def.kind === 'event' ? <Text style={[styles.timing, { color: pal.label }]}>{TIMING_LABEL[a.timing]}: </Text> : null}
                     {a.text}
                   </Text>

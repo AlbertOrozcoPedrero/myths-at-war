@@ -134,6 +134,8 @@ export const CONFIG = {
     spotlightBadgeInset: 0.013,
     /** Share of the spotlight card's height (inside the frame, without the name band) given to the art; the effect box gets the rest. */
     spotlightArtShare: 0.65,
+    /** Smallest size (fraction of normal) ability text shrinks to when a card's abilities don't fit its effect box. */
+    spotlightMinTextScale: 0.7,
     /** How much mythology color tints a character's effect box (the rest is paper white). */
     spotlightWash: 0.22,
     /** Cards you can use or pick: one pulse of their white glow (ms), its faintest opacity, and how dim other cards get while you pick. */
