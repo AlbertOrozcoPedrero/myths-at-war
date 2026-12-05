@@ -6,6 +6,7 @@ import type { OracleReveal } from '../revealPlan';
 import { COLORS, PIXEL_BORDER } from '../theme';
 import { CardFace } from './CardFace';
 import { CardBack } from './DrawAnimation';
+import { DeployFlight } from './DeployFlight';
 import { EventBurn } from './EventBurn';
 import { PowerFloats } from './PowerFloats';
 import { PulseGlow } from './Pulse';
@@ -80,6 +81,8 @@ export function OraclePile({ state, oracle, width, height, highlight, dim, revea
       {/* POWER placed on (or taken off) the face-up card floats up from its badge. */}
       <View pointerEvents="none" style={[styles.top, { width: cardW, height: cardH, zIndex: 30 }]}>
         <PowerFloats cardId={oracle.revealed ? topId ?? null : null} power={oracle.revealed && top ? top.power : 0} width={cardW} height={cardH} />
+        {/* A card played from here flies up and off. */}
+        <DeployFlight state={state} cardId={oracle.revealed ? topId ?? null : null} def={oracle.revealed ? def : null} live={live} width={cardW} />
       </View>
       {oracle.cards.length > 0 && (
         <View style={styles.count}>

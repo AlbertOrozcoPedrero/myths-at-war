@@ -29,7 +29,7 @@ _Last updated: 2026-12-05._
   - card pictures load once per game and never blink;
   - the Power offer on the board with a hidden pick and a coin flip;
   - who starts picked by tapping a pantheon card;
-  - the oracle reveal played left to right; a resolved event burns away like paper (four styles to pick from at `/burn-lab`); oracles are always the same size;
+  - the oracle reveal played left to right; a resolved event burns away like paper (four styles to pick from at `/burn-lab`); oracles are always the same size; a card played from an oracle flies up and fades out at the middle line;
   - the Resolution clash and the Reorganization step at the end of each turn.
 
 ## Next (ideas, not started)

@@ -1,0 +1,106 @@
+import { useEffect, useState } from 'react';
+import { Animated, Easing, Platform, StyleSheet } from 'react-native';
+import { CONFIG } from '../../config';
+import type { CardDef, GameState } from '../../engine';
+import { COLORS } from '../theme';
+import type { LiveNumbers } from '../cardStyle';
+import { CardFace } from './CardFace';
+
+const native = Platform.OS !== 'web';
+let nextId = 0;
+
+interface Seen {
+  id: string | null;
+  def: CardDef | null;
+  live?: LiveNumbers;
+}
+
+interface Props {
+  state: GameState;
+  /** The face-up card on top of the oracle now (null when face-down or empty). */
+  cardId: string | null;
+  def: CardDef | null;
+  live?: LiveNumbers;
+  width: number;
+}
+
+function sameLive(a?: LiveNumbers, b?: LiveNumbers): boolean {
+  return a === b || (!!a && !!b && a.attack === b.attack && a.power === b.power && a.maxPower === b.maxPower && a.cost === b.cost);
+}
+
+/** Whether a card is on the board now: in a pantheon or on the battlefield, or attached to a card there. */
+function inPlay(state: GameState, id: string): boolean {
+  return state.players.some((p) => [...p.pantheon, ...p.battlefield].some((c) => c === id || state.cards[c]?.attachments.includes(id)));
+}
+
+/**
+ * A card played from an oracle takes off: it lifts out of the oracle, glowing, then shoots up and fades
+ * out around the middle line. It watches the oracle's top card itself, so it works for every way a card gets played, for
+ * both players. A card that leaves any other way (discarded, burned, exiled) doesn't fly.
+ */
+export function DeployFlight({ state, cardId, def, live, width }: Props) {
+  const [seen, setSeen] = useState<Seen>({ id: cardId, def, live });
+  const [flights, setFlights] = useState<{ key: number; def: CardDef; live?: LiveNumbers }[]>([]);
+  // Compare with the last card seen while rendering (React's way to react to a changed prop). The live
+  // numbers are kept so the card flies off as it was, with its POWER.
+  if (seen.id !== cardId || !sameLive(seen.live, live)) {
+    setSeen({ id: cardId, def, live });
+    if (seen.id && seen.def && seen.id !== cardId && inPlay(state, seen.id)) {
+      setFlights((f) => [...f, { key: nextId++, def: seen.def!, live: seen.live }]);
+    }
+  }
+  if (flights.length === 0) return null;
+  return (
+    <>
+      {flights.map((f) => (
+        <Flight key={f.key} def={f.def} live={f.live} width={width} onDone={() => setFlights((all) => all.filter((x) => x.key !== f.key))} />
+      ))}
+    </>
+  );
+}
+
+function Flight({ def, live, width, onDone }: { def: CardDef; live?: LiveNumbers; width: number; onDone: () => void }) {
+  const u = CONFIG.ui;
+  const [t] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    // A short lift with a glow, then a take-off that keeps speeding up.
+    const lift = u.deployFlyMs * u.deployLiftShare;
+    const anim = Animated.sequence([
+      Animated.timing(t, { toValue: 1, duration: lift, easing: Easing.out(Easing.quad), useNativeDriver: native }),
+      Animated.timing(t, { toValue: 2, duration: u.deployFlyMs - lift, easing: Easing.in(Easing.cubic), useNativeDriver: native }),
+    ]);
+    anim.start(({ finished }) => finished && onDone());
+    return () => anim.stop();
+    // onDone changes every render; the animation only needs to start once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [t]);
+  const height = width * u.cardAspect;
+  const rise = -height * u.deployRise;
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[
+        styles.flight,
+        { width, height },
+        {
+          opacity: t.interpolate({ inputRange: [0, 1.45, 2], outputRange: [1, 1, 0] }), // fades out as it reaches the middle line
+          transform: [
+            { translateY: t.interpolate({ inputRange: [0, 1, 2], outputRange: [0, -height * 0.12, rise] }) },
+            { scale: t.interpolate({ inputRange: [0, 1, 2], outputRange: [1, 1.1, 0.9] }) },
+          ],
+        },
+      ]}
+    >
+      <Animated.View style={[styles.glow, { opacity: t.interpolate({ inputRange: [0, 0.4, 2], outputRange: [0, 1, 0.6] }) }]} />
+      <CardFace def={def} width={width} live={live} />
+      {/* A light that floods the card as it takes off. */}
+      <Animated.View style={[StyleSheet.absoluteFill, styles.flash, { opacity: t.interpolate({ inputRange: [0, 1, 1.4, 2], outputRange: [0, 0.35, 0, 0] }) }]} />
+    </Animated.View>
+  );
+}
+
+const styles = StyleSheet.create({
+  flight: { position: 'absolute', left: 0, top: 0, zIndex: 40 },
+  glow: { ...StyleSheet.absoluteFill, margin: -3, borderRadius: 4, borderWidth: 2, borderColor: COLORS.glow, boxShadow: '0px 0px 16px 6px rgba(255,236,170,0.75)' },
+  flash: { backgroundColor: '#fff', borderRadius: 2 },
+});

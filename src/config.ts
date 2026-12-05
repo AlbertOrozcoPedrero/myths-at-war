@@ -144,6 +144,10 @@ export const CONFIG = {
     /** A change of a card's POWER floats up from its badge: how long (ms) and how far (share of the card's height). */
     powerFloatMs: 1100,
     powerFloatRise: 0.45,
+    /** A card played from an oracle: it lifts out glowing (deployLiftShare of the time), then flies up deployRise card heights (about to the middle line) and fades out there. */
+    deployFlyMs: 450,
+    deployLiftShare: 0.2,
+    deployRise: 1.6,
     tiredTiltDeg: -20,
     tiredScale: 0.86,
     tiredShade: 0.45,
