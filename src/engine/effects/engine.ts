@@ -34,6 +34,7 @@ import {
   traitsOf,
 } from '../selectors';
 import type { CardDef, GameState, Mythology, PlayerId, Resolving, ResolveStep } from '../types';
+import { currentStep, DEFAULT_TURN, movePhase } from '../phases';
 import type { AbilityDef, AbilityTiming, Amount, CardFilter, Condition, Cost, Effect, PlayerRef, Target } from './types';
 
 interface Ctx {
@@ -1793,9 +1794,18 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
       s.log.push(`GOD OF GODS now needs ${CONFIG.winPower + s.winPowerBonus} POWER`);
       break;
     case 'phaseOrder':
-      if (e.when === 'nextTurn') s.nextTurnOrder = [...e.order];
-      else s.turnOrder = [...e.order]; // the next phase is the one after the current phase in the new order
-      s.log.push(`The phase order changes`);
+      if (e.when === 'nextTurn') s.nextTurnOrder = movePhase(s.nextTurnOrder ?? DEFAULT_TURN, e.move, e);
+      else {
+        // The next phase is the one after the current phase in the new order.
+        const order = s.turnOrder ?? DEFAULT_TURN;
+        const moved = movePhase(order, e.move, e, currentStep(s));
+        if (moved === order) {
+          s.log.push('That phase has already been played');
+          break;
+        }
+        s.turnOrder = moved;
+      }
+      s.log.push(`The phase order changes: ${(e.when === 'nextTurn' ? s.nextTurnOrder! : s.turnOrder!).join(', ')}`);
       break;
     case 'mark': {
       const list = { drainedFighter: 'drainedFighters', noAttack: 'noAttack', noReady: 'noReady', cantReady: 'cantReady', stayOnBattlefield: 'stayOnBattlefield' } as const;

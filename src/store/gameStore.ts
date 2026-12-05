@@ -145,7 +145,8 @@ export const useGame = create<GameStore>()((set, get) => {
     if (prev.phase === 'offer' && next.phase !== 'offer') steps.push({ id: ++showId, kind: 'offers', turn: prev.turn, offers: next.offers as [number, number], before: prev });
     if (next.lastBattle && next.lastBattle.turn !== prev.lastBattle?.turn) steps.push({ id: ++showId, kind: 'resolution', turn: prev.turn, before: prev, result: next.lastBattle });
     const reserveOut = next.phase === 'gameOver' && next.players.some((pl) => pl.reserve <= 0);
-    if (prev.phase === 'confrontation' && next.phase !== 'confrontation' && !reserveOut) steps.push({ id: ++showId, kind: 'reorganization', turn: prev.turn });
+    // A reorganization was played (usually after the battle; Samsara moves it before Assignment).
+    if ((next.reorganizations ?? 0) > (prev.reorganizations ?? 0) && !reserveOut) steps.push({ id: ++showId, kind: 'reorganization', turn: prev.turn });
     // Oracles revealed: flip them one by one, after the phase banner and any cards being drawn.
     const plan = planReveal(prev, next);
     if (plan) {

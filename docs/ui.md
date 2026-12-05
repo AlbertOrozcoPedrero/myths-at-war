@@ -45,7 +45,7 @@ The home scene for each phase is in `scenes.ts`. The store moves the board there
 | `offers` | both POWER offers are in | the opponent's face-down coin flips; the higher offer glows | `OfferSide` / `FlipCoin` in `Scenes.tsx` |
 | `reveal` | oracles were revealed | oracles flip left to right; an event stays up, then shines, glows and lifts away | `planReveal()` in `revealPlan.ts`, `Revealing` in `OraclePile.tsx` |
 | `resolution` | a battle was fought | the armies as they fought; both ATTACK totals clash on the line, then the result | `TurnEndShow.tsx` |
-| `reorganization` | the turn ended | the readied Pantheons under their own banner | (banner only) |
+| `reorganization` | a Reorganization was played (`GameState.reorganizations` went up: usually after the battle, before Assignment with Samsara) | the readied Pantheons under their own banner | (banner only) |
 
 How the queue works:
 

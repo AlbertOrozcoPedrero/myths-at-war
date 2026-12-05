@@ -66,7 +66,17 @@ This document is the rules spec the engine (pure TypeScript `applyAction` reduce
 
 ## 4. Turn structure
 
-Each turn has an **active player**. The roles swap every turn.
+Each turn has an **active player**. The roles swap every turn. *(Confirmed 2026-12-05.)*
+
+A turn is **five phases and the End of turn**:
+
+1. **Distribution** (the engine calls it `oracle`)
+2. **Influence**
+3. **Confrontation**, in three parts: **Assignment**, the battle actions, then **Resolution**. Assignment is part of Confrontation: a card that moves CONFRONTATION moves Assignment with it.
+4. **Reorganization**
+5. **End of turn**: always last and **not a phase**, so no card can move it.
+
+Some cards change the order for one turn (`turnOrder` in the engine, `src/engine/phases.ts`): World Renewal plays Confrontation before Influence, Samsara plays Reorganization before Confrontation, Ganesha plays Distribution after Confrontation next turn. "If it has not been played yet": a phase that was already played this turn doesn't move.
 
 ### Phase 1 — Distribution (reveal your oracles, then place POWER)
 
@@ -103,13 +113,13 @@ Possible actions (passing ends nothing by itself and is not an action):
   - Some cards reduce costs (e.g. Mjolnir is cheaper for Thor).
 - **Use abilities** of cards in play, and the **pantheon ability** (free, once per turn).
 
-### Phase 3 — Assignment
+### Phase 3a — Assignment (first part of Confrontation)
 
 - Players choose which characters go to the **battlefield**. Assignments alternate; two passes in a row end the phase.
 - At the end, every assigned character that is **ready and has POWER** moves to the battlefield **paying 1 POWER** (from itself).
 - Tired characters can't be assigned.
 
-### Phase 4 — Confrontation
+### Phase 3b — Confrontation
 
 - Players alternate playing **CONFRONTATION design cards** and abilities. Two passes in a row end the phase.
 - A CONFRONTATION design card is **played and paid by one of your characters in battle**, with its own POWER. That character is also its target unless the card says otherwise, so it must be a valid target (Runic Power, "gain 2 POWER on your God", must be paid by a God). A cost-0 CONFRONTATION design card still needs one of your characters in battle to play it.
@@ -117,7 +127,7 @@ Possible actions (passing ends nothing by itself and is not an action):
 - A card that moves one of your characters from the pantheon to the battlefield (e.g. Reinforce the Lines) can be paid by that character. The move itself is free and the character fights.
 - **BATTLE design cards** replace this turn's resolution rule; if several are played, the last one applies. The replaced rule includes the normal margin loss: with The Fall of Baldr, the loser's reserve loses nothing; the BATTLE card's effect happens instead. The new rule is applied by the **battle winner**, whoever played the card (The Fall of Baldr can backfire: the winner destroys one of the loser's characters in play with MAX POWER ≤ the margin). On a tie, nothing happens.
 
-### Phase 5 — Resolution
+### Phase 3c — Resolution (end of Confrontation)
 
 1. **Army ATTACK** is the sum of the ATTACK of each fighter, except:
    - A fighter with **0 POWER adds nothing**.
@@ -128,21 +138,28 @@ Possible actions (passing ends nothing by itself and is not an action):
    - steal POWER or a resource equal to the margin;
    - silence the losing pantheon.
 
-### Phase 6 — Reorganization
+### Phase 4 — Reorganization
 
 1. Everything returns from the battlefield to the pantheon and **readies**.
-2. Characters drop to their MAX POWER. "Until end of turn" effects end.
-3. Empty oracles disappear. Turn-limited uses reset.
+2. Characters drop to their MAX POWER.
+3. Empty oracles disappear (NEWS cards on them are discarded).
 4. Both players **draw 1** from the design deck. An empty deck skips the draw.
 5. **Hand limit 7** (`config.handLimit`): after the draw, a player with more than 7 cards discards down to 7, choosing which. *(Confirmed.)*
-6. The other player becomes the active player and the next turn starts.
+
+### End of turn (always last, not a phase)
+
+1. "Until end of turn" effects end; cards to be destroyed at the end of the turn are destroyed. Turn-limited uses reset.
+2. **GOD OF GODS** is checked.
+3. The other player becomes the active player and the next turn starts.
+
+**Samsara** *(confirmed)*: Reorganization is played before Confrontation (so before Assignment): everyone readies and draws, then characters are assigned and fight normally. After the battle there is **no second Reorganization**: the fighters stay on the battlefield, tired if they were, into the next turn. "Until end of turn" effects last through the battle, since they end at the End of turn, not in Reorganization.
 
 ---
 
 ## 5. Winning
 
 - **Reserve empty:** a player whose central reserve is **0 after resolution** loses. If both reach 0, the game is a draw.
-- **GOD OF GODS:** during reorganization, a player with **30 or more POWER** in their central reserve wins, as long as the reserves aren't tied. If both have 30 or more, the higher one wins.
+- **GOD OF GODS:** at the End of turn, a player with **30 or more POWER** in their central reserve wins, as long as the reserves aren't tied. If both have 30 or more, the higher one wins.
 
 ---
 
@@ -181,7 +198,7 @@ Possible actions (passing ends nothing by itself and is not an action):
 - **Destroy a drained mortal (Sigrun, Annihilation, Dunwich Horror):** any mortal with 0 POWER on the battlefield, yours included.
 - **Time Leap ("You become the starting player"):** you become the active player for the rest of this turn; next turn the roles swap as usual.
 - **Moving a card from an oracle to the pantheon (Kirin):** any of your face-up mortals, even with 0 POWER. It keeps the POWER it had and the foreign penalty does not apply.
-- **Created characters (Aosaginobi):** a mortal of the creating card's mythology with no traits; it enters your pantheon ready. "Destroy it at the end of the turn" removes it during reorganization.
+- **Created characters (Aosaginobi):** a mortal of the creating card's mythology with no traits; it enters your pantheon ready. "Destroy it at the end of the turn" removes it at the End of turn.
 - **Static abilities** work while the card is in play (or attached to a character in play); a pantheon's work all game.
 - **Transfers (Imsety, Hapy):** distribution moves. Imsety gives its owner +1 move; Hapy gives both players -1.
 - **Belenus:** nothing the opponent does (cards or abilities) can remove his POWER.
@@ -244,7 +261,7 @@ Possible actions (passing ends nothing by itself and is not an action):
 - **Exile:** a separate zone per player. A card exiled by an effect is controlled by whoever exiled it (it counts as theirs for effects that look at exile). Exiled cards don't come back unless a card says so.
 - **Voodoo counters:** an equipment token (cost 0, -1 ATTACK, +0 MAX POWER) put on an enemy character. It reads "destroy this card if you win a confrontation": when the carrier's army wins a battle, every voodoo counter on that side goes away. Otherwise they stay between turns. If the character leaves play, its counters go with it.
 - **PORTAL** cards put a card into play directly; **NEWS** cards sit face-up on an oracle (any oracle, yours or the opponent's) and are discarded when that oracle empties. Both are cards in play: their statics work and they can be destroyed.
-- **Phase order** (World Renewal, Samsara): the engine keeps the turn's phase order in `turnOrder`; a card can change it for next turn (`nextTurnOrder`).
+- **Phase order:** see section 4 (the turn's phases). Next turn's order, if a card changed it, is in `nextTurnOrder`.
 - **World Renewal:** the extra moves count for assignment moves too.
 - **Assignment costs:** some cards make moving a character to the battlefield cost POWER (from the reserve) or require reserve.
 - **Durations:** anything that doesn't say "permanently" lasts until the end of the turn.
@@ -264,13 +281,13 @@ Possible actions (passing ends nothing by itself and is not an action):
 - **Vodou:** Call of the Zombie: effects can't ready the character, and it readies normally at reorganization. Gros-Bon-Ange ends on a tie. Papa Legba takes a face-up character or resource from your oracle. Kalfu's Smile counts characters in play on both sides. Belie Belcan's "enemy army" is the enemy's fighters.
 - **Others:** Isse removes the text of a face-up oracle card or a card in a pantheon (not the pantheon card), for good. Tlahtocolli Sacrifice puts half the cost (rounded down) on one of your characters in an oracle. Takeyama's ASHIGARU token has the ASHIGARU trait. Nyarlathotep removes up to 3.
 
-#### Not playable yet (19 cards: the engine can't express them yet)
+#### Not playable yet (18 cards: the engine can't express them yet)
 
-Nidavellir, Amulet of Brokkr, Brigid, Laughter of the Woods, Loka, Red Fort of Agra, Samsara, Akupara, Tower of Babel, Cloak of Light, Etana and the Eagle, Votive Axe, The Turtle's Back, Papa Legba's House, Sale of the Soul, Ritual Dagger, Bodily Weakness, Ecstasy, Maneki Neko. Each needs a small new piece of the effect language (e.g. an "until your next INFLUENCE" duration, a per-card "can't gain POWER", "destroy at end of turn", "search the design deck into the hand"); see the comments next to each card in `src/data/abilities/`.
+Nidavellir, Amulet of Brokkr, Brigid, Laughter of the Woods, Loka, Red Fort of Agra, Akupara, Tower of Babel, Cloak of Light, Etana and the Eagle, Votive Axe, The Turtle's Back, Papa Legba's House, Sale of the Soul, Ritual Dagger, Bodily Weakness, Ecstasy, Maneki Neko. Each needs a small new piece of the effect language (e.g. an "until your next INFLUENCE" duration, a per-card "can't gain POWER", "destroy at end of turn", "search the design deck into the hand"); see the comments next to each card in `src/data/abilities/`.
 
 #### Still open
 
-- **Samsara (HE001):** swaps the active player. Not encoded until the turn phases are defined better: is "active player swap" its own phase or part of Reorganization? *(Owner to decide.)*
+- **Is Assignment really part of Confrontation?** For now yes (so Samsara's "before CONFRONTATION" also means before Assignment). Revisit if a card or rule doesn't fit.
 
 ---
 

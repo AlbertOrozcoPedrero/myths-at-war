@@ -47,10 +47,11 @@ import {
   VOODOO,
 } from './effects/engine';
 import type { BattleMode, Effect } from './effects/types';
-import type { Action, GameState, PlayerId, TurnPhase } from './types';
+import type { Action, GameState, PlayerId } from './types';
 
 /** The normal order of a turn's phases; reorganization always comes last. */
-export const DEFAULT_TURN: TurnPhase[] = ['oracle', 'influence', 'assignment', 'confrontation'];
+import { currentStep, DEFAULT_TURN } from './phases';
+export { DEFAULT_TURN };
 
 export class EngineError extends Error {}
 
@@ -357,15 +358,18 @@ function afterResolved(s: GameState, then: 'alternate' | 'reveal' | 'battle' | '
   else if (then === 'reveal') {
     discardEvent(s, source);
     continueReveal(s);
-  } else if (then === 'handLimit') endTurn(s);
+  } else if (then === 'handLimit') startNextPhase(s);
   else finishBattle(s);
 }
 
-/** Starts the next phase of this turn's order (or its first one), or the reorganization when none is left. */
+/** Starts the next phase of this turn's order (or its first one), or the End of turn when none is left. */
 function startNextPhase(s: GameState, fromStart = false) {
   const order = s.turnOrder ?? DEFAULT_TURN;
-  const next = fromStart ? order[0] : order[order.indexOf(s.phase as TurnPhase) + 1];
-  if (!next) return reorganize(s);
+  const now = currentStep(s);
+  const next = fromStart ? order[0] : order[order.indexOf(now) + 1];
+  if (!next) return endTurn(s);
+  s.turnStep = next;
+  if (next === 'reorganization') return reorganize(s);
   if (next === 'oracle') return startOracleStep(s, s.active);
   if (next === 'assignment') s.assigned = [];
   startAlternatingPhase(s, next);
@@ -664,7 +668,9 @@ function finishBattle(s: GameState) {
   startNextPhase(s);
 }
 
+/** Fighters go home and ready, POWER drops to MAX, empty oracles go, each player draws, then the hand limit. */
 function reorganize(s: GameState) {
+  s.reorganizations = (s.reorganizations ?? 0) + 1;
   for (const b of [...s.borrowed]) returnBorrowed(s, b.card);
   const stay = s.stayOnBattlefield ?? [];
   const noReady = s.noReady ?? [];
@@ -703,10 +709,10 @@ function reorganize(s: GameState) {
     };
     if (advance(s) === 'waiting') return;
   }
-  endTurn(s);
+  startNextPhase(s);
 }
 
-/** The end of the reorganization: effects end, GOD OF GODS is checked and the next turn starts. */
+/** The End of turn (always last, not a phase): effects end, uses reset, GOD OF GODS is checked and the active player swaps. */
 function endTurn(s: GameState) {
   // After POWER is trimmed to MAX: "until end of turn" effects end and uses reset.
   endOfTurnCleanup(s);

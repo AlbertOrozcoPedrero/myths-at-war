@@ -73,7 +73,7 @@ export const HINDU: Record<string, CardAbilities> = {
   HC007: [confrontation([], [{ type: 'rule', rule: { kind: 'mustTarget' }, duration: 'turn' }])],
 
   // GANESHA — INFLUENCE: Tire Ganesha: next turn all players play the TRANSFER phase after CONFRONTATION.
-  HC008: [influence([tire(self)], [{ type: 'phaseOrder', when: 'nextTurn', order: ['influence', 'assignment', 'confrontation', 'oracle'] }])],
+  HC008: [influence([tire(self)], [{ type: 'phaseOrder', when: 'nextTurn', move: 'oracle', after: 'confrontation' }])],
 
   // BRAHMA — INFLUENCE: Reveal, or turn face down, a card in an oracle that has no POWER on it.
   HC009: [
@@ -134,14 +134,14 @@ export const HINDU: Record<string, CardAbilities> = {
   // ---- Events ----
 
   // SAMSARA — This turn, the REORGANIZATION phase is played before CONFRONTATION if it has not been played yet.
-  // Open question (left null on purpose).
-  HE001: [null],
+  //   Reorganization moves before Assignment + Confrontation; after the battle there's no second one.
+  HE001: [reveal([{ type: 'phaseOrder', when: 'thisTurn', move: 'reorganization', before: 'confrontation' }])],
 
   // WORLD DESTRUCTION — Tire all cards in play.
   HE002: [reveal([{ type: 'tire', target: all({ zones: IN_PLAY, kinds: ['character', 'resource', 'equipment'] }) }])],
 
   // WORLD RENEWAL — This turn, the CONFRONTATION phase is played before INFLUENCE if it has not been played yet.
-  HE003: [reveal([{ type: 'phaseOrder', when: 'thisTurn', order: ['oracle', 'assignment', 'confrontation', 'influence'] }])],
+  HE003: [reveal([{ type: 'phaseOrder', when: 'thisTurn', move: 'confrontation', before: 'influence' }])],
 
   // ---- Equipment ----
 

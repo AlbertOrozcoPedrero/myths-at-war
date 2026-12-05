@@ -496,8 +496,11 @@ export type Effect =
   | { type: 'transfers'; player: PlayerRef; amount: number; permanent: boolean }
   /** Raise the GOD OF GODS reserve for good. */
   | { type: 'raiseWinPower'; amount: number }
-  /** Change the order of phases: this turn (from now on) or next turn. */
-  | { type: 'phaseOrder'; order: TurnPhase[]; when: 'thisTurn' | 'nextTurn' }
+  /**
+   * Move a phase before or after another: this turn (only if the moved phase hasn't been played yet) or next turn.
+   * CONFRONTATION means Assignment + Confrontation together.
+   */
+  | { type: 'phaseOrder'; move: TurnPhase; before?: TurnPhase; after?: TurnPhase; when: 'thisTurn' | 'nextTurn' }
   /** Lists of cards for this turn: ATTACK counts while drained, ATTACK doesn't count, won't ready, can't be readied, stays fighting. */
   | { type: 'mark'; target: Target; as: 'drainedFighter' | 'noAttack' | 'noReady' | 'cantReady' | 'stayOnBattlefield' }
   /** Turn an oracle's top card face down (Brahma). */

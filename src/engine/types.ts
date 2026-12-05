@@ -354,6 +354,10 @@ export interface GameState {
   turnOrder?: TurnPhase[];
   /** The phase order for next turn, if a card changed it (Ganesha). */
   nextTurnOrder?: TurnPhase[];
+  /** How many reorganizations have been played this game (the board shows one when it goes up). */
+  reorganizations?: number;
+  /** The phase of the turn order being played now (the engine's `phase` can differ, e.g. during reorganization). */
+  turnStep?: TurnPhase;
   /** What each assigned character pays to move to the battlefield, decided when it was assigned. */
   assignCosts?: Record<string, number>;
   /** Fighters whose ATTACK counts even with 0 POWER this turn (Adlivun, Walking Bear). */
@@ -376,8 +380,12 @@ export interface GameState {
   extraActions?: { player: PlayerId; left: number } | null;
 }
 
-/** The phases a turn is made of; reorganization always ends it. */
-export type TurnPhase = 'oracle' | 'influence' | 'assignment' | 'confrontation';
+/**
+ * The phases a turn is made of, in their usual order. Assignment is the first part of
+ * Confrontation (a card that moves CONFRONTATION moves both). The End of turn always comes last
+ * and is not a phase: cards can't move it.
+ */
+export type TurnPhase = 'oracle' | 'influence' | 'assignment' | 'confrontation' | 'reorganization';
 
 // ---------------------------------------------------------------------------
 // Actions
