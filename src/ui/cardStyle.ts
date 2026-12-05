@@ -16,6 +16,13 @@ export function textOn(color: string): string {
   return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? COLORS.bg : COLORS.text;
 }
 
+/** Mixes a color toward another: 0 keeps `color`, 1 gives `toward`. */
+export function mix(color: string, toward: string, amount: number): string {
+  const rgb = (c: string) => { const n = parseInt(c.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+  const a = rgb(color), b = rgb(toward);
+  return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * amount).toString(16).padStart(2, '0')).join('');
+}
+
 /** In-game numbers that replace the printed ones. */
 export interface LiveNumbers {
   attack: number;

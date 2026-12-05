@@ -65,8 +65,12 @@ To add a step: add a kind to `ShowStep`, detect it in `commit`, give it a durati
   - ATTACK top left, POWER/MAX top right, COST bottom left;
   - a resource on the board shows its POWER top right;
   - card bonuses (`+1`) sit on the badges too.
-- **`SpotlightCard`** is the big readable card: name, traits, a divider, then the abilities.
-- **Mythology icons** (`src/ui/mythIcons.ts`, drawn by `MythIcon`): one 16 x 16 pixel-art silhouette per mythology, after the symbols on the printed cards: Norse hammer, Japanese torii, Egyptian ankh, Aztec step pyramid, Greek temple, Cthulhu tentacled head, Celtic cross, Hindu lotus, Sumerian eight-pointed star, Native feather, Voodoo skull. Gray has none. Meant for the spotlight's ATTACK badge, pantheons and other mythology marks.
+- **`SpotlightCard`** is the big readable card, our layout with details from the printed cards:
+  - a thin frame in the card's color, just thick enough that the corners of the art and the effect box hide under the corner badges, the art on top (`spotlightArtShare`, 65%), a slim name band with a light-to-dark shine (`spotlightNameBand`), then the effect box;
+  - the effect box: traits, a line, the abilities, then the flavor quote in italics at the very bottom of the box, beside the COST badge (never over it), shown only when it fits under the abilities (long abilities hide it). A character's box is its mythology color watered down (`spotlightWash`) with black text; other cards keep the dark panel with gold labels;
+  - the numbers sit in ringed badges a few pixels in from the corners (`spotlightBadge`, `spotlightBadgeInset`), same places as on every card. A character's ATTACK badge shows its mythology icon behind the number, like the printed cards;
+  - no card code, artist or game name on the card.
+- **Mythology icons** (`src/ui/mythIcons.ts`, drawn by `MythIcon`): one 16 x 16 pixel-art silhouette per mythology, after the symbols on the printed cards: Norse hammer, Japanese torii, Egyptian ankh, Aztec step pyramid, Greek temple, Cthulhu tentacled head, Celtic cross, Hindu lotus, Sumerian eight-pointed star, Native feather, Voodoo skull. Gray has none. Used in the spotlight's ATTACK badge; meant for pantheons and other mythology marks too.
 - **`Spotlight`** is the overlay: a card fades in, with buttons under it, never on it. With `more` pages it becomes a swipeable carousel. A unit (character plus equipment) and the hand both use it.
 - **`CardToken`** is a card on the board. Equipment sits behind the character as tabs. Other marks:
   - ϟ when equipment can be used;

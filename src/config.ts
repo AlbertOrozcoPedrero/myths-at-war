@@ -128,6 +128,14 @@ export const CONFIG = {
     detailMinWidth: { large: 60, medium: 38 },
     /** Largest width of a card in the spotlight. */
     spotlightMaxWidth: 340,
+    /** Spotlight card, as fractions of its width: the name band, the corner badges and how far they sit in from the edges. The frame is as thick as the badges need to hide the inner corners. */
+    spotlightNameBand: 0.075,
+    spotlightBadge: 0.133,
+    spotlightBadgeInset: 0.013,
+    /** Share of the spotlight card's height (inside the frame, without the name band) given to the art; the effect box gets the rest. */
+    spotlightArtShare: 0.65,
+    /** How much mythology color tints a character's effect box (the rest is paper white). */
+    spotlightWash: 0.22,
     /** Cards you can use or pick: one pulse of their white glow (ms), its faintest opacity, and how dim other cards get while you pick. */
     pulseMs: 1200,
     /** A tired character leans over: tilt (degrees), size and opacity. */

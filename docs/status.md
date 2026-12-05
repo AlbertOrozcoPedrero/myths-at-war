@@ -18,7 +18,7 @@ _Last updated: 2026-12-05._
 - **Online play:** one phone hosts and a friend joins with a code, through a Cloudflare Worker relay. The web version is live (see `docs/online.md`).
 - **Board design (see `docs/ui.md`):**
   - card faces with round type-colored badges;
-  - the spotlight and carousels;
+  - the spotlight and carousels; the spotlight card follows the printed cards' details (ringed badges, mythology icon in ATTACK, a myth-tinted effect box for characters, flavor quote at the bottom when it fits);
   - a pixel-art icon per mythology;
   - the hand arch, its draw animation and the hand carousel;
   - phase banners that collapse into the middle line;
@@ -31,6 +31,8 @@ _Last updated: 2026-12-05._
   - the Resolution clash and the Reorganization step at the end of each turn.
 
 ## Next (ideas, not started)
+
+- **Mythology icons** on the pantheon cards and other mythology marks (today only in the spotlight's ATTACK badge).
 
 - **ERA II:** the last 16 cards (each needs a small new effect), a prebuilt deck per new mythology, then pixel art (`scripts/cards/HANDOFF-new-cards.md` part 3). The board doesn't show exile, voodoo counters or NEWS cards specially yet (they work in the engine).
 
