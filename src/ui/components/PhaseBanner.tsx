@@ -100,7 +100,7 @@ export function PhaseLine({ left, right }: { left?: ReactNode; right?: ReactNode
   );
 
   return (
-    <View style={[styles.band, { height: CONFIG.ui.phaseLineHeight }]} pointerEvents="box-none" onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+    <View style={[styles.band, running && styles.bandOpen, { height: CONFIG.ui.phaseLineHeight }]} pointerEvents="box-none" onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
       {/* Measures the name at the line's size, so the rules stop just before it. */}
       <Text style={[styles.label, styles.measure]} onLayout={(e) => setNameWidth(e.nativeEvent.layout.width)}>
         {name}
@@ -141,8 +141,10 @@ export function PhaseLine({ left, right }: { left?: ReactNode; right?: ReactNode
 }
 
 const styles = StyleSheet.create({
-  // Drawn over the scene's halves, so the open banner can spread over them.
-  band: { zIndex: 12 },
+  // Drawn over the scene's halves, so the open banner can spread over them. At rest it stays under the
+  // hand's layer (zIndex 8), so a held card passes over the line; open, it's over everything.
+  band: { zIndex: 7 },
+  bandOpen: { zIndex: 12 },
   hidden: { opacity: 0 },
   measure: { position: 'absolute', opacity: 0, left: 0, top: 0 },
   body: { position: 'absolute', left: 0, right: 0, top: '50%', backgroundColor: 'rgba(20,17,28,0.94)' },

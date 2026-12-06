@@ -21,6 +21,12 @@ test('the open hand fits the screen and sits above the bottom; the closed one is
     expect(s.x + w / 2).toBeLessThanOrEqual(390);
   }
   expect(top).toBeGreaterThan(0);
+  // One row, even for a big hand: all cards at about the same height, each to the right of the last.
+  const big = fanSpots(11, 390, 600).spots;
+  for (let i = 1; i < big.length; i++) expect(big[i].x).toBeGreaterThan(big[i - 1].x);
+  const bw = big[0].scale * CONFIG.ui.handMaxCardWidth;
+  expect(big[0].x - bw / 2).toBeGreaterThanOrEqual(0);
+  expect(big[10].x + bw / 2).toBeLessThanOrEqual(390);
   for (const s of shelfSpots(5, 390, 600)) expect(s.y).toBeGreaterThan(600 - CONFIG.ui.handShelfHeight);
   expect(nearestSpot(spots, spots[3].x, spots[3].y)).toBe(3);
 });

@@ -334,6 +334,8 @@ function HandCard({ id, def, spot, layerWidth, glow, enabled, dragging, seeThrou
       style={[
         styles.card,
         { width: W, height: H, zIndex: dragging ? 3 : 1, opacity: seeThrough ? CONFIG.ui.dropHoverHeldOpacity : 1 },
+        // Held up over the board, it casts a shadow.
+        dragging && { borderRadius: 3, boxShadow: CONFIG.ui.heldShadow },
         {
           transform: [
             { translateX: x },

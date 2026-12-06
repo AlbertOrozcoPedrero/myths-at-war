@@ -23,7 +23,8 @@ _Last updated: 2026-12-05._
   - a pixel-art icon per mythology;
   - small cards (collection, hand, oracles, field) use the spotlight's ringed badges, right in the corners, with the mythology icon in a character's ATTACK, and alone in a pantheon's top-left badge;
   - the hand: an arch on the shelf that opens in place into a big fan; drag cards sideways to rearrange, or up onto the board to play them (equipment onto a glowing character; drag back down to put it back); summon badges on characters are blue; the card you're over grows and glows gold;
-  - your pantheon and battlefield cards can be dragged to rearrange them, and during Assignment dragged up into the enemy's half to send them to battle; a character going to battle leans forward with a red glow (no more ⚔); the draw animation and the hand carousel;
+  - soft glows (layered shadows inside each card, so they follow its animations) for usable, hovered and battle-bound cards; Skia effects (smooth and soft): ember trails behind cards deploying from the oracles; a battle clash with a flash, sparks and a shockwave over the losing army; deployed cards fly off before the board scrolls to the next phase;
+  - your pantheon and battlefield cards can be dragged to rearrange them, and during Assignment dragged up into the enemy's half to send them to battle; a face-up oracle card can be dragged up to discard it (any time in your Distribution while it has no POWER, once a turn); the open hand is always one row; a held card (from the hand or the board) casts a shadow and passes over the phase line; oracles about to be revealed no longer blink face-up before the flip; a character going to battle leans forward with a red glow (no more ⚔); the draw animation and the hand carousel;
   - the middle line, which opens into each phase's banner and folds back (one component);
   - a fast opening deal (all cards at once), then the Power offer banner, then the coins;
   - the play log drawer;
@@ -42,11 +43,7 @@ _Last updated: 2026-12-05._
 
 ## Next (ideas, not started)
 
-- **Skia effects, first batch (decided with the user, smooth and soft style, not pixel):**
-  - **Battle clash:** in Resolution, a bright hit at the middle line, sparks flying out and a shockwave rolling over the losing army;
-  - **Deploy trail:** cards flying from the oracles to the pantheon leave a short glowing ember trail;
-  - **Skia glows:** the white "usable" pulse, the gold hover ring and the red battle glow drawn as soft real glows on one board-wide canvas (web allows only about 16 WebGL canvases, so not one per card).
-  - Later: destroyed characters burn away with the events' fire shader in their mythology color (chosen over shatter or ash); a shine or foil on the phase banner.
+- **More Skia effects:** destroyed characters burn away with the events' fire shader in their mythology color (the user chose this over shatter or ash); a shine or foil on the phase banner. Style: smooth and soft, like the first batch.
 - **Groa + Laguz (unconfirmed bug):** the user once couldn't see Laguz's Use button in the spotlight with Groa tired. Not reproduced: it shows in tests and in the browser. If seen again, note whose move it was, whether Laguz was already used this turn, and whether an oracle had a face-up character.
 
 - **Card art, rest of the first four mythologies** (ChatGPT's free image quota is about 25 images a day):

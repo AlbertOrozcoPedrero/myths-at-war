@@ -1,0 +1,217 @@
+// Only imported once Skia is ready (see loadSkia): on the web, importing Skia earlier breaks it.
+import { BlurMask, Canvas, Circle, Group, Line, Oval, RadialGradient, rect, vec } from '@shopify/react-native-skia';
+import { useEffect, useRef, useState } from 'react';
+import { StyleSheet, View, type HostInstance } from 'react-native';
+import { CONFIG } from '../../config';
+import { clips, emitters, onFxChange, takeBursts } from './registry';
+import { measureAll, windowBox, type Box } from './measure';
+
+/** A spark or an ember: flies, slows down, fades. Positions in canvas px. */
+interface Particle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  age: number;
+  life: number;
+  size: number;
+  /** Embers float softly; sparks streak. */
+  streak: boolean;
+  /** Warm color from white-hot (0) to deep orange (1). */
+  heat: number;
+  clip: string | null;
+}
+
+interface Wave {
+  x: number;
+  y: number;
+  /** -1 up, 1 down. */
+  toward: -1 | 1;
+  age: number;
+}
+
+interface Flash {
+  x: number;
+  y: number;
+  age: number;
+}
+
+const rand = (a: number, b: number) => a + Math.random() * (b - a);
+const fire = (heat: number) => {
+  // White-hot to gold to ember orange.
+  const h = Math.min(1, Math.max(0, heat));
+  const g = Math.round(255 - h * 150);
+  const b = Math.round(230 - h * 220);
+  return `rgb(255,${g},${Math.max(10, b)})`;
+};
+
+/**
+ * The board's moving effects, on one canvas over the cards: ember trails behind cards flying off the
+ * oracles, and the battle clash (a flash at the impact, sparks flying out along the line and a
+ * shockwave rolling over the losing army). It runs only while something is moving.
+ */
+export default function FxCanvas() {
+  const root = useRef<HostInstance>(null);
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  const world = useRef({ particles: [] as Particle[], waves: [] as Wave[], flashes: [] as Flash[], clipBoxes: new Map<string, Box>() });
+  // What the last frame looked like (a copy: the simulation keeps moving in `world`).
+  const [shown, setShown] = useState<{ particles: Particle[]; waves: Wave[]; flashes: Flash[]; clipBoxes: Map<string, Box> }>({ particles: [], waves: [], flashes: [], clipBoxes: new Map() });
+
+  useEffect(() => {
+    const u = CONFIG.ui;
+    let raf: number | null = null;
+    let stopped = false;
+    let last = 0;
+    const w = world.current;
+
+    const tick = (now: number) => {
+      raf = null;
+      const origin = root.current;
+      if (stopped || !origin) return;
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+      last = now;
+      const sources = [...emitters.entries()];
+      const clipKeys = [...new Set([...sources.map(([, e]) => e.clip), ...w.particles.map((p) => p.clip)].filter((c): c is string => !!c))];
+      const clipViews = clipKeys.flatMap((c) => (clips.get(c) ? [[`c${c}`, clips.get(c)!] as const] : []));
+      Promise.all([measureAll(origin, clipViews), windowBox(origin)]).then(([boxes, me]) => {
+        if (stopped) return;
+        w.clipBoxes = new Map(clipKeys.flatMap((c) => (boxes.get(`c${c}`) ? [[c, boxes.get(`c${c}`)!] as const] : [])));
+
+        // New bursts (asked for in screen px).
+        for (const b of takeBursts()) {
+          const x = b.x - (me?.x ?? 0);
+          const y = b.y - (me?.y ?? 0);
+          w.flashes.push({ x, y, age: 0 });
+          for (let i = 0; i < u.clashSparks; i++) {
+            // Most sparks fly out along the line, some every way.
+            const along = Math.random() < 0.7;
+            const a = along ? (Math.random() < 0.5 ? 0 : Math.PI) + rand(-0.45, 0.45) : rand(0, 2 * Math.PI);
+            const speed = rand(220, 640);
+            w.particles.push({ x, y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, age: 0, life: rand(0.45, 0.9), size: rand(1.4, 2.6), streak: true, heat: rand(0, 0.35), clip: null });
+          }
+          if (b.toward === 0) w.waves.push({ x, y, toward: -1, age: 0 }, { x, y, toward: 1, age: 0 });
+          else w.waves.push({ x, y, toward: b.toward, age: 0 });
+        }
+
+        // Embers shed from the trailing edge of each flying card.
+        for (const [, e] of sources) {
+          const at = e.where();
+          if (!at || at.width <= 0 || !me) continue;
+          const box = { ...at, x: at.x - me.x, y: at.y - me.y };
+          const edge = e.dir < 0 ? box.y + box.height : box.y;
+          for (let i = 0; i < u.emberRate; i++)
+            w.particles.push({
+              x: box.x + rand(0.1, 0.9) * box.width,
+              y: edge + rand(-0.15, 0.05) * box.height * -e.dir,
+              vx: rand(-25, 25),
+              vy: rand(-30, 10),
+              age: 0,
+              life: rand(0.35, 0.7),
+              size: rand(1.2, 2.8),
+              streak: false,
+              heat: rand(0.2, 0.8),
+              clip: e.clip,
+            });
+        }
+
+        // Move everything on.
+        for (const p of w.particles) {
+          p.age += dt;
+          const drag = p.streak ? 3.2 : 1.2;
+          p.vx -= p.vx * drag * dt;
+          p.vy -= p.vy * drag * dt;
+          if (!p.streak) p.vy -= 18 * dt; // embers float up a little
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+        }
+        w.particles = w.particles.filter((p) => p.age < p.life);
+        for (const f of w.flashes) f.age += dt;
+        w.flashes = w.flashes.filter((f) => f.age < u.clashFlashMs / 1000);
+        for (const v of w.waves) v.age += dt;
+        w.waves = w.waves.filter((v) => v.age < u.clashWaveMs / 1000);
+
+        setShown({ particles: w.particles.map((p) => ({ ...p })), waves: w.waves.map((v) => ({ ...v })), flashes: w.flashes.map((f) => ({ ...f })), clipBoxes: w.clipBoxes });
+        const busy = w.particles.length + w.flashes.length + w.waves.length + emitters.size > 0;
+        if (busy) raf = requestAnimationFrame(tick);
+        else last = 0;
+      });
+    };
+    const wake = () => {
+      if (raf === null) raf = requestAnimationFrame(tick);
+    };
+    const off = onFxChange(wake);
+    return () => {
+      stopped = true;
+      off();
+      if (raf !== null) cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  const { particles, waves, flashes, clipBoxes } = shown;
+  const { w: W, h: H } = size;
+  const u = CONFIG.ui;
+  const clipOf = (c: string | null) => {
+    const b = c ? clipBoxes.get(c) : undefined;
+    return b ? rect(b.x, b.y, b.width, b.height) : undefined;
+  };
+  return (
+    <View ref={root} pointerEvents="none" style={StyleSheet.absoluteFill} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
+      {W > 0 && (
+        <Canvas style={{ width: W, height: H }}>
+          {/* Shockwaves: a ring of light rolling over the losing half. */}
+          {waves.map((v, i) => {
+            const t = v.age / (u.clashWaveMs / 1000);
+            const ease = 1 - (1 - t) * (1 - t);
+            const cy = v.y + v.toward * ease * H * 0.24;
+            const rx = 24 + ease * W * 0.62;
+            const ry = 6 + ease * H * 0.12;
+            return (
+              <Oval key={`w${i}`} x={v.x - rx} y={cy - ry} width={2 * rx} height={2 * ry} color="#ffe6a8" opacity={(1 - t) * 0.85} style="stroke" strokeWidth={2 + (1 - t) * 6}>
+                <BlurMask blur={4 + t * 8} style="normal" />
+              </Oval>
+            );
+          })}
+          {/* The impact flash: a burst of warm light. */}
+          {flashes.map((f, i) => {
+            const t = f.age / (u.clashFlashMs / 1000);
+            const r = 30 + t * 150;
+            return (
+              <Circle key={`f${i}`} cx={f.x} cy={f.y} r={r} opacity={1 - t}>
+                <RadialGradient c={vec(f.x, f.y)} r={r} colors={['#ffffff', '#fff1c4cc', '#ffb04a55', '#ff8a2000']} />
+              </Circle>
+            );
+          })}
+          {/* Sparks and embers. */}
+          {groupByClip(particles).map(([clip, list]) => (
+            <Group key={clip ?? 'all'} clip={clipOf(clip)}>
+              {list.map((p, i) => {
+                const t = p.age / p.life;
+                const color = fire(p.heat + t * 0.6);
+                const alpha = 1 - t * t;
+                return p.streak ? (
+                  <Line key={i} p1={vec(p.x - p.vx * 0.035, p.y - p.vy * 0.035)} p2={vec(p.x, p.y)} color={color} opacity={alpha} strokeWidth={p.size} strokeCap="round">
+                    <BlurMask blur={1.2} style="solid" />
+                  </Line>
+                ) : (
+                  <Circle key={i} cx={p.x} cy={p.y} r={p.size * (1 - t * 0.5)} color={color} opacity={alpha}>
+                    <BlurMask blur={2} style="solid" />
+                  </Circle>
+                );
+              })}
+            </Group>
+          ))}
+        </Canvas>
+      )}
+    </View>
+  );
+}
+
+function groupByClip(particles: Particle[]): [string | null, Particle[]][] {
+  const out = new Map<string | null, Particle[]>();
+  for (const p of particles) {
+    const list = out.get(p.clip) ?? [];
+    list.push(p);
+    out.set(p.clip, list);
+  }
+  return [...out];
+}

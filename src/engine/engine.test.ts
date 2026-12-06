@@ -120,17 +120,20 @@ describe('oracle and distribution', () => {
     expect(s.oracleStep!.movesLeft).toBe(1);
   });
 
-  it('once a turn, before moving POWER, a face-up card with no POWER can go to the gods discard', () => {
+  it('once a turn, any time in Distribution, a face-up card with no POWER can go to the gods discard', () => {
     let s = startedGame();
     const me = () => s.players[0];
     const i = me().oracles.findIndex((o) => o.revealed && o.cards.length > 1);
     const [top, under] = me().oracles[i].cards;
     const discard = { type: 'discardOracle', player: 0, card: top } as const;
 
-    // Not after moving POWER (Reset makes it allowed again).
+    // Not once it has POWER on it (Reset takes the POWER back).
     s = applyAction(s, { type: 'distribute', player: 0, oracle: i });
-    expect(validate(s, discard)).toBe('Only before you move POWER');
+    expect(validate(s, discard)).toBe('It has POWER on it');
     s = applyAction(s, { type: 'resetDistribution', player: 0 });
+    // POWER moved onto another oracle doesn't stop it.
+    const other = me().oracles.findIndex((o, k) => k !== i && o.revealed && o.cards.length > 0);
+    if (other >= 0) s = applyAction(s, { type: 'distribute', player: 0, oracle: other });
     expect(legalActions(s, 0)).toContainEqual(discard);
 
     s = applyAction(s, discard);

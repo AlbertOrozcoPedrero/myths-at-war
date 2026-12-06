@@ -155,6 +155,12 @@ export const CONFIG = {
     deployFlyMs: 450,
     /** After cards fly off the oracles at the end of a phase, the board waits this long before scrolling on. */
     deployHoldMs: 200,
+    /** Embers shed per frame by a card flying off an oracle (Skia, `FxCanvas`). */
+    emberRate: 2,
+    /** The battle clash (Skia): sparks flying out, the flash and the shockwave's lengths. */
+    clashSparks: 46,
+    clashFlashMs: 380,
+    clashWaveMs: 720,
     deployLiftShare: 0.2,
     deployRise: 1.6,
     tiredTiltDeg: -20,
@@ -166,11 +172,14 @@ export const CONFIG = {
     spotlightInMs: 180,
     /** Space between cards in a spotlight carousel. */
     spotlightPageGap: 24,
-    /** Open hand: largest card width, cards per row before a second row, and how much of each card shows under the next. */
+    /**
+     * Open hand (always one row): largest card width, how much of each card shows under the next, and the
+     * smallest card width (past it, cards overlap more instead of shrinking).
+     */
     handMaxCardWidth: 130,
-    handPerRow: 6,
     handOverlapShown: 0.62,
-    /** Open hand: gap under its lowest row (px), how long it takes to open or fold (ms), and the scrim over the board. */
+    handMinCardWidth: 84,
+    /** Open hand: gap under it (px), how long it takes to open or fold (ms), and the scrim over the board. */
     handFanBottom: 14,
     handOpenMs: 220,
     handScrim: 0.72,
@@ -182,6 +191,8 @@ export const CONFIG = {
     dropHoverScale: 1.1,
     dropHoverHeldScale: 0.85,
     dropHoverHeldOpacity: 0.7,
+    /** The shadow a card casts on the board while you hold it (hand cards and board cards being moved). */
+    heldShadow: '0px 18px 16px 2px rgba(0,0,0,0.9), 0px 6px 6px rgba(0,0,0,0.8)',
     /** A character going to battle leans toward the enemy by this share of its height. */
     assignedLift: 0.16,
     /** Board cards: moving a finger this far (px) picks the card up to rearrange (or assign). */

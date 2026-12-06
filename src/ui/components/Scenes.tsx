@@ -15,6 +15,8 @@ import { FitGrid } from './FitGrid';
 import { Grab } from './Grab';
 import { OraclePile } from './OraclePile';
 import { PulseGlow } from './Pulse';
+import { BoardFx } from '../fx/BoardFx';
+import { ClipContext, setClip } from '../fx/registry';
 import { PhaseLine } from './PhaseBanner';
 
 const LONG_PRESS_MS = 300;
@@ -22,14 +24,18 @@ const LONG_PRESS_MS = 300;
 /** A card of yours picked up on the board: to put it somewhere else in its row, or (Assignment) to send it to battle. */
 interface BoardDrag {
   id: string;
-  zone: 'pantheon' | 'battle';
+  /** Where it was picked up: a row of your cards, or the face-up top of one of your oracles. */
+  zone: 'pantheon' | 'battle' | 'oracles';
   /** Where it was picked up, in scene px. */
   rect: Rect;
   /** The row's order when it was picked up, and where each place is (scene px). */
   base: string[];
   slots: Rect[];
   at: number;
-  /** Over the enemy's half with a card that can go to battle: letting go sends it. */
+  /**
+   * Over the enemy's half (the top one) with a card that can go somewhere from there: letting go sends
+   * a pantheon card to battle (Assignment) or discards an oracle card (Distribution).
+   */
   assign: boolean;
 }
 
@@ -37,6 +43,7 @@ interface BoardDrag {
 export function Scene({ scene }: { scene: SceneId }) {
   const live = useGame((s) => s.game);
   const show = useGame((s) => s.show[0]);
+  const nextReveal = useGame((s) => s.show.find((st): st is Extract<ShowStep, { kind: 'reveal' }> => st.kind === 'reveal'));
   // During the end-of-turn show nothing is playable; the resolution shows the armies as they fought.
   const showing = !!show;
   const state = show?.kind === 'resolution' ? show.before : live;
@@ -77,6 +84,7 @@ export function Scene({ scene }: { scene: SceneId }) {
   };
 
   const pressOracle = (p: PlayerId, i: number, o: Oracle) => {
+    if (justDropped.current) return; // letting go of a dragged card isn't a tap
     if (o.cards[0] && options.has(o.cards[0])) return pick(o.cards[0]); // face-down tops can be picked too (Kremlin, The Crypt)
     const action = p === me ? oracleAction(state, me, i) : null;
     if (action) dispatch(action);
@@ -100,13 +108,16 @@ export function Scene({ scene }: { scene: SceneId }) {
   };
   const canDrag = !showing && !state.pending && !selectedHand;
   const canAssign = (id: string) => cardActions(state, me, id).some((a) => a.type === 'assign' && a.card === id);
+  const canDiscard = (id: string) => cardActions(state, me, id).some((a) => a.type === 'discardOracle' && a.card === id);
+  /** What letting go in the top half does with this card, if anything. */
+  const sendsUp = (d: { id: string; zone: BoardDrag['zone'] }) => (d.zone === 'oracles' ? canDiscard(d.id) : d.zone === 'pantheon' && canAssign(d.id));
   /** The row in your order: places you've arranged are kept, new cards go last. */
   const rowOf = (zone: 'pantheon' | 'battle', ids: string[]) => orderedHand(ids, boardOrder[zone]);
 
-  const grabHandlers = (id: string, zone: 'pantheon' | 'battle', ids: string[]) => ({
+  const grabHandlers = (id: string, zone: BoardDrag['zone'], ids: string[]) => ({
     grab: () => {
       lift.setValue({ x: 0, y: 0 });
-      const base = rowOf(zone, ids);
+      const base = zone === 'oracles' ? [id] : rowOf(zone, ids);
       root.current?.measureInWindow((sx, sy) =>
         measureTargets(base).then((found) => {
           const at = (r: Rect): Rect => ({ ...r, x: r.x - sx, y: r.y - sy });
@@ -123,16 +134,16 @@ export function Scene({ scene }: { scene: SceneId }) {
       const x = d.rect.x + d.rect.width / 2 + dx;
       const y = d.rect.y + d.rect.height / 2 + dy;
       // Up into the enemy's half (the top one) during Assignment: off to battle.
-      const assign = d.zone === 'pantheon' && canAssign(d.id) && y < sceneBox.h / 2;
-      const at = assign ? d.at : nearestSpot(d.slots.map((r) => ({ x: r.x + r.width / 2, y: r.y + r.height / 2, rotate: 0, scale: 1 })), x, y);
+      const assign = sendsUp(d) && y < sceneBox.h / 2;
+      const at = assign || d.zone === 'oracles' ? d.at : nearestSpot(d.slots.map((r) => ({ x: r.x + r.width / 2, y: r.y + r.height / 2, rotate: 0, scale: 1 })), x, y);
       if (assign !== d.assign || at !== d.at) putDrag({ ...d, assign, at });
     },
     drop: () => {
       const d = dragRef.current;
       putDrag(null);
       if (!d) return;
-      if (d.assign) dispatch({ type: 'assign', player: me, card: d.id });
-      else setBoardOrder(d.zone, moveTo(d.base, d.id, d.at));
+      if (d.assign) dispatch(d.zone === 'oracles' ? { type: 'discardOracle', player: me, card: d.id } : { type: 'assign', player: me, card: d.id });
+      else if (d.zone !== 'oracles') setBoardOrder(d.zone, moveTo(d.base, d.id, d.at));
     },
     cancel: () => putDrag(null),
   });
@@ -157,9 +168,10 @@ export function Scene({ scene }: { scene: SceneId }) {
                 state={state}
                 id={id}
                 sideColor={side(p)}
-                highlight={active.has(id)}
+                // The card you're holding is hidden in its row (it's drawn over the board instead).
+                highlight={active.has(id) && drag?.id !== id}
                 picked={picked.includes(id)}
-                assigned={state.phase === 'assignment' && state.assigned.includes(id)}
+                assigned={state.phase === 'assignment' && state.assigned.includes(id) && drag?.id !== id}
                 toward={p === me ? -1 : 1}
                 hovered={dropHover === id}
                 usableGear={state.pending || selectedHand || showing ? [] : usableGear(state, me, id)}
@@ -182,10 +194,12 @@ export function Scene({ scene }: { scene: SceneId }) {
   };
 
   // The oracle reveal being played out: each pile flips (and resolves its events) on its own schedule.
+  // While another show step plays first (a deploy, say), the cards it will reveal stay face-down: the
+  // game state already has them face-up, and showing them would blink before the flip.
   const revealOf = (p: PlayerId, i: number) => {
-    if (show?.kind !== 'reveal' || show.plan.player !== p) return undefined;
-    const plan = show.plan.oracles.find((o) => o.oracle === i);
-    return plan ? { step: show.id, plan, delay: show.startDelay } : undefined;
+    if (!nextReveal || nextReveal.plan.player !== p) return undefined;
+    const plan = nextReveal.plan.oracles.find((o) => o.oracle === i);
+    return plan ? { step: nextReveal.id, plan, delay: nextReveal.startDelay, waiting: nextReveal !== show } : undefined;
   };
 
   const oracles = (p: PlayerId) => (
@@ -196,23 +210,39 @@ export function Scene({ scene }: { scene: SceneId }) {
       maxCardWidth={CONFIG.ui.maxCardWidth.oracles}
       emptyLabel="No oracles left"
       minSlots={CONFIG.setup.oracleCount}
-      renderItem={({ o, i }: { o: Oracle; i: number }, size) => (
-        <Pressable
-          onPress={() => pressOracle(p, i, o)}
-          onLongPress={() => o.revealed && o.cards[0] && inspect(o.cards[0])}
-          delayLongPress={LONG_PRESS_MS}
-        >
-          <OraclePile
-            state={state}
-            oracle={o}
-            sideColor={side(p)}
-            reveal={revealOf(p, i)} highlight={(p === me && !showing && !!oracleAction(state, me, i)) || (!!o.cards[0] && options.has(o.cards[0]))}
-            dim={targeting && !(o.cards[0] && options.has(o.cards[0]))}
-            opponent={p !== me}
-            {...size}
-          />
-        </Pressable>
-      )}
+      renderItem={({ o, i }: { o: Oracle; i: number }, size) => {
+        const top = o.revealed ? o.cards[0] : undefined;
+        const held = !!top && drag?.id === top;
+        const pile = (
+          <Pressable
+            ref={(v) => {
+              if (top) registerDropTarget(top, v);
+            }}
+            accessibilityLabel={top ? state.defs[state.cards[top].defId].name : `Oracle ${i + 1}`}
+            onPress={() => pressOracle(p, i, o)}
+            onLongPress={() => o.revealed && o.cards[0] && inspect(o.cards[0])}
+            delayLongPress={LONG_PRESS_MS}
+          >
+            <OraclePile
+              state={state}
+              oracle={o}
+              sideColor={side(p)}
+              reveal={revealOf(p, i)}
+              highlight={!held && ((p === me && !showing && !!oracleAction(state, me, i)) || (!!o.cards[0] && options.has(o.cards[0])))}
+              dim={held || (targeting && !(o.cards[0] && options.has(o.cards[0])))}
+              opponent={p !== me}
+              {...size}
+            />
+          </Pressable>
+        );
+        // Your face-up oracle card can be dragged up to discard it (when the rules allow it now).
+        if (p !== me || !top || !canDiscard(top)) return pile;
+        return (
+          <Grab enabled={canDrag} handlers={grabHandlers(top, 'oracles', [top])}>
+            {pile}
+          </Grab>
+        );
+      }}
     />
   );
 
@@ -263,22 +293,32 @@ export function Scene({ scene }: { scene: SceneId }) {
   // Each half shows one zone and scrolls to the next, both halves together, the middle line staying put.
   return (
     <View ref={root} style={styles.scene} onLayout={(e) => setSceneBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
-      <ZoneStrip order={OPP_ORDER} current={scene} render={(z) => zone(z, opp)} />
+      <ZoneStrip name="top" order={OPP_ORDER} current={scene} render={(z) => zone(z, opp)} />
       {middle}
-      <ZoneStrip order={MY_ORDER} current={scene} render={(z) => zone(z, me)} />
+      <ZoneStrip name="bottom" order={MY_ORDER} current={scene} render={(z) => zone(z, me)} />
+      {/* Embers and the battle clash, over the cards (Skia). */}
+      <BoardFx />
       {/* The card you're holding, drawn over both halves so it can go up to the enemy's. */}
       {drag && state.cards[drag.id] && (
         <>
-          {drag.zone === 'pantheon' && canAssign(drag.id) && (
-            <View pointerEvents="none" style={[styles.assignZone, { height: sceneBox.h / 2 }, drag.assign && styles.assignZoneOn]}>
-              <Text style={styles.assignText}>{drag.assign ? 'Let go to send it to battle' : 'Drag up here to send it to battle'}</Text>
+          {sendsUp(drag) && (
+            <View pointerEvents="none" style={[styles.assignZone, { height: sceneBox.h / 2 }, drag.zone === 'oracles' && styles.discardZone, drag.assign && (drag.zone === 'oracles' ? styles.discardZoneOn : styles.assignZoneOn)]}>
+              <Text style={styles.assignText}>
+                {drag.zone === 'oracles'
+                  ? drag.assign
+                    ? 'Let go to discard it'
+                    : 'Drag up here to discard it (once a turn)'
+                  : drag.assign
+                    ? 'Let go to send it to battle'
+                    : 'Drag up here to send it to battle'}
+              </Text>
             </View>
           )}
           <Animated.View
             pointerEvents="none"
             style={{ position: 'absolute', left: drag.rect.x, top: drag.rect.y, width: drag.rect.width, height: drag.rect.height, zIndex: 30, transform: [...lift.getTranslateTransform(), { scale: 1.08 }] }}
           >
-            <CardToken state={state} id={drag.id} sideColor={COLORS.me} assigned={drag.assign} width={drag.rect.width} height={drag.rect.height} />
+            <CardToken state={state} id={drag.id} sideColor={COLORS.me} assigned={drag.assign && drag.zone !== 'oracles'} dim={drag.assign && drag.zone === 'oracles'} lifted width={drag.rect.width} height={drag.rect.height} />
           </Animated.View>
         </>
       )}
@@ -295,7 +335,7 @@ const MY_ORDER: SceneId[] = ['battle', 'pantheon', 'oracles'];
  * scrolls there (up or down, whichever way the zone lies). Zones out of view stay mounted, so their cards
  * keep their pictures and animations, and can't be tapped.
  */
-function ZoneStrip({ order, current, render }: { order: SceneId[]; current: SceneId; render: (z: SceneId) => ReactNode }) {
+function ZoneStrip({ name, order, current, render }: { name: string; order: SceneId[]; current: SceneId; render: (z: SceneId) => ReactNode }) {
   const [height, setHeight] = useState(0);
   const at = order.indexOf(current);
   const [pos] = useState(() => new Animated.Value(at));
@@ -305,7 +345,9 @@ function ZoneStrip({ order, current, render }: { order: SceneId[]; current: Scen
     return () => anim.stop();
   }, [at, pos]);
   return (
-    <View style={styles.strip} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
+    // Effects of cards in this half (embers) stay inside it.
+    <View ref={(v) => setClip(name, v)} collapsable={false} style={styles.strip} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
+      <ClipContext.Provider value={name}>
       {height > 0 && (
         <Animated.View style={{ height: height * order.length, transform: [{ translateY: pos.interpolate({ inputRange: [0, order.length - 1], outputRange: [0, -height * (order.length - 1)] }) }] }}>
           {order.map((z, i) => (
@@ -315,6 +357,7 @@ function ZoneStrip({ order, current, render }: { order: SceneId[]; current: Scen
           ))}
         </Animated.View>
       )}
+      </ClipContext.Provider>
     </View>
   );
 }
@@ -437,6 +480,8 @@ function StartSide({ p }: { p: PlayerId }) {
 const styles = StyleSheet.create({
   assignZone: { position: 'absolute', left: 0, right: 0, top: 0, zIndex: 29, alignItems: 'center', justifyContent: 'flex-start', paddingTop: 10, borderBottomWidth: 2, borderColor: 'transparent', backgroundColor: 'rgba(255,74,58,0.06)' },
   assignZoneOn: { borderColor: COLORS.battle, backgroundColor: 'rgba(255,74,58,0.16)' },
+  discardZone: { backgroundColor: 'rgba(0,0,0,0.25)' },
+  discardZoneOn: { borderColor: COLORS.muted, backgroundColor: 'rgba(0,0,0,0.5)' },
   assignText: { color: COLORS.text, fontSize: 13, fontWeight: 'bold', backgroundColor: 'rgba(20,17,28,0.9)', paddingHorizontal: 10, paddingVertical: 4 },
   start: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   startCard: { alignItems: 'center', gap: 6 },

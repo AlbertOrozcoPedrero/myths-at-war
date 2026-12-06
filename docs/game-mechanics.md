@@ -87,7 +87,7 @@ The active player goes first, then the opponent. Each player does three steps:
    - An **event** stays face-up in its oracle and resolves right away (its owner makes any choices). It then goes to the owner's **gods discard**.
    - That oracle reveals nothing more this turn; the reveal moves on to the next oracle.
    - Events that say "after revealing your oracles" (e.g. Northern Lights, Peret) wait until every oracle is revealed, then resolve.
-   - **Oracle discard (once a turn):** after the reveal (including events that wait for "after revealing your oracles") and before your first POWER move, you may send one face-up card with no POWER on it from one of your oracles to your gods discard. The card under it stays face-down until your next reveal.
+   - **Oracle discard (once a turn):** after the reveal (including events that wait for "after revealing your oracles"), at any moment of your Distribution (before or after moving POWER), you may send one face-up card with no POWER on it from one of your oracles to your gods discard. The card under it stays face-down until your next reveal. *(Changed by the user: it used to be allowed only before your first POWER move.)*
 2. **Distribute.** Move POWER from your central reserve onto revealed oracle cards. Each 1 POWER moved costs 1 MOVE of the turn's allowance.
 
    | Turn | Active player | Other player |

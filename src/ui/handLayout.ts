@@ -29,31 +29,30 @@ export function shelfSpots(count: number, width: number, height: number): HandSp
   }));
 }
 
-/** The open hand: one or two fanned rows of big cards along the bottom of the layer. */
+/**
+ * The open hand: one fanned row of big cards along the bottom of the layer, however many there are.
+ * Cards shrink down to `handMinCardWidth` as the hand grows, then overlap more; the fan's tilt and
+ * curve stay within the same bounds for any count.
+ */
 export function fanSpots(count: number, width: number, height: number): { spots: HandSpot[]; top: number } {
-  const { handPerRow, handOverlapShown, cardAspect, handFanBottom } = CONFIG.ui;
-  const rows = count > handPerRow ? 2 : 1;
-  const perRow = Math.max(1, Math.ceil(count / rows));
+  const { handOverlapShown, handMinCardWidth, cardAspect, handFanBottom } = CONFIG.ui;
   const avail = width - 24;
-  // Each card shows `handOverlapShown` of its width under the next one.
-  const w = Math.floor(Math.min(base(), avail / (1 + (perRow - 1) * handOverlapShown)));
-  const step = perRow > 1 ? Math.min(w + 6, (avail - w) / (perRow - 1)) : 0;
-  const rowH = w * cardAspect + 12;
-  const top = height - handFanBottom - rows * rowH;
-  const spots: HandSpot[] = [];
-  for (let i = 0; i < count; i++) {
-    const r = Math.floor(i / perRow);
-    const inRow = Math.min(perRow, count - r * perRow);
-    const j = i - r * perRow;
-    const mid = (inRow - 1) / 2;
-    const left = (width - (w + step * (inRow - 1))) / 2;
-    spots.push({
-      x: left + j * step + w / 2,
-      y: top + r * rowH + (w * cardAspect) / 2 + (j - mid) * (j - mid) * 2,
-      rotate: (j - mid) * 3,
-      scale: w / base(),
-    });
-  }
+  // Each card shows `handOverlapShown` of its width under the next one, until cards reach their smallest.
+  const fit = avail / (1 + (Math.max(1, count) - 1) * handOverlapShown);
+  const w = Math.floor(Math.min(base(), Math.max(Math.min(handMinCardWidth, avail), fit)));
+  const step = count > 1 ? Math.min(w + 6, (avail - w) / (count - 1)) : 0;
+  const mid = (count - 1) / 2;
+  const tilt = mid > 0 ? Math.min(3, 12 / mid) : 0;
+  const curve = mid > 0 ? Math.min(2, 24 / (mid * mid)) : 0;
+  const cardH = w * cardAspect;
+  const top = height - handFanBottom - cardH - 12 - mid * mid * curve;
+  const left = (width - (w + step * (count - 1))) / 2;
+  const spots: HandSpot[] = Array.from({ length: count }, (_, j) => ({
+    x: left + j * step + w / 2,
+    y: top + cardH / 2 + (j - mid) * (j - mid) * curve,
+    rotate: (j - mid) * tilt,
+    scale: w / base(),
+  }));
   return { spots, top };
 }
 

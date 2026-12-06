@@ -7,6 +7,7 @@ import { COLORS, GEAR_ICON_DEFAULT, GEAR_ICONS } from '../theme';
 import { CardFace, chipFont } from './CardFace';
 import { PowerFloats } from './PowerFloats';
 import { PulseGlow } from './Pulse';
+import { Glow } from '../fx/Glow';
 
 interface Props {
   state: GameState;
@@ -28,6 +29,8 @@ interface Props {
   usableGear?: string[];
   /** Faded: you're picking a target and this card isn't one. */
   dim?: boolean;
+  /** Held in the air (being moved): it casts a shadow on the board. */
+  lifted?: boolean;
 }
 
 /**
@@ -36,7 +39,7 @@ interface Props {
  * card to see the whole unit. Was: equipment cards behind it, each sticking out above as a
  * tab (character + equipment = a "unit"). Names and text show only in the spotlight.
  */
-export function CardToken({ state, id, width, height, highlight, picked, assigned, toward = -1, hovered, usableGear = [], dim }: Props) {
+export function CardToken({ state, id, width, height, highlight, picked, assigned, toward = -1, hovered, usableGear = [], dim, lifted }: Props) {
   const c = state.cards[id];
   const def = state.defs[c.defId];
   const live = def.kind === 'character' ? { attack: attackOf(state, id), power: c.power, maxPower: maxPowerOf(state, id) } : undefined;
@@ -52,9 +55,12 @@ export function CardToken({ state, id, width, height, highlight, picked, assigne
   const gearSize = Math.round(font * 1.7);
 
   const { tiredTiltDeg, tiredScale, tiredShade, dimOpacity } = CONFIG.ui;
-  // A tired card leans left (and shrinks a little so the lean still fits its spot) and darkens.
+  // A tired card leans left (and shrinks a little so the lean still fits its spot) and darkens. It's
+  // drawn at the smaller size rather than scaled down: on iPhones a picture shrunk by a transform is
+  // drawn from a blurrier copy of itself (expo-image's trilinear filtering) and looks pixelated.
   const tired = c.tired;
-  const tiredStyle = tired ? { transform: [{ rotate: `${tiredTiltDeg}deg` }, { scale: tiredScale }] } : null;
+  const tiredStyle = tired ? { transform: [{ rotate: `${tiredTiltDeg}deg` }] } : null;
+  const faceW = tired ? Math.round(cardW * tiredScale) : cardW;
   // Going to battle (lean) and being hovered (grow) glide in and out.
   const [lean] = useState(() => new Animated.Value(assigned ? 1 : 0));
   const [grow] = useState(() => new Animated.Value(hovered ? 1 : 0));
@@ -77,10 +83,14 @@ export function CardToken({ state, id, width, height, highlight, picked, assigne
   return (
     <View style={[{ width, height, alignItems: 'center', justifyContent: 'flex-end' }, dim && !hovered && { opacity: dimOpacity }]}>
       <Animated.View style={[{ width: cardW, height: cardH }, motion, hovered && { zIndex: 2 }]}>
-        {assigned && <View pointerEvents="none" style={[styles.ring, styles.battleRing, { borderRadius: 4 }]} />}
-        {hovered && <View pointerEvents="none" style={[styles.ring, styles.hoverRing, { borderRadius: 4 }]} />}
-        <View style={tiredStyle}>
-          <CardFace def={def} width={cardW} live={live} glow={highlight && !picked && !hovered} shade={tired ? tiredShade : 0} />
+        {/* One glow at a time, strongest first; it leans with a tired card. */}
+        {(hovered || assigned || (highlight && !picked)) && (
+          <Glow kind={hovered ? 'hover' : assigned ? 'battle' : 'pulse'} tilt={tired ? tiredTiltDeg : 0} scale={tired ? tiredScale : 1} />
+        )}
+        <View style={[styles.face, { width: cardW, height: cardH }, tiredStyle]}>
+          <View style={lifted && { borderRadius: 3, boxShadow: CONFIG.ui.heldShadow }}>
+            <CardFace def={def} width={faceW} live={live} shade={tired ? tiredShade : 0} />
+          </View>
         </View>
         {/* POWER gained or lost floats up from the badge (outside the tilt, so it rises straight). */}
         <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, width: cardW, height: cardH, zIndex: 30 }}>
@@ -128,6 +138,7 @@ export function CardToken({ state, id, width, height, highlight, picked, assigne
 const native = Platform.OS !== 'web';
 
 const styles = StyleSheet.create({
+  face: { alignItems: 'center', justifyContent: 'center' },
   picked: { position: 'absolute', backgroundColor: COLORS.glow, alignItems: 'center', justifyContent: 'center', boxShadow: '0px 1px 4px rgba(0,0,0,0.8)' },
   pickedText: { color: COLORS.bg, fontWeight: 'bold' },
   gearRow: { position: 'absolute', left: 0, right: 0, flexDirection: 'row', justifyContent: 'center' },
@@ -136,7 +147,4 @@ const styles = StyleSheet.create({
   gearText: { fontWeight: 'bold' },
   bolt: { position: 'absolute', backgroundColor: COLORS.bg, borderWidth: 2, borderColor: COLORS.gold, alignItems: 'center', justifyContent: 'center' },
   boltText: { color: COLORS.gold, fontWeight: 'bold' },
-  ring: { ...StyleSheet.absoluteFill, margin: -3, borderWidth: 2 },
-  battleRing: { borderColor: COLORS.battle, boxShadow: `0px 0px 12px 3px ${COLORS.battle}aa` },
-  hoverRing: { borderColor: COLORS.gold, borderWidth: 3, boxShadow: `0px 0px 14px 5px ${COLORS.gold}cc` },
 });

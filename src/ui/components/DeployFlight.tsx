@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react';
-import { Animated, Easing, Platform, StyleSheet } from 'react-native';
+import { useContext, useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Platform, StyleSheet, View, type HostInstance } from 'react-native';
+import type { Box } from '../fx/measure';
+import { ClipContext, newKey, setEmitter } from '../fx/registry';
 import { CONFIG } from '../../config';
 import type { CardDef, GameState } from '../../engine';
 import { COLORS } from '../theme';
@@ -80,7 +82,43 @@ function Flight({ def, live, width, down, onDone }: { def: CardDef; live?: LiveN
   const height = width * u.cardAspect;
   const dir = down ? 1 : -1;
   const rise = dir * height * u.deployRise;
+
+  // Embers trail behind it as it flies (drawn by the board's effects canvas). Where it is comes from its
+  // own animation (start spot + the same lift and scale as below): on phones, measuring the flying view
+  // doesn't see animations run by the native driver.
+  const clip = useContext(ClipContext);
+  const anchor = useRef<HostInstance>(null);
+  useEffect(() => {
+    const key = newKey();
+    let start: Box | null = null;
+    let now = 0;
+    const id = t.addListener(({ value }) => (now = value));
+    anchor.current?.measureInWindow((x, y, w, h) => {
+      start = { x, y, width: w, height: h };
+      const along = (a: number, b: number, c: number) => (now <= 1 ? a + (b - a) * now : b + (c - b) * (now - 1));
+      setEmitter(key, {
+        dir: down ? 1 : -1,
+        clip,
+        where: () => {
+          if (!start) return null;
+          const ty = along(0, dir * height * u.liftRise, rise);
+          const k = along(1, u.liftScale, 0.9);
+          const cx = start.x + start.width / 2;
+          const cy = start.y + start.height / 2 + ty;
+          return { x: cx - (start.width * k) / 2, y: cy - (start.height * k) / 2, width: start.width * k, height: start.height * k };
+        },
+      });
+    });
+    return () => {
+      t.removeListener(id);
+      setEmitter(key, null);
+    };
+  }, [t, down, clip, dir, height, rise, u.liftRise, u.liftScale]);
+
   return (
+    <>
+    {/* Where it took off from, never moved: the embers' starting point. */}
+    <View ref={anchor} collapsable={false} pointerEvents="none" style={[styles.flight, { width, height, opacity: 0 }]} />
     <Animated.View
       pointerEvents="none"
       style={[
@@ -100,6 +138,7 @@ function Flight({ def, live, width, down, onDone }: { def: CardDef; live?: LiveN
       {/* A light that floods the card as it takes off. */}
       <Animated.View style={[StyleSheet.absoluteFill, styles.flash, { opacity: t.interpolate({ inputRange: [0, 1, 1.4, 2], outputRange: [0, 0.35, 0, 0] }) }]} />
     </Animated.View>
+    </>
   );
 }
 

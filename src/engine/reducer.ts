@@ -118,7 +118,6 @@ export function validate(state: GameState, action: Action): string | null {
       const step = state.oracleStep;
       if (state.phase !== 'oracle' || !step) return 'Not the distribution phase';
       if (step.discardUsed) return 'Only one oracle discard per turn';
-      if (step.placed.some((n) => n > 0)) return 'Only before you move POWER';
       const oracle = me.oracles.find((o) => o.revealed && o.cards[0] === action.card);
       if (!oracle) return 'Not a face-up card in your oracles';
       if (card(state, action.card).power > 0) return 'It has POWER on it';

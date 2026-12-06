@@ -9,7 +9,7 @@ import { CardBack } from './CardBack';
 import { DeployFlight } from './DeployFlight';
 import { EventBurn } from './EventBurn';
 import { PowerFloats } from './PowerFloats';
-import { PulseGlow } from './Pulse';
+import { Glow } from '../fx/Glow';
 
 interface Props {
   state: GameState;
@@ -21,7 +21,8 @@ interface Props {
   /** Faded: you're picking a target and this isn't one. */
   dim?: boolean;
   /** This oracle's part in a reveal being played out (times from when it starts, after `delay`). */
-  reveal?: { step: number; plan: OracleReveal; delay: number };
+  /** `waiting`: the reveal is queued behind another show step; the card stays face-down until it starts. */
+  reveal?: { step: number; plan: OracleReveal; delay: number; waiting?: boolean };
   /** The opponent's oracle (top half): a card played from it flies down to their field, not up. */
   opponent?: boolean;
 }
@@ -66,7 +67,7 @@ export function OraclePile({ state, oracle, width, height, highlight, dim, revea
       {/* The slot glows, not the card. */}
       {highlight && !reveal && (
         <View pointerEvents="none" style={[styles.top, size]}>
-          <PulseGlow />
+          <Glow kind="pulse" />
         </View>
       )}
       <View style={[styles.top, size]}>
@@ -111,13 +112,14 @@ function useReveal(reveal: Props['reveal']) {
   const step = reveal?.step;
   const plan = reveal?.plan;
   const delay = reveal?.delay ?? 0;
+  const waiting = !!reveal?.waiting;
 
   // Before the first frame of a reveal, so the face never shows before its back.
   useLayoutEffect(() => {
     flip.setValue(plan && plan.flipAt !== null ? 0 : 1);
     done.setValue(0);
     burn.setValue(0);
-    if (!plan) return;
+    if (!plan || waiting) return;
     const steps: Animated.CompositeAnimation[] = [];
     let at = 0;
     if (plan.flipAt !== null) {
@@ -135,7 +137,7 @@ function useReveal(reveal: Props['reveal']) {
     const anim = Animated.parallel(parts);
     anim.start();
     return () => anim.stop();
-  }, [step, plan, delay, flip, done, burn, u.revealFlipMs, u.eventBurnDelayMs, u.eventBurnMs]);
+  }, [step, plan, delay, waiting, flip, done, burn, u.revealFlipMs, u.eventBurnDelayMs, u.eventBurnMs]);
 
   return {
     done,

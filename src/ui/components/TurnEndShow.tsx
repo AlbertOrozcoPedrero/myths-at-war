@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
-import { Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Platform, StyleSheet, Text, View, type HostInstance } from 'react-native';
+import { burst } from '../fx/registry';
 import { CONFIG } from '../../config';
 import { other, type GameState, type PlayerId } from '../../engine';
 import { useGame } from '../../store/gameStore';
@@ -22,6 +23,7 @@ export function TurnEndShow() {
   const [clash] = useState(() => new Animated.Value(0));
   const [flash] = useState(() => new Animated.Value(0));
   const [result] = useState(() => new Animated.Value(0));
+  const layer = useRef<HostInstance>(null);
 
   useEffect(() => {
     if (show?.kind !== 'resolution') return;
@@ -34,17 +36,30 @@ export function TurnEndShow() {
       Animated.timing(clash, { toValue: 1, duration: u.clashInMs, easing: Easing.out(Easing.back(1.6)), useNativeDriver: native }),
       Animated.delay(u.clashPauseMs),
       Animated.timing(clash, { toValue: 2, duration: u.clashMs, easing: Easing.in(Easing.quad), useNativeDriver: native }),
-      Animated.parallel([
+    ]);
+    // The totals meet: sparks, a flash and a shockwave over the loser's army (Skia, on the board's effects canvas).
+    const impact = () =>
+      layer.current?.measureInWindow((x, y, w, h) => {
+        const winner = show.result.winner;
+        burst({ kind: 'clash', x: x + w / 2, y: y + h / 2, toward: winner === null ? 0 : winner === me ? -1 : 1 });
+      });
+    const after = Animated.parallel([
         Animated.sequence([
           Animated.timing(flash, { toValue: 1, duration: 70, useNativeDriver: native }),
           Animated.timing(flash, { toValue: 0, duration: 420, useNativeDriver: native }),
         ]),
         Animated.timing(result, { toValue: 1, duration: 320, easing: Easing.out(Easing.cubic), useNativeDriver: native }),
-      ]),
-    ]);
-    anim.start();
-    return () => anim.stop();
-  }, [show, clash, flash, result]);
+      ]);
+    anim.start(({ finished }) => {
+      if (!finished) return;
+      impact();
+      after.start();
+    });
+    return () => {
+      anim.stop();
+      after.stop();
+    };
+  }, [show, me, clash, flash, result]);
 
   if (show?.kind !== 'resolution') return null;
   const { before, result: battle } = show;
@@ -82,7 +97,7 @@ export function TurnEndShow() {
   const { title, detail } = describe(before, battle.winner, battle.margin, me);
 
   return (
-    <View style={styles.layer} pointerEvents="none" onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
+    <View ref={layer} style={styles.layer} pointerEvents="none" onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
       {height > 0 && (
         <>
           {number(opp)}
