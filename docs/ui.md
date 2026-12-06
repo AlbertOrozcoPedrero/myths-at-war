@@ -9,6 +9,14 @@ Read this before changing anything under `src/ui/` or `src/store/`. The rules ar
 - **The UI plays the engine's jumps back as small scenes ("show steps")** so the player can follow what happened. The engine never waits for animations; the UI only replays them.
 - **Every timing and size is in `src/config.ts` → `CONFIG.ui`.** Never hard-code one in a component.
 
+## Main screen (`src/app/index.tsx`, `src/ui/home/`)
+
+- Two gods face each other at the top (`HomeStage`), blended into each other in the middle and fading toward the bottom (`GodCanvas`, a Skia mask). The title sits below their faces in a banner like the phase banners (gold edges, dark band), then the menu.
+- The show is in `src/ui/home/homeShow.ts` (`HOME_SHOW`): a list of gods for each side, how long each god stays (`stayMs`), how long a new one fades in (`fadeMs`) and an extra wait before each side's first change (`delayMs`; both 0 = the sides change together). Each side shows its own list in random order (every god once before any comes back), and never a god of the same mythology as the one on the other side (`nextGod`, checked by a test); if no god fits, the side keeps its god. A swap is a crossfade: the new god fades in sliding a little from its outer edge while the old one fades out the same way.
+- Each god has its own placement, in units of the stage height so it looks the same on every phone height: `zoom` (art height), `x` (from the screen's outer edge to the art's outer edge, so the numbers mirror between sides), `y` (from the top) and `flip` (mirrored, to make a god look the other way). When the art starts below the top of the stage, its top edge fades in over `homeTopFade`.
+- **Main screen editor** (`/home-editor`; long-press the title on the main screen): the main screen's top exactly as it shows, with tools under it: Play / Edit, the gods of each side (add from a grid of every card with art, searchable, cards already on the side marked ✓; remove), the timing, and for the selected god zoom − / +, Flip and Reset. In Edit mode, drag a god on its half of the picture to move it, pinch to zoom. "Copy config" puts the show on the clipboard as text (the shape of `HOME_SHOW`, with names for reading); paste it in the chat to put it in the code. "Paste config" loads one back (or opens a box to paste into by hand). The work in progress is kept on the device (AsyncStorage) until "Start over from the game's show".
+- On a wide screen the page is a centered column (`homeMaxWidth`). On the web the gods appear once Skia's engine has loaded.
+
 ## Screen layout (`src/ui/Board.tsx`)
 
 From top to bottom:

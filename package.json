@@ -8,6 +8,7 @@
     "@types/jest": "30.0.0",
     "expo": "~58.1.1",
     "expo-asset": "~58.0.21",
+    "expo-clipboard": "~58.0.4",
     "expo-constants": "~58.0.16",
     "expo-image": "~58.0.19",
     "expo-linking": "~58.0.17",

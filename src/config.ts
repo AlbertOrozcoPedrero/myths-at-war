@@ -174,6 +174,20 @@ export const CONFIG = {
     dealFlyMs: 420,
     /** How long a hand card takes to glide to a new spot when the hand changes. */
     shelfMoveMs: 200,
+    /** Main screen: the gods' stage height (share of the screen), each god's width (share; they overlap in the middle), the column's largest width. */
+    homeStageShare: 0.6,
+    homeGodWidth: 0.64,
+    homeMaxWidth: 480,
+    /** Main screen: a new god slides in homeSlide px from its outer edge. (Timing, cards and placement are in src/ui/home/homeShow.ts.) */
+    homeSlide: 24,
+    /** Main screen editor: zoom and timing steps of its − / + buttons. */
+    homeEditZoomStep: 0.05,
+    homeEditTimeStepMs: 250,
+    homeEditFadeStepMs: 100,
+    /** Card art width / height (all the art is 576x384); the editor zooms a god around its middle with it. */
+    homeArtAspect: 1.5,
+    /** Main screen: when a god's art starts below the top of the stage, its top edge fades in over this share of the stage height. */
+    homeTopFade: 0.12,
     /** How long the banner naming a new phase stays up. */
     phaseBannerMs: 1000,
     /** The banner opening over the middle line, and collapsing back into it (ms). */

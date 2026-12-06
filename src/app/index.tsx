@@ -1,33 +1,42 @@
 import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CONFIG } from '../config';
 import { ALL_CARDS } from '../data/catalog';
 import { PixelButton } from '../ui/components/PixelButton';
+import { HomeHeader } from '../ui/home/HomeHeader';
+import { HOME_SHOW } from '../ui/home/homeShow';
 import { COLORS } from '../ui/theme';
 
-/** Main screen. */
+/**
+ * Main screen: two gods face each other at the top (they keep changing), the title in a banner below
+ * their faces, like the phase banners in a game, and the menu. A long press on the title opens the
+ * main screen editor.
+ */
 export default function Home() {
+  const window = useWindowDimensions();
+  const width = Math.min(window.width, CONFIG.ui.homeMaxWidth);
+  const stageH = Math.round(window.height * CONFIG.ui.homeStageShare);
   return (
-    <SafeAreaView style={styles.root}>
-      <View style={styles.titleBox}>
-        <Text style={styles.title}>MYTHS{'\n'}AT WAR</Text>
-        <Text style={styles.subtitle}>Drain the enemy pantheon or reach {CONFIG.winPower} POWER</Text>
+    <View style={styles.root}>
+      <View style={[styles.column, { width }]}>
+        <HomeHeader width={width} height={stageH} show={HOME_SHOW} onTitleLongPress={() => router.push('/home-editor')} />
+        <SafeAreaView edges={['bottom']} style={styles.menuArea}>
+          <View style={styles.menu}>
+            <PixelButton label="Play" primary onPress={() => router.push('/play')} style={styles.item} />
+            <PixelButton label="Decks" onPress={() => router.push('/decks')} style={styles.item} />
+            <PixelButton label={`Collection · ${ALL_CARDS.length} cards`} onPress={() => router.push('/collection')} style={styles.item} />
+          </View>
+        </SafeAreaView>
       </View>
-      <View style={styles.menu}>
-        <PixelButton label="Play" primary onPress={() => router.push('/play')} style={styles.item} />
-        <PixelButton label="Decks" onPress={() => router.push('/decks')} style={styles.item} />
-        <PixelButton label={`Collection · ${ALL_CARDS.length} cards`} onPress={() => router.push('/collection')} style={styles.item} />
-      </View>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: COLORS.bg, padding: 24, justifyContent: 'space-around' },
-  titleBox: { alignItems: 'center', gap: 12 },
-  title: { color: COLORS.gold, fontSize: 44, fontWeight: 'bold', letterSpacing: 6, textAlign: 'center', lineHeight: 50 },
-  subtitle: { color: COLORS.muted, fontSize: 14, textAlign: 'center' },
+  root: { flex: 1, backgroundColor: COLORS.bg, alignItems: 'center' },
+  column: { flex: 1 },
+  menuArea: { flex: 1, justifyContent: 'center', paddingHorizontal: 24 },
   menu: { gap: 14, alignSelf: 'stretch', maxWidth: 360, width: '100%', marginHorizontal: 'auto' },
   item: { paddingVertical: 16 },
 });

@@ -16,6 +16,7 @@ _Last updated: 2026-12-05._
   - seven prebuilt decks (Asgard, Takamagahara, Olympus, Tlalocan, Nut, R'lyeh, Underworld);
   - a deck builder with saved decks and deck codes.
 - **Online play:** one phone hosts and a friend joins with a code, through a Cloudflare Worker relay. The web version is live (see `docs/online.md`).
+- **Main screen:** two gods face off at the top and keep changing; the title in a banner below their faces; the menu. A main screen editor (long-press the title) to pick each side's gods, timing and placement, and copy the result as a config for the code.
 - **Board design (see `docs/ui.md`):**
   - card faces with round type-colored badges;
   - the spotlight and carousels; the spotlight card follows the printed cards' details (ringed badges, mythology icon in ATTACK, a myth-tinted effect box for characters, flavor quote at the bottom when it fits);
