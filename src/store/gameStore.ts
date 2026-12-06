@@ -19,7 +19,9 @@ export type ShowStep =
   | { id: number; kind: 'resolution'; turn: number; before: GameState; result: BattleResult }
   | { id: number; kind: 'reorganization'; turn: number }
   | { id: number; kind: 'reveal'; turn: number; plan: RevealPlan; startDelay: number }
-  | { id: number; kind: 'offers'; turn: number; offers: [number, number]; before: GameState };
+  | { id: number; kind: 'offers'; turn: number; offers: [number, number]; before: GameState }
+  /** Cards played from the oracles as a phase ends: the board waits on the oracles while they fly off. */
+  | { id: number; kind: 'deploy'; turn: number };
 
 const bannerMs = () => CONFIG.ui.phaseBannerOpenMs + CONFIG.ui.phaseBannerMs + CONFIG.ui.phaseBannerCollapseMs;
 
@@ -28,7 +30,14 @@ export function showStepMs(step: ShowStep) {
   const u = CONFIG.ui;
   if (step.kind === 'reveal') return step.startDelay + step.plan.duration + u.revealGapMs;
   if (step.kind === 'offers') return u.offerPauseMs + u.offerFlipMs + u.offerHoldMs;
+  if (step.kind === 'deploy') return u.deployFlyMs + u.deployHoldMs;
   return step.kind === 'resolution' ? bannerMs() + u.clashInMs + u.clashPauseMs + u.clashMs + u.resolutionHoldMs : bannerMs() + u.reorganizationHoldMs;
+}
+
+/** Whether a face-up oracle card of either player went into play between these states. */
+export function deployed(prev: GameState, next: GameState): boolean {
+  const inPlay = (id: string) => next.players.some((q) => [...q.pantheon, ...q.battlefield].some((c) => c === id || next.cards[c]?.attachments.includes(id)));
+  return prev.players.some((pl) => pl.oracles.some((o) => o.revealed && !!o.cards[0] && inPlay(o.cards[0])));
 }
 
 /** Cards you drew wait while the end of the turn plays (not during a reveal). */
@@ -147,6 +156,8 @@ export const useGame = create<GameStore>()((set, get) => {
     const view = travel.includes(get().view) ? get().view : travel[0];
     // A battle was fought: play the resolution, then (unless an empty reserve ended the game) the reorganization.
     const steps: ShowStep[] = [];
+    // Cards left the oracles for the field as the phase moved on: let them fly before the board scrolls away.
+    if (reset && deployed(prev, next)) steps.push({ id: ++showId, kind: 'deploy', turn: prev.turn });
     // Both offers are in: show the opponent's before moving on.
     if (prev.phase === 'offer' && next.phase !== 'offer') steps.push({ id: ++showId, kind: 'offers', turn: prev.turn, offers: next.offers as [number, number], before: prev });
     if (next.lastBattle && next.lastBattle.turn !== prev.lastBattle?.turn) steps.push({ id: ++showId, kind: 'resolution', turn: prev.turn, before: prev, result: next.lastBattle });

@@ -153,6 +153,8 @@ export const CONFIG = {
     liftScale: 1.1,
     /** A card played from an oracle: it lifts out glowing (deployLiftShare of the time), then flies deployRise card heights toward the middle line (up for you, down for the opponent) and fades out there. */
     deployFlyMs: 450,
+    /** After cards fly off the oracles at the end of a phase, the board waits this long before scrolling on. */
+    deployHoldMs: 200,
     deployLiftShare: 0.2,
     deployRise: 1.6,
     tiredTiltDeg: -20,

@@ -30,7 +30,7 @@ export function Board() {
   const shown = show?.kind === 'resolution' || show?.kind === 'offers' ? show.before : state;
   // Load every picture of this game's cards up front (both decks), so cards never blink on first show.
   useEffect(() => preloadArt(Object.keys(state.defs)), [state.defs]);
-  const scene = show ? (show.kind === 'resolution' ? 'battle' : show.kind === 'reveal' ? 'oracles' : 'pantheon') : view;
+  const scene = show ? (show.kind === 'resolution' ? 'battle' : show.kind === 'reveal' || show.kind === 'deploy' ? 'oracles' : 'pantheon') : view;
 
   const home = homeScene(state.phase);
   const away = view !== home;

@@ -37,7 +37,8 @@ export function PhaseLine({ left, right }: { left?: ReactNode; right?: ReactNode
   const key = bannerKey(gameNo, game, show);
   // The end-of-turn steps have their own banners (cards drawn meanwhile wait for them); the reveal and
   // the offers play under their phase's.
-  const waiting = drawing && !ownBanner(show);
+  // It also waits for cards flying off the oracles, so the board scrolls to the new phase first.
+  const waiting = (drawing && !ownBanner(show)) || show?.kind === 'deploy';
   const name = shownPhaseName(game, show).toUpperCase();
   const turnNo = show && ownBanner(show) ? show.turn : game.turn;
 

@@ -58,6 +58,7 @@ The home scene for each phase is in `scenes.ts`. The store moves the board there
 
 | Step | When | What plays | Component |
 |---|---|---|---|
+| `deploy` | the phase moved on and a face-up oracle card went into play (`deployed()`) | the board stays on the oracles while the cards fly off (`DeployFlight`), for `deployFlyMs` + `deployHoldMs`; only then does it scroll to the new phase and the phase banner play. No deploy: it scrolls right away | `OraclePile.tsx` |
 | `offers` | both POWER offers are in | the opponent's face-down coin flips; the higher offer glows | `OfferSide` / `FlipCoin` in `Scenes.tsx` |
 | `reveal` | oracles were revealed | oracles flip left to right; an event stays up, then lifts out glowing like a played card (`liftRise`, `liftScale`, `eventLiftMs`) and already starts burning as it lifts (`eventBurnDelayMs`), burning away like a photo held to a flame (`eventBurnMs`; `EventBurn`, see Skia below) | `planReveal()` in `revealPlan.ts`, `useReveal` and `EventLayer` in `OraclePile.tsx` |
 | `resolution` | a battle was fought | the armies as they fought; both ATTACK totals clash on the line, then the result | `TurnEndShow.tsx` |
@@ -71,7 +72,7 @@ How the queue works:
   - nothing is highlighted or tappable;
   - `resolution` and `offers` show the **state before** the jump (`step.before`), so armies and reserves don't change early;
   - cards drawn at the end of a turn wait until `resolution` and `reorganization` are over (`holdsDraws`).
-- `resolution` and `reorganization` have their own banners (`ownBanner`). `reveal` and `offers` play under their phase's banner.
+- `resolution` and `reorganization` have their own banners (`ownBanner`). `reveal` and `offers` play under their phase's banner; the banner waits until a `deploy` step is over.
 
 To add a step: add a kind to `ShowStep`, detect it in `commit`, give it a duration in `showStepMs`, then render it where the scene is drawn.
 
