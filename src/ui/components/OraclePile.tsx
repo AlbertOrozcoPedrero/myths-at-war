@@ -22,6 +22,8 @@ interface Props {
   dim?: boolean;
   /** This oracle's part in a reveal being played out (times from when it starts, after `delay`). */
   reveal?: { step: number; plan: OracleReveal; delay: number };
+  /** The opponent's oracle (top half): a card played from it flies down to their field, not up. */
+  opponent?: boolean;
 }
 
 const native = Platform.OS !== 'web';
@@ -31,7 +33,7 @@ const native = Platform.OS !== 'web';
  * left, POWER on it top right, COST bottom left), or a face-down back; plus a
  * depth edge and how many cards are left.
  */
-export function OraclePile({ state, oracle, width, height, highlight, dim, reveal }: Props) {
+export function OraclePile({ state, oracle, width, height, highlight, dim, reveal, opponent }: Props) {
   const edge = 2;
   const maxDepth = 3;
   const depth = Math.max(0, Math.min(maxDepth, oracle.cards.length - 1));
@@ -81,8 +83,8 @@ export function OraclePile({ state, oracle, width, height, highlight, dim, revea
       {/* POWER placed on (or taken off) the face-up card floats up from its badge. */}
       <View pointerEvents="none" style={[styles.top, { width: cardW, height: cardH, zIndex: 30 }]}>
         <PowerFloats cardId={oracle.revealed ? topId ?? null : null} power={oracle.revealed && top ? top.power : 0} width={cardW} height={cardH} />
-        {/* A card played from here flies up and off. */}
-        <DeployFlight state={state} cardId={oracle.revealed ? topId ?? null : null} def={oracle.revealed ? def : null} live={live} width={cardW} />
+        {/* A card played from here flies off toward its owner's field (toward the middle line). */}
+        <DeployFlight state={state} cardId={oracle.revealed ? topId ?? null : null} def={oracle.revealed ? def : null} live={live} width={cardW} down={opponent} />
       </View>
       {oracle.cards.length > 0 && (
         <View style={styles.count}>

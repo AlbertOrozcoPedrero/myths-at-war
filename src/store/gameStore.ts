@@ -299,5 +299,15 @@ export const useGame = create<GameStore>()((set, get) => {
   };
 });
 
-// Development builds only: lets test scripts load a prepared game (screenshots of rare cards).
-if (__DEV__) (globalThis as { __mythsGame?: typeof useGame }).__mythsGame = useGame;
+// Development builds only: lets test scripts load a prepared game (screenshots of rare cards), and play
+// your side with the bot's choice (`__mythsPlayMe()`) to film whole games.
+if (__DEV__) {
+  const g = globalThis as { __mythsGame?: typeof useGame; __mythsPlayMe?: () => boolean };
+  g.__mythsGame = useGame;
+  g.__mythsPlayMe = () => {
+    const { game, me, botRng, dispatch, show } = useGame.getState();
+    if (show.length > 0 || !actingPlayers(game).includes(me)) return false;
+    dispatch(chooseBotAction(game, me, botRng).action);
+    return true;
+  };
+}

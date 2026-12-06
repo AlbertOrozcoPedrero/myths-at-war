@@ -22,6 +22,8 @@ interface Props {
   def: CardDef | null;
   live?: LiveNumbers;
   width: number;
+  /** Fly down instead of up: the opponent's oracles are above their field. */
+  down?: boolean;
 }
 
 function sameLive(a?: LiveNumbers, b?: LiveNumbers): boolean {
@@ -34,11 +36,12 @@ function inPlay(state: GameState, id: string): boolean {
 }
 
 /**
- * A card played from an oracle takes off: it lifts out of the oracle, glowing, then shoots up and fades
- * out around the middle line. It watches the oracle's top card itself, so it works for every way a card gets played, for
+ * A card played from an oracle takes off toward its owner's field: it lifts out of the oracle, glowing,
+ * then shoots toward the middle line (up for you, down for the opponent) and fades out there, as it
+ * goes into the pantheon zone beyond the half's edge. It watches the oracle's top card itself, so it works for every way a card gets played, for
  * both players. A card that leaves any other way (discarded, burned, exiled) doesn't fly.
  */
-export function DeployFlight({ state, cardId, def, live, width }: Props) {
+export function DeployFlight({ state, cardId, def, live, width, down }: Props) {
   const [seen, setSeen] = useState<Seen>({ id: cardId, def, live });
   const [flights, setFlights] = useState<{ key: number; def: CardDef; live?: LiveNumbers }[]>([]);
   // Compare with the last card seen while rendering (React's way to react to a changed prop). The live
@@ -53,13 +56,13 @@ export function DeployFlight({ state, cardId, def, live, width }: Props) {
   return (
     <>
       {flights.map((f) => (
-        <Flight key={f.key} def={f.def} live={f.live} width={width} onDone={() => setFlights((all) => all.filter((x) => x.key !== f.key))} />
+        <Flight key={f.key} def={f.def} live={f.live} width={width} down={!!down} onDone={() => setFlights((all) => all.filter((x) => x.key !== f.key))} />
       ))}
     </>
   );
 }
 
-function Flight({ def, live, width, onDone }: { def: CardDef; live?: LiveNumbers; width: number; onDone: () => void }) {
+function Flight({ def, live, width, down, onDone }: { def: CardDef; live?: LiveNumbers; width: number; down: boolean; onDone: () => void }) {
   const u = CONFIG.ui;
   const [t] = useState(() => new Animated.Value(0));
   useEffect(() => {
@@ -75,7 +78,8 @@ function Flight({ def, live, width, onDone }: { def: CardDef; live?: LiveNumbers
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [t]);
   const height = width * u.cardAspect;
-  const rise = -height * u.deployRise;
+  const dir = down ? 1 : -1;
+  const rise = dir * height * u.deployRise;
   return (
     <Animated.View
       pointerEvents="none"
@@ -85,7 +89,7 @@ function Flight({ def, live, width, onDone }: { def: CardDef; live?: LiveNumbers
         {
           opacity: t.interpolate({ inputRange: [0, 1.45, 2], outputRange: [1, 1, 0] }), // fades out as it reaches the middle line
           transform: [
-            { translateY: t.interpolate({ inputRange: [0, 1, 2], outputRange: [0, -height * u.liftRise, rise] }) },
+            { translateY: t.interpolate({ inputRange: [0, 1, 2], outputRange: [0, dir * height * u.liftRise, rise] }) },
             { scale: t.interpolate({ inputRange: [0, 1, 2], outputRange: [1, u.liftScale, 0.9] }) },
           ],
         },

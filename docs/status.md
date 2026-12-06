@@ -32,7 +32,8 @@ _Last updated: 2026-12-05._
   - card pictures load once per game and never blink;
   - the Power offer on the board with a hidden pick and a coin flip;
   - who starts picked by tapping a pantheon card;
-  - the oracle reveal played left to right; a resolved event lifts out glowing, then burns away like a photo held to a flame (a Skia shader); oracles are always the same size; a card played from an oracle flies up and fades out at the middle line;
+  - the board as one column (opponent's oracles, pantheon, battlefield, then yours mirrored): changing scene scrolls both halves at once toward the new zone;
+  - the oracle reveal played left to right; a resolved event lifts out glowing, then burns away like a photo held to a flame (a Skia shader); oracles are always the same size; a card played from an oracle flies toward its owner's field (up for you, down for the opponent) and fades out at the middle line;
   - the Resolution clash and the Reorganization step at the end of each turn.
 - **Card art** (pixel-art illustrations, made with ChatGPT in 2x2 grids and cut with `scripts/card-art/split.js`; `scripts/card-art/map.js` regenerates `src/ui/cardArt.ts`; cards without art show the mythology color and the name's initial):
   - Norse 53/66, Japanese 64/74, Greek 54/71, Aztec 49/62: every card in the prebuilt decks plus most others;

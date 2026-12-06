@@ -31,14 +31,13 @@ export function Scene({ scene }: { scene: SceneId }) {
   const bannerPlayed = useGame((s) => s.bannerDone === bannerKey(s.gameNo, s.game, s.show[0]));
 
   const opp = other(me);
-  const max = CONFIG.ui.maxCardWidth[scene];
   const side = (p: PlayerId) => (p === me ? COLORS.me : COLORS.opponent);
   const active = showing ? new Set<string>() : activeCards(state, me, selectedHand);
   const options = showing ? new Set<string>() : choiceOptions(state, me);
   // While you pick a target (a choice, or equipping), everything that isn't one fades back.
   const targeting = (!!state.pending && options.size > 0) || !!selectedHand;
   const pick = (id: string) => (isMultiPick(state) ? togglePick(id) : dispatch({ type: 'choose', player: me, cards: [id] }));
-  const key = (p: PlayerId) => `${scene}-${p === me ? 'me' : 'opp'}`;
+  const key = (zone: SceneId, p: PlayerId) => `${zone}-${p === me ? 'me' : 'opp'}`;
 
   const pressCard = (id: string) => {
     if (state.pending) {
@@ -62,12 +61,12 @@ export function Scene({ scene }: { scene: SceneId }) {
     else if (o.revealed && o.cards[0]) inspect(o.cards[0]);
   };
 
-  const cards = (p: PlayerId, ids: string[], empty: string) => (
+  const cards = (zone: SceneId, p: PlayerId, ids: string[], empty: string) => (
     <FitGrid
-      layoutKey={key(p)}
+      layoutKey={key(zone, p)}
       items={ids}
       keyOf={(id) => id}
-      maxCardWidth={max}
+      maxCardWidth={CONFIG.ui.maxCardWidth[zone]}
       emptyLabel={empty}
       renderItem={(id, size) => (
         <Pressable onPress={() => pressCard(id)} onLongPress={() => inspect(id)} delayLongPress={LONG_PRESS_MS}>
@@ -96,10 +95,10 @@ export function Scene({ scene }: { scene: SceneId }) {
 
   const oracles = (p: PlayerId) => (
     <FitGrid
-      layoutKey={key(p)}
+      layoutKey={key('oracles', p)}
       items={state.players[p].oracles.map((o, i) => ({ o, i }))}
       keyOf={({ i }) => String(i)}
-      maxCardWidth={max}
+      maxCardWidth={CONFIG.ui.maxCardWidth.oracles}
       emptyLabel="No oracles left"
       minSlots={CONFIG.setup.oracleCount}
       renderItem={({ o, i }: { o: Oracle; i: number }, size) => (
@@ -114,6 +113,7 @@ export function Scene({ scene }: { scene: SceneId }) {
             sideColor={side(p)}
             reveal={revealOf(p, i)} highlight={(p === me && !showing && !!oracleAction(state, me, i)) || (!!o.cards[0] && options.has(o.cards[0]))}
             dim={targeting && !(o.cards[0] && options.has(o.cards[0]))}
+            opponent={p !== me}
             {...size}
           />
         </Pressable>
@@ -121,70 +121,89 @@ export function Scene({ scene }: { scene: SceneId }) {
     />
   );
 
-  let top: ReactNode;
-  let bottom: ReactNode;
-  let middle: ReactNode = <PhaseLine />;
-
-  switch (scene) {
-    case 'oracles':
-      top = oracles(opp);
-      bottom = oracles(me);
-      break;
-    case 'pantheon':
-      if (show?.kind === 'offers' || state.phase === 'offer') {
-        // Power offer: your coins at the bottom, the opponent's hidden pick at the top (revealed once both picked).
-        const reveal = show?.kind === 'offers' ? show : undefined;
-        // The coins wait for the opening deal and the banner, so nothing interrupts them.
-        if (!reveal && !bannerPlayed) break;
-        top = <OfferSide p={opp} reveal={reveal} />;
-        bottom = <OfferSide p={me} reveal={reveal} />;
-        break;
-      }
-      if (state.phase === 'chooseFirst') {
-        // Who starts: each side shows its pantheon card; the chooser taps the side that plays first.
-        top = <StartSide p={opp} />;
-        bottom = <StartSide p={me} />;
-        break;
-      }
-      top = cards(opp, state.players[opp].pantheon, 'No cards in play');
-      bottom = cards(me, state.players[me].pantheon, 'No cards in play');
-      break;
-    case 'battle': {
-      top = cards(opp, state.players[opp].battlefield, 'No fighters');
-      bottom = cards(me, state.players[me].battlefield, 'No fighters');
-      const last = showing ? null : state.lastBattle;
-      const lastText = !last ? null : last.winner === null ? 'last: tie' : last.winner === me ? `last: won ${last.margin}` : `last: lost ${last.margin}`;
-      // Same line as every scene (so it never jumps); the army totals sit at its ends.
-      middle = (
-        <PhaseLine
-          left={
-            <View style={styles.versus}>
-              <Text style={[styles.total, { color: COLORS.opponent }]}>{armyAttack(state, opp)}</Text>
-              <Text style={styles.vs}>vs</Text>
-              <Text style={[styles.total, { color: COLORS.me }]}>{armyAttack(state, me)}</Text>
-            </View>
-          }
-          right={
-            <View style={styles.side}>
-              {lastText && <Text style={styles.last} numberOfLines={1}>{lastText}</Text>}
-              {!showing && state.battleMode && (
-                <Text style={[styles.last, styles.rule]} numberOfLines={1}>
-                  {state.defs[state.cards[state.battleMode.card].defId].name}
-                </Text>
-              )}
-            </View>
-          }
-        />
-      );
-      break;
+  // The pantheon zone: the Power offer's coins, the who-starts choice, or the cards in play.
+  const pantheonZone = (p: PlayerId): ReactNode => {
+    if (show?.kind === 'offers' || state.phase === 'offer') {
+      // Power offer: your coins at the bottom, the opponent's hidden pick at the top (revealed once both picked).
+      const reveal = show?.kind === 'offers' ? show : undefined;
+      // The coins wait for the opening deal and the banner, so nothing interrupts them.
+      return !reveal && !bannerPlayed ? null : <OfferSide p={p} reveal={reveal} />;
     }
+    // Who starts: each side shows its pantheon card; the chooser taps the side that plays first.
+    if (state.phase === 'chooseFirst') return <StartSide p={p} />;
+    return cards('pantheon', p, state.players[p].pantheon, 'No cards in play');
+  };
+  const zone = (z: SceneId, p: PlayerId): ReactNode =>
+    z === 'oracles' ? oracles(p) : z === 'pantheon' ? pantheonZone(p) : cards('battle', p, state.players[p].battlefield, 'No fighters');
+
+  let middle: ReactNode = <PhaseLine />;
+  if (scene === 'battle') {
+    const last = showing ? null : state.lastBattle;
+    const lastText = !last ? null : last.winner === null ? 'last: tie' : last.winner === me ? `last: won ${last.margin}` : `last: lost ${last.margin}`;
+    // Same line as every scene (so it never jumps); the army totals sit at its ends.
+    middle = (
+      <PhaseLine
+        left={
+          <View style={styles.versus}>
+            <Text style={[styles.total, { color: COLORS.opponent }]}>{armyAttack(state, opp)}</Text>
+            <Text style={styles.vs}>vs</Text>
+            <Text style={[styles.total, { color: COLORS.me }]}>{armyAttack(state, me)}</Text>
+          </View>
+        }
+        right={
+          <View style={styles.side}>
+            {lastText && <Text style={styles.last} numberOfLines={1}>{lastText}</Text>}
+            {!showing && state.battleMode && (
+              <Text style={[styles.last, styles.rule]} numberOfLines={1}>
+                {state.defs[state.cards[state.battleMode.card].defId].name}
+              </Text>
+            )}
+          </View>
+        }
+      />
+    );
   }
 
+  // The board is one column: opponent's oracles, pantheon, battlefield, then yours in the mirror order.
+  // Each half shows one zone and scrolls to the next, both halves together, the middle line staying put.
   return (
     <View style={styles.scene}>
-      <View style={styles.half}>{top}</View>
+      <ZoneStrip order={OPP_ORDER} current={scene} render={(z) => zone(z, opp)} />
       {middle}
-      <View style={styles.half}>{bottom}</View>
+      <ZoneStrip order={MY_ORDER} current={scene} render={(z) => zone(z, me)} />
+    </View>
+  );
+}
+
+/** Top to bottom in each half: the opponent's zones run toward the middle line, yours away from it. */
+const OPP_ORDER: SceneId[] = ['oracles', 'pantheon', 'battle'];
+const MY_ORDER: SceneId[] = ['battle', 'pantheon', 'oracles'];
+
+/**
+ * One half of the board: its three zones stacked in board order, showing one. When the scene changes it
+ * scrolls there (up or down, whichever way the zone lies). Zones out of view stay mounted, so their cards
+ * keep their pictures and animations, and can't be tapped.
+ */
+function ZoneStrip({ order, current, render }: { order: SceneId[]; current: SceneId; render: (z: SceneId) => ReactNode }) {
+  const [height, setHeight] = useState(0);
+  const at = order.indexOf(current);
+  const [pos] = useState(() => new Animated.Value(at));
+  useEffect(() => {
+    const anim = Animated.timing(pos, { toValue: at, duration: CONFIG.ui.sceneScrollMs, easing: Easing.inOut(Easing.cubic), useNativeDriver: native });
+    anim.start();
+    return () => anim.stop();
+  }, [at, pos]);
+  return (
+    <View style={styles.strip} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
+      {height > 0 && (
+        <Animated.View style={{ height: height * order.length, transform: [{ translateY: pos.interpolate({ inputRange: [0, order.length - 1], outputRange: [0, -height * (order.length - 1)] }) }] }}>
+          {order.map((z, i) => (
+            <View key={z} style={[styles.half, { height }]} pointerEvents={i === at ? 'auto' : 'none'}>
+              {render(z)}
+            </View>
+          ))}
+        </Animated.View>
+      )}
     </View>
   );
 }
@@ -315,7 +334,8 @@ const styles = StyleSheet.create({
   coinBackText: { color: COLORS.gold },
   offerNote: { color: COLORS.muted, fontSize: 12, textAlign: 'center', paddingHorizontal: 24 },
   scene: { flex: 1 },
-  half: { flex: 1, padding: 10 },
+  strip: { flex: 1, overflow: 'hidden' },
+  half: { padding: 10 },
   versus: { flexDirection: 'row', alignItems: 'baseline', gap: 5 },
   total: { fontSize: 18, fontWeight: 'bold' },
   vs: { color: COLORS.muted, fontSize: 11 },

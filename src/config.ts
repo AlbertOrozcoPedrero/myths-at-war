@@ -124,6 +124,8 @@ export const CONFIG = {
     fewerRowsTolerance: 0.85,
     /** Largest card width per scene, so a few cards don't become huge. */
     maxCardWidth: { oracles: 88, pantheon: 76, battle: 88 },
+    /** Moving between scenes: both halves scroll to the new zone at once, mirrored (ms). */
+    sceneScrollMs: 450,
     /** Minimum card width for each detail level (below medium = small). */
     detailMinWidth: { large: 60, medium: 38 },
     /** Small cards (hand, board, collection): how far the corner badges sit in from the edges, as a fraction of the card's width. */
@@ -149,7 +151,7 @@ export const CONFIG = {
     /** A card lifting out of an oracle (played, or a resolved event before it burns): how far up (card heights) and how much bigger. */
     liftRise: 0.12,
     liftScale: 1.1,
-    /** A card played from an oracle: it lifts out glowing (deployLiftShare of the time), then flies up deployRise card heights (about to the middle line) and fades out there. */
+    /** A card played from an oracle: it lifts out glowing (deployLiftShare of the time), then flies deployRise card heights toward the middle line (up for you, down for the opponent) and fades out there. */
     deployFlyMs: 450,
     deployLiftShare: 0.2,
     deployRise: 1.6,

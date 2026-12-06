@@ -58,7 +58,7 @@ When an action or ability needs a target, the board **travels** to the scene tha
 
 The same mechanism covers every choice the engine asks for: event choices during the reveal, discard and deck searches, battle results. Effects never get custom UI.
 
-Travel animations come later; the first version switches instantly.
+Travel is a scroll: the board is one column (opponent's oracles, pantheon, battlefield, then yours mirrored), so moving between scenes scrolls both halves at once toward the new zone, the middle line staying put. See `docs/ui.md`, Screen layout.
 
 ## Fitting any number of cards
 
