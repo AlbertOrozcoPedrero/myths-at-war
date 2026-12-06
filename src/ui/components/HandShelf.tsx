@@ -352,7 +352,8 @@ function HandCard({ id, def, spot, layerWidth, glow, enabled, dragging, seeThrou
 }
 
 const styles = StyleSheet.create({
-  shelf: { backgroundColor: COLORS.bg, justifyContent: 'center' },
+  // See-through: the board's background runs on under the hand.
+  shelf: { justifyContent: 'center' },
   empty: { color: COLORS.muted, fontSize: 11, alignSelf: 'center' },
   // Above the scene's own panels (choices, prompts), below the menus and card views opened over the board.
   layer: { ...StyleSheet.absoluteFill, zIndex: 8, overflow: 'hidden' },

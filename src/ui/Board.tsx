@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useGame } from '../store/gameStore';
@@ -13,6 +13,8 @@ import { Scene } from './components/Scenes';
 import { cardActions, choiceScenes, mainButton } from './interactions';
 import { phaseLabel, shownPhaseName } from './phaseLabel';
 import { preloadArt } from './preloadArt';
+import { Backdrop } from './fx/Backdrop';
+import { other } from '../engine';
 import { homeScene } from './scenes';
 import { COLORS } from './theme';
 
@@ -33,6 +35,7 @@ export function Board() {
   const scene = show ? (show.kind === 'resolution' ? 'battle' : show.kind === 'reveal' || show.kind === 'deploy' ? 'oracles' : 'pantheon') : view;
 
   const home = homeScene(state.phase);
+  const [area, setArea] = useState({ w: 0, h: 0, scene: 0 });
   const away = view !== home;
 
   const mb = mainButton(state, me, picked);
@@ -63,8 +66,10 @@ export function Board() {
       <EventLine />
       {/* The scene and the hand shelf under it; the hand's cards are drawn over both (they open upward). */}
       {/* Not flattened away on phones, so the hand's layer stays inside it, under the menus below. */}
-      <View style={styles.scene} collapsable={false}>
-        <View style={styles.scene}>
+      <View style={styles.scene} collapsable={false} onLayout={(e) => setArea((a) => ({ ...a, w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height }))}>
+        {/* The board's background (fog, stars, each side's mythology icon), behind the scene and the hand shelf. */}
+        <Backdrop width={area.w} height={area.h} sceneHeight={area.scene} myMyth={state.defs[state.cards[state.players[me].pantheonId].defId].mythology} oppMyth={state.defs[state.cards[state.players[other(me)].pantheonId].defId].mythology} />
+        <View style={styles.scene} onLayout={(e) => setArea((a) => ({ ...a, scene: e.nativeEvent.layout.height }))}>
           <Scene scene={scene} />
           {!dealing && !show && <PhasePrompt />}
           {!dealing && !show && <ChoicePanel />}

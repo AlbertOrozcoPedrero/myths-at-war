@@ -49,6 +49,8 @@ export function PhaseLine({ left, right }: { left?: ReactNode; right?: ReactNode
   const [running, setRunning] = useState(false);
   const [width, setWidth] = useState(0);
   const [nameWidth, setNameWidth] = useState(0);
+  // The ends' extra info is see-through (the board's background shows), so the rules start past it.
+  const [endWidth, setEndWidth] = useState({ left: 0, right: 0 });
   const shown = useRef<string | null>(null);
 
   useEffect(() => {
@@ -86,13 +88,14 @@ export function PhaseLine({ left, right }: { left?: ReactNode; right?: ReactNode
   // The ends' extra info steps aside while the banner is open.
   const ends = t.interpolate({ inputRange: [0, 0.2, 1.8, 2], outputRange: [1, 0, 0, 1] });
 
+  const inset = (side: 'left' | 'right') => ((side === 'left' ? left : right) !== undefined && endWidth[side] > 0 ? endWidth[side] + LABEL_GAP : 0);
   const rule = (side: 'left' | 'right', sign: 1 | -1) => (
     <Animated.View
       key={`${side}${sign}`}
       style={[
         styles.rule,
-        side === 'left' ? { left: LINE_MARGIN, transformOrigin: 'left' } : { right: LINE_MARGIN, transformOrigin: 'right' },
-        { width: Math.max(0, half), transform: [{ translateY: spread(sign) }, { scaleX: shrink }] },
+        side === 'left' ? { left: LINE_MARGIN + inset(side), transformOrigin: 'left' } : { right: LINE_MARGIN + inset(side), transformOrigin: 'right' },
+        { width: Math.max(0, half - inset(side)), transform: [{ translateY: spread(sign) }, { scaleX: shrink }] },
       ]}
     >
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: COLORS.gold, opacity: gold }]} />
@@ -134,8 +137,16 @@ export function PhaseLine({ left, right }: { left?: ReactNode; right?: ReactNode
         </Animated.Text>
       </View>
       {/* Extra info sits on top of the line's ends, so the name always stays centered. */}
-      {left !== undefined && <Animated.View style={[styles.end, { left: LINE_MARGIN, opacity: ends }]}>{left}</Animated.View>}
-      {right !== undefined && <Animated.View style={[styles.end, styles.endRight, { right: LINE_MARGIN, opacity: ends }]}>{right}</Animated.View>}
+      {left !== undefined && (
+        <Animated.View style={[styles.end, { left: LINE_MARGIN, opacity: ends }]} onLayout={(e) => setEndWidth((w) => ({ ...w, left: e.nativeEvent.layout.width }))}>
+          {left}
+        </Animated.View>
+      )}
+      {right !== undefined && (
+        <Animated.View style={[styles.end, styles.endRight, { right: LINE_MARGIN, opacity: ends }]} onLayout={(e) => setEndWidth((w) => ({ ...w, right: e.nativeEvent.layout.width }))}>
+          {right}
+        </Animated.View>
+      )}
     </View>
   );
 }
@@ -153,6 +164,6 @@ const styles = StyleSheet.create({
   nameBox: { position: 'absolute', top: '50%', height: NAME_LINE, marginTop: -NAME_LINE / 2, left: 0, right: 0, alignItems: 'center', justifyContent: 'center' },
   turn: { position: 'absolute', bottom: NAME_LINE, color: COLORS.muted, fontSize: 12, letterSpacing: 3, fontWeight: 'bold' },
   label: { color: COLORS.gold, fontSize: LABEL_FONT, fontWeight: 'bold', letterSpacing: LABEL_SPACING },
-  end: { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center', backgroundColor: COLORS.bg, paddingHorizontal: 4 },
+  end: { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center', paddingHorizontal: 4 },
   endRight: { alignItems: 'flex-end' },
 });

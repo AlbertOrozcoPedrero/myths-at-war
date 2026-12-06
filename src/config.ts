@@ -161,6 +161,21 @@ export const CONFIG = {
     clashSparks: 46,
     clashFlashMs: 380,
     clashWaveMs: 720,
+    /**
+     * The board's background (Skia, `Backdrop`): slow fog in each side's mythology color, twinkling stars, and each
+     * side's mythology icon as an outline facing its player. Frames a second (it only drifts), fog patches per half,
+     * their opacity and blur, stars, the icon's size (share of the board's width, capped by a share of a half's
+     * height), its line width (px) and opacity.
+     */
+    backdropFps: 24,
+    backdropFogPatches: 4,
+    backdropFogAlpha: 0.07,
+    backdropFogBlur: 40,
+    backdropStars: 50,
+    backdropIconWidth: 0.5,
+    backdropIconHalfHeight: 0.62,
+    backdropIconLine: 3,
+    backdropIconAlpha: 0.45,
     deployLiftShare: 0.2,
     deployRise: 1.6,
     tiredTiltDeg: -20,
