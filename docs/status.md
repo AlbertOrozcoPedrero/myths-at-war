@@ -37,18 +37,18 @@ _Last updated: 2026-12-05._
   - the board as one column (opponent's oracles, pantheon, battlefield, then yours mirrored): changing scene scrolls both halves at once toward the new zone;
   - the oracle reveal played left to right; a resolved event lifts out glowing, then burns away like a photo held to a flame (a Skia shader); oracles are always the same size; a card played from an oracle flies toward its owner's field (up for you, down for the opponent) and fades out at the middle line;
   - the Resolution clash and the Reorganization step at the end of each turn.
-- **Card art** (pixel-art illustrations, made with ChatGPT in 2x2 grids and cut with `scripts/card-art/split.js`; `scripts/card-art/map.js` regenerates `src/ui/cardArt.ts`; cards without art show the mythology color and the name's initial):
-  - Norse 53/66, Japanese 64/74, Greek 54/71, Aztec 49/62: every card in the prebuilt decks plus most others;
-  - poses vary on purpose (facing left or right, seated, leaping, casting), not one stance for every god.
+- **Card art** (pixel-art illustrations made with ChatGPT; how to make them and the style guide are in `docs/card-art.md`; cards without art show the mythology color and the name's initial):
+  - Egyptian 73/73 (all), Norse 53/66, Japanese 64/74, Greek 54/71, Aztec 53/62: every card in those prebuilt decks plus most others;
+  - poses vary on purpose; gods look calm and divine, mortals can be in action (from Egypt on, written in the style guide).
 
 ## Next (ideas, not started)
 
 - **More Skia effects:** destroyed characters burn away with the events' fire shader in their mythology color (the user chose this over shatter or ash); a shine or foil on the phase banner. Style: smooth and soft, like the first batch.
 - **Groa + Laguz (unconfirmed bug):** the user once couldn't see Laguz's Use button in the spotlight with Groa tired. Not reproduced: it shows in tests and in the browser. If seen again, note whose move it was, whether Laguz was already used this turn, and whether an oracle had a face-up character.
 
-- **Card art, rest of the first four mythologies** (ChatGPT's free image quota is about 25 images a day):
+- **Card art, rest of the first four mythologies** (to finish before starting another mythology; ChatGPT's free image quota is about 20-25 images a day):
   - Greek: Atlantis, Pallanteum, Phlegethon, Stygian Lagoon, Deucalion's Cataclysm, Golden Fleece, Apple of Discord, Bow of Ses, Shield of Perseus, and the actions GA002, GA007, GA008, GA012, GA014, GA015, GA017, GA019;
-  - Aztec: Mictlan, El Dorado, Arvad, Xipe-Totec, Kadru, Isse, Maize Mazes, New Fire Ritual, Judgment of Ammit, and the actions AA007, AA008, AA014, AA015;
+  - Aztec: Mictlan, El Dorado, Maize Mazes, New Fire Ritual, Judgment of Ammit, and the actions AA007, AA008, AA014, AA015;
   - Norse: Nidavellir, Gridr, Alviss, Bergelmir, Hreidmar, Brenna, Yvette, Sigtuna, Amulet of Brokkr, Winged Helm, Zohl, Brokkr's Forge, Jormungandr;
   - Japanese: Izanagi, Izanami, Kasai, Kawataro, Rokurokubi, Takeyama, Hebi, Izanami's Curse, Jorogumo, Protection of Orochi;
   - then the other mythologies. Greek GA003 (Sphinx's Riddle) has stray "?" marks in its art; maybe redo it.
