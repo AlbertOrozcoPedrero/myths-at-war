@@ -59,8 +59,14 @@ export interface GameStore {
   menuCard: string | null;
   /** Card shown in the full card view. */
   inspecting: string | null;
-  /** The hand is open big over the board; `handSpot` is the hand card in the spotlight. */
+  /** The hand is expanded over the board; `handSpot` is the hand card in the spotlight. */
   handOpen: boolean;
+  /** Your own order of the hand cards (UI only: the engine's hand order never changes). */
+  handOrder: string[];
+  /** Your own order of your pantheon and battlefield cards (looks only; the engine's order is unchanged). */
+  boardOrder: { pantheon: string[]; battle: string[] };
+  /** The board card a dragged hand card would land on if let go now. */
+  dropHover: string | null;
   /** Cards you drew that are still flying from the deck to your hand (first = next to land). */
   drawQueue: string[];
   /** Counts games started, so per-game UI (the phase banner) knows a new game began. */
@@ -99,6 +105,9 @@ export interface GameStore {
   togglePick: (id: string) => void;
   openHand: (open: boolean) => void;
   spotHand: (id: string | null) => void;
+  setHandOrder: (order: string[]) => void;
+  setBoardOrder: (zone: 'pantheon' | 'battle', order: string[]) => void;
+  setDropHover: (id: string | null) => void;
   clearError: () => void;
 }
 
@@ -203,7 +212,7 @@ export const useGame = create<GameStore>()((set, get) => {
     if (botTimer) clearTimeout(botTimer);
     if (showTimer) clearTimeout(showTimer);
     const g = buildGame(setup, seed);
-    set({ gameNo: get().gameNo + 1, game: g, setup, botRng: seed ^ 0x5bd1e995, view: homeScene(g.phase), selectedHand: null, menuCard: null, inspecting: null, handOpen: false, handSpot: null, drawQueue: [...g.players[get().me].hand], show: [], error: null });
+    set({ gameNo: get().gameNo + 1, game: g, setup, botRng: seed ^ 0x5bd1e995, view: homeScene(g.phase), selectedHand: null, menuCard: null, inspecting: null, handOpen: false, handSpot: null, handOrder: [], boardOrder: { pantheon: [], battle: [] }, dropHover: null, drawQueue: [...g.players[get().me].hand], show: [], error: null });
     scheduleBot();
   };
 
@@ -223,6 +232,9 @@ export const useGame = create<GameStore>()((set, get) => {
     error: null,
     handOpen: false,
     handSpot: null,
+    handOrder: [],
+    boardOrder: { pantheon: [], battle: [] },
+    dropHover: null,
     drawQueue: [],
     gameNo: 0,
     show: [],
@@ -232,6 +244,9 @@ export const useGame = create<GameStore>()((set, get) => {
     landDraw: () => set({ drawQueue: get().drawQueue.slice(1) }),
     openHand: (open) => set({ handOpen: open, handSpot: null }),
     spotHand: (id) => set({ handSpot: id }),
+    setHandOrder: (order) => set({ handOrder: order }),
+    setBoardOrder: (zone, order) => set({ boardOrder: { ...get().boardOrder, [zone]: order } }),
+    setDropHover: (id) => get().dropHover !== id && set({ dropHover: id }),
 
     send: null,
     setSend: (send) => set({ send }),
@@ -239,7 +254,7 @@ export const useGame = create<GameStore>()((set, get) => {
       if (botTimer) clearTimeout(botTimer);
       if (showTimer) clearTimeout(showTimer);
       const g = game ?? buildGame(setup, randomSeed());
-      set({ gameNo: get().gameNo + 1, game: g, setup, me, view: homeScene(g.phase), selectedHand: null, menuCard: null, inspecting: null, handOpen: false, handSpot: null, drawQueue: [...g.players[me].hand], show: [], error: null, picked: [] });
+      set({ gameNo: get().gameNo + 1, game: g, setup, me, view: homeScene(g.phase), selectedHand: null, menuCard: null, inspecting: null, handOpen: false, handSpot: null, handOrder: [], boardOrder: { pantheon: [], battle: [] }, dropHover: null, drawQueue: [...g.players[me].hand], show: [], error: null, picked: [] });
     },
     receive: (game) => commit(game),
     applyRemote: (action) => {

@@ -28,10 +28,10 @@ From top to bottom:
    - The board is one column: opponent's hand (off screen), oracles, pantheon, battlefield, the middle line, then your battlefield, pantheon, oracles and hand. Each half (`ZoneStrip`) stacks its three zones in that order and shows one; the scene picks which.
    - Changing scene scrolls both halves at once, mirrored, while the middle line stays put (`sceneScrollMs`): toward the Battlefield the opponent's half slides up and yours slides down; toward the Oracles the other way. It plays for every scene change: the phase's home scene, the board travelling to a choice and back, the scene switcher, show steps.
    - Zones out of view stay mounted (cards keep their pictures and animations) and can't be tapped.
-5. `HandShelf`: a fanned arch of your hand. Tap it to open `HandView`.
+5. `HandShelf`: the hand's room under the scene (tap to open the hand). Its cards are drawn by `HandLayer`, over the scene and the shelf, so the hand opens upward in place (see Hand).
 6. `BottomBar`: your pantheon card, reserve, the phase label (`phaseLabel.ts`) and the main button.
 
-On top of the scene: `TurnEndShow`. On top of the board, in order: `Toast`, `ActionMenu`, `LogDrawer` (swipe in from the right edge), `HandView`, `CardView`. During a show step, a transparent blocker covers everything; a tap skips the step.
+On top of the scene: `TurnEndShow`. On top of the scene and shelf: `HandLayer` (`zIndex` 8: over the scene's choice and prompt panels, under the menus; the View holding it is `collapsable={false}` so phones don't flatten it away and let the hand draw over the action menu). On top of the board, in order: `Toast`, `ActionMenu`, `LogDrawer` (swipe in from the right edge), `HandView` (a hand card in the spotlight), `CardView`. During a show step, a transparent blocker covers everything; a tap skips the step.
 
 The home scene for each phase is in `scenes.ts`. The store moves the board there when the phase changes, and to the scene holding the options when the engine asks you to choose.
 
@@ -88,10 +88,11 @@ To add a step: add a kind to `ShowStep`, detect it in `commit`, give it a durati
   - no card code, artist or game name on the card.
 - **Mythology icons** (`src/ui/mythIcons.ts`, drawn by `MythIcon`): one 16 x 16 pixel-art silhouette per mythology, after the symbols on the printed cards: Norse hammer, Japanese torii, Egyptian ankh, Aztec step pyramid, Greek temple, Cthulhu tentacled head, Celtic cross, Hindu lotus, Sumerian eight-pointed star, Native feather, Voodoo skull. Gray has none. Used in every character's ATTACK badge and as the pantheon's corner badge (spotlight and small cards); meant for other mythology marks too.
 - **`Spotlight`** is the overlay: a card fades in, with buttons under it, never on it. With `more` pages it becomes a swipeable carousel. A unit (character plus equipment) and the hand both use it.
-- **`CardToken`** is a card on the board, always full size. A character's equipment shows as small round badges on its bottom edge, one per piece with an icon for its type (`GEAR_ICONS` in `theme.ts`: ⚔ weapon, ♜ armor, ❂ amulet, ☸ chariot…), up to `gearIconsShown` then `+n`; a usable one pulses, a tired one is dim. Tap the card to see the whole unit. Other marks:
+- **`CardToken`** is a card on the board, always full size. A character's equipment shows as small round badges on its bottom edge, one per piece with an icon for its type (`GEAR_ICONS` in `theme.ts`: ⚔ weapon, ♜ armor, ❂ amulet, ☸ chariot…), up to `gearIconsShown` then `+n`, in the piece's frame color (`typeColor`: summons blue, other equipment green); a usable one pulses, a tired one is dim. Tap the card to see the whole unit. Other marks:
   - ϟ when equipment can be used;
   - ✓ when picked;
-  - ⚔ when assigned to battle;
+  - going to battle (during Assignment): it leans toward the enemy by `assignedLift` of its height (yours up, theirs down) with a red glow (`COLORS.battle`);
+  - a hand card held over it (a valid target): it grows to `dropHoverScale` with a solid gold ring (`dropHover` in the store);
   - tired cards lean left by `tiredTiltDeg` and darken (`tiredShade`) but stay solid; the equipment badges don't tilt (equipment on a tired character isn't tired);
   - a change of a card's POWER floats up from its POWER badge as `+2P` (green) or `−1P` (red): `PowerFloats` watches the number, so every effect shows without engine support.
 - **`CardFace` keeps one layout whether it glows or not** and skips redrawing when nothing it shows changed (`memo` with `sameCard`). Changing its layout rebuilt the card and reloaded the image, which flickered.
@@ -106,12 +107,23 @@ To add a step: add a kind to `ShowStep`, detect it in `commit`, give it a durati
 - While you're picking a target (an engine choice, or equipping from the hand), everything that isn't a target fades to `dimOpacity`.
 - Don't use colored borders for highlights: card colors already mean the card type.
 
-## Hand
+## Hand (`HandShelf.tsx`, `handLayout.ts`)
 
-- `HandShelf` lays the hand out on an arch (`arch()`).
-- A drawn card first makes room at the right end (`drawArrangeMs`), then slides in from the right (`drawFlyMs`). `store.drawQueue` lands one card at a time.
-- A deal of several cards (the opening hand) comes in all at once: every card is already at its final spot and starts `dealStaggerMs` after the one before, flying `dealFlyMs` (about 0.9 s for five cards). No deck is drawn: the cards just come in from the right. Hand cards are keyed by game too, since card ids repeat between games.
-- `HandView` opens the hand big; tapping a card opens the hand carousel in the spotlight at that card.
+- **Closed:** an arch of card tops on the shelf (`shelfSpots`). Tap the shelf to open it.
+- **Open:** the same cards grow in place into a big fan of one or two rows along the bottom (`fanSpots`, `handMaxCardWidth`, `handPerRow`, `handOverlapShown`), over a dark scrim on the board (`handScrim`; tap it to close). Every card is drawn at `handMaxCardWidth` and scaled, so opening and folding only move and scale cards (`handOpenMs`).
+- In the open hand:
+  - **tap** a card: the hand carousel in the spotlight (`HandView`), with Play / Equip buttons;
+  - **drag sideways:** rearrange; the others make room, and your order is kept in the store (`handOrder`, UI only: the engine's hand never changes order; `orderedHand` puts new cards at the end);
+  - **drag up** past the top of the fan (`handPlayLift`): the hand folds back onto the shelf so the board is clear, and the held card shrinks a little (`handDragScale`). A card with targets (equipment) selects itself like Equip (`selectedHand`: its targets glow, the rest dims) and the board scrolls to the zone holding them; let go on a glowing card to play it there. Over one, that card grows and glows gold, the hint says "Let go to equip it" and the held card shrinks and turns see-through (`dropHoverHeldScale`, `dropHoverHeldOpacity`) so the target shows under it. A design card plays when you let go anywhere on the board. A card that can't be played says so and comes back. Dragging back down over the folded hand ("Drop here to keep it") opens the hand again with the card back in arrange mode, so you can put it anywhere in the hand (or drag up again); letting go anywhere else gives the card back. Either way the board returns where it was.
+- Drop targets: board cards register their view by id (`registerDropTarget` in `src/ui/dropTargets.ts`); a drag measures where its valid targets are, again once the board has scrolled.
+- Web: pictures can't be dragged (`_layout.tsx`), since the browser's own image drag cancels the gesture.
+- **Drawing:** a drawn card first makes room at the right end (`drawArrangeMs`), then slides in from the right (`drawFlyMs`). `store.drawQueue` lands one card at a time. A deal of several cards (the opening hand) comes in all at once: every card is already at its final spot and starts `dealStaggerMs` after the one before, flying `dealFlyMs`. Hand cards are keyed by game too, since card ids repeat between games.
+
+## Moving your cards on the board (`Scenes.tsx`, `Grab.tsx`)
+
+- Your pantheon and battlefield cards can be picked up: move a finger `boardDragSlop` px on one (a still tap or a long-press works as before; the click a browser sends after a drag is ignored). The card lifts out of its row and is drawn over the whole scene (both halves), so it can travel up into the enemy's.
+- **Rearrange:** the other cards in the row make room where it would go (`FitGrid`'s `slotOf`: the cards stay in the same order as children and glide, `slotGlideMs`, to their places); let go to keep the new order. The order is yours only (`boardOrder` in the store, like `handOrder`; the engine's order is unchanged) and resets each game.
+- **Send to battle:** during Assignment, a pantheon card that can be assigned shows the enemy's half as a red zone ("Drag up here to send it to battle"); over it, it reads "Let go…" and the card glows red; letting go dispatches `assign`. Tapping the card and picking "Send to battle" still works.
 
 ## Who decides what's possible (`interactions.ts`)
 

@@ -1,8 +1,9 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
 import { CONFIG } from '../../config';
 import { attackOf, maxPowerOf, type GameState } from '../../engine';
-import { textOn } from '../cardStyle';
-import { COLORS, GEAR_ICON_DEFAULT, GEAR_ICONS, TYPE_COLORS } from '../theme';
+import { textOn, typeColor } from '../cardStyle';
+import { COLORS, GEAR_ICON_DEFAULT, GEAR_ICONS } from '../theme';
 import { CardFace, chipFont } from './CardFace';
 import { PowerFloats } from './PowerFloats';
 import { PulseGlow } from './Pulse';
@@ -18,8 +19,11 @@ interface Props {
   highlight?: boolean;
   /** Picked for a choice of several cards. */
   picked?: boolean;
-  /** Chosen to go to battle. */
+  /** Chosen to go to battle: it leans toward the enemy (`toward`: -1 up for yours, 1 down for theirs) and glows red. */
   assigned?: boolean;
+  toward?: -1 | 1;
+  /** A hand card held over it would land here: it grows and glows gold. */
+  hovered?: boolean;
   /** Equipment on it whose ability you can use now: its badge pulses and the unit gets a ϟ. */
   usableGear?: string[];
   /** Faded: you're picking a target and this card isn't one. */
@@ -32,7 +36,7 @@ interface Props {
  * card to see the whole unit. Was: equipment cards behind it, each sticking out above as a
  * tab (character + equipment = a "unit"). Names and text show only in the spotlight.
  */
-export function CardToken({ state, id, width, height, highlight, picked, assigned, usableGear = [], dim }: Props) {
+export function CardToken({ state, id, width, height, highlight, picked, assigned, toward = -1, hovered, usableGear = [], dim }: Props) {
   const c = state.cards[id];
   const def = state.defs[c.defId];
   const live = def.kind === 'character' ? { attack: attackOf(state, id), power: c.power, maxPower: maxPowerOf(state, id) } : undefined;
@@ -51,28 +55,50 @@ export function CardToken({ state, id, width, height, highlight, picked, assigne
   // A tired card leans left (and shrinks a little so the lean still fits its spot) and darkens.
   const tired = c.tired;
   const tiredStyle = tired ? { transform: [{ rotate: `${tiredTiltDeg}deg` }, { scale: tiredScale }] } : null;
+  // Going to battle (lean) and being hovered (grow) glide in and out.
+  const [lean] = useState(() => new Animated.Value(assigned ? 1 : 0));
+  const [grow] = useState(() => new Animated.Value(hovered ? 1 : 0));
+  useEffect(() => {
+    const anim = Animated.timing(lean, { toValue: assigned ? 1 : 0, duration: 220, easing: Easing.out(Easing.cubic), useNativeDriver: native });
+    anim.start();
+    return () => anim.stop();
+  }, [assigned, lean]);
+  useEffect(() => {
+    const anim = Animated.spring(grow, { toValue: hovered ? 1 : 0, speed: 30, bounciness: 8, useNativeDriver: native });
+    anim.start();
+    return () => anim.stop();
+  }, [hovered, grow]);
+  const motion = {
+    transform: [
+      { translateY: lean.interpolate({ inputRange: [0, 1], outputRange: [0, toward * cardH * CONFIG.ui.assignedLift] }) },
+      { scale: grow.interpolate({ inputRange: [0, 1], outputRange: [1, CONFIG.ui.dropHoverScale] }) },
+    ],
+  };
   return (
-    <View style={[{ width, height, alignItems: 'center', justifyContent: 'flex-end' }, dim && { opacity: dimOpacity }]}>
-      <View style={{ width: cardW, height: cardH }}>
+    <View style={[{ width, height, alignItems: 'center', justifyContent: 'flex-end' }, dim && !hovered && { opacity: dimOpacity }]}>
+      <Animated.View style={[{ width: cardW, height: cardH }, motion, hovered && { zIndex: 2 }]}>
+        {assigned && <View pointerEvents="none" style={[styles.ring, styles.battleRing, { borderRadius: 4 }]} />}
+        {hovered && <View pointerEvents="none" style={[styles.ring, styles.hoverRing, { borderRadius: 4 }]} />}
         <View style={tiredStyle}>
-          <CardFace def={def} width={cardW} live={live} glow={highlight && !picked} shade={tired ? tiredShade : 0} />
+          <CardFace def={def} width={cardW} live={live} glow={highlight && !picked && !hovered} shade={tired ? tiredShade : 0} />
         </View>
         {/* POWER gained or lost floats up from the badge (outside the tilt, so it rises straight). */}
         <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, width: cardW, height: cardH, zIndex: 30 }}>
           <PowerFloats cardId={id} power={c.power} width={cardW} height={cardH} />
         </View>
-        {/* Equipment: one badge per piece, by type; a usable one glows, a tired one is dim. Not tilted:
+        {/* Equipment: one badge per piece, by type (summons blue); a usable one glows, a tired one is dim. Not tilted:
             equipment on a tired character isn't tired. */}
         {gear.length > 0 && (
           <View pointerEvents="none" style={[styles.gearRow, { bottom: -gearSize / 2, gap: Math.max(2, font * 0.25) }]}>
             {shown.map((g) => {
               const gd = state.defs[state.cards[g].defId];
               const icon = gd.traits.map((t) => GEAR_ICONS[t]).find(Boolean) ?? GEAR_ICON_DEFAULT;
+              const color = typeColor(gd); // the card's frame color: summons blue, other equipment green
               return (
                 <View key={g} style={[{ width: gearSize, height: gearSize }, state.cards[g].tired && { opacity: 0.5 }]}>
                   {usableGear.includes(g) && <PulseGlow radius={gearSize} />}
-                  <View style={[styles.gear, { width: gearSize, height: gearSize, borderRadius: gearSize / 2, backgroundColor: TYPE_COLORS.equipment }]}>
-                    <Text style={[styles.gearText, { fontSize: font * 0.95, color: textOn(TYPE_COLORS.equipment) }]}>{icon}</Text>
+                  <View style={[styles.gear, { width: gearSize, height: gearSize, borderRadius: gearSize / 2, backgroundColor: color }]}>
+                    <Text style={[styles.gearText, { fontSize: font * 0.95, color: textOn(color) }]}>{icon}</Text>
                   </View>
                 </View>
               );
@@ -94,15 +120,12 @@ export function CardToken({ state, id, width, height, highlight, picked, assigne
             <Text style={[styles.pickedText, { fontSize: font * 1.2 }]}>✓</Text>
           </View>
         )}
-        {assigned && (
-          <View style={[styles.assigned, { top: 2 }]}>
-            <Text style={[styles.assignedText, { fontSize: font }]}>⚔</Text>
-          </View>
-        )}
-      </View>
+      </Animated.View>
     </View>
   );
 }
+
+const native = Platform.OS !== 'web';
 
 const styles = StyleSheet.create({
   picked: { position: 'absolute', backgroundColor: COLORS.glow, alignItems: 'center', justifyContent: 'center', boxShadow: '0px 1px 4px rgba(0,0,0,0.8)' },
@@ -113,6 +136,7 @@ const styles = StyleSheet.create({
   gearText: { fontWeight: 'bold' },
   bolt: { position: 'absolute', backgroundColor: COLORS.bg, borderWidth: 2, borderColor: COLORS.gold, alignItems: 'center', justifyContent: 'center' },
   boltText: { color: COLORS.gold, fontWeight: 'bold' },
-  assigned: { position: 'absolute', alignSelf: 'center', backgroundColor: COLORS.gold, paddingHorizontal: 3, borderRadius: 2 },
-  assignedText: { color: COLORS.bg, fontWeight: 'bold' },
+  ring: { ...StyleSheet.absoluteFill, margin: -3, borderWidth: 2 },
+  battleRing: { borderColor: COLORS.battle, boxShadow: `0px 0px 12px 3px ${COLORS.battle}aa` },
+  hoverRing: { borderColor: COLORS.gold, borderWidth: 3, boxShadow: `0px 0px 14px 5px ${COLORS.gold}cc` },
 });

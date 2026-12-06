@@ -22,7 +22,8 @@ _Last updated: 2026-12-05._
   - the spotlight and carousels; the spotlight card follows the printed cards' details (ringed badges, mythology icon in ATTACK, a myth-tinted effect box for characters, flavor quote at the bottom when it fits);
   - a pixel-art icon per mythology;
   - small cards (collection, hand, oracles, field) use the spotlight's ringed badges, right in the corners, with the mythology icon in a character's ATTACK, and alone in a pantheon's top-left badge;
-  - the hand arch, its draw animation and the hand carousel;
+  - the hand: an arch on the shelf that opens in place into a big fan; drag cards sideways to rearrange, or up onto the board to play them (equipment onto a glowing character; drag back down to put it back); summon badges on characters are blue; the card you're over grows and glows gold;
+  - your pantheon and battlefield cards can be dragged to rearrange them, and during Assignment dragged up into the enemy's half to send them to battle; a character going to battle leans forward with a red glow (no more ⚔); the draw animation and the hand carousel;
   - the middle line, which opens into each phase's banner and folds back (one component);
   - a fast opening deal (all cards at once), then the Power offer banner, then the coins;
   - the play log drawer;
@@ -40,6 +41,13 @@ _Last updated: 2026-12-05._
   - poses vary on purpose (facing left or right, seated, leaping, casting), not one stance for every god.
 
 ## Next (ideas, not started)
+
+- **Skia effects, first batch (decided with the user, smooth and soft style, not pixel):**
+  - **Battle clash:** in Resolution, a bright hit at the middle line, sparks flying out and a shockwave rolling over the losing army;
+  - **Deploy trail:** cards flying from the oracles to the pantheon leave a short glowing ember trail;
+  - **Skia glows:** the white "usable" pulse, the gold hover ring and the red battle glow drawn as soft real glows on one board-wide canvas (web allows only about 16 WebGL canvases, so not one per card).
+  - Later: destroyed characters burn away with the events' fire shader in their mythology color (chosen over shatter or ash); a shine or foil on the phase banner.
+- **Groa + Laguz (unconfirmed bug):** the user once couldn't see Laguz's Use button in the spotlight with Groa tired. Not reproduced: it shows in tests and in the browser. If seen again, note whose move it was, whether Laguz was already used this turn, and whether an oracle had a face-up character.
 
 - **Card art, rest of the first four mythologies** (ChatGPT's free image quota is about 25 images a day):
   - Greek: Atlantis, Pallanteum, Phlegethon, Stygian Lagoon, Deucalion's Cataclysm, Golden Fleece, Apple of Discord, Bow of Ses, Shield of Perseus, and the actions GA002, GA007, GA008, GA012, GA014, GA015, GA017, GA019;

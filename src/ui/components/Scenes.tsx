@@ -1,8 +1,10 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View, type HostInstance } from 'react-native';
 import { CONFIG } from '../../config';
 import { armyAttack, other, type Oracle, type PlayerId } from '../../engine';
 import { useGame, type ShowStep } from '../../store/gameStore';
+import { measureTargets, registerDropTarget, type Rect } from '../dropTargets';
+import { moveTo, nearestSpot, orderedHand } from '../handLayout';
 import { activeCards, cardActions, usableGear, choiceOptions, handTargets, isMultiPick, oracleAction } from '../interactions';
 import { bannerKey } from '../phaseLabel';
 import type { SceneId } from '../scenes';
@@ -10,11 +12,26 @@ import { COLORS } from '../theme';
 import { CardFace } from './CardFace';
 import { CardToken } from './CardToken';
 import { FitGrid } from './FitGrid';
+import { Grab } from './Grab';
 import { OraclePile } from './OraclePile';
 import { PulseGlow } from './Pulse';
 import { PhaseLine } from './PhaseBanner';
 
 const LONG_PRESS_MS = 300;
+
+/** A card of yours picked up on the board: to put it somewhere else in its row, or (Assignment) to send it to battle. */
+interface BoardDrag {
+  id: string;
+  zone: 'pantheon' | 'battle';
+  /** Where it was picked up, in scene px. */
+  rect: Rect;
+  /** The row's order when it was picked up, and where each place is (scene px). */
+  base: string[];
+  slots: Rect[];
+  at: number;
+  /** Over the enemy's half with a card that can go to battle: letting go sends it. */
+  assign: boolean;
+}
 
 /** One full-screen scene: opponent on top, you on the bottom. */
 export function Scene({ scene }: { scene: SceneId }) {
@@ -27,6 +44,9 @@ export function Scene({ scene }: { scene: SceneId }) {
   const selectedHand = useGame((s) => s.selectedHand);
   const { dispatch, openMenu, inspect, selectHand, togglePick } = useGame.getState();
   const picked = useGame((s) => s.picked);
+  const dropHover = useGame((s) => s.dropHover);
+  const boardOrder = useGame((s) => s.boardOrder);
+  const { setBoardOrder } = useGame.getState();
   // This phase's banner has played (it waits for the opening deal first).
   const bannerPlayed = useGame((s) => s.bannerDone === bannerKey(s.gameNo, s.game, s.show[0]));
 
@@ -40,6 +60,8 @@ export function Scene({ scene }: { scene: SceneId }) {
   const key = (zone: SceneId, p: PlayerId) => `${zone}-${p === me ? 'me' : 'opp'}`;
 
   const pressCard = (id: string) => {
+    // Letting go of a card you moved isn't a tap (the browser still sends a click).
+    if (justDropped.current) return;
     if (state.pending) {
       if (options.has(id)) pick(id);
       else inspect(id);
@@ -61,30 +83,103 @@ export function Scene({ scene }: { scene: SceneId }) {
     else if (o.revealed && o.cards[0]) inspect(o.cards[0]);
   };
 
-  const cards = (zone: SceneId, p: PlayerId, ids: string[], empty: string) => (
-    <FitGrid
-      layoutKey={key(zone, p)}
-      items={ids}
-      keyOf={(id) => id}
-      maxCardWidth={CONFIG.ui.maxCardWidth[zone]}
-      emptyLabel={empty}
-      renderItem={(id, size) => (
-        <Pressable onPress={() => pressCard(id)} onLongPress={() => inspect(id)} delayLongPress={LONG_PRESS_MS}>
-          <CardToken
-            state={state}
-            id={id}
-            sideColor={side(p)}
-            highlight={active.has(id)}
-            picked={picked.includes(id)}
-            assigned={state.phase === 'assignment' && state.assigned.includes(id)}
-            usableGear={state.pending || selectedHand || showing ? [] : usableGear(state, me, id)}
-            dim={targeting && !active.has(id)}
-            {...size}
-          />
-        </Pressable>
-      )}
-    />
-  );
+  // ---- Picking up your own cards on the board ----
+  const root = useRef<HostInstance>(null);
+  const [drag, setDrag] = useState<BoardDrag | null>(null);
+  const dragRef = useRef<BoardDrag | null>(null);
+  const justDropped = useRef(false);
+  const [lift] = useState(() => new Animated.ValueXY());
+  const [sceneBox, setSceneBox] = useState({ w: 0, h: 0 });
+  const putDrag = (d: BoardDrag | null) => {
+    if (!d && dragRef.current) {
+      justDropped.current = true;
+      setTimeout(() => (justDropped.current = false), 400);
+    }
+    dragRef.current = d;
+    setDrag(d);
+  };
+  const canDrag = !showing && !state.pending && !selectedHand;
+  const canAssign = (id: string) => cardActions(state, me, id).some((a) => a.type === 'assign' && a.card === id);
+  /** The row in your order: places you've arranged are kept, new cards go last. */
+  const rowOf = (zone: 'pantheon' | 'battle', ids: string[]) => orderedHand(ids, boardOrder[zone]);
+
+  const grabHandlers = (id: string, zone: 'pantheon' | 'battle', ids: string[]) => ({
+    grab: () => {
+      lift.setValue({ x: 0, y: 0 });
+      const base = rowOf(zone, ids);
+      root.current?.measureInWindow((sx, sy) =>
+        measureTargets(base).then((found) => {
+          const at = (r: Rect): Rect => ({ ...r, x: r.x - sx, y: r.y - sy });
+          const rect = found.get(id);
+          if (!rect) return;
+          putDrag({ id, zone, rect: at(rect), base, slots: base.map((b) => at(found.get(b) ?? rect)), at: base.indexOf(id), assign: false });
+        }),
+      );
+    },
+    move: (dx: number, dy: number) => {
+      lift.setValue({ x: dx, y: dy });
+      const d = dragRef.current;
+      if (!d) return;
+      const x = d.rect.x + d.rect.width / 2 + dx;
+      const y = d.rect.y + d.rect.height / 2 + dy;
+      // Up into the enemy's half (the top one) during Assignment: off to battle.
+      const assign = d.zone === 'pantheon' && canAssign(d.id) && y < sceneBox.h / 2;
+      const at = assign ? d.at : nearestSpot(d.slots.map((r) => ({ x: r.x + r.width / 2, y: r.y + r.height / 2, rotate: 0, scale: 1 })), x, y);
+      if (assign !== d.assign || at !== d.at) putDrag({ ...d, assign, at });
+    },
+    drop: () => {
+      const d = dragRef.current;
+      putDrag(null);
+      if (!d) return;
+      if (d.assign) dispatch({ type: 'assign', player: me, card: d.id });
+      else setBoardOrder(d.zone, moveTo(d.base, d.id, d.at));
+    },
+    cancel: () => putDrag(null),
+  });
+
+  const cards = (zone: SceneId, p: PlayerId, ids: string[], empty: string) => {
+    const row = zone === 'oracles' ? ids : rowOf(zone, ids);
+    const mine = p === me && zone !== 'oracles';
+    // While one of these is held, the others make room where it would go.
+    const laidOut = drag && mine && drag.zone === zone ? moveTo(drag.base, drag.id, drag.assign ? drag.base.indexOf(drag.id) : drag.at) : row;
+    return (
+      <FitGrid
+        layoutKey={key(zone, p)}
+        items={ids}
+        keyOf={(id) => id}
+        slotOf={(id) => Math.max(0, laidOut.indexOf(id))}
+        maxCardWidth={CONFIG.ui.maxCardWidth[zone]}
+        emptyLabel={empty}
+        renderItem={(id, size) => {
+          const card = (
+            <Pressable ref={(v) => registerDropTarget(id, v)} accessibilityLabel={state.defs[state.cards[id].defId].name} onPress={() => pressCard(id)} onLongPress={() => inspect(id)} delayLongPress={LONG_PRESS_MS}>
+              <CardToken
+                state={state}
+                id={id}
+                sideColor={side(p)}
+                highlight={active.has(id)}
+                picked={picked.includes(id)}
+                assigned={state.phase === 'assignment' && state.assigned.includes(id)}
+                toward={p === me ? -1 : 1}
+                hovered={dropHover === id}
+                usableGear={state.pending || selectedHand || showing ? [] : usableGear(state, me, id)}
+                dim={targeting && !active.has(id)}
+                {...size}
+              />
+            </Pressable>
+          );
+          if (!mine) return card;
+          return (
+            <View style={{ flex: 1, opacity: drag?.id === id ? 0 : 1 }}>
+              <Grab enabled={canDrag} handlers={grabHandlers(id, zone as 'pantheon' | 'battle', ids)}>
+                {card}
+              </Grab>
+            </View>
+          );
+        }}
+      />
+    );
+  };
 
   // The oracle reveal being played out: each pile flips (and resolves its events) on its own schedule.
   const revealOf = (p: PlayerId, i: number) => {
@@ -167,10 +262,26 @@ export function Scene({ scene }: { scene: SceneId }) {
   // The board is one column: opponent's oracles, pantheon, battlefield, then yours in the mirror order.
   // Each half shows one zone and scrolls to the next, both halves together, the middle line staying put.
   return (
-    <View style={styles.scene}>
+    <View ref={root} style={styles.scene} onLayout={(e) => setSceneBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
       <ZoneStrip order={OPP_ORDER} current={scene} render={(z) => zone(z, opp)} />
       {middle}
       <ZoneStrip order={MY_ORDER} current={scene} render={(z) => zone(z, me)} />
+      {/* The card you're holding, drawn over both halves so it can go up to the enemy's. */}
+      {drag && state.cards[drag.id] && (
+        <>
+          {drag.zone === 'pantheon' && canAssign(drag.id) && (
+            <View pointerEvents="none" style={[styles.assignZone, { height: sceneBox.h / 2 }, drag.assign && styles.assignZoneOn]}>
+              <Text style={styles.assignText}>{drag.assign ? 'Let go to send it to battle' : 'Drag up here to send it to battle'}</Text>
+            </View>
+          )}
+          <Animated.View
+            pointerEvents="none"
+            style={{ position: 'absolute', left: drag.rect.x, top: drag.rect.y, width: drag.rect.width, height: drag.rect.height, zIndex: 30, transform: [...lift.getTranslateTransform(), { scale: 1.08 }] }}
+          >
+            <CardToken state={state} id={drag.id} sideColor={COLORS.me} assigned={drag.assign} width={drag.rect.width} height={drag.rect.height} />
+          </Animated.View>
+        </>
+      )}
     </View>
   );
 }
@@ -324,6 +435,9 @@ function StartSide({ p }: { p: PlayerId }) {
 }
 
 const styles = StyleSheet.create({
+  assignZone: { position: 'absolute', left: 0, right: 0, top: 0, zIndex: 29, alignItems: 'center', justifyContent: 'flex-start', paddingTop: 10, borderBottomWidth: 2, borderColor: 'transparent', backgroundColor: 'rgba(255,74,58,0.06)' },
+  assignZoneOn: { borderColor: COLORS.battle, backgroundColor: 'rgba(255,74,58,0.16)' },
+  assignText: { color: COLORS.text, fontSize: 13, fontWeight: 'bold', backgroundColor: 'rgba(20,17,28,0.9)', paddingHorizontal: 10, paddingVertical: 4 },
   start: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   startCard: { alignItems: 'center', gap: 6 },
   startLabel: { fontSize: 12, fontWeight: 'bold', letterSpacing: 1 },

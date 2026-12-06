@@ -168,6 +168,24 @@ export const CONFIG = {
     handMaxCardWidth: 130,
     handPerRow: 6,
     handOverlapShown: 0.62,
+    /** Open hand: gap under its lowest row (px), how long it takes to open or fold (ms), and the scrim over the board. */
+    handFanBottom: 14,
+    handOpenMs: 220,
+    handScrim: 0.72,
+    /** Dragging a hand card: how far a finger moves before it's a drag (px), the card's size while held over the board (share of its full size), and how far above the open hand it must go to be played (px). */
+    handDragSlop: 6,
+    handDragScale: 0.7,
+    handPlayLift: 24,
+    /** A board card a dragged hand card is over: grows to this and glows gold; the held card shrinks to this share. */
+    dropHoverScale: 1.1,
+    dropHoverHeldScale: 0.85,
+    dropHoverHeldOpacity: 0.7,
+    /** A character going to battle leans toward the enemy by this share of its height. */
+    assignedLift: 0.16,
+    /** Board cards: moving a finger this far (px) picks the card up to rearrange (or assign). */
+    boardDragSlop: 8,
+    /** Board cards glide to a new place in this long (rearranging). */
+    slotGlideMs: 180,
     /** Drawing a card: the hand first makes room at its right end, then the card slides in from the right edge (ms). */
     drawArrangeMs: 200,
     drawFlyMs: 380,

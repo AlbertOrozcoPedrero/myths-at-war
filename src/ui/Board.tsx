@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useGame } from '../store/gameStore';
 import { BottomBar, TopBar } from './components/Bars';
-import { HandShelf } from './components/HandShelf';
+import { HandLayer, HandShelf } from './components/HandShelf';
 import { HandView } from './components/HandView';
 import { LogDrawer } from './components/LogDrawer';
 import { TurnEndShow } from './components/TurnEndShow';
@@ -61,13 +61,18 @@ export function Board() {
       <TopBar state={shown} me={me} />
       <SceneSwitcher current={scene} home={home} onSelect={setView} marked={show ? [] : choiceScenes(state, me)} />
       <EventLine />
-      <View style={styles.scene}>
-        <Scene scene={scene} />
-        {!dealing && !show && <PhasePrompt />}
-        {!dealing && !show && <ChoicePanel />}
-        <TurnEndShow />
+      {/* The scene and the hand shelf under it; the hand's cards are drawn over both (they open upward). */}
+      {/* Not flattened away on phones, so the hand's layer stays inside it, under the menus below. */}
+      <View style={styles.scene} collapsable={false}>
+        <View style={styles.scene}>
+          <Scene scene={scene} />
+          {!dealing && !show && <PhasePrompt />}
+          {!dealing && !show && <ChoicePanel />}
+          <TurnEndShow />
+        </View>
+        <HandShelf />
+        <HandLayer />
       </View>
-      <HandShelf />
       <BottomBar
         state={shown}
         me={me}
