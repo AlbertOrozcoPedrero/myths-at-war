@@ -38,8 +38,8 @@ _Last updated: 2026-12-05._
   - the oracle reveal played left to right; a resolved event lifts out glowing, then burns away like a photo held to a flame (a Skia shader); oracles are always the same size; a card played from an oracle flies toward its owner's field (up for you, down for the opponent) and fades out at the middle line;
   - the Resolution clash and the Reorganization step at the end of each turn.
 - **Card art** (pixel-art illustrations made with ChatGPT; how to make them and the style guide are in `docs/card-art.md`; cards without art show the mythology color and the name's initial):
-  - Egyptian 73/73 (all), Norse 53/66, Japanese 64/74, Greek 54/71, Aztec 53/62: every card in those prebuilt decks plus most others;
-  - poses vary on purpose; gods look calm and divine, mortals can be in action (from Egypt on, written in the style guide).
+  - Egyptian 73/73 (all; the 12 main gods redone bigger and more epic), Norse 65/66, Japanese 64/74, Greek 54/71, Aztec 53/62: every card in those prebuilt decks plus most others;
+  - poses vary on purpose; gods look divine (majestic, or in battle fury for war gods), mortals can be in action (from Egypt on, written in the style guide).
 
 ## Next (ideas, not started)
 
@@ -49,7 +49,7 @@ _Last updated: 2026-12-05._
 - **Card art, rest of the first four mythologies** (to finish before starting another mythology; ChatGPT's free image quota is about 20-25 images a day):
   - Greek: Atlantis, Pallanteum, Phlegethon, Stygian Lagoon, Deucalion's Cataclysm, Golden Fleece, Apple of Discord, Bow of Ses, Shield of Perseus, and the actions GA002, GA007, GA008, GA012, GA014, GA015, GA017, GA019;
   - Aztec: Mictlan, El Dorado, Maize Mazes, New Fire Ritual, Judgment of Ammit, and the actions AA007, AA008, AA014, AA015;
-  - Norse: Nidavellir, Gridr, Alviss, Bergelmir, Hreidmar, Brenna, Yvette, Sigtuna, Amulet of Brokkr, Winged Helm, Zohl, Brokkr's Forge, Jormungandr;
+  - Norse: Jormungandr;
   - Japanese: Izanagi, Izanami, Kasai, Kawataro, Rokurokubi, Takeyama, Hebi, Izanami's Curse, Jorogumo, Protection of Orochi;
   - then the other mythologies. Greek GA003 (Sphinx's Riddle) has stray "?" marks in its art; maybe redo it.
 

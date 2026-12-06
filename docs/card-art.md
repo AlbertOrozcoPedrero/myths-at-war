@@ -23,7 +23,7 @@ The free ChatGPT plan makes about 25 images a day. If the style drifts toward sm
 >
 > RENDERING (same for every card, so the whole set looks like one artist made it): uniform pixel size across the image (no mixed resolutions), about 24 colors per image, 2-3 tone dithered shading, warm key light from the upper left plus a cool rim light on the subject's edge, the subject is the brightest and most detailed thing in the cell, backgrounds simpler, darker and lower in contrast. Night scenes: deep indigo sky with the mythology's accent color glowing.
 >
-> GODS vs MORTALS (important): gods and goddesses are divine and stoic: calm, composed faces (serene or stern, never shouting, grimacing or snarling), dignified upright posture, often frontal or near-symmetrical, a halo, sun disc, rays or soft divine glow behind the head, ornate regalia, filling more of the frame, camera slightly below them. Their variety comes from gesture, the object they hold, facing direction and camera angle, not from frantic action. Mortals, heroes, warriors and creatures can be dynamic: mid-strike, leaping, shouting, running.
+> GODS (important): gods and goddesses must look divine and larger than life: ornate regalia, a halo, sun disc, rays or divine glow, their power visibly around them (lightning, fire, water, light), filling the frame, camera slightly below them. Most are majestic and composed (serene or stern), but a war god can be shown in full battle fury, like a storm god roaring with his hammer raised. Mix both across a mythology. Mortals, heroes and creatures can be anything from calm to mid-action.
 >
 > MYTHOLOGY PALETTES: (paste the lines for the mythologies in this chat, from the list below)
 >
@@ -42,7 +42,7 @@ Each mythology keeps the same shared style but its own colors and motifs, so a c
 
 ## What makes a good god card
 
-The Japanese gods are the reference (Amaterasu, Ame-no-Mi-Kurami, Takami-Musubi, Inari): calm faces, open-palm gestures, a halo or rays behind the head, rich robes, the figure filling the frame. Thor and Huitzilopochtli shouting mid-action read as warriors, not gods; avoid that for gods from Egypt on.
+The Japanese gods are the reference (Amaterasu, Ame-no-Mi-Kurami, Takami-Musubi, Inari): calm faces, open-palm gestures, a halo or rays behind the head, rich robes, the figure filling the frame. War poses are fine too when they fit the god (Thor roaring with Mjolnir raised is a good card); what matters is that a god looks divine and powerful, not ordinary.
 
 ## Rules learned
 
