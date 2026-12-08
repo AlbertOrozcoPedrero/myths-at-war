@@ -103,7 +103,6 @@ export function Board() {
         state={shown}
         me={me}
         pantheon={{
-          highlight: pantheonActive,
           onPress: () => (pantheonActive ? openMenu(pantheonId) : inspect(pantheonId)),
         }}
         phaseLabel={show ? shownPhaseName(state, show) : selectedHand ? 'Choose a character' : phaseLabel(state, me)}

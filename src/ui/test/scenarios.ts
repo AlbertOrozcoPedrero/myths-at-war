@@ -170,6 +170,26 @@ export const SCENARIOS: Scenario[] = [
     run: pass,
   },
   {
+    id: 'crowd-pantheon',
+    group: 'Crowded board',
+    name: '20 in your pantheon',
+    about: 'You have 20 characters in your pantheon and they have 12: is it still easy to read?',
+    build: (g, me) => {
+      const s = atPhase(g, 'influence', me);
+      for (let i = 0; i < 20; i++) addCharacter(s, me, 'pantheon', { power: (i % 4) + 1, attack: (i % 5) + 1, tired: i % 6 === 0 });
+      for (let i = 0; i < 12; i++) addCharacter(s, other(me), 'pantheon', { power: (i % 3) + 1, attack: (i % 4) + 2 });
+      return s;
+    },
+  },
+  {
+    id: 'crowd-battle',
+    group: 'Crowded board',
+    name: '12 vs 12 on the battlefield',
+    about: 'Twelve characters each on the battlefield, before the battle. Pass to see the clash with that many badges.',
+    build: (g, me) => battleState(g, me, Array.from({ length: 12 }, (_, i) => (i % 5) + 1), Array.from({ length: 12 }, (_, i) => (i % 4) + 2)),
+    run: undefined,
+  },
+  {
     id: 'log',
     group: 'Play log',
     name: 'Log with targets',

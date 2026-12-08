@@ -44,8 +44,13 @@ _Last updated: 2026-12-08._
 
 ## Test scenarios
 
-- The main menu has a **Test** screen: scenarios that open the board at a set state and phase and play one move or animation (see ui.md, Testing). Add a scenario for each new animation or interaction. Closing one (✕) goes back to the list.
+- The main menu has a **Test** screen: scenarios that open the board at a set state and phase and play one move or animation (see ui.md, Testing). Add a scenario for each new animation or interaction. Leaving one (options ☰ → Back to tests) goes back to the list.
 - **Discard from your hand** (2026-12-08, the user's design): the hand opens by itself; tap cards to mark them (red ✕), then the Discard button. A drop zone was tried and dropped: tapping is enough. Once confirmed, the discarded cards float up above the hand and burn away. Replaces the list panel for choices of cards in your hand.
+
+## Bars and crowded boards (2026-12-08)
+
+- ~~**Bars**~~ done (not committed yet): thin bars (36 px) with no close button (an options ☰ menu on the top bar has Resume and Main menu instead), the pantheon card as a small picture that glows while its ability is unused this turn, the reserve as a POWER-style badge, and the pantheon's name. The user chose this layout from three sketches (badge in the middle, art banner).
+- **Crowded pantheon** (open, sketched, not chosen yet): with 20 characters cards shrink to ~50 px, tired cards tilt over their neighbours, nearly everything glows and the hand covers the last row. Ideas proposed: pile identical cards with a ×N count, tired cards in their own smaller back row, a minimum size with a +N slot opening the whole pantheon, round tokens when crowded. Test: "20 in your pantheon".
 
 ## Next (ideas, not started)
 

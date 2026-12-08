@@ -39,7 +39,7 @@ function TestBar({ scenario }: { scenario: Scenario }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scenario]);
   return (
-    <View style={[styles.test, { top: insets.top + 94 }]} pointerEvents="box-none">
+    <View style={[styles.test, { top: insets.top + 82 }]} pointerEvents="box-none">
       <View style={styles.testText} pointerEvents="none">
         <Text style={styles.testName}>TEST · {scenario.name}</Text>
       </View>

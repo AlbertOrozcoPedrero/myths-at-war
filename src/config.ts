@@ -317,6 +317,10 @@ export const CONFIG = {
     clashShakeMs: 460,
     clashShakePx: 8,
     reserveHitMs: 1400,
+    /** The bars above and below the board, kept thin (the field matters): height, the pantheon card's width, the reserve badge. */
+    barHeight: 36,
+    barThumbWidth: 20,
+    barBadgeSize: 26,
     clashInMs: 300,
     /** A dark veil over the board while the battle plays, so the numbers stand out: how dark, and its fade. */
     clashVeilOpacity: 0.6,
