@@ -31,7 +31,13 @@ export function showStepMs(step: ShowStep) {
   if (step.kind === 'reveal') return step.startDelay + step.plan.duration + u.revealGapMs;
   if (step.kind === 'offers') return u.offerPauseMs + u.offerFlipMs + u.offerHoldMs;
   if (step.kind === 'deploy') return u.deployFlyMs + u.deployHoldMs;
-  return step.kind === 'resolution' ? bannerMs() + u.clashInMs + u.clashPauseMs + u.clashMs + u.resolutionHoldMs : bannerMs() + u.reorganizationHoldMs;
+  return step.kind === 'resolution' ? bannerMs() + u.clashInMs + clashGatherMs(step.before) + u.clashPauseMs + u.clashMs + u.resolutionHoldMs : bannerMs() + u.reorganizationHoldMs;
+}
+
+/** How long the ATTACK numbers take to fly into the totals: one after another per army, both armies at once. */
+export function clashGatherMs(before: GameState): number {
+  const n = Math.max(before.players[0].battlefield.length, before.players[1].battlefield.length);
+  return n > 0 ? (n - 1) * CONFIG.ui.clashStepMs + CONFIG.ui.clashFlyMs : 0;
 }
 
 /** Whether a face-up oracle card of either player went into play between these states. */
@@ -328,12 +334,35 @@ export const useGame = create<GameStore>()((set, get) => {
 // Development builds only: lets test scripts load a prepared game (screenshots of rare cards), and play
 // your side with the bot's choice (`__mythsPlayMe()`) to film whole games.
 if (__DEV__) {
-  const g = globalThis as { __mythsGame?: typeof useGame; __mythsPlayMe?: () => boolean };
+  const g = globalThis as { __mythsGame?: typeof useGame; __mythsPlayMe?: () => boolean; __mythsBattle?: (mine: number[], theirs: number[]) => void };
   g.__mythsGame = useGame;
   g.__mythsPlayMe = () => {
     const { game, me, botRng, dispatch, show } = useGame.getState();
     if (show.length > 0 || !actingPlayers(game).includes(me)) return false;
     dispatch(chooseBotAction(game, me, botRng).action);
     return true;
+  };
+  // A battle with these ATTACK numbers (yours, then the opponent's), fought right away: puts fresh plain
+  // characters of each side's mythology on the battlefields and both players pass the confrontation.
+  g.__mythsBattle = (mine, theirs) => {
+    const { game, me } = useGame.getState();
+    const s: GameState = JSON.parse(JSON.stringify(game));
+    const army = (p: PlayerId, attacks: number[]) => {
+      const chars = Object.values(s.defs).filter((d) => d.kind === 'character' && d.mythology === s.players[p].mythology && !d.token);
+      const plain = chars.filter((d) => !d.statics?.length && !d.effects?.some(Boolean));
+      const pool = plain.length >= attacks.length ? plain : chars;
+      s.players[p].battlefield = attacks.map((attack, i) => {
+        const def = pool[i % pool.length];
+        const id = `battle-${p}-${i}`;
+        s.cards[id] = { id, defId: def.id, owner: p, power: 1, tired: false, attachments: [] };
+        s.modifiers.push({ card: id, attack: attack - (def.kind === 'character' ? def.attack : 0), permanent: true });
+        return id;
+      });
+    };
+    army(me, mine);
+    army(other(me), theirs);
+    Object.assign(s, { phase: 'confrontation', priority: me, passes: 1, pending: null, resolving: null, battleMode: null, assigned: [] });
+    useGame.setState({ game: s, show: [] });
+    useGame.getState().dispatch({ type: 'pass', player: me });
   };
 }

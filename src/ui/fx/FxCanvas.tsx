@@ -1,5 +1,5 @@
 // Only imported once Skia is ready (see loadSkia): on the web, importing Skia earlier breaks it.
-import { BlurMask, Canvas, Circle, Group, Line, Oval, RadialGradient, rect, vec } from '@shopify/react-native-skia';
+import { BlurMask, Canvas, Circle, Group, Line, Rect, rect, vec } from '@shopify/react-native-skia';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View, type HostInstance } from 'react-native';
 import { CONFIG } from '../../config';
@@ -22,6 +22,10 @@ interface Particle {
   clip: string | null;
   /** A set color instead of the fire colors (meditation's mythology color). */
   color?: string;
+  /** Debris of a shattered battle total: a glowing orb, or a spinning shard of the badge (angle, spin per second). */
+  debris?: 'orb' | 'shard';
+  rot?: number;
+  spin?: number;
 }
 
 /** A point of light circling a card's POWER badge and spiralling into it, leaving a trail (meditation). */
@@ -43,20 +47,6 @@ interface Pop {
   age: number;
 }
 
-interface Wave {
-  x: number;
-  y: number;
-  /** -1 up, 1 down. */
-  toward: -1 | 1;
-  age: number;
-}
-
-interface Flash {
-  x: number;
-  y: number;
-  age: number;
-}
-
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const fire = (heat: number) => {
   // White-hot to gold to ember orange.
@@ -68,15 +58,15 @@ const fire = (heat: number) => {
 
 /**
  * The board's moving effects, on one canvas over the cards: ember trails behind cards flying off the
- * oracles, and the battle clash (a flash at the impact, sparks flying out along the line and a
- * shockwave rolling over the losing army). It runs only while something is moving.
+ * oracles, the meditation swirl, and the battle clash (sparks flying out along the line). It runs only
+ * while something is moving.
  */
 export default function FxCanvas() {
   const root = useRef<HostInstance>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
-  const world = useRef({ particles: [] as Particle[], waves: [] as Wave[], flashes: [] as Flash[], spinners: [] as Spinner[], pops: [] as Pop[], clipBoxes: new Map<string, Box>() });
+  const world = useRef({ particles: [] as Particle[], spinners: [] as Spinner[], pops: [] as Pop[], clipBoxes: new Map<string, Box>() });
   // What the last frame looked like (a copy: the simulation keeps moving in `world`).
-  const [shown, setShown] = useState<{ particles: Particle[]; waves: Wave[]; flashes: Flash[]; spinners: Spinner[]; pops: Pop[]; clipBoxes: Map<string, Box> }>({ particles: [], waves: [], flashes: [], spinners: [], pops: [], clipBoxes: new Map() });
+  const [shown, setShown] = useState<{ particles: Particle[]; spinners: Spinner[]; pops: Pop[]; clipBoxes: Map<string, Box> }>({ particles: [], spinners: [], pops: [], clipBoxes: new Map() });
 
   useEffect(() => {
     const u = CONFIG.ui;
@@ -106,7 +96,10 @@ export default function FxCanvas() {
             startMeditate(w, x, y, b.width, b.height, b.color, b.scale, b.tilt);
             continue;
           }
-          w.flashes.push({ x, y, age: 0 });
+          if (b.kind === 'shatter') {
+            shatter(w.particles, x, y, b);
+            continue;
+          }
           for (let i = 0; i < u.clashSparks; i++) {
             // Most sparks fly out along the line, some every way.
             const along = Math.random() < 0.7;
@@ -114,8 +107,6 @@ export default function FxCanvas() {
             const speed = rand(220, 640);
             w.particles.push({ x, y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, age: 0, life: rand(0.45, 0.9), size: rand(1.4, 2.6), streak: true, heat: rand(0, 0.35), clip: null });
           }
-          if (b.toward === 0) w.waves.push({ x, y, toward: -1, age: 0 }, { x, y, toward: 1, age: 0 });
-          else w.waves.push({ x, y, toward: b.toward, age: 0 });
         }
 
         // Embers shed from the trailing edge of each flying card.
@@ -154,21 +145,18 @@ export default function FxCanvas() {
         // Move everything on.
         for (const p of w.particles) {
           p.age += dt;
-          const drag = p.streak ? 3.2 : 1.2;
+          const drag = p.streak ? 3.2 : p.debris === 'shard' ? 1.9 : p.debris === 'orb' ? 1.5 : 1.2;
+          if (p.spin) p.rot = (p.rot ?? 0) + p.spin * dt;
           p.vx -= p.vx * drag * dt;
           p.vy -= p.vy * drag * dt;
-          if (!p.streak) p.vy -= 18 * dt; // embers float up a little
+          if (!p.streak && !p.debris) p.vy -= 18 * dt; // embers float up a little
           p.x += p.vx * dt;
           p.y += p.vy * dt;
         }
         w.particles = w.particles.filter((p) => p.age < p.life);
-        for (const f of w.flashes) f.age += dt;
-        w.flashes = w.flashes.filter((f) => f.age < u.clashFlashMs / 1000);
-        for (const v of w.waves) v.age += dt;
-        w.waves = w.waves.filter((v) => v.age < u.clashWaveMs / 1000);
 
-        setShown({ particles: w.particles.map((p) => ({ ...p })), waves: w.waves.map((v) => ({ ...v })), flashes: w.flashes.map((f) => ({ ...f })), spinners: w.spinners.map((s) => ({ ...s })), pops: w.pops.map((q) => ({ ...q })), clipBoxes: w.clipBoxes });
-        const busy = w.particles.length + w.flashes.length + w.waves.length + w.spinners.length + w.pops.length + emitters.size > 0;
+        setShown({ particles: w.particles.map((p) => ({ ...p })), spinners: w.spinners.map((s) => ({ ...s })), pops: w.pops.map((q) => ({ ...q })), clipBoxes: w.clipBoxes });
+        const busy = w.particles.length + w.spinners.length + w.pops.length + emitters.size > 0;
         if (busy) raf = requestAnimationFrame(tick);
         else last = 0;
       });
@@ -184,9 +172,8 @@ export default function FxCanvas() {
     };
   }, []);
 
-  const { particles, waves, flashes, pops, clipBoxes } = shown;
+  const { particles, pops, clipBoxes } = shown;
   const { w: W, h: H } = size;
-  const u = CONFIG.ui;
   const clipOf = (c: string | null) => {
     const b = c ? clipBoxes.get(c) : undefined;
     return b ? rect(b.x, b.y, b.width, b.height) : undefined;
@@ -195,29 +182,6 @@ export default function FxCanvas() {
     <View ref={root} pointerEvents="none" style={StyleSheet.absoluteFill} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
       {W > 0 && (
         <Canvas style={{ width: W, height: H }}>
-          {/* Shockwaves: a ring of light rolling over the losing half. */}
-          {waves.map((v, i) => {
-            const t = v.age / (u.clashWaveMs / 1000);
-            const ease = 1 - (1 - t) * (1 - t);
-            const cy = v.y + v.toward * ease * H * 0.24;
-            const rx = 24 + ease * W * 0.62;
-            const ry = 6 + ease * H * 0.12;
-            return (
-              <Oval key={`w${i}`} x={v.x - rx} y={cy - ry} width={2 * rx} height={2 * ry} color="#ffe6a8" opacity={(1 - t) * 0.85} style="stroke" strokeWidth={2 + (1 - t) * 6}>
-                <BlurMask blur={4 + t * 8} style="normal" />
-              </Oval>
-            );
-          })}
-          {/* The impact flash: a burst of warm light. */}
-          {flashes.map((f, i) => {
-            const t = f.age / (u.clashFlashMs / 1000);
-            const r = 30 + t * 150;
-            return (
-              <Circle key={`f${i}`} cx={f.x} cy={f.y} r={r} opacity={1 - t}>
-                <RadialGradient c={vec(f.x, f.y)} r={r} colors={['#ffffff', '#fff1c4cc', '#ffb04a55', '#ff8a2000']} />
-              </Circle>
-            );
-          })}
           {/* Meditation: a pulse at the POWER badge as the swirl reaches it. */}
           {pops.map((q, i) => {
             const t = q.age / (CONFIG.ui.meditatePulseMs / 1000);
@@ -234,6 +198,23 @@ export default function FxCanvas() {
                 const t = p.age / p.life;
                 const color = p.color ?? fire(p.heat + t * 0.6);
                 const alpha = 1 - t * t;
+                if (p.debris === 'shard')
+                  return (
+                    <Group key={i} transform={[{ translateX: p.x }, { translateY: p.y }, { rotate: p.rot ?? 0 }]} opacity={alpha}>
+                      <Rect x={-p.size} y={-p.size * 0.45} width={p.size * 2} height={p.size * 0.9} color={color} />
+                      <Rect x={-p.size} y={-p.size * 0.45} width={p.size * 2} height={p.size * 0.25} color="#eef2f8" />
+                    </Group>
+                  );
+                if (p.debris === 'orb')
+                  return (
+                    <Group key={i} opacity={alpha}>
+                      <Circle cx={p.x} cy={p.y} r={p.size * 2.2} color={color} opacity={0.6}>
+                        <BlurMask blur={p.size} style="normal" />
+                      </Circle>
+                      <Circle cx={p.x} cy={p.y} r={p.size * (1 - t * 0.4)} color={color} />
+                      <Circle cx={p.x - p.size * 0.25} cy={p.y - p.size * 0.25} r={p.size * 0.4} color="#ffffff" opacity={0.7} />
+                    </Group>
+                  );
                 return p.streak ? (
                   <Line key={i} p1={vec(p.x - p.vx * 0.035, p.y - p.vy * 0.035)} p2={vec(p.x, p.y)} color={color} opacity={alpha} strokeWidth={p.size} strokeCap="round">
                     <BlurMask blur={1.2} style="solid" />
@@ -250,6 +231,31 @@ export default function FxCanvas() {
       )}
     </View>
   );
+}
+
+/**
+ * A battle total blown apart: orbs in its mythology color and shards of its badge burst from its rim, most of
+ * them thrown the way the hit pushes it, spreading wide like debris from colliding planets.
+ */
+function shatter(out: Particle[], x: number, y: number, b: { radius: number; orbColor: string; shardColor: string; toward: -1 | 1; power: number }) {
+  const u = CONFIG.ui;
+  const push = b.toward * Math.PI / 2; // straight down (1) or up (-1)
+  const fling = (spread: number) => {
+    const a = push + rand(-spread, spread);
+    const from = rand(0, 2 * Math.PI);
+    return { a, sx: x + Math.cos(from) * b.radius * rand(0.2, 0.9), sy: y + Math.sin(from) * b.radius * rand(0.2, 0.9) };
+  };
+  for (let i = 0; i < Math.round(u.shatterOrbs * b.power); i++) {
+    // Half thrown forward in a wide fan, half every way.
+    const { a, sx, sy } = fling(i % 2 ? 1.1 : Math.PI);
+    const speed = rand(160, 620) * (0.6 + 0.4 * b.power);
+    out.push({ x: sx, y: sy, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, age: 0, life: rand(0.9, 1.6), size: rand(3.5, 9) * (0.7 + 0.3 * b.power), streak: false, heat: 0, clip: null, color: lighten(b.orbColor, rand(0.25, 0.7)), debris: 'orb' });
+  }
+  for (let i = 0; i < Math.round(u.shatterShards * b.power); i++) {
+    const { a, sx, sy } = fling(1.4);
+    const speed = rand(180, 560);
+    out.push({ x: sx, y: sy, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, age: 0, life: rand(0.7, 1.3), size: rand(5, 11), streak: false, heat: 0, clip: null, color: b.shardColor, debris: 'shard', rot: rand(0, 2 * Math.PI), spin: rand(-14, 14) });
+  }
 }
 
 /** Where a swirl is at `k` (0..1): a little more than a turn around the badge, closing in onto it. */

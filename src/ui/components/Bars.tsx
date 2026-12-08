@@ -1,11 +1,68 @@
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { CONFIG } from '../../config';
 import { other, type GameState, type PlayerId } from '../../engine';
+import { onReserveHit, registerReserve } from '../fx/impact';
 import { passedPlayer } from '../interactions';
 import { COLORS, PIXEL_BORDER } from '../theme';
 
 function pantheonName(state: GameState, p: PlayerId) {
   return state.defs[state.players[p].pantheonCard].name;
+}
+
+const native = Platform.OS !== 'web';
+
+interface Hit {
+  id: number;
+  delta: number;
+  t: Animated.Value;
+}
+let hitId = 0;
+
+/**
+ * A reserve number; when the battle changes it, the change (-3, +2) floats off it (up, or `down` on the top bar) and
+ * fades, and the number shows the new reserve right away (the board catches up when the battle step ends).
+ */
+function Reserve({ player, value, down }: { player: PlayerId; value: number; down?: boolean }) {
+  const [hits, setHits] = useState<Hit[]>([]);
+  // The change already shown, until the board's state reaches it.
+  const [shift, setShift] = useState({ base: value, by: 0 });
+  const shown = value + (shift.base === value ? shift.by : 0);
+  useEffect(
+    () =>
+      onReserveHit((p, delta) => {
+        if (p !== player) return;
+        setShift((s) => ({ base: value, by: (s.base === value ? s.by : 0) + delta }));
+        const hit = { id: ++hitId, delta, t: new Animated.Value(0) };
+        setHits((h) => [...h, hit]);
+        Animated.timing(hit.t, { toValue: 1, duration: CONFIG.ui.reserveHitMs, easing: Easing.out(Easing.cubic), useNativeDriver: native }).start(() =>
+          setHits((h) => h.filter((x) => x.id !== hit.id)),
+        );
+      }),
+    [player, value],
+  );
+  return (
+    <View ref={(v) => registerReserve(player, v)} collapsable={false}>
+      <Text style={styles.reserve}>{shown}</Text>
+      {hits.map((h) => (
+        <Animated.Text
+          key={h.id}
+          pointerEvents="none"
+          style={[
+            styles.hit,
+            { color: h.delta < 0 ? COLORS.danger : COLORS.gold },
+            {
+              opacity: h.t.interpolate({ inputRange: [0, 0.1, 0.7, 1], outputRange: [0, 1, 1, 0] }),
+              transform: [{ translateY: h.t.interpolate({ inputRange: [0, 1], outputRange: [0, down ? 22 : -22] }) }, { scale: h.t.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0.6, 1.25, 1] }) }],
+            },
+          ]}
+        >
+          {h.delta > 0 ? `+${h.delta}` : h.delta}
+        </Animated.Text>
+      ))}
+    </View>
+  );
 }
 
 /** Opponent info: pantheon, reserve, hand size, turn. */
@@ -20,7 +77,7 @@ export function TopBar({ state, me }: { state: GameState; me: PlayerId }) {
       <Text style={[styles.side, { color: COLORS.opponent }]} numberOfLines={1}>
         {pantheonName(state, opp)}
       </Text>
-      <Text style={styles.reserve}>{pl.reserve}</Text>
+      <Reserve player={opp} value={pl.reserve} down />
       {passedPlayer(state) === opp && <Passed />}
       <Text style={styles.info}>
         hand {pl.hand.length} · turn {Math.max(1, state.turn)}
@@ -46,7 +103,7 @@ export function BottomBar({ state, me, pantheon, phaseLabel, main, secondary }: 
       <Pressable onPress={pantheon.onPress} hitSlop={6} style={[styles.pantheon, pantheon.highlight && styles.pantheonOn]}>
         <Text style={[styles.pantheonText, pantheon.highlight && styles.pantheonTextOn]}>{pantheonName(state, me)[0]}</Text>
       </Pressable>
-      <Text style={styles.reserve}>{state.players[me].reserve}</Text>
+      <Reserve player={me} value={state.players[me].reserve} />
       {passedPlayer(state) === me && <Passed />}
       <Text style={styles.phase} numberOfLines={1}>
         {phaseLabel}
@@ -95,6 +152,7 @@ const styles = StyleSheet.create({
   leaveText: { color: COLORS.muted, fontSize: 16 },
   side: { fontSize: 13, fontWeight: 'bold', maxWidth: 120 },
   reserve: { color: COLORS.gold, fontSize: 18, fontWeight: 'bold', minWidth: 28 },
+  hit: { position: 'absolute', left: 0, top: 0, fontSize: 18, fontWeight: 'bold', textShadowColor: '#000', textShadowRadius: 3 },
   info: { color: COLORS.muted, fontSize: 12, marginLeft: 'auto' },
   phase: { color: COLORS.text, fontSize: 12, flex: 1 },
   main: { ...PIXEL_BORDER, borderColor: COLORS.gold, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: COLORS.panelHigh },

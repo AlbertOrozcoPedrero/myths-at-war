@@ -30,8 +30,6 @@ export type Burst =
       /** Screen point of the impact. */
       x: number;
       y: number;
-      /** Where the shockwave rolls: over the loser's half (-1 up, 1 down), or both ways on a tie (0). */
-      toward: -1 | 0 | 1;
     }
   | {
       /** A character meditating: an effect around its card (screen box), in its mythology color. */
@@ -44,6 +42,22 @@ export type Burst =
       /** The card's face inside that box: its share of the size, and its lean (degrees; a tired card). */
       scale: number;
       tilt: number;
+    }
+  | {
+      /**
+       * A battle total blown apart like a planet hit head-on (screen point): glowing orbs in its mythology
+       * color and shards of its badge fly out, mostly the way the hit pushes it (`toward`: -1 up, 1 down).
+       */
+      kind: 'shatter';
+      x: number;
+      y: number;
+      /** The badge's size (px), so the debris starts on its rim. */
+      radius: number;
+      orbColor: string;
+      shardColor: string;
+      toward: -1 | 1;
+      /** How big the blast is (1 = a whole army's total). */
+      power: number;
     };
 
 export const emitters = new Map<number, Emitter>();

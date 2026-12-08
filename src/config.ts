@@ -157,10 +157,11 @@ export const CONFIG = {
     deployHoldMs: 200,
     /** Embers shed per frame by a card flying off an oracle (Skia, `FxCanvas`). */
     emberRate: 2,
-    /** The battle clash (Skia): sparks flying out, the flash and the shockwave's lengths. */
+    /** The battle clash (Skia): sparks flying out along the line when the two totals meet. */
+    /** The loser's total blown apart: glowing orbs and badge shards (at full power). */
+    shatterOrbs: 48,
+    shatterShards: 20,
     clashSparks: 46,
-    clashFlashMs: 380,
-    clashWaveMs: 720,
     /** A character meditating (Skia): a light swirls into its POWER badge (radius as a share of the card's width), then the badge pulses. Together about as long as the +2P float (`powerFloatMs`), which shows right away. */
     meditateSwirlMs: 650,
     meditateSwirlRadius: 0.45,
@@ -275,11 +276,37 @@ export const CONFIG = {
     logDrawerMaxWidth: 420,
     /** Pause before each bot move, so you can follow what it does. */
     botDelayMs: 650,
-    /** End of turn show: the two ATTACK totals pop up, pause, clash on the line, then the result holds. */
+    /**
+     * The battle (`TurnEndShow`): each army's total pops up at 0 (`clashInMs`), then each character's ATTACK flies
+     * off its card into it, row by row from the top, left to right, both armies at once (one every `clashStepMs`,
+     * each flight `clashFlyMs`); after a pause the totals clash on the line.
+     * The winner's total runs over the loser's (`clashRunMs`), counting down by the loser's ATTACK, and carries the
+     * margin into the loser's half, where it explodes (after `clashBoomDelayMs`, over `clashBoomMs`): that half shakes
+     * (`clashShakeMs`, `clashShakePx`) and the margin flies to the changed reserve on its bar (`reserveFlyMs`; the bar
+     * shows it for `reserveHitMs`). On a tie
+     * both totals crack (`clashCrackMs`) and burst, and TIE stamps onto the line (`clashTieMs`). Then the result holds.
+     */
+    clashStepMs: 260,
+    clashFlyMs: 420,
+    clashShakeMs: 460,
+    clashShakePx: 8,
+    reserveHitMs: 1400,
     clashInMs: 300,
-    clashPauseMs: 300,
+    /** A dark veil over the board while the battle plays, so the numbers stand out: how dark, and its fade. */
+    clashVeilOpacity: 0.6,
+    clashVeilMs: 260,
+    clashPauseMs: 750,
     clashMs: 360,
-    resolutionHoldMs: 1700,
+    /** The totals bouncing back off each other after the impact. */
+    clashBounceMs: 380,
+    /** Matched to the rush (`clashMs`), so the winner carries its speed straight through the line. */
+    clashRunMs: 600,
+    clashBoomDelayMs: 250,
+    clashBoomMs: 420,
+    reserveFlyMs: 650,
+    clashCrackMs: 280,
+    clashTieMs: 380,
+    resolutionHoldMs: 2300,
     /** Oracle reveal: each oracle flips in turn, left to right; an event stays up, then lifts out glowing and burns away. */
     revealFlipMs: 360,
     revealGapMs: 140,

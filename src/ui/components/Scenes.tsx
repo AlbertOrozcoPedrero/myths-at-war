@@ -17,6 +17,7 @@ import { OraclePile } from './OraclePile';
 import { PulseGlow } from './Pulse';
 import { BoardFx } from '../fx/BoardFx';
 import { ClipContext, setClip } from '../fx/registry';
+import { shakes, shakeX } from '../fx/impact';
 import { PhaseLine } from './PhaseBanner';
 
 const LONG_PRESS_MS = 300;
@@ -337,7 +338,7 @@ const MY_ORDER: SceneId[] = ['battle', 'pantheon', 'oracles'];
  * scrolls there (up or down, whichever way the zone lies). Zones out of view stay mounted, so their cards
  * keep their pictures and animations, and can't be tapped.
  */
-function ZoneStrip({ name, order, current, render }: { name: string; order: SceneId[]; current: SceneId; render: (z: SceneId) => ReactNode }) {
+function ZoneStrip({ name, order, current, render }: { name: 'top' | 'bottom'; order: SceneId[]; current: SceneId; render: (z: SceneId) => ReactNode }) {
   const [height, setHeight] = useState(0);
   const at = order.indexOf(current);
   const [pos] = useState(() => new Animated.Value(at));
@@ -351,7 +352,15 @@ function ZoneStrip({ name, order, current, render }: { name: string; order: Scen
     <View ref={(v) => setClip(name, v)} collapsable={false} style={styles.strip} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
       <ClipContext.Provider value={name}>
       {height > 0 && (
-        <Animated.View style={{ height: height * order.length, transform: [{ translateY: pos.interpolate({ inputRange: [0, order.length - 1], outputRange: [0, -height * (order.length - 1)] }) }] }}>
+        <Animated.View
+          style={{
+            height: height * order.length,
+            transform: [
+              { translateX: shakeX(shakes[name]) },
+              { translateY: pos.interpolate({ inputRange: [0, order.length - 1], outputRange: [0, -height * (order.length - 1)] }) },
+            ],
+          }}
+        >
           {order.map((z, i) => (
             <View key={z} style={[styles.half, { height }]} pointerEvents={i === at ? 'auto' : 'none'}>
               {render(z)}
