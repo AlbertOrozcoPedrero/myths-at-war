@@ -21,7 +21,7 @@ Read this before changing anything under `src/ui/` or `src/store/`. The rules ar
 
 From top to bottom:
 
-1. `TopBar`: the opponent's pantheon, reserve, hand size and turn.
+1. `TopBar`: the opponent's pantheon, reserve, hand size and turn. A `PASSED` chip after the reserve when they've just passed (`passedPlayer()` in `interactions.ts`: passes are counted in a row and any action resets them, so while there's one the passer is the player without priority); it goes away when someone acts or the phase ends.
 2. `SceneSwitcher`: Oracles / Pantheons / Battlefield. A dot marks scenes where you have a choice.
 3. `EventLine`: the latest log line, worded from your side by `logLine` (`P0 wins` → `You win`). It stays blank while a show step plays, so it doesn't spoil what's coming.
 4. The scene (`Scenes.tsx`): opponent on top, you at the bottom, with the **middle line** (`PhaseLine`, which is also the phase banner) in between. The line is always the same height, so it never jumps between scenes. The Battlefield puts the army totals on the line's ends (see-through, so the background shows; the rules start just past them).
@@ -29,7 +29,7 @@ From top to bottom:
    - Changing scene scrolls both halves at once, mirrored, while the middle line stays put (`sceneScrollMs`): toward the Battlefield the opponent's half slides up and yours slides down; toward the Oracles the other way. It plays for every scene change: the phase's home scene, the board travelling to a choice and back, the scene switcher, show steps.
    - Zones out of view stay mounted (cards keep their pictures and animations) and can't be tapped.
 5. `HandShelf`: the hand's room under the scene (tap to open the hand). Its cards are drawn by `HandLayer`, over the scene and the shelf, so the hand opens upward in place (see Hand).
-6. `BottomBar`: your pantheon card, reserve, the phase label (`phaseLabel.ts`) and the main button.
+6. `BottomBar`: your pantheon card, reserve, a `PASSED` chip when you've just passed (as on the top bar), the phase label (`phaseLabel.ts`) and the main button.
 
 Behind the scene and the shelf: `Backdrop` (the board's background, see Skia). The shelf has no background of its own, so the backdrop runs on under the hand. On top of the scene: `TurnEndShow`. On top of the scene and shelf: `HandLayer` (`zIndex` 8: over the scene's choice and prompt panels, under the menus; the View holding it is `collapsable={false}` so phones don't flatten it away and let the hand draw over the action menu). On top of the board, in order: `Toast`, `ActionMenu`, `LogDrawer` (swipe in from the right edge), `HandView` (a hand card in the spotlight), `CardView`. During a show step, a transparent blocker covers everything; a tap skips the step.
 

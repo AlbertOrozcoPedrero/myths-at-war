@@ -1,5 +1,5 @@
 import { CONFIG } from '../config';
-import { legalActions, locate, type Action, type GameState, type PlayerId } from '../engine';
+import { legalActions, locate, other, type Action, type GameState, type PlayerId } from '../engine';
 import type { SceneId } from './scenes';
 
 /**
@@ -12,6 +12,16 @@ import type { SceneId } from './scenes';
  * including the abilities of the equipment and summons it carries.
  * Equip is offered from the hand.
  */
+/**
+ * Who has just passed in an alternating phase (Influence, Assignment, Confrontation), or null. Passes are
+ * counted in a row and any action resets the count, so while it's 1 the passer is the player without
+ * priority; one more pass ends the phase.
+ */
+export function passedPlayer(state: GameState): PlayerId | null {
+  const alternating = state.phase === 'influence' || state.phase === 'assignment' || state.phase === 'confrontation';
+  return alternating && state.passes > 0 ? other(state.priority) : null;
+}
+
 export function cardActions(state: GameState, me: PlayerId, cardId: string): Action[] {
   const own = new Set([cardId, ...(state.cards[cardId]?.attachments ?? [])]);
   return legalActions(state, me).filter((a) => 'card' in a && own.has(a.card) && a.type !== 'equip');

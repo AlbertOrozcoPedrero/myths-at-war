@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { other, type GameState, type PlayerId } from '../../engine';
+import { passedPlayer } from '../interactions';
 import { COLORS, PIXEL_BORDER } from '../theme';
 
 function pantheonName(state: GameState, p: PlayerId) {
@@ -20,6 +21,7 @@ export function TopBar({ state, me }: { state: GameState; me: PlayerId }) {
         {pantheonName(state, opp)}
       </Text>
       <Text style={styles.reserve}>{pl.reserve}</Text>
+      {passedPlayer(state) === opp && <Passed />}
       <Text style={styles.info}>
         hand {pl.hand.length} · turn {Math.max(1, state.turn)}
       </Text>
@@ -45,6 +47,7 @@ export function BottomBar({ state, me, pantheon, phaseLabel, main, secondary }: 
         <Text style={[styles.pantheonText, pantheon.highlight && styles.pantheonTextOn]}>{pantheonName(state, me)[0]}</Text>
       </Pressable>
       <Text style={styles.reserve}>{state.players[me].reserve}</Text>
+      {passedPlayer(state) === me && <Passed />}
       <Text style={styles.phase} numberOfLines={1}>
         {phaseLabel}
       </Text>
@@ -64,7 +67,18 @@ export function BottomBar({ state, me, pantheon, phaseLabel, main, secondary }: 
   );
 }
 
+/** This player passed (one more pass in a row ends the phase); it goes away as soon as someone acts. */
+function Passed() {
+  return (
+    <View style={styles.passed}>
+      <Text style={styles.passedText}>PASSED</Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  passed: { ...PIXEL_BORDER, borderColor: COLORS.muted, paddingHorizontal: 5, paddingVertical: 1 },
+  passedText: { color: COLORS.muted, fontSize: 10, fontWeight: 'bold', letterSpacing: 1 },
   bar: {
     height: 48,
     flexDirection: 'row',

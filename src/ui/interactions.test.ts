@@ -2,7 +2,7 @@ import { applyAction, createGame, type GameState } from '../engine';
 import { TEST_CATALOG, testDeck } from '../engine/testCards';
 import { CATALOG } from '../data/catalog';
 import { DEFAULT_DECKS, toDeck } from '../data/decks';
-import { actionLabel, activeCards, canPlay, cardActions, choiceScenes, handTargets, isMultiPick, mainButton, offBoardOptions, oracleAction } from './interactions';
+import { actionLabel, activeCards, passedPlayer, canPlay, cardActions, choiceScenes, handTargets, isMultiPick, mainButton, offBoardOptions, oracleAction } from './interactions';
 
 function influence(): GameState {
   let s = createGame({ seed: 1, catalog: TEST_CATALOG, decks: [testDeck('t-pan-norse'), testDeck('t-pan-greek')] });
@@ -35,6 +35,17 @@ describe('board interactions', () => {
     expect(handTargets(s, 0, 'spirit')).toEqual(['summoner']);
     expect(handTargets(s, 0, 'sword').sort()).toEqual(['god', 'summoner']);
     expect([...activeCards(s, 0, 'spirit')]).toEqual(['summoner']);
+  });
+
+  it('says who has just passed, until someone acts', () => {
+    let s = influence();
+    expect(passedPlayer(s)).toBeNull();
+    s = applyAction(s, { type: 'pass', player: 0 });
+    expect(passedPlayer(s)).toBe(0);
+    // The opponent passes too: the phase ends and nobody shows as passed.
+    s = applyAction(s, { type: 'pass', player: 1 });
+    expect(s.phase).not.toBe('influence');
+    expect(passedPlayer(s)).toBeNull();
   });
 
   it('main button passes on your turn and waits on the opponent', () => {
