@@ -1,4 +1,5 @@
 import { CONFIG } from '../../config';
+import { CATALOG } from '../../data/catalog';
 import { DEFAULT_DECKS } from '../../data/decks';
 import { other, type GameState, type LogCard, type PlayerId } from '../../engine';
 import { useGame } from '../../store/gameStore';
@@ -410,6 +411,41 @@ export const SCENARIOS: Scenario[] = [
       ];
       s.log = lines.map(([text]) => text);
       s.logCards = lines.map(([, cards]) => cards);
+      return s;
+    },
+  },
+  {
+    id: 'gear-0-10',
+    group: 'Equipment',
+    name: 'Characters with 0 to 10 equipment',
+    about:
+      'Your turn, 11 characters in your pantheon carrying 0, 1, 2 … 10 pieces each: weapons, armor, amulets, chariots, books, poison, cauldrons, other equipment and summons mixed (yours first, the rest from any mythology so every icon shows). The even ones (2, 4, 6, 8, 10) carry only equipment with an INFLUENCE ability, so several can be used at once. Usable ones glow.',
+    build: (g, me) => {
+      const s = atPhase(g, 'influence', me);
+      const myth = s.players[me].mythology;
+      // One list per badge icon (and summons, and equipment with no icon), the player's own mythology first.
+      const icons = ['WEAPON', 'ARMOR', 'SUMMON', 'AMULET', 'CHARIOT', 'BOOK', 'POISON', 'CAULDRON', 'OTHER'];
+      const all = Object.values(CATALOG).flatMap((d) => (d.kind === 'equipment' && !d.token ? [d] : []));
+      const iconOf = (d: (typeof all)[number]) =>
+        d.summon ? 'SUMMON' : (icons.find((i) => i !== 'SUMMON' && i !== 'OTHER' && d.traits.includes(i)) ?? 'OTHER');
+      const listsOf = (pool: typeof all) =>
+        icons
+          .map((i) => pool.filter((d) => iconOf(d) === i).sort((x, y) => Number(y.mythology === myth) - Number(x.mythology === myth)))
+          .filter((l) => l.length > 0);
+      const mixed = listsOf(all);
+      // Only equipment with an INFLUENCE ability (usable now, when its condition is met), to see several on one card.
+      const influence = listsOf(all.filter((d) => d.effects?.some((e) => e?.timing === 'influence')));
+      for (let n = 0; n <= 10; n++) {
+        const lists = n % 2 === 0 ? influence : mixed;
+        const gear = Array.from({ length: n }, (_, k) => {
+          const list = lists[(k + n) % lists.length];
+          const d = list[(n + k) % list.length];
+          s.defs[d.id] = d;
+          return d.id;
+        });
+        addCharacter(s, me, 'pantheon', { power: 1 + (n % 3), attack: 1 + (n % 4), gear });
+      }
+      addCharacter(s, other(me), 'pantheon', { power: 2 });
       return s;
     },
   },

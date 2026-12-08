@@ -102,7 +102,9 @@ export function Scene({ scene }: { scene: SceneId }) {
       else selectHand(null);
       return;
     }
-    if (cardActions(state, me, id).length > 0) openMenu(id);
+    // A character with something to do or equipment to look at fans its unit out (`UnitFan`); else it's read.
+    const c = state.cards[id];
+    if (cardActions(state, me, id).length > 0 || (state.defs[c.defId].kind === 'character' && c.attachments.length > 0)) openMenu(id);
     else inspect(id);
   };
 

@@ -60,13 +60,6 @@ export const PIXEL_BORDER = { borderWidth: 2, borderRadius: 2 } as const;
  * Equipment hint on a character in play: one small icon per piece of equipment, by its type (trait).
  * U+FE0E asks for the plain text glyph, not a color emoji.
  */
-export const GEAR_ICONS: Record<string, string> = {
-  WEAPON: '\u2694\uFE0E',
-  ARMOR: '\u265C\uFE0E',
-  AMULET: '\u2742',
-  CHARIOT: '\u2638\uFE0E',
-  BOOK: '\u2756',
-  POISON: '\u2620\uFE0E',
-  CAULDRON: '\u2668\uFE0E',
-};
-export const GEAR_ICON_DEFAULT = '\u2726';
+/** The chips on a character's right edge: one for its equipment, one for its summons (the user's call: no icon per type). */
+export const GEAR_ICON_EQUIPMENT = '\u2694\uFE0E';
+export const GEAR_ICON_SUMMON = '\u2726';

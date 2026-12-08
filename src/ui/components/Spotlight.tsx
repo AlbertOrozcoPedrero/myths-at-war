@@ -20,6 +20,8 @@ export interface SpotlightPage {
   def: CardDef;
   live?: LiveNumbers;
   actions?: SpotlightAction[];
+  /** Its square between the arrows is marked (a piece of equipment you can still use). */
+  mark?: boolean;
 }
 
 interface Props {
@@ -30,6 +32,8 @@ interface Props {
   actions?: SpotlightAction[];
   /** More cards after this one (a character's equipment, the rest of your hand): swipe or use the arrows to see them. */
   more?: SpotlightPage[];
+  /** The first card's square is marked (see `SpotlightPage.mark`). */
+  mark?: boolean;
   /** The page to open on (0 = the first card). */
   startPage?: number;
   /** Extra controls under the card (the deck editor's − / +). */
@@ -43,13 +47,13 @@ const native = Platform.OS !== 'web';
  * A card in the spotlight: it fades in, big, in the middle of the screen. A unit (character + equipment) shows as a carousel. Buttons sit
  * under the card, never on it. Tap outside to close.
  */
-export function Spotlight({ def, live, note, actions = [], more = [], startPage = 0, children, onClose }: Props) {
+export function Spotlight({ def, live, note, actions = [], mark, more = [], startPage = 0, children, onClose }: Props) {
   const { width, height: screenHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   // Stay clear of the notch and the home bar.
   const height = screenHeight - insets.top - insets.bottom;
   const { spotlightMaxWidth } = CONFIG.ui;
-  const pages: SpotlightPage[] = [{ def, live, actions }, ...more];
+  const pages: SpotlightPage[] = [{ def, live, actions, mark }, ...more];
   const carousel = pages.length > 1;
   // Room under the card: each button row, the carousel's arrows, a note, extra controls.
   const { spotlightGapSpace, spotlightButtonSpace, spotlightPagerSpace, spotlightExtraSpace } = CONFIG.ui;
@@ -122,7 +126,7 @@ export function Spotlight({ def, live, note, actions = [], more = [], startPage 
             </Pressable>
             {pages.map((p, i) => (
               <Pressable key={i} onPress={() => go(i)} hitSlop={6} accessibilityLabel={p.def.name}>
-                <View style={[styles.dot, i === page && styles.dotOn]} />
+                <View style={[styles.dot, p.mark && styles.dotMark, i === page && styles.dotOn]} />
               </Pressable>
             ))}
             <Pressable onPress={() => go(page + 1)} hitSlop={12} accessibilityLabel="Next card">
@@ -157,4 +161,6 @@ const styles = StyleSheet.create({
   pad: { opacity: 0 },
   dot: { width: 8, height: 8, backgroundColor: COLORS.border },
   dotOn: { backgroundColor: COLORS.gold },
+  // Still usable: a ring in the glow color around the square (filled gold too when it's the page you're on).
+  dotMark: { borderWidth: 2, borderColor: COLORS.glow, width: 10, height: 10 },
 });

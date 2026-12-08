@@ -5,7 +5,7 @@ import { CONFIG } from '../../config';
 import { attackOf, maxPowerOf, type GameState } from '../../engine';
 import { heldNumbers, useGame } from '../../store/gameStore';
 import { textOn, typeColor } from '../cardStyle';
-import { COLORS, GEAR_ICON_DEFAULT, GEAR_ICONS, MYTHOLOGY_COLORS } from '../theme';
+import { COLORS, GEAR_ICON_EQUIPMENT, GEAR_ICON_SUMMON, MYTHOLOGY_COLORS } from '../theme';
 import { CardFace, chipFont } from './CardFace';
 import { PowerFloats } from './PowerFloats';
 import { PulseGlow } from './Pulse';
@@ -28,7 +28,7 @@ interface Props {
   toward?: -1 | 1;
   /** A hand card held over it would land here: it grows and glows gold. */
   hovered?: boolean;
-  /** Equipment on it whose ability you can use now: its badge pulses and the unit gets a ϟ. */
+  /** Equipment on it whose ability you can use now: its chip (equipment or summons) pulses. */
   usableGear?: string[];
   /** Faded: you're picking a target and this card isn't one. */
   dim?: boolean;
@@ -42,9 +42,8 @@ interface Props {
 
 /**
  * A card on the board: full art with live ATTACK and POWER in the corners, always full size.
- * A character's equipment shows as small badges on its bottom edge (one per piece, by type); tap the
- * card to see the whole unit. Was: equipment cards behind it, each sticking out above as a
- * tab (character + equipment = a "unit"). Names and text show only in the spotlight.
+ * A character's equipment shows as up to two chips on its right edge: one for its equipment, one for its summons,
+ * each with how many when more than one. Tap the card to fan its unit out (`UnitFan`), long-press to read it.
  */
 export function CardToken({ state, id, width, height, highlight, picked, assigned, toward = -1, hovered, usableGear = [], dim, lifted, count = 1, sideColor, members }: Props) {
   const c = state.cards[id];
@@ -53,15 +52,20 @@ export function CardToken({ state, id, width, height, highlight, picked, assigne
   const held = useGame((s) => heldNumbers(s, id));
   const power = held?.power ?? c.power;
   const live = def.kind === 'character' ? { attack: held?.attack ?? attackOf(state, id), power, maxPower: maxPowerOf(state, id) } : undefined;
-  const { gearIconsShown, cardAspect } = CONFIG.ui;
+  const { cardAspect } = CONFIG.ui;
 
   // The character always gets its full size; its equipment shows as small badges on its bottom edge.
   const cardH = Math.min(height, width * cardAspect);
   const cardW = Math.floor(cardH / cardAspect);
   const font = chipFont(cardW);
-  // Usable equipment first, so its glow always shows.
-  const gear = [...c.attachments].sort((a, b) => Number(usableGear.includes(b)) - Number(usableGear.includes(a)));
-  const shown = gear.slice(0, gearIconsShown);
+  // One chip for its equipment and one for its summons (only those it has).
+  const isSummon = (g: string) => {
+    const gd = state.defs[state.cards[g].defId];
+    return gd.kind === 'equipment' && !!gd.summon;
+  };
+  const chips = [false, true]
+    .map((summon) => ({ summon, pieces: c.attachments.filter((g) => isSummon(g) === summon) }))
+    .filter((k) => k.pieces.length > 0);
   const gearSize = Math.round(font * 1.7);
 
   // Meditating (it tires and gains POWER at once): an effect around the card on the board's effects canvas.
@@ -126,33 +130,26 @@ export function CardToken({ state, id, width, height, highlight, picked, assigne
         <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, width: cardW, height: cardH, zIndex: 30 }}>
           <PowerFloats cardId={id} power={power} from={lastSeen(id)?.power} width={cardW} height={cardH} />
         </View>
-        {/* Equipment: one badge per piece, by type (summons blue); a usable one glows, a tired one is dim. Not tilted:
-            equipment on a tired character isn't tired. */}
-        {gear.length > 0 && (
-          <View pointerEvents="none" style={[styles.gearRow, { bottom: -gearSize / 2, gap: Math.max(2, font * 0.25) }]}>
-            {shown.map((g) => {
-              const gd = state.defs[state.cards[g].defId];
-              const icon = gd.traits.map((t) => GEAR_ICONS[t]).find(Boolean) ?? GEAR_ICON_DEFAULT;
-              const color = typeColor(gd); // the card's frame color: summons blue, other equipment green
+        {/* Equipment: a chip for its equipment and one for its summons down the right edge, half off the card (so a
+            row below can't cover them), with how many when more than one; it pulses when one of them can be used now
+            and dims when they're all tired. Not tilted: equipment on a tired character isn't tired. */}
+        {chips.length > 0 && (
+          <View pointerEvents="none" style={[styles.gearCol, { right: -gearSize / 2, top: cardH * CONFIG.ui.gearChipsTop, gap: Math.max(4, font * CONFIG.ui.gearChipsGap) }]}>
+            {chips.map(({ summon, pieces }) => {
+              const color = typeColor(state.defs[state.cards[pieces[0]].defId]); // summons blue, other equipment green
+              const usable = pieces.some((g) => usableGear.includes(g));
               return (
-                <View key={g} style={[{ width: gearSize, height: gearSize }, state.cards[g].tired && { opacity: 0.5 }]}>
-                  {usableGear.includes(g) && <PulseGlow radius={gearSize} />}
-                  <View style={[styles.gear, { width: gearSize, height: gearSize, borderRadius: gearSize / 2, backgroundColor: color }]}>
-                    <Text style={[styles.gearText, { fontSize: font * 0.95, color: textOn(color) }]}>{icon}</Text>
+                <View key={String(summon)} style={[{ minWidth: gearSize, height: gearSize }, pieces.every((g) => state.cards[g].tired) && { opacity: 0.5 }]}>
+                  {usable && <PulseGlow radius={gearSize} />}
+                  <View style={[styles.gear, { minWidth: gearSize, height: gearSize, borderRadius: gearSize / 2, backgroundColor: color, paddingHorizontal: pieces.length > 1 ? font * 0.3 : 0 }]}>
+                    <Text style={[styles.gearText, { fontSize: font * 0.9, color: textOn(color) }]}>
+                      {pieces.length > 1 ? `${pieces.length}` : ''}
+                      {summon ? GEAR_ICON_SUMMON : GEAR_ICON_EQUIPMENT}
+                    </Text>
                   </View>
                 </View>
               );
             })}
-            {gear.length > shown.length && (
-              <View style={[styles.gear, styles.gearMore, { height: gearSize, borderRadius: gearSize / 2, paddingHorizontal: font * 0.35 }]}>
-                <Text style={[styles.gearText, { fontSize: font * 0.85, color: COLORS.text }]}>+{gear.length - shown.length}</Text>
-              </View>
-            )}
-          </View>
-        )}
-        {usableGear.length > 0 && (
-          <View style={[styles.bolt, { width: font * 1.8, height: font * 1.8, borderRadius: font * 0.9, right: -font * 0.4, bottom: -font * 0.4 }]}>
-            <Text style={[styles.boltText, { fontSize: font }]}>ϟ</Text>
           </View>
         )}
         {picked && (
@@ -174,10 +171,7 @@ const styles = StyleSheet.create({
   behind: { position: 'absolute', right: -3, bottom: 3, borderWidth: 1.5, borderRadius: 3, backgroundColor: '#1a1624' },
   count: { position: 'absolute', right: -5, zIndex: 31, borderWidth: 1.5, borderRadius: 3, backgroundColor: 'rgba(14,11,20,0.92)', paddingVertical: 0 },
   countText: { color: '#ffffff', fontWeight: 'bold' },
-  gearRow: { position: 'absolute', left: 0, right: 0, flexDirection: 'row', justifyContent: 'center' },
+  gearCol: { position: 'absolute', alignItems: 'flex-end', zIndex: 32 },
   gear: { alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(0,0,0,0.5)', boxShadow: '0px 1px 3px rgba(0,0,0,0.8)' },
-  gearMore: { backgroundColor: 'rgba(20,17,28,0.92)' },
   gearText: { fontWeight: 'bold' },
-  bolt: { position: 'absolute', backgroundColor: COLORS.bg, borderWidth: 2, borderColor: COLORS.gold, alignItems: 'center', justifyContent: 'center' },
-  boltText: { color: COLORS.gold, fontWeight: 'bold' },
 });

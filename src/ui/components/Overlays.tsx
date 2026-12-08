@@ -4,11 +4,12 @@ import { router } from 'expo-router';
 import { CONFIG } from '../../config';
 import { attackOf, characterDef, locate, maxPowerOf, phaseOfLine, type GameState, type PlayerId } from '../../engine';
 import { useGame } from '../../store/gameStore';
-import { actionLabel, cardActions, isHandPick, isMultiPick, offBoardOptions } from '../interactions';
+import { actionLabel, cardActions, hasUseAbility, isHandPick, isMultiPick, offBoardOptions } from '../interactions';
 import { COLORS, PIXEL_BORDER } from '../theme';
 import { Spotlight, type SpotlightAction } from './Spotlight';
 import { SpotlightCard } from './SpotlightCard';
 import { PixelButton } from './PixelButton';
+import { UnitFan } from './UnitFan';
 
 /** Dimmed layer that closes on tap outside its content. */
 export function Scrim({ onClose, children, align = 'center' }: { onClose: () => void; children: React.ReactNode; align?: 'center' | 'flex-end' }) {
@@ -31,6 +32,8 @@ export function ActionMenu() {
   const { dispatch, openMenu, inspect } = useGame.getState();
   if (!id || !state.cards[id]) return null; // a destroyed token has no card any more
   const def = state.defs[state.cards[id].defId];
+  // A character fans its unit out over the board instead (with its buttons next to it).
+  if (def.kind === 'character') return <UnitFan id={id} />;
   return (
     <Scrim onClose={() => openMenu(null)} align="flex-end">
       <Text style={styles.title}>{def.name}</Text>
@@ -50,10 +53,11 @@ export function ActionMenu() {
  */
 export function CardView() {
   const id = useGame((s) => s.inspecting);
+  const startPage = useGame((s) => s.inspectingPage);
   const fromLog = useGame((s) => s.inspectingLog);
   const state = useGame((s) => s.game);
   const me = useGame((s) => s.me);
-  const { inspect, inspectLog, dispatch } = useGame.getState();
+  const { inspect, inspectLog, dispatch, openMenu } = useGame.getState();
   if (fromLog) {
     // A play log line: the card that acted and its targets, as a carousel. A card still in play (as the same card)
     // shows its numbers now; one hidden or gone shows as it was printed. Nothing to do with them from here.
@@ -75,20 +79,37 @@ export function CardView() {
   const live = isCharacter ? { attack: attackOf(state, id), power: c.power, maxPower: maxPowerOf(state, id) } : undefined;
   const choosing = !!state.pending;
   const unitActions = choosing ? [] : cardActions(state, me, id);
-  const actionsFor = (card: string): SpotlightAction[] =>
-    unitActions
-      .filter((a) => 'card' in a && a.card === card)
-      .map((a) => ({
-        // The card's text is right above, so an equipment button just says Use.
-        label: a.type === 'useAbility' && card !== id ? (unitActions.filter((b) => 'card' in b && b.card === card).length > 1 ? `Use ${a.ability + 1}` : 'Use') : actionLabel(a, state),
-        primary: true,
-        onPress: () => {
-          inspect(null);
-          dispatch(a);
-        },
-      }));
-  const more = c.attachments.map((g) => ({ def: state.defs[state.cards[g].defId], actions: actionsFor(g) }));
-  return <Spotlight def={def} live={live} note={isCharacter && c.tired ? 'Tired' : undefined} actions={actionsFor(id)} more={more} onClose={() => inspect(null)} />;
+  const actionsFor = (card: string): SpotlightAction[] => {
+    const own = unitActions.filter((a) => 'card' in a && a.card === card);
+    const acts: SpotlightAction[] = own.map((a) => ({
+      // The card's text is right above, so an equipment button just says Use.
+      label: a.type === 'useAbility' && card !== id ? (own.length > 1 ? `Use ${a.ability + 1}` : 'Use') : actionLabel(a, state),
+      primary: true,
+      onPress: () => {
+        inspect(null);
+        openMenu(null); // the unit fan behind it, if it was opened from there
+        dispatch(a);
+      },
+    }));
+    // A piece of your equipment with an ability you can't use now (used already, wrong phase…) still shows Use, greyed.
+    if (card !== id && acts.length === 0 && c.owner === me && hasUseAbility(state.defs[state.cards[card].defId])) acts.push({ label: 'Use', onPress: () => {}, disabled: true });
+    return acts;
+  };
+  const usableNow = (card: string) => unitActions.some((a) => 'card' in a && a.card === card);
+  const more = c.attachments.map((g) => ({ def: state.defs[state.cards[g].defId], actions: actionsFor(g), mark: usableNow(g) }));
+  return (
+    <Spotlight
+      key={`${id}-${startPage}`}
+      def={def}
+      live={live}
+      note={isCharacter && c.tired ? 'Tired' : undefined}
+      actions={actionsFor(id)}
+      mark={c.attachments.length > 0 && usableNow(id)}
+      more={more}
+      startPage={Math.min(startPage, c.attachments.length)}
+      onClose={() => inspect(null)}
+    />
+  );
 }
 
 /** Setup and end-of-game choices that need the whole screen's attention. */

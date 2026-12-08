@@ -1,5 +1,5 @@
 import { CONFIG } from '../config';
-import { abilityAt, legalActions, locate, other, type Action, type GameState, type PlayerId } from '../engine';
+import { abilityAt, legalActions, locate, other, type Action, type CardDef, type GameState, type PlayerId } from '../engine';
 import type { SceneId } from './scenes';
 
 /**
@@ -31,6 +31,11 @@ export function cardActions(state: GameState, me: PlayerId, cardId: string): Act
 export function usableGear(state: GameState, me: PlayerId, unitId: string): string[] {
   const gear = new Set(state.cards[unitId]?.attachments ?? []);
   return [...new Set(cardActions(state, me, unitId).filter((a) => 'card' in a && gear.has(a.card)).map((a) => (a as { card: string }).card))];
+}
+
+/** A card with an ability its player uses (INFLUENCE or CONFRONTATION), whether or not it can be used now. */
+export function hasUseAbility(def: CardDef): boolean {
+  return (def.effects ?? []).some((e) => !!e && (e.timing === 'influence' || e.timing === 'confrontation'));
 }
 
 /** The card ids you may pick for the choice you're making now (empty if none). */

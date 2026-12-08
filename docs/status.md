@@ -65,6 +65,8 @@ _Last updated: 2026-12-08._
 
 - **Background on phones:** check the board background's battery and smoothness on a phone (it redraws `backdropFps` times a second; lower it or the star count if it costs too much).
 - ~~**Burning destroyed cards**~~ built (not committed, shown to the user as frames): in their mythology color; one step (the user's call): a character lifts while its equipment rises off it, and everything burns together; a lone equipment or summon rises off its character and burns.
+- **PASS button over the middle band** (noted by the user, 2026-12-08): when the middle band is expanded, the PASS button is drawn over it; it should sit behind the band.
+- **Using equipment when a character carries many** (the user's design, 2026-12-08; built, not committed): two chips on the right edge (equipment and summons, with counts, no ϟ); tap a character to fan its unit out with its buttons (Meditate, View card) and pick a piece to Use; long-press for the carousel, where Use stays greyed when it can't be used and the squares mark pieces still usable. See `docs/ui.md` (`UnitFan`). Test: "Characters with 0 to 10 equipment".
 - **Card size jump when a card leaves** (noted by the user, 2026-12-08, for later): going from 5 characters to 4 (e.g. after one burns), the cards jump to a clearly bigger size (one row of 5 at 69 px → 76 px wide, see the "Pantheon rows" tests). Maybe glide the size change, or keep the size until the row changes.
 - **More Skia effects:** a shine or foil on the phase banner. Style: smooth and soft, like the first batch.
 

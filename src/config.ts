@@ -285,8 +285,22 @@ export const CONFIG = {
     shelfFanMaxDeg: 24,
     shelfFanDrop: 2.2,
     /** Equipment behind a character: each card sticks out this fraction of the card's height above it; at most this many show. */
-    /** Equipment badges shown on a character in play (more show as +n). */
-    gearIconsShown: 3,
+    /** A character's equipment chips (one for equipment, one for summons) start this far down its right edge (share of its height). */
+    gearChipsTop: 0.58,
+    /** Space between the equipment chip and the summons chip (in chip-font sizes). */
+    gearChipsGap: 0.8,
+    /**
+     * Tapping a character fans its unit out over the board (`UnitFan`): its equipment and summons as cards
+     * (`unitFanCardShare` of the character's width, at least `unitFanCardMin` px, at most `unitFanCardMax`), each
+     * tilted up to `unitFanTiltDeg` toward the ends, overlapping as much as they must to fit the screen; the one you
+     * tap rises `unitFanPickRise` of its height. The fan opens over `unitFanInMs`.
+     */
+    unitFanCardShare: 0.9,
+    unitFanCardMin: 54,
+    unitFanCardMax: 84,
+    unitFanTiltDeg: 6,
+    unitFanPickRise: 0.18,
+    unitFanInMs: 200,
     /** Play log drawer: fraction of the screen width it covers, and its largest width. */
     logDrawerWidth: 0.82,
     logDrawerMaxWidth: 420,

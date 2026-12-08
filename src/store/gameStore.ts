@@ -92,8 +92,9 @@ export interface GameStore {
   selectedHand: string | null;
   /** Card whose action menu is open. */
   menuCard: string | null;
-  /** Card shown in the full card view. */
+  /** Card shown in the full card view; a character's unit opens on page `inspectingPage` (0 = the character). */
   inspecting: string | null;
+  inspectingPage: number;
   /** Cards from a play log line in the full card view, as a carousel (the card that acted, then its targets), from `start`. */
   inspectingLog: { cards: LogCard[]; start: number } | null;
   /** The hand is expanded over the board; `handSpot` is the hand card in the spotlight. */
@@ -143,7 +144,7 @@ export interface GameStore {
   setView: (view: SceneId) => void;
   selectHand: (id: string | null) => void;
   openMenu: (id: string | null) => void;
-  inspect: (id: string | null) => void;
+  inspect: (id: string | null, page?: number) => void;
   inspectLog: (cards: LogCard[] | null, start?: number) => void;
   togglePick: (id: string) => void;
   openHand: (open: boolean) => void;
@@ -284,6 +285,7 @@ export const useGame = create<GameStore>()((set, get) => {
     selectedHand: null,
     menuCard: null,
     inspecting: null,
+    inspectingPage: 0,
     inspectingLog: null,
     picked: [],
     error: null,
@@ -374,7 +376,8 @@ export const useGame = create<GameStore>()((set, get) => {
     setView: (view) => set({ view }),
     selectHand: (id) => set({ selectedHand: id, menuCard: null }),
     openMenu: (id) => set({ menuCard: id }),
-    inspect: (id) => set({ inspecting: id, inspectingLog: null, menuCard: null }),
+    // A card read from its own unit fan keeps the fan open behind it, so closing the carousel goes back to the fan.
+    inspect: (id, page = 0) => set({ inspecting: id, inspectingPage: page, inspectingLog: null, ...(id && get().menuCard !== id ? { menuCard: null } : {}) }),
     inspectLog: (cards, start = 0) => set({ inspectingLog: cards && cards.length > 0 ? { cards, start } : null, inspecting: null, menuCard: null }),
     clearError: () => set({ error: null }),
   };
