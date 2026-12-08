@@ -4,7 +4,7 @@ How card illustrations are made and what they must look like. Status (what is do
 
 ## Pipeline
 
-Claude makes the art itself by driving ChatGPT (the user's free plan) in Chrome with the Claude in Chrome tools. One chat per mythology, so its style stays in that chat's context. Order: the prebuilt deck's gods-deck cards first, then its design-deck cards (`src/data/decks.ts`), then the rest of the mythology.
+Claude makes the art itself by driving ChatGPT (the user's free plan) in Chrome with the Claude in Chrome tools. **Always one fresh ChatGPT chat per mythology, without asking the user**: also for a few leftover cards or redos, and never mix two mythologies in one chat. The first message carries the style guide with only that mythology's palette, so ChatGPT doesn't get confused. (A chat that already holds that mythology's style guide may be continued.) Order: the prebuilt deck's gods-deck cards first, then its design-deck cards (`src/data/decks.ts`), then the rest of the mythology.
 
 **Setup (once per mythology)**
 
