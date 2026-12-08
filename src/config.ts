@@ -298,14 +298,14 @@ export const CONFIG = {
     /**
      * A card played or activated (`PlayShow`), once it has resolved: it slides in from the left edge to the middle of
      * the board's left side (`playInMs`), pulses with a glow in its player's color (`playPulseMs`; the targets' new
-     * numbers show then), stays (`playStayMs`) and slides back out fast (`playOutMs`). `playCardShare` of the board's
-     * width, at most `playCardMax` px. Your own plays run at `playOwnSpeed` times these. Showing the targets is for later.
+     * numbers show then), stays (`playStayMs`) and slides back out (`playOutMs`, as fast as it slid in). `playCardShare` of the board's
+     * width, at most `playCardMax` px. Your own plays run at `playOwnSpeed` times these (1: the same as theirs, the user's call). Showing the targets is for later.
      */
     playInMs: 280,
     playPulseMs: 520,
     playStayMs: 650,
-    playOutMs: 180,
-    playOwnSpeed: 0.8,
+    playOutMs: 280,
+    playOwnSpeed: 1,
     playCardShare: 0.3,
     playCardMax: 130,
     /**

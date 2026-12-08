@@ -153,7 +153,7 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   playShow('play-opponent', 'Opponent activates a card', 'opponent', 2, 'Their pantheon card slides in at the middle left, pulses with a red glow (two of your characters change: -1P, +1P) and slides back out.'),
-  playShow('play-mine', 'You activate a card', 'me', 2, 'Yours, a bit faster, with a blue glow.'),
+  playShow('play-mine', 'You activate a card', 'me', 2, 'Yours, the same speed, with a blue glow.'),
   asgard('asgard-oracle', 'ASGARD on an oracle', false, 'Your turn: tap ASGARD in the bottom bar, use it (+2P on your Norse character in an oracle) and pick the oracle card yourself.'),
   asgard('asgard-tab', 'ASGARD, tap a tab mid-show', true, 'ASGARD is used and the oracle card picked for you: while the show plays, tap Pantheon (or another tab) to see what happens.'),
   {

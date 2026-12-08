@@ -11,7 +11,7 @@ const native = Platform.OS !== 'web';
 /**
  * A card just played or activated (by you or the opponent), once it has resolved with every choice made: it slides in
  * from the left edge to the middle of the board's left side, pulses once with a glow in its player's color (the
- * targets' new numbers show then: `land`), stays a moment and slides back out fast. The board doesn't move. Times:
+ * targets' new numbers show then: `land`), stays a moment and slides back out. The board doesn't move. Times:
  * `playTimeline`. (Showing the targets is for later.)
  */
 export function PlayShow() {
@@ -37,7 +37,7 @@ export function PlayShow() {
       Animated.timing(slide, { toValue: 1, duration: u.playInMs * speed, easing: Easing.out(Easing.back(1.2)), useNativeDriver: native }),
       Animated.timing(pulse, { toValue: 1, duration: u.playPulseMs * speed, easing: Easing.linear, useNativeDriver: native }),
       Animated.delay(u.playStayMs * speed),
-      Animated.timing(slide, { toValue: 2, duration: u.playOutMs * speed, easing: Easing.in(Easing.quad), useNativeDriver: native }),
+      Animated.timing(slide, { toValue: 2, duration: u.playOutMs * speed, easing: Easing.inOut(Easing.quad), useNativeDriver: native }),
     ]);
     anim.start();
     // The pulse: the targets show their new numbers.

@@ -62,7 +62,7 @@ export function zoneOf(s: GameState, id: string): PlayZone {
 
 /**
  * The show's times (ms from its start): the card slides in (`playInMs`), pulses with its glow (`playPulseMs`; the
- * targets' new numbers show then), stays a moment (`playStayMs`) and slides back out fast (`playOutMs`).
+ * targets' new numbers show then), stays a moment (`playStayMs`) and slides back out (`playOutMs`, as fast as it slid in).
  */
 export function playTimeline(speed: number): { pulseAt: number; outAt: number; ms: number } {
   const u = CONFIG.ui;
@@ -71,5 +71,5 @@ export function playTimeline(speed: number): { pulseAt: number; outAt: number; m
   return { pulseAt: pulseAt * speed, outAt: outAt * speed, ms: Math.round((outAt + u.playOutMs) * speed) };
 }
 
-/** How fast a play shows: yours a bit faster (you know what you played). */
+/** How fast a play shows: yours at `playOwnSpeed` times theirs (1 today: the same). */
 export const playSpeed = (play: Play, me: PlayerId) => (play.player === me ? CONFIG.ui.playOwnSpeed : 1);
