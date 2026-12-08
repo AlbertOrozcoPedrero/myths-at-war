@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useGame } from '../store/gameStore';
-import { BottomBar, TopBar } from './components/Bars';
+import { ActionButtons, BottomBar, TopBar } from './components/Bars';
 import { HandLayer, HandShelf } from './components/HandShelf';
 import { HandView } from './components/HandView';
 import { LogDrawer } from './components/LogDrawer';
@@ -11,8 +11,8 @@ import { TurnEndShow } from './components/TurnEndShow';
 import { ActionMenu, CardView, ChoicePanel, EventLine, PhasePrompt, Toast } from './components/Overlays';
 import { SceneSwitcher } from './components/SceneSwitcher';
 import { Scene } from './components/Scenes';
-import { cardActions, choiceScenes, mainButton } from './interactions';
-import { phaseLabel, shownPhaseName } from './phaseLabel';
+import { cardActions, choiceScenes, mainButton, passedPlayer } from './interactions';
+import { phaseLabel, phaseName } from './phaseLabel';
 import { preloadArt } from './preloadArt';
 import { Backdrop } from './fx/Backdrop';
 import { other } from '../engine';
@@ -68,6 +68,10 @@ export function Board() {
   const pantheonId = state.players[me].pantheonId;
   const pantheonActive = !choosing && cardActions(state, me, pantheonId).length > 0;
 
+  // The bar says what to do only when that's more than the phase's name (the middle line already names the phase).
+  const label = show ? null : selectedHand ? 'Choose a character' : phaseLabel(state, me);
+  const status = label && label.toLowerCase() !== phaseName(state).toLowerCase() ? label : null;
+
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom', 'left', 'right']}>
       <TopBar state={shown} me={me} />
@@ -93,6 +97,9 @@ export function Board() {
           <Scene scene={scene} />
           {!dealing && !show && <PhasePrompt />}
           {!dealing && !show && <ChoicePanel />}
+          {/* The main button sits on your side of the middle line (not during a show). */}
+          {/* Once you've passed, your PASSED chip takes the button's place (same size, so nothing jumps). */}
+          {!show && !(main.waiting && passedPlayer(state) === me) && <ActionButtons main={main} secondary={secondary} />}
           <TurnEndShow />
           <PlayShow />
         </View>
@@ -105,9 +112,7 @@ export function Board() {
         pantheon={{
           onPress: () => (pantheonActive ? openMenu(pantheonId) : inspect(pantheonId)),
         }}
-        phaseLabel={show ? shownPhaseName(state, show) : selectedHand ? 'Choose a character' : phaseLabel(state, me)}
-        main={main}
-        secondary={secondary}
+        status={status}
       />
       <Toast />
       <ActionMenu />

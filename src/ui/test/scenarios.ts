@@ -144,7 +144,7 @@ export const SCENARIOS: Scenario[] = [
     id: 'passed',
     group: 'Moves',
     name: 'Opponent passed',
-    about: 'The PASSED chip on the opponent’s bar. Pass too to end the phase, or do something to clear it.',
+    about: 'The PASSED chip on the middle line (their side). Pass too to end the phase, or do something to clear it.',
     build: (g, me) => {
       const s = atPhase(g, 'influence', me);
       addCharacter(s, me, 'pantheon', { power: 2 });

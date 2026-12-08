@@ -9,7 +9,6 @@ import { Art } from './CardFace';
 import { NumberBadge } from './NumberBadge';
 import { PixelButton } from './PixelButton';
 import { onReserveHit, registerReserve } from '../fx/impact';
-import { passedPlayer } from '../interactions';
 import { useGame } from '../../store/gameStore';
 import { COLORS, PIXEL_BORDER } from '../theme';
 
@@ -25,17 +24,17 @@ function pantheonUnused(state: GameState, p: PlayerId): boolean {
   return !Object.entries(state.used).some(([k, n]) => n > 0 && k.startsWith(`${id}:`));
 }
 
-/** A player's pantheon card, small: tap to use it or read it. It glows while its ability is still unused this turn. */
-function PantheonThumb({ state, player, onPress }: { state: GameState; player: PlayerId; onPress: () => void }) {
+/** A player's pantheon card, small. It glows while its ability is still unused this turn. */
+function PantheonThumb({ state, player }: { state: GameState; player: PlayerId }) {
   const def = state.defs[state.cards[state.players[player].pantheonId].defId];
   const w = CONFIG.ui.barThumbWidth;
   return (
-    <Pressable onPress={onPress} hitSlop={6} accessibilityLabel={def.name}>
+    <View>
       <View style={[styles.thumb, { width: w, height: Math.round(w * CONFIG.ui.cardAspect), borderColor: typeColor(def) }]}>
         <Art def={def} size={w * 0.6} />
       </View>
       {pantheonUnused(state, player) && <Glow kind="pulse" radius={2} />}
-    </Pressable>
+    </View>
   );
 }
 
@@ -100,12 +99,14 @@ export function TopBar({ state, me }: { state: GameState; me: PlayerId }) {
   const { inspect } = useGame.getState();
   return (
     <View style={styles.bar}>
-      <PantheonThumb state={state} player={opp} onPress={() => inspect(pl.pantheonId)} />
-      <Reserve player={opp} value={pl.reserve} down me={me} mythology={pl.mythology} />
-      <Text style={[styles.side, { color: COLORS.opponent }]} numberOfLines={1}>
-        {pantheonName(state, opp)}
-      </Text>
-      {passedPlayer(state) === opp && <Passed />}
+      {/* Their pantheon, reserve and name: tap any of it to read their pantheon card. */}
+      <Pressable onPress={() => inspect(pl.pantheonId)} hitSlop={6} style={styles.group} accessibilityLabel={pantheonName(state, opp)}>
+        <PantheonThumb state={state} player={opp} />
+        <Reserve player={opp} value={pl.reserve} down me={me} mythology={pl.mythology} />
+        <Text style={[styles.side, { color: COLORS.opponent }]} numberOfLines={1}>
+          {pantheonName(state, opp)}
+        </Text>
+      </Pressable>
       <Text style={styles.info} numberOfLines={1}>
         hand {pl.hand.length} · turn {Math.max(1, state.turn)}
       </Text>
@@ -144,28 +145,46 @@ function Options() {
 interface BottomProps {
   state: GameState;
   me: PlayerId;
-  /** Your pantheon card: tap to use its ability or read it. */
+  /** Your pantheon card: tap the bar's left part (card, reserve or name) to use its ability or read it. */
   pantheon: { onPress: () => void };
-  phaseLabel: string;
+  /** What to do or wait for now, when it says more than the phase's name (the middle line shows that). */
+  status: string | null;
+}
+
+/** Your info, thin: your pantheon card, reserve badge, name, and what's going on when there's more to say than the phase. */
+export function BottomBar({ state, me, pantheon, status }: BottomProps) {
+  return (
+    <View style={styles.bar}>
+      <Pressable onPress={pantheon.onPress} hitSlop={6} style={[styles.group, styles.grow]} accessibilityLabel={pantheonName(state, me)}>
+        <PantheonThumb state={state} player={me} />
+        <Reserve player={me} value={state.players[me].reserve} me={me} mythology={state.players[me].mythology} />
+        <View style={styles.who}>
+          <Text style={[styles.name, { color: COLORS.me }]} numberOfLines={1}>
+            {pantheonName(state, me)}
+          </Text>
+          {status && (
+            <Text style={styles.phase} numberOfLines={1}>
+              {status}
+            </Text>
+          )}
+        </View>
+      </Pressable>
+    </View>
+  );
+}
+
+interface ActionProps {
   main: { label: string; onPress: () => void; waiting?: boolean };
   secondary?: { label: string; onPress: () => void } | null;
 }
 
-/** Your info, the phase and the main button (plus an optional second button, e.g. Reset). */
-export function BottomBar({ state, me, pantheon, phaseLabel, main, secondary }: BottomProps) {
+/**
+ * The main button (Pass, Confirm, Done…) and an optional second one (Reset), on your side of the middle line at its
+ * right end, where the opponent's PASSED chip shows on theirs. After you pass, your PASSED chip (same size) takes its place.
+ */
+export function ActionButtons({ main, secondary }: ActionProps) {
   return (
-    <View style={styles.bar}>
-      <PantheonThumb state={state} player={me} onPress={pantheon.onPress} />
-      <Reserve player={me} value={state.players[me].reserve} me={me} mythology={state.players[me].mythology} />
-      <View style={styles.who}>
-        <Text style={[styles.name, { color: COLORS.me }]} numberOfLines={1}>
-          {pantheonName(state, me)}
-        </Text>
-        <Text style={styles.phase} numberOfLines={1}>
-          {phaseLabel}
-        </Text>
-      </View>
-      {passedPlayer(state) === me && <Passed />}
+    <View style={styles.actions} pointerEvents="box-none">
       {secondary && (
         <Pressable onPress={secondary.onPress} style={({ pressed }) => [styles.second, pressed && styles.mainPressed]}>
           <Text style={styles.secondText}>{secondary.label}</Text>
@@ -182,18 +201,7 @@ export function BottomBar({ state, me, pantheon, phaseLabel, main, secondary }: 
   );
 }
 
-/** This player passed (one more pass in a row ends the phase); it goes away as soon as someone acts. */
-function Passed() {
-  return (
-    <View style={styles.passed}>
-      <Text style={styles.passedText}>PASSED</Text>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  passed: { ...PIXEL_BORDER, borderColor: COLORS.muted, paddingHorizontal: 5, paddingVertical: 1 },
-  passedText: { color: COLORS.muted, fontSize: 10, fontWeight: 'bold', letterSpacing: 1 },
   bar: {
     height: CONFIG.ui.barHeight,
     flexDirection: 'row',
@@ -204,6 +212,9 @@ const styles = StyleSheet.create({
   },
   thumb: { borderWidth: 1.5, borderRadius: 2, overflow: 'hidden', backgroundColor: COLORS.panel },
   inBar: { position: 'relative' },
+  group: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
+  grow: { flex: 1 },
+  actions: { position: 'absolute', right: 10, top: '50%', marginTop: CONFIG.ui.passedChipGap, flexDirection: 'row', gap: 6, zIndex: 7 },
   who: { flex: 1, justifyContent: 'center' },
   name: { fontSize: 12, fontWeight: 'bold', lineHeight: 14 },
   options: { paddingHorizontal: 2 },
@@ -215,11 +226,12 @@ const styles = StyleSheet.create({
   hit: { position: 'absolute', left: 2, top: 2, fontSize: 18, fontWeight: 'bold', textShadowColor: '#000', textShadowRadius: 3 },
   info: { color: COLORS.muted, fontSize: 11, marginLeft: 'auto', flexShrink: 0 },
   phase: { color: COLORS.muted, fontSize: 11, lineHeight: 13 },
-  main: { ...PIXEL_BORDER, borderColor: COLORS.gold, paddingHorizontal: 12, paddingVertical: 4, backgroundColor: COLORS.panelHigh },
+  // Same box as the PASSED chips, so the button and your chip swap without a jump.
+  main: { borderWidth: 1.5, borderRadius: 3, borderColor: COLORS.gold, paddingHorizontal: 6, paddingVertical: 1, backgroundColor: 'rgba(14,11,20,0.88)' },
   mainPressed: { backgroundColor: COLORS.border },
-  mainText: { color: COLORS.gold, fontSize: 13, fontWeight: 'bold' },
+  mainText: { color: COLORS.gold, fontSize: 10, fontWeight: 'bold', letterSpacing: 1.5, textTransform: 'uppercase' },
   waiting: { borderColor: COLORS.border },
   waitingText: { color: COLORS.muted, fontWeight: 'normal' },
-  second: { ...PIXEL_BORDER, borderColor: COLORS.border, paddingHorizontal: 10, paddingVertical: 4 },
-  secondText: { color: COLORS.text, fontSize: 12 },
+  second: { borderWidth: 1.5, borderRadius: 3, borderColor: COLORS.border, paddingHorizontal: 6, paddingVertical: 1, backgroundColor: 'rgba(14,11,20,0.88)' },
+  secondText: { color: COLORS.text, fontSize: 10, fontWeight: 'bold', letterSpacing: 1.5, textTransform: 'uppercase' },
 });

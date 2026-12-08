@@ -5,7 +5,7 @@ import { armyAttack, other, type Oracle, type PlayerId } from '../../engine';
 import { useGame, type ShowStep } from '../../store/gameStore';
 import { measureTargets, registerDropTarget, type Rect } from '../dropTargets';
 import { moveTo, nearestSpot, orderedHand } from '../handLayout';
-import { activeCards, cardActions, usableGear, choiceOptions, handTargets, isMultiPick, oracleAction } from '../interactions';
+import { activeCards, cardActions, usableGear, choiceOptions, handTargets, isMultiPick, oracleAction, passedPlayer } from '../interactions';
 import { bannerKey } from '../phaseLabel';
 import type { SceneId } from '../scenes';
 import { COLORS } from '../theme';
@@ -272,10 +272,11 @@ export function Scene({ scene }: { scene: SceneId }) {
     middle = (
       <PhaseLine
         left={
+          // Stacked on the line: their total above it, yours below, "vs" on the line itself.
           <View style={styles.versus}>
-            <Text style={[styles.total, { color: COLORS.opponent }]}>{armyAttack(state, opp)}</Text>
+            <Text style={[styles.total, styles.above, { color: COLORS.opponent }]}>{armyAttack(state, opp)}</Text>
             <Text style={styles.vs}>vs</Text>
-            <Text style={[styles.total, { color: COLORS.me }]}>{armyAttack(state, me)}</Text>
+            <Text style={[styles.total, styles.below, { color: COLORS.me }]}>{armyAttack(state, me)}</Text>
           </View>
         }
         right={
@@ -297,7 +298,11 @@ export function Scene({ scene }: { scene: SceneId }) {
   return (
     <View ref={root} style={styles.scene} onLayout={(e) => setSceneBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
       <ZoneStrip name="top" order={OPP_ORDER} current={scene} render={(z) => zone(z, opp)} />
-      {middle}
+      {/* The middle line, with the PASSED chip on the passer's side of it. */}
+      <View style={styles.middle}>
+        {middle}
+        <PassedChip />
+      </View>
       <ZoneStrip name="bottom" order={MY_ORDER} current={scene} render={(z) => zone(z, me)} />
       {/* Embers and the battle clash, over the cards (Skia). */}
       <BoardFx />
@@ -326,6 +331,40 @@ export function Scene({ scene }: { scene: SceneId }) {
         </>
       )}
     </View>
+  );
+}
+
+/**
+ * A player who just passed: a PASSED chip in their color stamps onto the right end of the middle line, on their side
+ * (above it for the opponent, below for you). It goes when someone acts or the phase ends (`passedPlayer()`).
+ */
+function PassedChip() {
+  const state = useGame((s) => s.game);
+  const me = useGame((s) => s.me);
+  const showing = useGame((s) => s.show.length > 0);
+  const passer = showing ? null : passedPlayer(state);
+  const [t] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (passer === null) return;
+    t.setValue(0);
+    const anim = Animated.timing(t, { toValue: 1, duration: CONFIG.ui.passedStampMs, easing: Easing.out(Easing.back(1.6)), useNativeDriver: native });
+    anim.start();
+    return () => anim.stop();
+  }, [passer, t]);
+  if (passer === null) return null;
+  const mine = passer === me;
+  const color = mine ? COLORS.me : COLORS.opponent;
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[
+        styles.passed,
+        mine ? { top: '50%', marginTop: CONFIG.ui.passedChipGap } : { bottom: '50%', marginBottom: CONFIG.ui.passedChipGap },
+        { borderColor: color, opacity: t.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 1, 1] }), transform: [{ scale: t.interpolate({ inputRange: [0, 1], outputRange: [1.8, 1] }) }] },
+      ]}
+    >
+      <Text style={[styles.passedText, { color }]}>PASSED</Text>
+    </Animated.View>
   );
 }
 
@@ -506,10 +545,15 @@ const styles = StyleSheet.create({
   scene: { flex: 1 },
   strip: { flex: 1, overflow: 'hidden' },
   half: { padding: 10 },
-  versus: { flexDirection: 'row', alignItems: 'baseline', gap: 5 },
-  total: { fontSize: 18, fontWeight: 'bold' },
-  vs: { color: COLORS.muted, fontSize: 11 },
+  versus: { alignItems: 'center', minWidth: 28 },
+  total: { position: 'absolute', fontSize: 14, fontWeight: 'bold', lineHeight: 15 },
+  above: { bottom: '100%', marginBottom: -2 },
+  below: { top: '100%', marginTop: -2 },
+  vs: { color: COLORS.muted, fontSize: 10, lineHeight: 12 },
   side: { maxWidth: 110, alignItems: 'flex-end' },
   rule: { color: COLORS.gold },
+  middle: { zIndex: 6 },
+  passed: { position: 'absolute', right: 10, borderWidth: 1.5, borderRadius: 3, paddingHorizontal: 6, paddingVertical: 1, backgroundColor: 'rgba(14,11,20,0.88)' },
+  passedText: { fontSize: 10, fontWeight: 'bold', letterSpacing: 1.5 },
   last: { color: COLORS.muted, fontSize: 10 },
 });

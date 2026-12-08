@@ -319,6 +319,10 @@ export const CONFIG = {
     reserveHitMs: 1400,
     /** The bars above and below the board, kept thin (the field matters): height, the pantheon card's width, the reserve badge. */
     barHeight: 36,
+    /** The PASSED chip on the middle line stamps in this fast. */
+    passedStampMs: 320,
+    /** Gap between the middle line and the PASSED chips / main button (above it for them, below for you). */
+    passedChipGap: 8,
     barThumbWidth: 20,
     barBadgeSize: 26,
     clashInMs: 300,
