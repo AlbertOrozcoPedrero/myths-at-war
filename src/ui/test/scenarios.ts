@@ -351,9 +351,9 @@ export const SCENARIOS: Scenario[] = [
       group: 'Destroyed',
       name,
       about: gearOnly
-        ? 'One of the two pieces of equipment on the middle character is destroyed: it lifts off as a card, hovers over the character, then burns. The character stays.'
+        ? 'One of the two pieces of equipment on the middle character is destroyed: it rises off the character as a card and burns. The character stays.'
         : gear
-          ? 'The middle character is destroyed: its equipment lifts off as cards and hovers over it, then everything burns in its mythology’s color.'
+          ? 'The middle character is destroyed: it lifts while its equipment rises off it as cards, all at once, and everything burns in its mythology’s color.'
           : 'The middle character is destroyed: it lifts and burns away in its mythology’s color, and the others close the gap.',
       build: (g, me) => {
         const s = atPhase(g, 'influence', me);
