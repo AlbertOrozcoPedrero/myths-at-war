@@ -185,6 +185,12 @@ export const CONFIG = {
     deployRise: 1.6,
     tiredTiltDeg: -20,
     tiredScale: 0.86,
+    /** A crowded pantheon with at least this many characters moves its tired ones to a small back row at the far edge (0 = off). */
+    tiredRowFrom: 0,
+    /** A pantheon with at least this many characters is crowded: identical ones stack into one card with ×N. 16 is where, on a 390×844 phone, the cards would start shrinking (67 → 56 px wide). */
+    crowdedFrom: 16,
+    /** Card width in that back row (they overlap when there are more than fit across). */
+    tiredRowCardWidth: 34,
     tiredShade: 0.45,
     pulseLow: 0.3,
     dimOpacity: 0.3,

@@ -33,6 +33,8 @@ interface Props {
   dim?: boolean;
   /** Held in the air (being moved): it casts a shadow on the board. */
   lifted?: boolean;
+  /** Stands for this many identical cards (a crowded pantheon): a second card peeks out behind and a ×N tag shows. */
+  count?: number;
 }
 
 /**
@@ -41,7 +43,7 @@ interface Props {
  * card to see the whole unit. Was: equipment cards behind it, each sticking out above as a
  * tab (character + equipment = a "unit"). Names and text show only in the spotlight.
  */
-export function CardToken({ state, id, width, height, highlight, picked, assigned, toward = -1, hovered, usableGear = [], dim, lifted }: Props) {
+export function CardToken({ state, id, width, height, highlight, picked, assigned, toward = -1, hovered, usableGear = [], dim, lifted, count = 1, sideColor }: Props) {
   const c = state.cards[id];
   const def = state.defs[c.defId];
   // A card a play is about to change keeps its old numbers until the play's beam reaches it (see PlayShow).
@@ -102,11 +104,17 @@ export function CardToken({ state, id, width, height, highlight, picked, assigne
         {(hovered || assigned || (highlight && !picked)) && (
           <Glow kind={hovered ? 'hover' : assigned ? 'battle' : 'pulse'} tilt={tired ? tiredTiltDeg : 0} scale={tired ? tiredScale : 1} />
         )}
+        {count > 1 && <View pointerEvents="none" style={[styles.behind, { width: faceW, height: Math.round(faceW * cardAspect), borderColor: sideColor }, tiredStyle]} />}
         <View style={[styles.face, { width: cardW, height: cardH }, tiredStyle]}>
           <View style={lifted && { borderRadius: 3, boxShadow: CONFIG.ui.heldShadow }}>
             <CardFace def={def} width={faceW} live={live} shade={tired ? tiredShade : 0} />
           </View>
         </View>
+        {count > 1 && (
+          <View pointerEvents="none" style={[styles.count, { top: cardH * 0.42, paddingHorizontal: Math.max(3, font * 0.3), borderColor: sideColor }]}>
+            <Text style={[styles.countText, { fontSize: Math.max(9, font * 0.95) }]}>×{count}</Text>
+          </View>
+        )}
         {/* POWER gained or lost floats up from the badge (outside the tilt, so it rises straight). */}
         <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, width: cardW, height: cardH, zIndex: 30 }}>
           <PowerFloats cardId={id} power={power} width={cardW} height={cardH} />
@@ -156,6 +164,9 @@ const styles = StyleSheet.create({
   face: { alignItems: 'center', justifyContent: 'center' },
   picked: { position: 'absolute', backgroundColor: COLORS.glow, alignItems: 'center', justifyContent: 'center', boxShadow: '0px 1px 4px rgba(0,0,0,0.8)' },
   pickedText: { color: COLORS.bg, fontWeight: 'bold' },
+  behind: { position: 'absolute', right: -3, bottom: 3, borderWidth: 1.5, borderRadius: 3, backgroundColor: '#1a1624' },
+  count: { position: 'absolute', right: -5, zIndex: 31, borderWidth: 1.5, borderRadius: 3, backgroundColor: 'rgba(14,11,20,0.92)', paddingVertical: 0 },
+  countText: { color: '#ffffff', fontWeight: 'bold' },
   gearRow: { position: 'absolute', left: 0, right: 0, flexDirection: 'row', justifyContent: 'center' },
   gear: { alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(0,0,0,0.5)', boxShadow: '0px 1px 3px rgba(0,0,0,0.8)' },
   gearMore: { backgroundColor: 'rgba(20,17,28,0.92)' },

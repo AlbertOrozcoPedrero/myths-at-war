@@ -7,6 +7,7 @@ import { measureTargets, registerDropTarget, type Rect } from '../dropTargets';
 import { moveTo, nearestSpot, orderedHand } from '../handLayout';
 import { activeCards, cardActions, usableGear, choiceOptions, handTargets, isMultiPick, oracleAction, passedPlayer } from '../interactions';
 import { bannerKey } from '../phaseLabel';
+import { compactOrder, stackCards } from '../stacks';
 import type { SceneId } from '../scenes';
 import { COLORS } from '../theme';
 import { CardFace } from './CardFace';
@@ -114,6 +115,18 @@ export function Scene({ scene }: { scene: SceneId }) {
   const sendsUp = (d: { id: string; zone: BoardDrag['zone'] }) => (d.zone === 'oracles' ? canDiscard(d.id) : d.zone === 'pantheon' && canAssign(d.id));
   /** The row in your order: places you've arranged are kept, new cards go last. */
   const rowOf = (zone: 'pantheon' | 'battle', ids: string[]) => orderedHand(ids, boardOrder[zone]);
+  // What else keeps two otherwise identical cards in separate stacks.
+  const stackExtra = (id: string) => `${active.has(id)}${picked.includes(id)}${state.assigned.includes(id)}`;
+  // A crowded pantheon keeps each stack's cards together in the board's order (see `compactOrder`).
+  const crowdedPantheon = (p: PlayerId) => state.players[p].pantheon.length >= CONFIG.ui.crowdedFrom;
+  const orders = ([me, opp] as PlayerId[]).map((p) => {
+    const now = rowOf('pantheon', state.players[p].pantheon);
+    return { now, kept: crowdedPantheon(p) ? compactOrder(state, now, stackExtra) : now };
+  });
+  const regroup = orders.some((o) => o.kept.join() !== o.now.join()) ? orders.flatMap((o) => o.kept) : null;
+  useEffect(() => {
+    if (regroup && !drag) setBoardOrder('pantheon', regroup);
+  }, [regroup?.join(), drag, setBoardOrder]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const grabHandlers = (id: string, zone: BoardDrag['zone'], ids: string[]) => ({
     grab: () => {
@@ -149,12 +162,28 @@ export function Scene({ scene }: { scene: SceneId }) {
     cancel: () => putDrag(null),
   });
 
-  const cards = (zone: SceneId, p: PlayerId, ids: string[], empty: string) => {
+  const cards = (zone: SceneId, p: PlayerId, all: string[], empty: string) => {
+    // A crowded pantheon puts its tired characters in a small back row at the far edge, so the ready ones get the room.
+    // (Off for now: `tiredRowFrom` 0.)
+    const crowded = zone === 'pantheon' && all.length >= CONFIG.ui.crowdedFrom;
+    const backRow = crowded && CONFIG.ui.tiredRowFrom > 0 && all.length >= CONFIG.ui.tiredRowFrom ? all.filter((id) => state.cards[id].tired) : [];
+    const rest = backRow.length > 0 ? all.filter((id) => !state.cards[id].tired) : all;
+    // A crowded pantheon shows identical characters as one card with ×N (glowing or picked ones stack apart).
+    const stacks = crowded ? stackCards(state, rowOf('pantheon', rest), stackExtra) : null;
+    const count = new Map(stacks?.map((g) => [g.id, g.count]));
+    // Tapping a stack acts on its last card, so the one that changes lands right after the stack.
+    const actOn = new Map(stacks?.map((g) => [g.id, g.members[g.members.length - 1]]));
+    const ids = stacks ? stacks.map((g) => g.id) : rest;
     const row = zone === 'oracles' ? ids : rowOf(zone, ids);
     const mine = p === me && zone !== 'oracles';
     // While one of these is held, the others make room where it would go.
     const laidOut = drag && mine && drag.zone === zone ? moveTo(drag.base, drag.id, drag.assign ? drag.base.indexOf(drag.id) : drag.at) : row;
-    return (
+    const plain = (id: string, size: { width: number; height: number }) => (
+      <Pressable ref={(v) => registerDropTarget(id, v)} accessibilityLabel={state.defs[state.cards[id].defId].name} onPress={() => pressCard(id)} onLongPress={() => inspect(id)} delayLongPress={LONG_PRESS_MS}>
+        <CardToken state={state} id={id} sideColor={side(p)} highlight={active.has(id)} picked={picked.includes(id)} toward={p === me ? -1 : 1} dim={targeting && !active.has(id)} usableGear={[]} {...size} />
+      </Pressable>
+    );
+    const grid = (
       <FitGrid
         layoutKey={key(zone, p)}
         items={ids}
@@ -164,7 +193,7 @@ export function Scene({ scene }: { scene: SceneId }) {
         emptyLabel={empty}
         renderItem={(id, size) => {
           const card = (
-            <Pressable ref={(v) => registerDropTarget(id, v)} accessibilityLabel={state.defs[state.cards[id].defId].name} onPress={() => pressCard(id)} onLongPress={() => inspect(id)} delayLongPress={LONG_PRESS_MS}>
+            <Pressable ref={(v) => registerDropTarget(id, v)} accessibilityLabel={state.defs[state.cards[id].defId].name} onPress={() => pressCard(actOn.get(id) ?? id)} onLongPress={() => inspect(id)} delayLongPress={LONG_PRESS_MS}>
               <CardToken
                 state={state}
                 id={id}
@@ -177,6 +206,7 @@ export function Scene({ scene }: { scene: SceneId }) {
                 hovered={dropHover === id}
                 usableGear={state.pending || selectedHand || showing ? [] : usableGear(state, me, id)}
                 dim={targeting && !active.has(id)}
+                count={count.get(id)}
                 {...size}
               />
             </Pressable>
@@ -192,6 +222,10 @@ export function Scene({ scene }: { scene: SceneId }) {
         }}
       />
     );
+    if (backRow.length === 0) return grid;
+    const back = <TiredRow key="tired" ids={rowOf('pantheon', backRow)} render={plain} />;
+    // Far edge: the bottom of your half, the top of theirs.
+    return <View style={styles.withBack}>{p === me ? [<View key="grid" style={styles.grow}>{grid}</View>, back] : [back, <View key="grid" style={styles.grow}>{grid}</View>]}</View>;
   };
 
   // The oracle reveal being played out: each pile flips (and resolves its events) on its own schedule.
@@ -329,6 +363,33 @@ export function Scene({ scene }: { scene: SceneId }) {
             <CardToken state={state} id={drag.id} sideColor={COLORS.me} assigned={drag.assign && drag.zone !== 'oracles'} dim={drag.assign && drag.zone === 'oracles'} lifted width={drag.rect.width} height={drag.rect.height} />
           </Animated.View>
         </>
+      )}
+    </View>
+  );
+}
+
+/**
+ * A crowded pantheon's tired characters, small, in one row at the far edge of the half. They overlap when there are
+ * more than fit, so the row never grows; tap one to use it, hold to read it.
+ */
+function TiredRow({ ids, render }: { ids: string[]; render: (id: string, size: { width: number; height: number }) => ReactNode }) {
+  const [width, setWidth] = useState(0);
+  const w = CONFIG.ui.tiredRowCardWidth;
+  const h = Math.round(w * CONFIG.ui.cardAspect);
+  const gap = CONFIG.ui.gridGap;
+  // Side by side while they fit, then each one steps over the last by just enough.
+  const step = ids.length <= 1 ? 0 : Math.min(w + gap, (width - w) / (ids.length - 1));
+  const span = w + step * (ids.length - 1);
+  return (
+    <View style={[styles.tiredRow, { height: h }]} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+      {width > 0 && (
+        <View style={{ width: span, height: h }}>
+          {ids.map((id, i) => (
+            <View key={id} style={{ position: 'absolute', left: i * step, top: 0, width: w, height: h }}>
+              {render(id, { width: w, height: h })}
+            </View>
+          ))}
+        </View>
       )}
     </View>
   );
@@ -553,6 +614,9 @@ const styles = StyleSheet.create({
   side: { maxWidth: 110, alignItems: 'flex-end' },
   rule: { color: COLORS.gold },
   middle: { zIndex: 6 },
+  withBack: { flex: 1, alignSelf: 'stretch' },
+  grow: { flex: 1 },
+  tiredRow: { alignSelf: 'stretch', alignItems: 'center', marginHorizontal: 12, marginVertical: 2 },
   passed: { position: 'absolute', right: 10, borderWidth: 1.5, borderRadius: 3, paddingHorizontal: 6, paddingVertical: 1, backgroundColor: 'rgba(14,11,20,0.88)' },
   passedText: { fontSize: 10, fontWeight: 'bold', letterSpacing: 1.5 },
   last: { color: COLORS.muted, fontSize: 10 },

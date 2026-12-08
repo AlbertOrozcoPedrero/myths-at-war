@@ -9,6 +9,12 @@ export interface CharacterSpec {
   attack?: number;
   power?: number;
   tired?: boolean;
+  /** A character with a printed ability to use (instead of a plain one). */
+  ability?: boolean;
+  /** Exactly this card (a def id), e.g. to make identical copies. */
+  def?: string;
+  /** Equipment / summons to put on it (def ids). */
+  gear?: string[];
 }
 
 let made = 0;
@@ -17,13 +23,32 @@ let made = 0;
 export function addCharacter(s: GameState, p: PlayerId, zone: 'pantheon' | 'battlefield', spec: CharacterSpec = {}): string {
   const chars = Object.values(s.defs).filter((d) => d.kind === 'character' && d.mythology === s.players[p].mythology && !d.token);
   const plain = chars.filter((d) => !d.statics?.length && !d.effects?.some(Boolean));
-  const pool = plain.length > 0 ? plain : chars;
-  const def = pool[made % pool.length];
+  const withAbility = chars.filter((d) => d.effects?.some(Boolean));
+  const pool = spec.ability && withAbility.length > 0 ? withAbility : plain.length > 0 ? plain : chars;
+  const def = (spec.def && s.defs[spec.def]) || pool[made % pool.length];
   const id = `test-${p}-${made++}`;
   s.cards[id] = { id, defId: def.id, owner: p, power: spec.power ?? 1, tired: spec.tired ?? false, attachments: [] };
   if (spec.attack !== undefined && def.kind === 'character') s.modifiers.push({ card: id, attack: spec.attack - def.attack, permanent: true });
   s.players[p][zone].push(id);
+  for (const g of spec.gear ?? []) {
+    const gid = `test-${p}-${made++}`;
+    s.cards[gid] = { id: gid, defId: g, owner: p, power: 0, tired: false, attachments: [] };
+    s.cards[id].attachments.push(gid);
+  }
   return id;
+}
+
+/** Def ids of the player's mythology: characters (with an ability or plain), equipment, or summons. */
+export function defsOf(s: GameState, p: PlayerId, kind: 'plain' | 'ability' | 'equipment' | 'summon'): string[] {
+  const myth = s.players[p].mythology;
+  return Object.values(s.defs)
+    .filter((d) => d.mythology === myth && !d.token)
+    .filter((d) =>
+      kind === 'equipment' || kind === 'summon'
+        ? d.kind === 'equipment' && !!d.summon === (kind === 'summon')
+        : d.kind === 'character' && (kind === 'ability' ? !!d.effects?.some(Boolean) : !d.statics?.length && !d.effects?.some(Boolean)),
+    )
+    .map((d) => d.id);
 }
 
 /** A plain character of the player's mythology face-up on top of their oracle `n` (with this much POWER). */

@@ -24,10 +24,10 @@ function influence(): GameState {
 }
 
 describe('board interactions', () => {
-  it('offers meditate on ready characters', () => {
+  it('offers meditate on ready characters, without making them glow', () => {
     const s = influence();
     expect(cardActions(s, 0, 'god').map((a) => a.type)).toEqual(['meditate']);
-    expect(activeCards(s, 0, null).has('god')).toBe(true);
+    expect(activeCards(s, 0, null).has('god')).toBe(false);
   });
 
   it('lists only legal targets for a hand card', () => {

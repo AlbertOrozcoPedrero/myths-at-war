@@ -5,7 +5,7 @@ import { useGame } from '../../store/gameStore';
 import { bannerKey } from '../phaseLabel';
 import { makePlay, playSpeed, playTimeline } from '../playShow';
 import { homeScene } from '../scenes';
-import { addCharacter, addOracleCharacter, atPhase, battleState } from './stage';
+import { addCharacter, addOracleCharacter, atPhase, battleState, defsOf, type CharacterSpec } from './stage';
 
 /**
  * Test scenarios (the Test screen): each sets up a game state at the moment worth seeing, then (optionally) does
@@ -169,16 +169,124 @@ export const SCENARIOS: Scenario[] = [
     },
     run: pass,
   },
+  // A crowded pantheon: 20, 30 and 40 of yours (and two-thirds as many of theirs), with none, 10%, 20% and 30% tired.
+  ...[20, 30, 40].flatMap((n) =>
+    [0, 10, 20, 30].map(
+      (pct): Scenario => ({
+        id: `crowd-${n}-${pct}`,
+        group: 'Crowded pantheon',
+        name: `${n} in your pantheon, ${pct}% tired`,
+        about: `${n} characters for you and ${Math.round((n * 2) / 3)} for them, ${pct}% of each tired: tired ones move to a small back row once a pantheon has ${CONFIG.ui.tiredRowFrom} or more.`,
+        build: (g, me) => {
+          const s = atPhase(g, 'influence', me);
+          // Spread the tired ones through the pantheon, not bunched at the start.
+          const tiredAt = (i: number) => Math.floor(((i + 1) * pct) / 100) > Math.floor((i * pct) / 100);
+          for (let i = 0; i < n; i++) addCharacter(s, me, 'pantheon', { power: (i % 4) + 1, attack: (i % 5) + 1, tired: tiredAt(i) });
+          const theirs = Math.round((n * 2) / 3);
+          for (let i = 0; i < theirs; i++) addCharacter(s, other(me), 'pantheon', { power: (i % 3) + 1, attack: (i % 4) + 2, tired: tiredAt(i) });
+          return s;
+        },
+      }),
+    ),
+  ),
+  // Who still has something to play? Ready characters with an ability (they glow), ones that can only meditate (they
+  // don't) and tired ones, shuffled through a crowded pantheon.
+  ...[20, 30, 40].map(
+    (n): Scenario => ({
+      id: `crowd-mix-${n}`,
+      group: 'Crowded pantheon',
+      name: `${n} mixed: abilities, meditate only, tired`,
+      about: `${n} characters in random order: about a quarter with an ability to use (they glow), a fifth tired, the rest can only meditate (no glow). Is it easy to see who still has something to play?`,
+      build: (g, me) => {
+        const s = atPhase(g, 'influence', me);
+        // A fixed shuffle, so the test looks the same every time.
+        let seed = n * 7919;
+        const roll = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+        for (let i = 0; i < n; i++) {
+          const r = roll();
+          addCharacter(s, me, 'pantheon', { power: (i % 4) + 1, attack: (i % 5) + 1, ability: r < 0.25, tired: r >= 0.25 && r < 0.45 });
+        }
+        for (let i = 0; i < Math.round((n * 2) / 3); i++) {
+          const r = roll();
+          addCharacter(s, other(me), 'pantheon', { power: (i % 3) + 1, attack: (i % 4) + 2, ability: r < 0.25, tired: r >= 0.25 && r < 0.45 });
+        }
+        return s;
+      },
+    }),
+  ),
+  // Stacks: identical characters show as one card with ×N. Groups of copies (some all carrying the same equipment and
+  // summons) plus singles, shuffled.
+  ...[
+    { id: 'stack-20', name: '20 with copies', gear: false, n: 20 },
+    { id: 'stack-gear-30', name: '30 with copies, same equipment', gear: true, n: 30 },
+    { id: 'stack-gear-40', name: '40 with copies, same equipment', gear: true, n: 40 },
+  ].map(
+    ({ id, name, gear, n }): Scenario => ({
+      id,
+      group: 'Crowded pantheon',
+      name,
+      about: 'Identical characters (same card, numbers, tired or not, same equipment) stack into one card with ×N. Some groups carry the same 5 pieces of equipment, or the same 2 summons.',
+      build: (g, me) => {
+        const s = atPhase(g, 'influence', me);
+        let seed = n * 104729;
+        const roll = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+        const fill = (p: PlayerId, total: number) => {
+          const plain = defsOf(s, p, 'plain');
+          const ability = defsOf(s, p, 'ability');
+          const eq = defsOf(s, p, 'equipment');
+          const sm = defsOf(s, p, 'summon');
+          const pick = <T,>(xs: T[], i: number) => xs[i % Math.max(1, xs.length)];
+          // [how many, spec]: copies of one card each.
+          const groups: [number, CharacterSpec][] = [
+            [Math.round(total * 0.25), { def: pick(plain, 0), power: 2, gear: gear ? eq.slice(0, 5) : [] }],
+            [Math.round(total * 0.15), { def: pick(ability, 0), power: 1, gear: gear ? sm.slice(0, 2) : [] }],
+            [Math.round(total * 0.15), { def: pick(plain, 1), power: 3 }],
+            [Math.round(total * 0.1), { def: pick(plain, 2), power: 1, tired: true }],
+          ];
+          const specs: CharacterSpec[] = groups.flatMap(([k, spec]) => Array.from({ length: k }, () => spec));
+          for (let i = specs.length; i < total; i++) specs.push({ def: pick(plain, 3 + i), power: (i % 4) + 1, ability: false });
+          // Shuffle (fixed), so copies are spread out the way a real game would leave them.
+          for (let i = specs.length - 1; i > 0; i--) {
+            const j = Math.floor(roll() * (i + 1));
+            [specs[i], specs[j]] = [specs[j], specs[i]];
+          }
+          for (const spec of specs) addCharacter(s, p, 'pantheon', spec);
+        };
+        fill(me, n);
+        fill(other(me), Math.round((n * 2) / 3));
+        return s;
+      },
+    }),
+  ),
+  // Where the pantheon grid adds a row or shrinks its cards, with no copies (every card different, so nothing stacks).
+  ...[5, 6, 10, 11, 12, 13, 15, 16, 21, 22].map(
+    (n): Scenario => ({
+      id: `rows-${n}`,
+      group: 'Pantheon rows (no copies)',
+      name: `${n} different cards`,
+      about: `${n} characters, all different, so nothing stacks: see how big the cards are and how many rows they take.`,
+      build: (g, me) => {
+        const s = atPhase(g, 'influence', me);
+        for (let i = 0; i < n; i++) addCharacter(s, me, 'pantheon', { power: i + 1, attack: (i % 5) + 1 });
+        return s;
+      },
+    }),
+  ),
   {
-    id: 'crowd-pantheon',
-    group: 'Crowded board',
-    name: '20 in your pantheon',
-    about: 'You have 20 characters in your pantheon and they have 12: is it still easy to read?',
+    id: 'stack-split',
+    group: 'Crowded pantheon',
+    name: 'A card leaves its stack',
+    about: 'Six copies stacked (×6) among 14 other cards. One of them meditates (tired, +POWER), so it isn’t identical any more: it leaves the stack and shows right next to it (×5).',
     build: (g, me) => {
       const s = atPhase(g, 'influence', me);
-      for (let i = 0; i < 20; i++) addCharacter(s, me, 'pantheon', { power: (i % 4) + 1, attack: (i % 5) + 1, tired: i % 6 === 0 });
-      for (let i = 0; i < 12; i++) addCharacter(s, other(me), 'pantheon', { power: (i % 3) + 1, attack: (i % 4) + 2 });
+      const plain = defsOf(s, me, 'plain');
+      for (let i = 0; i < 20; i++) addCharacter(s, me, 'pantheon', i % 3 === 1 && i < 18 ? { def: plain[0], power: 2, attack: 2 } : { power: i + 3, attack: (i % 5) + 1 });
       return s;
+    },
+    run: (me) => {
+      const s = useGame.getState().game;
+      const copies = s.players[me].pantheon.filter((id) => s.cards[id].power === 2 && !s.cards[id].tired);
+      if (copies[3]) dispatch({ type: 'meditate', player: me, card: copies[3] });
     },
   },
   {

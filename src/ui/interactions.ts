@@ -114,7 +114,8 @@ export function activeCards(state: GameState, me: PlayerId, selectedHand: string
   if (selectedHand) return new Set(handTargets(state, me, selectedHand));
   const ids = new Set<string>();
   for (const a of legalActions(state, me)) {
-    if (!('card' in a) || a.type === 'equip' || a.type === 'playCard') continue;
+    // Every ready character can meditate, so that alone doesn't glow: the glow means "has an ability to use".
+    if (!('card' in a) || a.type === 'equip' || a.type === 'playCard' || a.type === 'meditate') continue;
     const at = locate(state, a.card);
     ids.add(at.zone === 'attached' ? at.carrier : a.card);
   }
