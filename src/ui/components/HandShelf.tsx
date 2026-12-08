@@ -5,10 +5,13 @@ import type { CardDef } from '../../engine';
 import { holdsDraws, useGame } from '../../store/gameStore';
 import { measureTargets, type Rect } from '../dropTargets';
 import { fanSpots, moveTo, nearestSpot, orderedHand, shelfSpots, type HandSpot } from '../handLayout';
-import { canPlay, handTargets, sceneOf } from '../interactions';
+import { canPlay, choiceOptions, handTargets, isHandPick, sceneOf } from '../interactions';
 import type { SceneId } from '../scenes';
 import { COLORS } from '../theme';
 import { CardFace } from './CardFace';
+import { LiftAndBurn } from './EventBurn';
+import { eventMs } from '../revealPlan';
+import { PixelButton } from './PixelButton';
 
 const native = Platform.OS !== 'web';
 
@@ -41,6 +44,9 @@ interface Drag {
  * - drag it up out of the hand to play it: the hand folds away, the board goes to the zone with its
  *   targets and they glow; let go on one to play the card there (a design card plays anywhere on the
  *   board). Let go over the hand, or anywhere it can't go, and it comes back.
+ * When a choice is about cards in your hand (discard down to the limit, "discard a card"), the hand opens by itself
+ * and its cards are picked instead: tap one to pick it (it stands up, marked ✕), tap it again to put it back, hold
+ * one to look at it. The button above the fan confirms.
  */
 export function HandLayer() {
   const state = useGame((s) => s.game);
@@ -51,7 +57,12 @@ export function HandLayer() {
   const open = useGame((s) => s.handOpen);
   const order = useGame((s) => s.handOrder);
   const selected = useGame((s) => s.selectedHand);
-  const { openHand, spotHand, landDraw, setHandOrder, selectHand, setView, dispatch, setDropHover } = useGame.getState();
+  const { openHand, spotHand, landDraw, setHandOrder, selectHand, setView, dispatch, setDropHover, togglePick } = useGame.getState();
+  const picked = useGame((s) => s.picked);
+  const anyShow = useGame((s) => s.show.length > 0);
+  // A choice of cards in your hand is made here, once nothing else is playing.
+  const picking = !anyShow && isHandPick(state, me);
+  const options = choiceOptions(state, me);
   const hovering = useGame((s) => s.dropHover !== null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -76,8 +87,43 @@ export function HandLayer() {
   const laidOut = drag?.mode === 'arrange' ? moveTo(hand, drag.id, drag.at) : hand;
   const spotOf = (id: string): HandSpot => {
     const i = laidOut.indexOf(id);
-    return (expanded ? fan.spots : shelf)[i];
+    const spot = (expanded ? fan.spots : shelf)[i];
+    // A picked card stands up out of the fan.
+    return spot && expanded && picking && picked.includes(id) ? { ...spot, y: spot.y - CONFIG.ui.handPickLift } : spot;
   };
+  // Picking: the choice and its button sit just above the fan (and the cards lifted out of it).
+  const pickBarBottom = Math.max(110, fan.top - CONFIG.ui.handPickLift - 10);
+  const pending = state.pending;
+  const verb = pending && /discard/i.test(pending.prompt) ? 'Discard' : 'Choose';
+  const need = { min: pending?.min ?? pending?.max ?? 1, max: pending?.max ?? 1 };
+  const ready = picking && picked.length >= need.min && picked.length <= need.max;
+
+  // Cards you discard from your hand float up above it and burn away.
+  const [burns, setBurns] = useState<Burning[]>([]);
+  const lastSpots = useRef(new Map<string, HandSpot>());
+  const lastHand = useRef(state.players[me].hand);
+  useEffect(() => {
+    const now = state.players[me].hand;
+    const gone = lastHand.current.filter((id) => !now.includes(id));
+    lastHand.current = now;
+    const pl = state.players[me];
+    const burnt = gone.filter((id) => lastSpots.current.has(id) && (pl.designDiscard.includes(id) || pl.godsDiscard.includes(id)));
+    if (burnt.length === 0 || w === 0) return;
+    const from = burnt.map((id) => lastSpots.current.get(id)!);
+    const scale = Math.max(...from.map((f) => f.scale));
+    const cw = CONFIG.ui.handMaxCardWidth * scale;
+    const step = Math.min(cw + 10, (w - 24 - cw) / Math.max(1, burnt.length - 1));
+    const y = h - CONFIG.ui.handShelfHeight - (cw * CONFIG.ui.cardAspect) / 2 - CONFIG.ui.handBurnRise;
+    const added = burnt.map((id, i) => ({ key: `${gameNo}-${id}`, def: state.defs[state.cards[id].defId], from: from[i], to: { x: w / 2 + (i - (burnt.length - 1) / 2) * step, y, scale } }));
+    // After this commit: a new layer, not part of the render that removed the cards.
+    const t = setTimeout(() => setBurns((b) => [...b, ...added]), 0);
+    return () => clearTimeout(t);
+  }, [state, me, w, h, gameNo]);
+
+  // The hand opens by itself when the choice is in it.
+  useEffect(() => {
+    if (picking) openHand(true);
+  }, [picking, openHand]);
   const playable = (id: string) => handTargets(state, me, id).length > 0 || canPlay(state, me, id);
 
   // The scrim behind the open hand.
@@ -141,7 +187,7 @@ export function HandLayer() {
         setDropHover(targetAt(x, y));
         return;
       }
-      if (y < fan.top - CONFIG.ui.handPlayLift) return startPlay(id);
+      if (y < fan.top - CONFIG.ui.handPlayLift) return picking ? undefined : startPlay(id);
       const at = nearestSpot(fan.spots, x, y);
       if (at !== drag.at) setDrag({ ...drag, at });
     },
@@ -158,9 +204,15 @@ export function HandLayer() {
       if (canPlay(state, me, id)) return finish(dispatch({ type: 'playCard', player: me, card: id }));
       finish(false);
     },
-    tap: (id: string) => spotHand(id),
+    tap: (id: string) => (picking && options.has(id) ? togglePick(id) : spotHand(id)),
+    look: (id: string) => spotHand(id),
     cancel: () => finish(false),
   };
+
+  // Where each card was drawn, for a card leaving the hand (read by the effect above, after the next change).
+  useEffect(() => {
+    lastSpots.current = new Map(hand.map((id) => [id, spotOf(id)] as const).filter(([, sp]) => !!sp));
+  });
 
   const held = drag && state.cards[drag.id] ? drag : null;
   const hint = !held
@@ -179,10 +231,28 @@ export function HandLayer() {
     <View ref={layer} style={styles.layer} pointerEvents="box-none" onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
       <Animated.View pointerEvents={expanded ? 'auto' : 'none'} style={[StyleSheet.absoluteFill, { opacity: shade }]}>
         <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: `rgba(8,6,12,${CONFIG.ui.handScrim})` }]} onPress={() => openHand(false)} accessibilityLabel="Close hand" />
-        {w > 0 && hand.length > 0 && (
+        {w > 0 && hand.length > 0 && !picking && (
           <Text style={[styles.hint, { top: Math.max(4, fan.top - 26) }]}>Tap to look · drag sideways to rearrange · drag up to play</Text>
         )}
       </Animated.View>
+      {picking && expanded && w > 0 && pending && (
+        <>
+          <View style={[styles.pickBar, { top: pickBarBottom - 96 }]} pointerEvents="box-none">
+            <Text style={styles.pickTitle}>{pending.prompt}</Text>
+            <Text style={styles.pickText}>Tap cards to pick them · hold one to read it</Text>
+            <PixelButton
+              primary
+              disabled={!ready}
+              label={ready ? `${verb}${picked.length > 1 ? ` ${picked.length} cards` : ''}` : `Pick ${need.min === need.max ? need.max : `${need.min}–${need.max}`} (${picked.length})`}
+              onPress={() => {
+                if (!ready) return;
+                openHand(false);
+                dispatch({ type: 'choose', player: me, cards: picked });
+              }}
+            />
+          </View>
+        </>
+      )}
       {hint && (
         <View style={styles.playHint} pointerEvents="none">
           <Text style={styles.playHintText}>{hint}</Text>
@@ -194,6 +264,9 @@ export function HandLayer() {
           <Text style={styles.cancelText}>Drop here to keep it</Text>
         </View>
       )}
+      {burns.map((b) => (
+        <HandBurn key={b.key} burning={b} onDone={() => setBurns((all) => all.filter((x) => x.key !== b.key))} />
+      ))}
       {w > 0 &&
         // Always in the same order (moving a held card's view would drop the finger); the held card is
         // drawn over the others by its zIndex.
@@ -209,7 +282,9 @@ export function HandLayer() {
               def={state.defs[state.cards[id].defId]}
               spot={spot}
               layerWidth={w}
-              glow={selected === id || playable(id)}
+              glow={picking ? false : selected === id || playable(id)}
+              marked={picking && picked.includes(id)}
+              dim={picking && expanded && !options.has(id)}
               enabled={expanded || dragging}
               dragging={dragging}
               seeThrough={dragging && hovering}
@@ -226,8 +301,52 @@ export function HandLayer() {
   );
 }
 
+interface Burning {
+  key: string;
+  def: CardDef;
+  from: HandSpot;
+  to: { x: number; y: number; scale: number };
+}
+
+/** A card discarded from your hand: it floats up straight above the hand, then lifts and burns away there. */
+function HandBurn({ burning, onDone }: { burning: Burning; onDone: () => void }) {
+  const u = CONFIG.ui;
+  const W = u.handMaxCardWidth;
+  const H = W * u.cardAspect;
+  const { from, to, def } = burning;
+  const [float] = useState(() => new Animated.Value(0));
+  const [done] = useState(() => new Animated.Value(0));
+  const [burn] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    const anim = Animated.sequence([
+      Animated.timing(float, { toValue: 1, duration: u.handBurnFloatMs, easing: Easing.out(Easing.cubic), useNativeDriver: false }),
+      Animated.parallel([
+        Animated.timing(done, { toValue: 1, duration: eventMs(), easing: Easing.linear, useNativeDriver: false }),
+        Animated.sequence([Animated.delay(u.eventBurnDelayMs), Animated.timing(burn, { toValue: 1, duration: u.eventBurnMs, easing: Easing.linear, useNativeDriver: false })]),
+      ]),
+    ]);
+    anim.start(({ finished }) => finished && onDone());
+    return () => anim.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const go = (a: number, b: number) => float.interpolate({ inputRange: [0, 1], outputRange: [a, b] });
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[
+        styles.card,
+        { width: W, height: H, zIndex: 4 },
+        { transform: [{ translateX: go(from.x - W / 2, to.x - W / 2) }, { translateY: go(from.y - H / 2, to.y - H / 2) }, { rotate: go(from.rotate, 0).interpolate({ inputRange: [-90, 90], outputRange: ['-90deg', '90deg'] }) }, { scale: go(from.scale, to.scale) }] },
+      ]}
+    >
+      <LiftAndBurn done={done} burn={burn} def={def} width={W} height={H} />
+    </Animated.View>
+  );
+}
+
 type Handlers = {
   grab: (id: string) => void;
+  look: (id: string) => void;
   move: (id: string, x: number, y: number) => void;
   drop: (id: string, x: number, y: number) => void;
   tap: (id: string) => void;
@@ -238,12 +357,16 @@ type Handlers = {
  * One hand card. It glides to its spot whenever the hand changes (closed, open, rearranged); a card being
  * drawn slides in from the right edge after `enterDelay`. While dragged it follows the finger, upright.
  */
-function HandCard({ id, def, spot, layerWidth, glow, enabled, dragging, seeThrough, heldScale, entering, enterDelay, enterMs, onLanded, handlers }: {
+function HandCard({ id, def, spot, layerWidth, glow, marked, dim, enabled, dragging, seeThrough, heldScale, entering, enterDelay, enterMs, onLanded, handlers }: {
   id: string;
   def: CardDef;
   spot: HandSpot;
   layerWidth: number;
   glow: boolean;
+  /** Picked for a choice (a discard): marked with a red ✕. */
+  marked: boolean;
+  /** Can't be picked for the choice now. */
+  dim: boolean;
   enabled: boolean;
   dragging: boolean;
   /** Held over a target: see-through, so the target shows under it. */
@@ -300,6 +423,12 @@ function HandCard({ id, def, spot, layerWidth, glow, enabled, dragging, seeThrou
   const [pan] = useState(() => {
     let from = { x: 0, y: 0 };
     let moved = false;
+    let looked = false;
+    let hold: ReturnType<typeof setTimeout> | null = null;
+    const stopHold = () => {
+      if (hold) clearTimeout(hold);
+      hold = null;
+    };
     return PanResponder.create({
       onStartShouldSetPanResponder: () => live.current.enabled,
       onMoveShouldSetPanResponder: () => live.current.enabled,
@@ -307,10 +436,18 @@ function HandCard({ id, def, spot, layerWidth, glow, enabled, dragging, seeThrou
       onPanResponderGrant: () => {
         from = { x: live.current.spot.x, y: live.current.spot.y };
         moved = false;
+        looked = false;
+        // Held still: show it big.
+        stopHold();
+        hold = setTimeout(() => {
+          looked = true;
+          live.current.handlers.look(live.current.id);
+        }, CONFIG.ui.handLongPressMs);
       },
       onPanResponderMove: (_, g) => {
-        if (!moved && Math.hypot(g.dx, g.dy) < CONFIG.ui.handDragSlop) return;
+        if (looked || (!moved && Math.hypot(g.dx, g.dy) < CONFIG.ui.handDragSlop)) return;
         if (!moved) {
+          stopHold();
           moved = true;
           live.current.handlers.grab(live.current.id);
         }
@@ -319,10 +456,15 @@ function HandCard({ id, def, spot, layerWidth, glow, enabled, dragging, seeThrou
         live.current.handlers.move(live.current.id, from.x + g.dx, from.y + g.dy);
       },
       onPanResponderRelease: (_, g) => {
+        stopHold();
+        if (looked) return;
         if (moved) live.current.handlers.drop(live.current.id, from.x + g.dx, from.y + g.dy);
         else live.current.handlers.tap(live.current.id);
       },
-      onPanResponderTerminate: () => moved && live.current.handlers.cancel(),
+      onPanResponderTerminate: () => {
+        stopHold();
+        if (moved) live.current.handlers.cancel();
+      },
     });
   });
 
@@ -333,7 +475,7 @@ function HandCard({ id, def, spot, layerWidth, glow, enabled, dragging, seeThrou
       accessibilityLabel={def.name}
       style={[
         styles.card,
-        { width: W, height: H, zIndex: dragging ? 3 : 1, opacity: seeThrough ? CONFIG.ui.dropHoverHeldOpacity : 1 },
+        { width: W, height: H, zIndex: dragging ? 3 : 1, opacity: seeThrough ? CONFIG.ui.dropHoverHeldOpacity : dim ? CONFIG.ui.dimOpacity : 1 },
         // Held up over the board, it casts a shadow.
         dragging && { borderRadius: 3, boxShadow: CONFIG.ui.heldShadow },
         {
@@ -347,6 +489,13 @@ function HandCard({ id, def, spot, layerWidth, glow, enabled, dragging, seeThrou
       ]}
     >
       <CardFace def={def} width={W} glow={glow} />
+      {marked && (
+        <View pointerEvents="none" style={styles.marked}>
+          <View style={styles.markBadge}>
+            <Text style={styles.markText}>✕</Text>
+          </View>
+        </View>
+      )}
     </Animated.View>
   );
 }
@@ -363,4 +512,11 @@ const styles = StyleSheet.create({
   playHintText: { color: COLORS.gold, fontWeight: 'bold' },
   cancelZone: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 2, alignItems: 'center', justifyContent: 'center', borderTopWidth: 1, borderColor: COLORS.border, backgroundColor: 'rgba(20,17,28,0.82)' },
   cancelText: { color: COLORS.text, fontSize: 12, fontWeight: 'bold' },
+  pickBar: { position: 'absolute', left: 16, right: 16, height: 96, zIndex: 2, alignItems: 'center', justifyContent: 'flex-end', gap: 6 },
+  pickTitle: { color: COLORS.gold, fontWeight: 'bold', fontSize: 15, textAlign: 'center' },
+  pickText: { color: COLORS.muted, fontSize: 12, textAlign: 'center' },
+  // The ✕ sits at the top left: the part of a card the fan leaves showing.
+  marked: { ...StyleSheet.absoluteFill, borderWidth: 3, borderColor: '#e0483a', borderRadius: 4, backgroundColor: 'rgba(90,10,10,0.3)', padding: 4 },
+  markBadge: { width: 30, height: 30, borderRadius: 15, backgroundColor: '#e0483a', borderWidth: 2, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  markText: { color: '#fff', fontWeight: 'bold', fontSize: 18 },
 });

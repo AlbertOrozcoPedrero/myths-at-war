@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { CONFIG } from '../../config';
-import { attackOf, characterDef, locate, maxPowerOf, type GameState, type PlayerId } from '../../engine';
+import { attackOf, characterDef, locate, maxPowerOf, phaseOfLine, type GameState, type PlayerId } from '../../engine';
 import { useGame } from '../../store/gameStore';
-import { actionLabel, cardActions, isMultiPick, offBoardOptions } from '../interactions';
+import { actionLabel, cardActions, isHandPick, isMultiPick, offBoardOptions } from '../interactions';
 import { COLORS, PIXEL_BORDER } from '../theme';
 import { Spotlight, type SpotlightAction } from './Spotlight';
 import { SpotlightCard } from './SpotlightCard';
@@ -193,6 +193,8 @@ export function ChoicePanel() {
   const { dispatch, togglePick, inspect } = useGame.getState();
   const pending = state.pending;
   if (!pending || pending.player !== me || pending.labels) return null;
+  // Cards from your hand are picked in the open hand (HandLayer).
+  if (isHandPick(state, me)) return null;
   const ids = offBoardOptions(state, me);
   if (ids.length === 0) return null;
   const multi = isMultiPick(state);
@@ -246,7 +248,8 @@ export function logLine(line: string, me: PlayerId): string {
 }
 
 export function EventLine() {
-  const last = useGame((s) => s.game.log[s.game.log.length - 1]);
+  // The latest thing that happened (a phase divider isn't news: the bar names the phase).
+  const last = useGame((s) => s.game.log.findLast((l) => !phaseOfLine(l)));
   const me = useGame((s) => s.me);
   // While a reveal or the end of the turn plays out, the latest line would give away what's coming.
   const showing = useGame((s) => s.show.length > 0);

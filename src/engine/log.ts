@@ -1,4 +1,4 @@
-import type { GameState, LogCard } from './types';
+import type { GameState, LogCard, Phase } from './types';
 
 /**
  * Writes a line to the game log, with the cards it names (instance ids), so the log can show their pictures and open
@@ -48,4 +48,18 @@ function faceUp(s: GameState, id: string): boolean {
       pl.designDiscard.includes(id) ||
       pl.oracles.some((o) => o.revealed && o.cards[0] === id),
   );
+}
+
+const PHASE_NAMES: Partial<Record<Phase, string>> = { oracle: 'DISTRIBUTION', influence: 'INFLUENCE', assignment: 'ASSIGNMENT', confrontation: 'CONFRONTATION' };
+
+/** A log divider as a phase starts: "—— INFLUENCE ——" (the play log draws it as a divider, see `phaseOfLine`). */
+export function notePhase(s: GameState, phase: Phase) {
+  const name = PHASE_NAMES[phase];
+  if (name && s.phase !== phase) note(s, `—— ${name} ——`);
+}
+
+/** The phase name of a divider line, or null for any other line. */
+export function phaseOfLine(line: string): string | null {
+  const m = /^—— (.+) ——$/.exec(line);
+  return m ? m[1] : null;
 }

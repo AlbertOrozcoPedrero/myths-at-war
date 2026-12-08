@@ -6,6 +6,7 @@ import { BottomBar, TopBar } from './components/Bars';
 import { HandLayer, HandShelf } from './components/HandShelf';
 import { HandView } from './components/HandView';
 import { LogDrawer } from './components/LogDrawer';
+import { PlayShow } from './components/PlayShow';
 import { TurnEndShow } from './components/TurnEndShow';
 import { ActionMenu, CardView, ChoicePanel, EventLine, PhasePrompt, Toast } from './components/Overlays';
 import { SceneSwitcher } from './components/SceneSwitcher';
@@ -32,7 +33,15 @@ export function Board() {
   const shown = show?.kind === 'resolution' || show?.kind === 'offers' ? show.before : state;
   // Load every picture of this game's cards up front (both decks), so cards never blink on first show.
   useEffect(() => preloadArt(Object.keys(state.defs)), [state.defs]);
-  const scene = show ? (show.kind === 'resolution' ? 'battle' : show.kind === 'reveal' || show.kind === 'deploy' ? 'oracles' : 'pantheon') : view;
+  const scene = show
+    ? show.kind === 'play'
+      ? view
+      : show.kind === 'resolution'
+        ? 'battle'
+        : show.kind === 'reveal' || show.kind === 'deploy'
+          ? 'oracles'
+          : 'pantheon'
+    : view;
 
   const home = homeScene(state.phase);
   const [area, setArea] = useState({ w: 0, h: 0, scene: 0 });
@@ -62,7 +71,18 @@ export function Board() {
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom', 'left', 'right']}>
       <TopBar state={shown} me={me} />
-      <SceneSwitcher current={scene} home={home} onSelect={setView} marked={show ? [] : choiceScenes(state, me)} />
+      {/* Above the show's skip layer: tapping a scene during a show finishes the step (its numbers land), then goes there. */}
+      <View style={show ? styles.overShow : undefined}>
+        <SceneSwitcher
+          current={scene}
+          home={home}
+          onSelect={(id) => {
+            if (show) skipShow();
+            setView(id);
+          }}
+          marked={show ? [] : choiceScenes(state, me)}
+        />
+      </View>
       <EventLine />
       {/* The scene and the hand shelf under it; the hand's cards are drawn over both (they open upward). */}
       {/* Not flattened away on phones, so the hand's layer stays inside it, under the menus below. */}
@@ -74,6 +94,7 @@ export function Board() {
           {!dealing && !show && <PhasePrompt />}
           {!dealing && !show && <ChoicePanel />}
           <TurnEndShow />
+          <PlayShow />
         </View>
         <HandShelf />
         <HandLayer />
@@ -104,4 +125,5 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: COLORS.bg },
   scene: { flex: 1 },
   blocker: { ...StyleSheet.absoluteFill, zIndex: 40 },
+  overShow: { zIndex: 41 },
 });

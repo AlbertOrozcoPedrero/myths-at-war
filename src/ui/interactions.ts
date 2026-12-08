@@ -49,6 +49,15 @@ export function offBoardOptions(state: GameState, me: PlayerId): string[] {
   return [...choiceOptions(state, me)].filter((id) => sceneOf(state, id) === null || isBuried(state, id));
 }
 
+/**
+ * The choice now is only about cards in your hand (discard down to the limit, "discard a card"…): it's made in the
+ * open hand (tap or drag the cards), not from a list.
+ */
+export function isHandPick(state: GameState, me: PlayerId): boolean {
+  const ids = offBoardOptions(state, me);
+  return ids.length > 0 && ids.length === choiceOptions(state, me).size && ids.every((id) => state.players[me].hand.includes(id));
+}
+
 /** A card inside an oracle that isn't its top card. */
 function isBuried(state: GameState, id: string): boolean {
   const at = locate(state, id);

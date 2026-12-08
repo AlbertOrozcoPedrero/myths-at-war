@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Animated, Easing, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
 import { CONFIG } from '../../config';
-import type { CardDef } from '../../engine';
+import { phaseOfLine, type CardDef } from '../../engine';
 import { useGame } from '../../store/gameStore';
 import { typeColor } from '../cardStyle';
 import { COLORS } from '../theme';
@@ -74,6 +74,16 @@ export function LogDrawer() {
         <ScrollView ref={scroller} onContentSizeChange={() => scroller.current?.scrollToEnd({ animated: false })} contentContainerStyle={styles.lines}>
           {log.length === 0 && <Text style={styles.empty}>Nothing has happened yet.</Text>}
           {log.map((line, i) => {
+            // A phase starting: a divider with its name.
+            const phase = phaseOfLine(line);
+            if (phase)
+              return (
+                <View key={i} style={styles.divider}>
+                  <View style={styles.rule} />
+                  <Text style={styles.phase}>{phase}</Text>
+                  <View style={styles.rule} />
+                </View>
+              );
             const text = logLine(line, me);
             const mine = text.startsWith('You');
             const cards = (logCards?.[i] ?? []).filter((c) => state.defs[c.def]);
@@ -140,6 +150,9 @@ const styles = StyleSheet.create({
   lines: { gap: 6, paddingBottom: 24 },
   line: { color: COLORS.muted, fontSize: 12, lineHeight: 16 },
   mine: { color: COLORS.text },
+  divider: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8, marginBottom: 2 },
+  rule: { flex: 1, height: 1, backgroundColor: COLORS.gold, opacity: 0.4 },
+  phase: { color: COLORS.gold, fontSize: 10, fontWeight: 'bold', letterSpacing: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 3, marginHorizontal: -4, paddingHorizontal: 4, paddingVertical: 2 },
   rowPressed: { backgroundColor: 'rgba(255,255,255,0.08)' },
   lineBeside: { flex: 1 },

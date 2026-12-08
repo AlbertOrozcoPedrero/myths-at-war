@@ -207,6 +207,13 @@ export const CONFIG = {
     handDragSlop: 6,
     handDragScale: 0.7,
     handPlayLift: 24,
+    /** Picking cards in your hand (a discard): a picked card stands this much higher. */
+    handPickLift: 44,
+    /** A card discarded from your hand floats up `handBurnRise` px above the hand (`handBurnFloatMs`), then lifts and burns like a resolved event. */
+    handBurnRise: 40,
+    handBurnFloatMs: 420,
+    /** Holding a hand card this long (without moving) shows it big. */
+    handLongPressMs: 420,
     /** A board card a dragged hand card is over: grows to this and glows gold; the held card shrinks to this share. */
     dropHoverScale: 1.1,
     dropHoverHeldScale: 0.85,
@@ -231,6 +238,9 @@ export const CONFIG = {
     homeStageShare: 0.6,
     homeGodWidth: 0.64,
     homeMaxWidth: 480,
+    /** Test scenarios: the game's seed (the same every time), and the wait before a scenario's move or show plays. */
+    testSeed: 4242,
+    testRunDelayMs: 900,
     /** Main screen: a new god slides in homeSlide px from its outer edge. (Timing, cards and placement are in src/ui/home/homeShow.ts.) */
     homeSlide: 24,
     /** Main screen editor: zoom and timing steps of its − / + buttons. */
@@ -279,6 +289,19 @@ export const CONFIG = {
     logThumbsMax: 2,
     /** Pause before each bot move, so you can follow what it does. */
     botDelayMs: 650,
+    /**
+     * A card played or activated (`PlayShow`), once it has resolved: it slides in from the left edge to the middle of
+     * the board's left side (`playInMs`), pulses with a glow in its player's color (`playPulseMs`; the targets' new
+     * numbers show then), stays (`playStayMs`) and slides back out fast (`playOutMs`). `playCardShare` of the board's
+     * width, at most `playCardMax` px. Your own plays run at `playOwnSpeed` times these. Showing the targets is for later.
+     */
+    playInMs: 280,
+    playPulseMs: 520,
+    playStayMs: 650,
+    playOutMs: 180,
+    playOwnSpeed: 0.8,
+    playCardShare: 0.3,
+    playCardMax: 130,
     /**
      * The battle (`TurnEndShow`): each army's total pops up at 0 (`clashInMs`), then each character's ATTACK flies
      * off its card into it, row by row from the top, left to right, both armies at once (one every `clashStepMs`,

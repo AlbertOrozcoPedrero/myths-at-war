@@ -1,6 +1,6 @@
 import { CONFIG, movesForTurn } from '../config';
 import { nextRandom } from './rng';
-import { note } from './log';
+import { note, notePhase } from './log';
 import {
   actingPlayers,
   armyAttack,
@@ -414,6 +414,7 @@ function startGame(s: GameState, first: PlayerId) {
 
 /** Begins a player's oracle step: reveal every oracle, then wait for distribution. */
 function startOracleStep(s: GameState, p: PlayerId) {
+  notePhase(s, 'oracle');
   s.phase = 'oracle';
   const me = s.players[p];
   s.oracleStep = {
@@ -497,6 +498,7 @@ function confirmDistribution(s: GameState, p: PlayerId) {
 }
 
 function startAlternatingPhase(s: GameState, phase: 'influence' | 'assignment' | 'confrontation') {
+  notePhase(s, phase);
   s.phase = phase;
   if (phase === 'influence') s.rules = s.rules.filter((r) => !(r.until === 'untilYourNextInfluence' && r.turn < s.turn));
   s.priority = s.active;

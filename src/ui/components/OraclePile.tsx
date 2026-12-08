@@ -1,6 +1,7 @@
 import { useLayoutEffect, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
 import { CONFIG } from '../../config';
+import { heldNumbers, useGame } from '../../store/gameStore';
 import { attackOf, costOf, maxPowerOf, type GameState, type Oracle } from '../../engine';
 import { eventMs, type OracleReveal } from '../revealPlan';
 import { COLORS, PIXEL_BORDER } from '../theme';
@@ -44,9 +45,12 @@ export function OraclePile({ state, oracle, width, height, highlight, dim, revea
   const topId = oracle.cards[0];
   const top = topId ? state.cards[topId] : null;
   const def = top ? state.defs[top.defId] : null;
+  // A card played on it shows its numbers from before until the play's beam reaches it.
+  const held = useGame((s) => (topId && oracle.revealed ? heldNumbers(s, topId) : null));
+  const power = held?.power ?? top?.power ?? 0;
   const live =
     topId && top && def && (def.kind === 'character' || def.kind === 'resource')
-      ? { attack: def.kind === 'character' ? attackOf(state, topId) : 0, power: top.power, maxPower: def.kind === 'character' ? maxPowerOf(state, topId) : 0, cost: costOf(state, topId) }
+      ? { attack: def.kind === 'character' ? (held?.attack ?? attackOf(state, topId)) : 0, power, maxPower: def.kind === 'character' ? maxPowerOf(state, topId) : 0, cost: costOf(state, topId) }
       : undefined;
 
   // The card in the oracle stays mounted in the same place at all times, so its picture never reloads
@@ -83,7 +87,7 @@ export function OraclePile({ state, oracle, width, height, highlight, dim, revea
       </View>
       {/* POWER placed on (or taken off) the face-up card floats up from its badge. */}
       <View pointerEvents="none" style={[styles.top, { width: cardW, height: cardH, zIndex: 30 }]}>
-        <PowerFloats cardId={oracle.revealed ? topId ?? null : null} power={oracle.revealed && top ? top.power : 0} width={cardW} height={cardH} />
+        <PowerFloats cardId={oracle.revealed ? topId ?? null : null} power={oracle.revealed && top ? power : 0} width={cardW} height={cardH} />
         {/* A card played from here flies off toward its owner's field (toward the middle line). */}
         <DeployFlight state={state} cardId={oracle.revealed ? topId ?? null : null} def={oracle.revealed ? def : null} live={live} width={cardW} down={opponent} revealing={!!reveal} />
       </View>

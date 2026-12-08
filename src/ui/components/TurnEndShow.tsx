@@ -93,6 +93,8 @@ export function TurnEndShow() {
     const timers: ReturnType<typeof setTimeout>[] = [];
     const later = (ms: number, fn: () => void) => timers.push(setTimeout(() => !stopped && fn(), ms));
     const gather = clashGatherMs(before);
+    // A side with no characters on the battlefield has no total: no bubble, nothing to hit.
+    const present = [0, 1].map((p) => before.players[p].battlefield.length > 0);
     const banner = u.phaseBannerOpenMs + u.phaseBannerMs + u.phaseBannerCollapseMs;
 
     // After the banner: the totals pop up at 0, and the numbers start flying from the cards, left to right.
@@ -154,8 +156,13 @@ export function TurnEndShow() {
         const winner = battle.winner;
         layer.current?.measureInWindow((lx, ly, lw, lh) => {
           const at = (y: number) => ({ x: lx + lw / 2, y: ly + lh / 2 + y });
-          // The impact: sparks along the line.
-          burst({ kind: 'clash', ...at(0) });
+          // The impact: sparks along the line (only when two totals meet there).
+          if (present[0] && present[1]) burst({ kind: 'clash', ...at(0) });
+          if (winner === null && !present[0] && !present[1]) {
+            // Nobody on the battlefield: no totals, just TIE.
+            Animated.timing(tie, { toValue: 1, duration: u.clashTieMs, easing: Easing.out(Easing.back(1.4)), useNativeDriver: native }).start();
+            return;
+          }
           if (winner === null) {
             // A tie: the totals bounce back, crack, then burst as TIE stamps onto the line.
             Animated.sequence([
@@ -170,7 +177,8 @@ export function TurnEndShow() {
           const loser = other(winner);
           const side = loser === me ? 1 : -1;
           const into = side * GATHER;
-          burst({ kind: 'shatter', ...at(side * MEET), radius: BIG / 2, orbColor: MYTHOLOGY_COLORS[before.players[loser].mythology], shardColor: loser === me ? COLORS.me : COLORS.opponent, toward: side as -1 | 1, power: 1 });
+          // An empty side has no total to blow apart: the winner's just flies on into that half.
+          if (present[loser]) burst({ kind: 'shatter', ...at(side * MEET), radius: BIG / 2, orbColor: MYTHOLOGY_COLORS[before.players[loser].mythology], shardColor: loser === me ? COLORS.me : COLORS.opponent, toward: side as -1 | 1, power: 1 });
           const steps = Math.min(battle.attack[loser], 12);
           for (let k = 1; k <= steps; k++)
             later((u.clashRunMs * 0.7 * k) / steps, () => {
@@ -231,10 +239,14 @@ export function TurnEndShow() {
 
 
   const total = (p: PlayerId) => {
+    // No characters there: no bubble.
+    if (before.players[p].battlefield.length === 0) return null;
     const sign = p === me ? 1 : -1;
     const lost = winner !== null && winner !== p;
     const g = gulps[p];
     const won = winner === p;
+    // Nothing on the other side to hit: no swell as it crosses the line.
+    const hits = before.players[other(p)].battlefield.length > 0;
     // The winner's total runs from its side of the line into the middle of the loser's half; the loser's bursts as it's hit.
     const runTo = won ? -sign * GATHER - sign * MEET : 0;
     return (
@@ -262,7 +274,7 @@ export function TurnEndShow() {
                   clash.interpolate({ inputRange: [0, 1, 2], outputRange: [0.3, 1, 1], extrapolate: 'clamp' }),
                   Animated.multiply(
                     Animated.multiply(
-                      run.interpolate({ inputRange: [0, 0.06, 0.3, 1], outputRange: [1, lost ? 1.5 : 1.12, lost ? 1.5 : 1.05, 1] }),
+                      run.interpolate({ inputRange: [0, 0.06, 0.3, 1], outputRange: [1, lost ? 1.5 : hits ? 1.12 : 1, lost ? 1.5 : hits ? 1.05 : 1, 1] }),
                       boom.interpolate({ inputRange: [0, 1], outputRange: [1, won ? 2 : 1] }),
                     ),
                     tie.interpolate({ inputRange: [0, 1], outputRange: [1, 1.5] }),

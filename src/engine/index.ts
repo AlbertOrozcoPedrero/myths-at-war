@@ -5,3 +5,4 @@ export { applyAction, legalActions, validate, EngineError } from './reducer';
 export * from './selectors';
 export { validateDeck } from './deckRules';
 export { abilityAt } from './effects/engine';
+export { phaseOfLine } from './log';

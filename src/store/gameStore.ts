@@ -5,10 +5,15 @@ import { DEFAULT_DECKS, toDeck, type DeckList } from '../data/decks';
 import { actingPlayers, applyAction, createGame, EngineError, other, validate, type Action, type BattleResult, type GameState, type LogCard, type PlayerId } from '../engine';
 import { chooseBotAction } from '../engine/bot';
 import { choiceScenes } from '../ui/interactions';
+import { findPlays, playSpeed, playTimeline, type Play } from '../ui/playShow';
+import { battleState } from '../ui/test/stage';
 import { planReveal, type RevealPlan } from '../ui/revealPlan';
 import { homeScene, type SceneId } from '../ui/scenes';
 
 export type Opponent = 'bot' | 'online';
+
+/** `Omit` for each member of a union (a plain `Omit` would merge them). */
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 
 /**
  * The end of a turn, played out on screen before the next turn starts (the engine does it in one go):
@@ -21,7 +26,9 @@ export type ShowStep =
   | { id: number; kind: 'reveal'; turn: number; plan: RevealPlan; startDelay: number }
   | { id: number; kind: 'offers'; turn: number; offers: [number, number]; before: GameState }
   /** Cards played from the oracles as a phase ends: the board waits on the oracles while they fly off. */
-  | { id: number; kind: 'deploy'; turn: number };
+  | { id: number; kind: 'deploy'; turn: number }
+  /** A card played, once it has resolved: it rises big, beams to its targets and their numbers change (`ms` long). */
+  | { id: number; kind: 'play'; turn: number; play: Play; ms: number };
 
 const bannerMs = () => CONFIG.ui.phaseBannerOpenMs + CONFIG.ui.phaseBannerMs + CONFIG.ui.phaseBannerCollapseMs;
 
@@ -31,7 +38,20 @@ export function showStepMs(step: ShowStep) {
   if (step.kind === 'reveal') return step.startDelay + step.plan.duration + u.revealGapMs;
   if (step.kind === 'offers') return u.offerPauseMs + u.offerFlipMs + u.offerHoldMs;
   if (step.kind === 'deploy') return u.deployFlyMs + u.deployHoldMs;
+  if (step.kind === 'play') return step.ms;
   return step.kind === 'resolution' ? bannerMs() + u.clashInMs + clashGatherMs(step.before) + u.clashPauseMs + u.clashMs + u.resolutionHoldMs : bannerMs() + u.reorganizationHoldMs;
+}
+
+/**
+ * The numbers a card shows while a play that changes it waits in the show: the ones before, until the play's beam
+ * has reached it (the first such play in the queue counts). Null = show the card as it is.
+ */
+export function heldNumbers(s: Pick<GameStore, 'show' | 'landed'>, id: string): { power: number; attack: number } | null {
+  for (const [k, step] of s.show.entries()) {
+    if (step.kind !== 'play' || !step.play.held[id]) continue;
+    return k === 0 && s.landed.includes(id) ? null : step.play.held[id];
+  }
+  return null;
 }
 
 /** How long the ATTACK numbers take to fly into the totals: one after another per army, both armies at once. */
@@ -91,6 +111,11 @@ export interface GameStore {
   /** The end-of-turn show; the first step is on screen. Input waits until it's over (a tap skips a step). */
   show: ShowStep[];
   skipShow: () => void;
+  /** Targets the current play's beam has reached: they show their new numbers (until then, the ones before). */
+  landed: string[];
+  land: (ids: string[]) => void;
+  /** Test scenarios: plays these show steps now, as if the game had made them. */
+  stageShow: (steps: DistributiveOmit<ShowStep, 'id'>[]) => void;
   /** The last banner that has played (see bannerKey); the middle line hides its name until then, and the Power offer's coins wait for it. */
   bannerDone: string | null;
   setBannerDone: (key: string) => void;
@@ -132,6 +157,8 @@ export interface GameStore {
 let botTimer: ReturnType<typeof setTimeout> | null = null;
 let showTimer: ReturnType<typeof setTimeout> | null = null;
 let showId = 0;
+/** Where the play being made started (the state before it), until it has resolved with every choice made. */
+let playStart: GameState | null = null;
 let errorTimer: ReturnType<typeof setTimeout> | null = null;
 
 const randomSeed = () => Date.now() % 2147483647;
@@ -165,6 +192,14 @@ export const useGame = create<GameStore>()((set, get) => {
     const view = travel.includes(get().view) ? get().view : travel[0];
     // A battle was fought: play the resolution, then (unless an empty reserve ended the game) the reorganization.
     const steps: ShowStep[] = [];
+    // A card played (by either player) shows once it has fully resolved, every choice made.
+    if (!playStart && !prev.pending && !prev.resolving) playStart = prev;
+    if (!next.pending && !next.resolving) {
+      if (playStart) {
+        for (const play of findPlays(playStart, next)) steps.push({ id: ++showId, kind: 'play', turn: next.turn, play, ms: playTimeline(playSpeed(play, me)).ms });
+      }
+      playStart = null;
+    }
     // Cards left the oracles for the field as the phase moved on: let them fly before the board scrolls away.
     if (reset && deployed(prev, next)) steps.push({ id: ++showId, kind: 'deploy', turn: prev.turn });
     // Both offers are in: show the opponent's before moving on.
@@ -202,7 +237,7 @@ export const useGame = create<GameStore>()((set, get) => {
     showTimer = setTimeout(endStep, showStepMs(step));
   };
   const endStep = () => {
-    set({ show: get().show.slice(1) });
+    set({ show: get().show.slice(1), landed: [] });
     runShow();
   };
 
@@ -231,6 +266,7 @@ export const useGame = create<GameStore>()((set, get) => {
   const start = (setup: GameSetup, seed: number) => {
     if (botTimer) clearTimeout(botTimer);
     if (showTimer) clearTimeout(showTimer);
+    playStart = null;
     const g = buildGame(setup, seed);
     set({ gameNo: get().gameNo + 1, game: g, setup, botRng: seed ^ 0x5bd1e995, view: homeScene(g.phase), selectedHand: null, menuCard: null, inspecting: null, handOpen: false, handSpot: null, handOrder: [], boardOrder: { pantheon: [], battle: [] }, dropHover: null, drawQueue: [...g.players[get().me].hand], show: [], error: null });
     scheduleBot();
@@ -260,6 +296,12 @@ export const useGame = create<GameStore>()((set, get) => {
     gameNo: 0,
     show: [],
     skipShow: () => get().show.length > 0 && endStep(),
+    landed: [],
+    land: (ids) => set({ landed: [...get().landed, ...ids] }),
+    stageShow: (steps) => {
+      set({ show: [...get().show, ...steps.map((st) => ({ ...st, id: ++showId }) as ShowStep)] });
+      if (get().show.length === steps.length) runShow();
+    },
     bannerDone: null,
     setBannerDone: (key) => set({ bannerDone: key }),
     landDraw: () => set({ drawQueue: get().drawQueue.slice(1) }),
@@ -294,6 +336,8 @@ export const useGame = create<GameStore>()((set, get) => {
       const max = game.pending?.max ?? 1;
       if (picked.includes(id)) set({ picked: picked.filter((x) => x !== id) });
       else if (picked.length < max) set({ picked: [...picked, id] });
+      // Picking one card: a new pick replaces the old one.
+      else if (max === 1) set({ picked: [id] });
     },
     startGame: (setup, seed = randomSeed()) => start(setup, seed),
     rematch: () => {
@@ -347,27 +391,11 @@ if (__DEV__) {
     dispatch(chooseBotAction(game, me, botRng).action);
     return true;
   };
-  // A battle with these ATTACK numbers (yours, then the opponent's), fought right away: puts fresh plain
-  // characters of each side's mythology on the battlefields and both players pass the confrontation.
+  // A battle with these ATTACK numbers (yours, then the opponent's), fought right away: plain characters of each
+  // side's mythology on the battlefields, and both players pass the confrontation.
   g.__mythsBattle = (mine, theirs) => {
     const { game, me } = useGame.getState();
-    const s: GameState = JSON.parse(JSON.stringify(game));
-    const army = (p: PlayerId, attacks: number[]) => {
-      const chars = Object.values(s.defs).filter((d) => d.kind === 'character' && d.mythology === s.players[p].mythology && !d.token);
-      const plain = chars.filter((d) => !d.statics?.length && !d.effects?.some(Boolean));
-      const pool = plain.length >= attacks.length ? plain : chars;
-      s.players[p].battlefield = attacks.map((attack, i) => {
-        const def = pool[i % pool.length];
-        const id = `battle-${p}-${i}`;
-        s.cards[id] = { id, defId: def.id, owner: p, power: 1, tired: false, attachments: [] };
-        s.modifiers.push({ card: id, attack: attack - (def.kind === 'character' ? def.attack : 0), permanent: true });
-        return id;
-      });
-    };
-    army(me, mine);
-    army(other(me), theirs);
-    Object.assign(s, { phase: 'confrontation', priority: me, passes: 1, pending: null, resolving: null, battleMode: null, assigned: [] });
-    useGame.setState({ game: s, show: [] });
+    useGame.setState({ game: battleState(game, me, mine, theirs), show: [] });
     useGame.getState().dispatch({ type: 'pass', player: me });
   };
 }

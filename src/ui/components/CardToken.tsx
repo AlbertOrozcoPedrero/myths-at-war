@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, Text, View, type HostInstance } from 'react-native';
 import { CONFIG } from '../../config';
 import { attackOf, maxPowerOf, type GameState } from '../../engine';
+import { heldNumbers, useGame } from '../../store/gameStore';
 import { textOn, typeColor } from '../cardStyle';
 import { COLORS, GEAR_ICON_DEFAULT, GEAR_ICONS, MYTHOLOGY_COLORS } from '../theme';
 import { CardFace, chipFont } from './CardFace';
@@ -43,7 +44,10 @@ interface Props {
 export function CardToken({ state, id, width, height, highlight, picked, assigned, toward = -1, hovered, usableGear = [], dim, lifted }: Props) {
   const c = state.cards[id];
   const def = state.defs[c.defId];
-  const live = def.kind === 'character' ? { attack: attackOf(state, id), power: c.power, maxPower: maxPowerOf(state, id) } : undefined;
+  // A card a play is about to change keeps its old numbers until the play's beam reaches it (see PlayShow).
+  const held = useGame((s) => heldNumbers(s, id));
+  const power = held?.power ?? c.power;
+  const live = def.kind === 'character' ? { attack: held?.attack ?? attackOf(state, id), power, maxPower: maxPowerOf(state, id) } : undefined;
   const { gearIconsShown, cardAspect } = CONFIG.ui;
 
   // The character always gets its full size; its equipment shows as small badges on its bottom edge.
@@ -105,7 +109,7 @@ export function CardToken({ state, id, width, height, highlight, picked, assigne
         </View>
         {/* POWER gained or lost floats up from the badge (outside the tilt, so it rises straight). */}
         <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, width: cardW, height: cardH, zIndex: 30 }}>
-          <PowerFloats cardId={id} power={c.power} width={cardW} height={cardH} />
+          <PowerFloats cardId={id} power={power} width={cardW} height={cardH} />
         </View>
         {/* Equipment: one badge per piece, by type (summons blue); a usable one glows, a tired one is dim. Not tilted:
             equipment on a tired character isn't tired. */}

@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { CONFIG } from '../../config';
@@ -69,9 +69,12 @@ function Reserve({ player, value, down }: { player: PlayerId; value: number; dow
 export function TopBar({ state, me }: { state: GameState; me: PlayerId }) {
   const opp = other(me);
   const pl = state.players[opp];
+  // A test scenario goes back to the Test list; a real game to the main screen.
+  const { test } = useLocalSearchParams<{ test?: string }>();
+  const leave = () => (test && router.canGoBack() ? router.back() : router.replace(test ? '/tests' : '/'));
   return (
     <View style={styles.bar}>
-      <Pressable onPress={() => router.replace('/')} hitSlop={8} style={styles.leave}>
+      <Pressable onPress={leave} hitSlop={8} style={styles.leave}>
         <Text style={styles.leaveText}>✕</Text>
       </Pressable>
       <Text style={[styles.side, { color: COLORS.opponent }]} numberOfLines={1}>
