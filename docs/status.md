@@ -2,7 +2,7 @@
 
 The one page to read first in a new chat: what exists, what's next, what's still open. Keep it current: update it in the same commit as the work it describes.
 
-_Last updated: 2026-12-05._
+_Last updated: 2026-12-08._
 
 ## Done
 
@@ -39,7 +39,7 @@ _Last updated: 2026-12-05._
   - the oracle reveal played left to right; a resolved event lifts out glowing, then burns away like a photo held to a flame (a Skia shader); oracles are always the same size; a card played from an oracle flies toward its owner's field (up for you, down for the opponent) and fades out at the middle line;
   - the Resolution clash and the Reorganization step at the end of each turn.
 - **Card art** (pixel-art illustrations made with ChatGPT; how to make them and the style guide are in `docs/card-art.md`; cards without art show the mythology color and the name's initial):
-  - Egyptian 73/73 (all; the 12 main gods redone bigger and more epic), Norse 65/66, Japanese 64/74, Greek 54/71, Aztec 53/62: every card in those prebuilt decks plus most others;
+  - Cthulhu 72/72 (all, in one day: 18 grids plus two single redos of Nyarlathotep and The Beast in the Cave), Egyptian 73/73 (all; the 12 main gods redone bigger and more epic), Norse 65/66, Japanese 64/74, Greek 54/71, Aztec 53/62: every card in those prebuilt decks plus most others;
   - poses vary on purpose; gods look divine (majestic, or in battle fury for war gods), mortals can be in action (from Egypt on, written in the style guide).
 
 ## Next (ideas, not started)
@@ -48,7 +48,6 @@ _Last updated: 2026-12-05._
 - **More Skia effects:** destroyed characters burn away with the events' fire shader in their mythology color (the user chose this over shatter or ash); a shine or foil on the phase banner. Style: smooth and soft, like the first batch.
 - **Groa + Laguz (unconfirmed bug):** the user once couldn't see Laguz's Use button in the spotlight with Groa tired. Not reproduced: it shows in tests and in the browser. If seen again, note whose move it was, whether Laguz was already used this turn, and whether an oracle had a face-up character.
 
-- **Card art, Cthulhu next** (the user chose it; follow `docs/card-art.md`: new ChatGPT chat, R'lyeh deck first).
 - **Card art, rest of the first four mythologies** (to finish before starting another mythology; ChatGPT's free image quota is about 20-25 images a day):
   - Greek: Atlantis, Pallanteum, Phlegethon, Stygian Lagoon, Deucalion's Cataclysm, Golden Fleece, Apple of Discord, Bow of Ses, Shield of Perseus, and the actions GA002, GA007, GA008, GA012, GA014, GA015, GA017, GA019;
   - Aztec: Mictlan, El Dorado, Maize Mazes, New Fire Ritual, Judgment of Ammit, and the actions AA007, AA008, AA014, AA015;

@@ -72,6 +72,7 @@ The Japanese gods are the reference (Amaterasu, Ame-no-Mi-Kurami, Takami-Musubi,
 - Keep prompts original: ChatGPT refused one that echoed Hokusai's Great Wave.
 - Sacrifice and death themes stay symbolic (altars, obsidian, offerings, glowing energy).
 - ChatGPT sometimes returns two versions of a batch; keep the better one.
-- A whole mythology (73 cards, 19 images) fit in one day's quota with the Egyptian chat.
+- A whole mythology (73 cards, 19 images) fit in one day's quota with the Egyptian chat; Cthulhu (72 cards, 20 images) too.
+- Check that each subject sits in the middle of its cell: two Cthulhu cells put the figures at the edges (cropped on small cards); a single-image redo saying "EXACTLY IN THE CENTER ... the left and right thirds are only background" fixed them.
 - For a lone card, ask for "ONE single illustration filling the whole canvas, not a grid"; `split.js` takes a single id.
 - Ask for no text: one card (Sphinx's Riddle) came back with "?" marks.
