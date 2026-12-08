@@ -1,5 +1,6 @@
 import { CONFIG, movesForTurn } from '../config';
 import { nextRandom } from './rng';
+import { note } from './log';
 import {
   actingPlayers,
   armyAttack,
@@ -298,7 +299,7 @@ export function applyAction(state: GameState, action: Action): GameState {
       oracle.revealed = false; // the card under it stays face-down until the next reveal
       s.players[s.cards[action.card].owner].godsDiscard.push(action.card); // its owner's discard (Nut)
       s.oracleStep!.discardUsed = true;
-      s.log.push(`P${p} discards ${defOf(s, action.card).name} from an oracle`);
+      note(s, `P${p} discards ${defOf(s, action.card).name} from an oracle`, action.card);
       break;
     }
 
@@ -382,7 +383,7 @@ function resolveOffers(s: GameState) {
     s.players[0].reserve -= o0;
     s.players[1].reserve -= o1;
   }
-  s.log.push(`Offers: P0 ${o0}, P1 ${o1}`);
+  note(s, `Offers: P0 ${o0}, P1 ${o1}`);
 
   if (o0 !== o1) {
     s.chooser = o0 > o1 ? 0 : 1;
@@ -406,7 +407,7 @@ function startGame(s: GameState, first: PlayerId) {
   s.chooser = null;
   s.turn = 1;
   s.active = first;
-  s.log.push(`P${first} plays first`);
+  note(s, `P${first} plays first`);
   s.turnOrder = [...DEFAULT_TURN];
   startNextPhase(s, true);
 }
@@ -441,10 +442,10 @@ function continueReveal(s: GameState) {
     oracle.revealed = true;
     const top = oracle.cards[0];
     const d = defOf(s, top);
-    s.log.push(`P${p} reveals ${d.name}`);
+    note(s, `P${p} reveals ${d.name}`, top);
     if (d.kind !== 'event') continue;
     if (eventCancelled(s, top)) {
-      s.log.push(`${d.name} is discarded without effect`);
+      note(s, `${d.name} is discarded without effect`, top);
       discardEvent(s, top);
       continue;
     }
@@ -489,7 +490,7 @@ function confirmDistribution(s: GameState, p: PlayerId) {
     if (d.kind === 'resource') c.power = 0;
     else if (isForeign(s, id)) c.power = Math.max(0, c.power - CONFIG.foreignPenalty);
     me.pantheon.push(id);
-    s.log.push(`P${p}: ${d.name} enters the pantheon`);
+    note(s, `P${p}: ${d.name} enters the pantheon`, id);
     enteredFromOracle(s, id, p, { owner: p, index });
   }
   s.oracleStep = null;
@@ -574,7 +575,7 @@ function resolveBattle(s: GameState) {
   const delta = rulesOf(s, 'marginDelta').reduce((sum, r) => sum + r.rule.amount, 0);
   const margin = winner === null ? 0 : Math.max(0, Math.abs(attack[0] - attack[1]) + delta);
   s.lastBattle = { turn: s.turn, attack, winner, margin };
-  s.log.push(`Battle ${attack[0]}–${attack[1]}` + (winner === null ? ', tie' : `, P${winner} wins by ${margin}`));
+  note(s, `Battle ${attack[0]}–${attack[1]}` + (winner === null ? ', tie' : `, P${winner} wins by ${margin}`));
 
   if (winner !== null) {
     // Voodoo counters on the winner's characters are destroyed.
@@ -585,7 +586,7 @@ function resolveBattle(s: GameState) {
     for (const r of rulesOf(s, 'winnerGainsMoves')) {
       const extra = (s.extraMoves ??= [0, 0]);
       extra[winner] += r.rule.amount;
-      s.log.push(`P${winner}'s transfers increase by ${r.rule.amount}`);
+      note(s, `P${winner}'s transfers increase by ${r.rule.amount}`);
     }
     s.rules = s.rules.filter((r) => r.rule.kind !== 'winnerGainsMoves');
     const mode = s.battleMode;
@@ -594,7 +595,7 @@ function resolveBattle(s: GameState) {
       loser.reserve = Math.max(0, loser.reserve - margin);
     } else if (mode.mode === 'winnerGainsMargin') {
       gainReserve(s, winner, margin);
-      s.log.push(`P${winner} gains ${margin} POWER`);
+      note(s, `P${winner} gains ${margin} POWER`);
     } else if (mode.mode === 'destroyUpToMargin') {
       // The winner destroys a loser's character in play with MAX POWER ≤ the margin.
       const effect = {
@@ -728,7 +729,7 @@ function endTurn(s: GameState) {
   if ((r0 >= goal || r1 >= goal) && r0 !== r1) {
     s.winner = r0 > r1 ? 0 : 1;
     s.phase = 'gameOver';
-    s.log.push(`P${s.winner} becomes GOD OF GODS`);
+    note(s, `P${s.winner} becomes GOD OF GODS`);
     return;
   }
 
@@ -755,11 +756,11 @@ function revealAllOracles(s: GameState) {
         continue;
       }
       if (discardEvents) {
-        s.log.push(`${defOf(s, top).name} is discarded without effect`);
+        note(s, `${defOf(s, top).name} is discarded without effect`, top);
         o.cards.shift();
         s.players[s.cards[top].owner].godsDiscard.push(top);
       }
       // Without Hiranyakashipu, events stay face down and resolve when their owner reveals them.
     }
-  s.log.push('Every oracle is revealed');
+  note(s, 'Every oracle is revealed');
 }

@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { CONFIG } from '../config';
 import { CATALOG } from '../data/catalog';
 import { DEFAULT_DECKS, toDeck, type DeckList } from '../data/decks';
-import { actingPlayers, applyAction, createGame, EngineError, other, validate, type Action, type BattleResult, type GameState, type PlayerId } from '../engine';
+import { actingPlayers, applyAction, createGame, EngineError, other, validate, type Action, type BattleResult, type GameState, type LogCard, type PlayerId } from '../engine';
 import { chooseBotAction } from '../engine/bot';
 import { choiceScenes } from '../ui/interactions';
 import { planReveal, type RevealPlan } from '../ui/revealPlan';
@@ -74,6 +74,8 @@ export interface GameStore {
   menuCard: string | null;
   /** Card shown in the full card view. */
   inspecting: string | null;
+  /** Cards from a play log line in the full card view, as a carousel (the card that acted, then its targets), from `start`. */
+  inspectingLog: { cards: LogCard[]; start: number } | null;
   /** The hand is expanded over the board; `handSpot` is the hand card in the spotlight. */
   handOpen: boolean;
   /** Your own order of the hand cards (UI only: the engine's hand order never changes). */
@@ -117,6 +119,7 @@ export interface GameStore {
   selectHand: (id: string | null) => void;
   openMenu: (id: string | null) => void;
   inspect: (id: string | null) => void;
+  inspectLog: (cards: LogCard[] | null, start?: number) => void;
   togglePick: (id: string) => void;
   openHand: (open: boolean) => void;
   spotHand: (id: string | null) => void;
@@ -245,6 +248,7 @@ export const useGame = create<GameStore>()((set, get) => {
     selectedHand: null,
     menuCard: null,
     inspecting: null,
+    inspectingLog: null,
     picked: [],
     error: null,
     handOpen: false,
@@ -326,7 +330,8 @@ export const useGame = create<GameStore>()((set, get) => {
     setView: (view) => set({ view }),
     selectHand: (id) => set({ selectedHand: id, menuCard: null }),
     openMenu: (id) => set({ menuCard: id }),
-    inspect: (id) => set({ inspecting: id, menuCard: null }),
+    inspect: (id) => set({ inspecting: id, inspectingLog: null, menuCard: null }),
+    inspectLog: (cards, start = 0) => set({ inspectingLog: cards && cards.length > 0 ? { cards, start } : null, inspecting: null, menuCard: null }),
     clearError: () => set({ error: null }),
   };
 });

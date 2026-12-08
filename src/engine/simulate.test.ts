@@ -24,6 +24,7 @@ function checkInvariants(s: GameState) {
     for (const id of own) expect(s.cards[id].owner).toBe(p);
   }
   expect(seen.size).toBe(Object.keys(s.cards).length); // no card lost
+  expect(s.logCards?.length).toBe(s.log.length); // every log line has its card list
 }
 
 describe('bot-vs-bot simulation', () => {

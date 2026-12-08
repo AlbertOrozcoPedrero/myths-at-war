@@ -88,6 +88,7 @@ export function createGame({ seed, catalog, decks }: NewGameOptions): GameState 
     lastBattle: null,
     winner: null,
     log: [],
+    logCards: [],
     used: {},
     modifiers: [],
     resolving: null,

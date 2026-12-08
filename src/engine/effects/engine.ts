@@ -10,6 +10,7 @@
  */
 import { CONFIG } from '../../config';
 import { shuffle } from '../rng';
+import { note, noteTargets } from '../log';
 import {
   attackOf,
   capGain,
@@ -481,7 +482,7 @@ export function startMove(s: GameState, player: PlayerId, move: 'meditate' | 'eq
     apply(s, { controller: player, source: card, timing: 'influence', vars: {}, nums: {} }, effect);
     return 'done';
   }
-  s.log.push(`P${player} pays the extra cost`);
+  note(s, `P${player} pays the extra cost`);
   s.resolving = {
     controller: player,
     source: card,
@@ -595,13 +596,13 @@ function begin(s: GameState, player: PlayerId, card: string, index: number, then
 export function startAbility(s: GameState, player: PlayerId, card: string, index: number): 'done' | 'waiting' {
   const key = usageKey(card, index);
   s.used[key] = (s.used[key] ?? 0) + 1;
-  s.log.push(`P${player} uses ${defOf(s, card).name}`);
+  note(s, `P${player} uses ${defOf(s, card).name}`, card);
   return begin(s, player, card, index, 'alternate', abilityTax(s, player, card));
 }
 
 /** Plays a design card from the hand. It stays in the hand until it resolves (so cancelling keeps it). */
 export function startPlayCard(s: GameState, player: PlayerId, card: string): 'done' | 'waiting' {
-  s.log.push(`P${player} plays ${defOf(s, card).name}`);
+  note(s, `P${player} plays ${defOf(s, card).name}`, card);
   return begin(s, player, card, playIndex(s, card), 'alternate', actionTax(s, player));
 }
 
@@ -613,7 +614,7 @@ function playIndex(state: GameState, card: string): number {
 
 /** Resolves an event revealed in an oracle (or waiting for "after revealing"). Its owner makes the choices. */
 export function startEvent(s: GameState, player: PlayerId, card: string): 'done' | 'waiting' {
-  s.log.push(`${defOf(s, card).name} resolves`);
+  note(s, `${defOf(s, card).name} resolves`, card);
   const ability = abilityAt(s, card, 0);
   if (!ability) return 'done';
   return begin(s, player, card, 0, 'reveal');
@@ -917,6 +918,8 @@ export function advance(s: GameState): 'done' | 'waiting' {
     }
     if (q === 'waiting') return 'waiting';
     r.steps.shift();
+    // The log shows what the card acts on, next to the card.
+    noteTargets(s, ctx.source, targetsOf(effect).flatMap(([, t]) => fixedTargets(s, ctx, t) ?? []));
     if (effect.type === 'revealOracle') {
       revealOracle(s, ctx, effect.target, step);
       continue steps;
@@ -945,7 +948,7 @@ export function advance(s: GameState): 'done' | 'waiting' {
 function cancelOneAbility(s: GameState, card: string, index: number, permanent: boolean) {
   s.silenced.push({ card, index, permanent });
   const text = defOf(s, card).abilities?.[index]?.text;
-  s.log.push(`${defOf(s, card).name}'s ability is cancelled${text ? `: ${text}` : ''}`);
+  note(s, `${defOf(s, card).name}'s ability is cancelled${text ? `: ${text}` : ''}`, card);
 }
 
 function afterTargetsQuestion(s: GameState, ctx: Ctx, e: Effect): 'go' | 'skip' | 'waiting' {
@@ -1011,7 +1014,7 @@ function afterTargetsQuestion(s: GameState, ctx: Ctx, e: Effect): 'go' | 'skip' 
       if (!top) return 'skip';
       const isEvent = defOf(s, top).kind === 'event';
       if (isEvent && e.discardEvent === 'must') {
-        s.log.push(`${defOf(s, top).name} is discarded`);
+        note(s, `${defOf(s, top).name} is discarded`, top);
         toDiscard(s, top);
         return 'skip';
       }
@@ -1075,7 +1078,7 @@ function takeAbility(s: GameState, ctx: Ctx, e: Extract<Effect, { type: 'copyAbi
   if (e.type === 'copyAbility') {
     for (const to of fixedTargets(s, ctx, e.to) ?? []) {
       s.gained.push({ card: to, from, index });
-      s.log.push(`${defOf(s, to).name} copies an ability of ${defOf(s, from).name}`);
+      note(s, `${defOf(s, to).name} copies an ability of ${defOf(s, from).name}`, to, from);
     }
     return;
   }
@@ -1085,7 +1088,7 @@ function takeAbility(s: GameState, ctx: Ctx, e: Extract<Effect, { type: 'copyAbi
 /** Runs another card's ability now, as the player using this one (that card pays its cost). */
 function runBorrowed(s: GameState, ctx: Ctx, from: string, index: number) {
   const ability = abilityAt(s, from, index)!;
-  s.log.push(`P${ctx.controller} uses ${defOf(s, from).name}'s ability`);
+  note(s, `P${ctx.controller} uses ${defOf(s, from).name}'s ability`, from);
   const r = s.resolving!;
   r.steps.splice(1, 0, ...effectSteps(asEffects(ability), from, ctx.controller));
 }
@@ -1100,10 +1103,10 @@ function revealOracle(s: GameState, ctx: Ctx, target: Target, step: ResolveStep)
     if (oracle.revealed) continue;
     oracle.revealed = true;
     const d = defOf(s, top);
-    s.log.push(`${d.name} is revealed`);
+    note(s, `${d.name} is revealed`, top);
     if (d.kind !== 'event') continue;
     if (eventCancelled(s, top)) {
-      s.log.push(`${d.name} is discarded without effect`);
+      note(s, `${d.name} is discarded without effect`, top);
       toDiscard(s, top);
       continue;
     }
@@ -1197,7 +1200,7 @@ export function answerOption(s: GameState, option: number): 'done' | 'waiting' {
     }
   } else if (p.into === CHOICE && effect?.type === 'choice') {
     r.steps.shift();
-    s.log.push(`${p.player === r.controller ? 'Chosen' : 'The opponent chooses'}: ${effect.labels[option]}`);
+    note(s, `${p.player === r.controller ? 'Chosen' : 'The opponent chooses'}: ${effect.labels[option]}`);
     r.steps.unshift(...effectSteps(effect.branches[option] ?? [], step.kind === 'effect' ? step.source : undefined, step.kind === 'effect' ? step.controller : undefined));
   } else if (p.into === NUMBER && effect?.type === 'chooseNumber') {
     r.steps.shift();
@@ -1208,13 +1211,13 @@ export function answerOption(s: GameState, option: number): 'done' | 'waiting' {
     r.steps.shift();
     if (p.into === TRAIT && effect.type === 'copyTrait') {
       for (const id of fixedTargets(s, ctx, effect.target) ?? []) s.modifiers.push({ card: id, addTraits: [label], permanent: true });
-      s.log.push(`Gains the trait ${label}`);
+      note(s, `Gains the trait ${label}`);
     } else if (p.into === TRAIT && effect.type === 'removeTrait') {
       for (const id of fixedTargets(s, ctx, effect.target) ?? []) s.modifiers.push({ card: id, removeTraits: [label], permanent: effect.permanent });
-      s.log.push(`Loses the trait ${label}`);
+      note(s, `Loses the trait ${label}`);
     } else if (p.into === MYTH && effect.type === 'changeMythology') {
       for (const id of fixedTargets(s, ctx, effect.target) ?? []) s.modifiers.push({ card: id, mythology: label as Mythology });
-      s.log.push(`Becomes ${label}`);
+      note(s, `Becomes ${label}`);
     } else if (p.into.startsWith(PICK_ABILITY) && effect.type === 'silence') {
       const to = (fixedTargets(s, ctx, effect.target) ?? [])[0];
       if (to) cancelOneAbility(s, to, Number(p.into.split(':')[1].split(',')[option]), effect.duration === 'permanent');
@@ -1226,13 +1229,13 @@ export function answerOption(s: GameState, option: number): 'done' | 'waiting' {
       r.steps.shift();
     } else if (p.into === NAME) {
       s.silenced.push({ name: label, permanent: false });
-      s.log.push(`Cards named ${label} are cancelled this turn`);
+      note(s, `Cards named ${label} are cancelled this turn`);
     } else if (p.into === PEEK && effect.type === 'peekOracle') {
       const top = (fixedTargets(s, ctx, effect.target) ?? [])[0];
       const at = top ? oracleOf(s, top) : null;
       if (top && at) {
         if (label === 'Discard it') {
-          s.log.push(`${defOf(s, top).name} is discarded`);
+          note(s, `${defOf(s, top).name} is discarded`, top);
           toDiscard(s, top);
         } else if (label === 'Put it at the bottom') {
           const o = s.players[at.player].oracles[at.index];
@@ -1241,7 +1244,7 @@ export function answerOption(s: GameState, option: number): 'done' | 'waiting' {
         } else if (label === 'Resolve it as yours') {
           const ability = abilityAt(s, top, 0);
           const effects: Effect[] = [...(ability ? asEffects(ability) : []), { type: 'discardCard', target: { ref: 'self' } }];
-          s.log.push(`${defOf(s, top).name} resolves for P${ctx.controller}`);
+          note(s, `${defOf(s, top).name} resolves for P${ctx.controller}`, top);
           r.steps.unshift(...effectSteps(effects, top, ctx.controller));
         }
       }
@@ -1326,7 +1329,7 @@ function discardFromHand(s: GameState, id: string) {
   const pl = s.players[loc.owner];
   pl.hand = pl.hand.filter((x) => x !== id);
   pl.designDiscard.push(id);
-  s.log.push(`P${loc.owner} discards ${defOf(s, id).name}`);
+  note(s, `P${loc.owner} discards ${defOf(s, id).name}`, id);
 }
 
 /** Removes POWER from a card, unless it is protected from this player (Belenus). Returns what was removed. */
@@ -1400,7 +1403,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
         if (e.minZero && attack !== undefined) attack = Math.max(attack, -attackOf(s, id));
         if (e.minZero && maxPower !== undefined) maxPower = Math.max(maxPower, -maxPowerOf(s, id));
         s.modifiers.push({ card: id, attack, maxPower, addTraits: e.addTraits, onlyTraits: e.clearTraitsExcept, permanent: e.permanent });
-        if (e.addTraits && characterDef(s, id)) s.log.push(`${defOf(s, id).name} gains ${e.addTraits.join(', ')}`);
+        if (e.addTraits && characterDef(s, id)) note(s, `${defOf(s, id).name} gains ${e.addTraits.join(', ')}`, id);
       }
       break;
     case 'createEquipment': {
@@ -1439,7 +1442,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
         s.cards[target].power -= costOf(s, found, target);
         pl.designDeck = pl.designDeck.filter((id) => id !== found);
         s.cards[target].attachments.push(found);
-        s.log.push(`${defOf(s, target).name} equips ${defOf(s, found).name}`);
+        note(s, `${defOf(s, target).name} equips ${defOf(s, found).name}`, target, found);
       }
       const shuffled = shuffle(pl.designDeck, s.rng);
       pl.designDeck = shuffled.items;
@@ -1477,7 +1480,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
         s.players[into].pantheon.push(id);
         if (loc.zone === 'oracle') enteredFromOracle(s, id, into, { owner: loc.owner, index: loc.oracle });
         else notePutIntoPlay(s, into, id);
-        s.log.push(`${defOf(s, id).name} moves to the pantheon`);
+        note(s, `${defOf(s, id).name} moves to the pantheon`, id);
       }
       break;
     case 'moveToBattlefield':
@@ -1493,7 +1496,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
         s.players[loc.owner].battlefield.push(id);
         if (!s.fought.includes(id)) s.fought.push(id);
         if (e.fightsAsReady) s.readyFighters.push(id);
-        s.log.push(`${defOf(s, id).name} moves to the battlefield`);
+        note(s, `${defOf(s, id).name} moves to the battlefield`, id);
       }
       break;
     case 'createCharacter': {
@@ -1523,7 +1526,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
         if (e.as) (ctx.vars[e.as] ??= []).push(id);
         if (e.destroyAtEndOfTurn) s.endOfTurnDestroy.push(id);
         if (e.destroyAfterBattle) s.afterBattleDestroy.push(id);
-        s.log.push(`${e.token.name} is created`);
+        note(s, `${e.token.name} is created`, id);
       }
       break;
     }
@@ -1537,7 +1540,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
         c.tired = true;
         (s.meditated ??= []).push(c.id);
         c.power += CONFIG.meditatePower + rulesOf(s, 'meditateBonus').reduce((sum, r) => sum + r.rule.amount, 0);
-        s.log.push(`P${p} meditates with ${defOf(s, c.id).name}`);
+        note(s, `P${p} meditates with ${defOf(s, c.id).name}`, c.id);
       } else if (e.move === 'equip' && e.target) {
         const target = s.cards[e.target];
         target.power -= costOf(s, e.card, target.id);
@@ -1545,7 +1548,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
         target.attachments.push(e.card);
         notePutIntoPlay(s, p, e.card);
         s.rules = s.rules.filter((r) => !(r.rule.kind === 'nextEquipDiscount' && r.owner === p)); // Olaus Wormius: used up
-        s.log.push(`P${p} equips ${defOf(s, e.card).name} on ${defOf(s, target.id).name}`);
+        note(s, `P${p} equips ${defOf(s, e.card).name} on ${defOf(s, target.id).name}`, e.card, target.id);
       } else if (e.move === 'assign') {
         (s.assignCosts ??= {})[e.card] = assignCost(s, e.card, p, true);
         s.assigned.push(e.card);
@@ -1578,7 +1581,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
       pl.designDiscard.push(...pl.hand);
       pl.hand = [];
       pl.hand.push(...pl.designDeck.splice(0, Math.max(0, n - e.less)));
-      s.log.push(`P${ctx.controller} discards ${n} cards and draws ${pl.hand.length}`);
+      note(s, `P${ctx.controller} discards ${n} cards and draws ${pl.hand.length}`);
       break;
     }
     case 'clearAttackChanges':
@@ -1602,7 +1605,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
         (!f.traits || f.traits.some((tr) => d.traits.includes(tr)));
       if (ok) {
         pl.hand.push(pl.designDeck.shift()!);
-        s.log.push(`P${ctx.controller} reveals ${d.name} and takes it`);
+        note(s, `P${ctx.controller} reveals ${d.name} and takes it`, top);
       }
       break;
     }
@@ -1613,7 +1616,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
         else if (!fromDiscard(s, id)) continue;
         Object.assign(s.cards[id], { power: 0, tired: false });
         s.players[s.cards[id].owner].hand.push(id);
-        s.log.push(`${defOf(s, id).name} returns to its owner's hand`);
+        note(s, `${defOf(s, id).name} returns to its owner's hand`, id);
       }
       break;
     case 'moveEquipment': {
@@ -1623,7 +1626,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
       if (!eq || !to || loc?.zone !== 'attached' || loc.carrier === to || equipProblem(s, eq, to, true)) break;
       s.cards[loc.carrier].attachments = s.cards[loc.carrier].attachments.filter((x) => x !== eq);
       s.cards[to].attachments.push(eq);
-      s.log.push(`${defOf(s, eq).name} moves to ${defOf(s, to).name}`);
+      note(s, `${defOf(s, eq).name} moves to ${defOf(s, to).name}`, eq, to);
       break;
     }
     case 'untargetable':
@@ -1632,7 +1635,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
     case 'silence':
       for (const id of ids()) {
         s.silenced.push({ card: id, permanent: e.duration === 'permanent' });
-        s.log.push(`${defOf(s, id).name}'s abilities are ${e.duration === 'permanent' ? 'removed' : 'cancelled'}`);
+        note(s, `${defOf(s, id).name}'s abilities are ${e.duration === 'permanent' ? 'removed' : 'cancelled'}`, id);
       }
       break;
     case 'rule': {
@@ -1657,7 +1660,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
         s.rng = shuffled.state;
         s.players[ctx.controller].oracles.push({ cards: shuffled.items, revealed: false });
       }
-      if (groups.length) s.log.push(`P${ctx.controller} creates ${groups.length === 1 ? 'a new oracle' : `${groups.length} new oracles`}`);
+      if (groups.length) note(s, `P${ctx.controller} creates ${groups.length === 1 ? 'a new oracle' : `${groups.length} new oracles`}`);
       break;
     }
     case 'splitOracle':
@@ -1669,7 +1672,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
         if (o.cards.length < 2) continue;
         const half = Math.ceil(o.cards.length / 2);
         pl.oracles.push({ cards: o.cards.splice(half), revealed: false });
-        s.log.push(`An oracle is split in two`);
+        note(s, `An oracle is split in two`);
       }
       break;
     case 'discardOracle':
@@ -1678,12 +1681,12 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
         if (!at) continue;
         const o = s.players[at.player].oracles[at.index];
         for (const c of [...o.cards]) toDiscard(s, c);
-        s.log.push(`An oracle is discarded`);
+        note(s, `An oracle is discarded`);
       }
       break;
     case 'discardOracleTop':
       for (const id of ids()) {
-        s.log.push(`${defOf(s, id).name} is discarded from an oracle`);
+        note(s, `${defOf(s, id).name} is discarded from an oracle`, id);
         toDiscard(s, id);
       }
       break;
@@ -1693,7 +1696,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
       const at = top ? oracleOf(s, top) : null;
       if (!card || !at || !fromDiscard(s, card)) break;
       s.players[at.player].oracles[at.index].cards.push(card);
-      s.log.push(`${defOf(s, card).name} goes under an oracle`);
+      note(s, `${defOf(s, card).name} goes under an oracle`, card);
       break;
     }
     case 'takeControl':
@@ -1708,7 +1711,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
       if (uncontrollable(s, loc.carrier, loc.owner)) break;
       s.cards[loc.carrier].attachments = s.cards[loc.carrier].attachments.filter((x) => x !== eq);
       s.cards[to].attachments.push(eq);
-      s.log.push(`${defOf(s, to).name} takes ${defOf(s, eq).name}`);
+      note(s, `${defOf(s, to).name} takes ${defOf(s, eq).name}`, to, eq);
       break;
     }
     case 'copyMaxPower': {
@@ -1734,7 +1737,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
       break;
     case 'becomeActive':
       s.active = ctx.controller;
-      s.log.push(`P${ctx.controller} becomes the active player`);
+      note(s, `P${ctx.controller} becomes the active player`);
       break;
     case 'battleMode':
       s.battleMode = { mode: e.mode, card: ctx.source };
@@ -1751,7 +1754,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
       if (!pl.hand.includes(ctx.source)) break;
       pl.hand = pl.hand.filter((x) => x !== ctx.source);
       pl.pantheon.push(ctx.source);
-      s.log.push(`${defOf(s, ctx.source).name} stays in P${ctx.controller}'s pantheon`);
+      note(s, `${defOf(s, ctx.source).name} stays in P${ctx.controller}'s pantheon`, ctx.source);
       break;
     }
     case 'putOnOracle': {
@@ -1761,7 +1764,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
       if (!at || !pl.hand.includes(ctx.source)) break;
       pl.hand = pl.hand.filter((x) => x !== ctx.source);
       (s.players[at.player].oracles[at.index].news ??= []).push(ctx.source);
-      s.log.push(`${defOf(s, ctx.source).name} is put on an oracle of P${at.player}`);
+      note(s, `${defOf(s, ctx.source).name} is put on an oracle of P${at.player}`, ctx.source);
       break;
     }
     case 'eachPlayer':
@@ -1777,7 +1780,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
         const va = isEq ? equipmentStat(s, id, 'attack') : attackOf(s, id);
         const vb = b === 'cost' ? amountOf(s, { ...ctx, vars: { ...ctx.vars, _swap: [id] } }, { stat: 'cost', of: { var: '_swap' } }) : isEq ? equipmentStat(s, id, 'maxPower') : maxPowerOf(s, id);
         s.modifiers.push({ card: id, attack: vb - va, ...(b === 'cost' ? { cost: va - vb } : { maxPower: va - vb }), permanent: e.permanent });
-        s.log.push(`${defOf(s, id).name} swaps its numbers`);
+        note(s, `${defOf(s, id).name} swaps its numbers`, id);
       }
       break;
     case 'copyAttack': {
@@ -1790,7 +1793,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
       for (const id of ids()) {
         s.silenced = s.silenced.filter((x) => x.card !== id);
         s.modifiers = s.modifiers.filter((m) => !(m.card === id && m.removeTraits));
-        s.log.push(`${defOf(s, id).name} gets back what it lost`);
+        note(s, `${defOf(s, id).name} gets back what it lost`, id);
       }
       break;
     case 'becomeCopy': {
@@ -1799,7 +1802,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
       for (const id of ids()) {
         if (!(s.copies ??= []).some((c) => c.card === id)) s.copies.push({ card: id, defId: s.cards[id].defId });
         s.cards[id].defId = s.cards[from].defId;
-        s.log.push(`A character becomes a copy of ${defOf(s, from).name}`);
+        note(s, `A character becomes a copy of ${defOf(s, from).name}`, from);
       }
       break;
     }
@@ -1813,7 +1816,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
       if (!e.free) s.cards[to].power -= costOf(s, eq, to);
       s.cards[to].attachments.push(eq);
       notePutIntoPlay(s, ctx.controller, eq);
-      s.log.push(`${defOf(s, to).name} equips ${defOf(s, eq).name}`);
+      note(s, `${defOf(s, to).name} equips ${defOf(s, eq).name}`, to, eq);
       break;
     }
     case 'transfers':
@@ -1828,7 +1831,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
       break;
     case 'raiseWinPower':
       s.winPowerBonus = (s.winPowerBonus ?? 0) + e.amount;
-      s.log.push(`GOD OF GODS now needs ${CONFIG.winPower + s.winPowerBonus} POWER`);
+      note(s, `GOD OF GODS now needs ${CONFIG.winPower + s.winPowerBonus} POWER`);
       break;
     case 'phaseOrder':
       if (e.when === 'nextTurn') s.nextTurnOrder = movePhase(s.nextTurnOrder ?? DEFAULT_TURN, e.move, e);
@@ -1837,12 +1840,12 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
         const order = s.turnOrder ?? DEFAULT_TURN;
         const moved = movePhase(order, e.move, e, currentStep(s));
         if (moved === order) {
-          s.log.push('That phase has already been played');
+          note(s, 'That phase has already been played');
           break;
         }
         s.turnOrder = moved;
       }
-      s.log.push(`The phase order changes: ${(e.when === 'nextTurn' ? s.nextTurnOrder! : s.turnOrder!).join(', ')}`);
+      note(s, `The phase order changes: ${(e.when === 'nextTurn' ? s.nextTurnOrder! : s.turnOrder!).join(', ')}`);
       break;
     case 'mark': {
       if (e.as === 'cantReady') {
@@ -1869,7 +1872,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
         if (o.cards.length < 2) continue;
         o.cards.unshift(o.cards.pop()!);
         o.revealed = false;
-        s.log.push(`A card moves from the bottom to the top of an oracle`);
+        note(s, `A card moves from the bottom to the top of an oracle`);
       }
       break;
     case 'extraActions':
@@ -1929,7 +1932,7 @@ export function destroy(s: GameState, id: string) {
     // A NEWS card leaves its oracle for its owner's design discard.
     const o = pl.oracles[loc.oracle];
     o.news = (o.news ?? []).filter((x) => x !== id);
-    s.log.push(`${defOf(s, id).name} is destroyed`);
+    note(s, `${defOf(s, id).name} is destroyed`, id);
     destroyLoose(s, id);
     return;
   }
@@ -1940,7 +1943,7 @@ export function destroy(s: GameState, id: string) {
     (st) => st.owner === loc.owner && st.ability.type === 'indestructibleAura' && matches(s, neutral, id, { zones: ['pantheon', 'battlefield'], ...st.ability.filter }),
   );
   if (hasStatic(s, id, 'indestructible') || ruleSaves || auraSaves || shielded(s, id)) {
-    s.log.push(`${defOf(s, id).name} can't be destroyed`);
+    note(s, `${defOf(s, id).name} can't be destroyed`, id);
     return;
   }
   if (loc.zone === 'attached') s.cards[loc.carrier].attachments = s.cards[loc.carrier].attachments.filter((x) => x !== id);
@@ -1948,7 +1951,7 @@ export function destroy(s: GameState, id: string) {
     pl.pantheon = pl.pantheon.filter((x) => x !== id);
     pl.battlefield = pl.battlefield.filter((x) => x !== id);
   }
-  s.log.push(`${defOf(s, id).name} is destroyed`);
+  note(s, `${defOf(s, id).name} is destroyed`, id);
   s.assigned = s.assigned.filter((x) => x !== id);
   s.modifiers = s.modifiers.filter((m) => m.card !== id);
   for (const a of [...c.attachments]) destroyLoose(s, a);
@@ -1969,7 +1972,7 @@ export function moveToArmy(s: GameState, id: string, army: PlayerId) {
   const owner = s.cards[id].owner;
   if (army !== owner && !s.borrowed.some((b) => b.card === id))
     s.borrowed.push({ card: id, owner, by: army, until: 'turn', zone: 'pantheon', move: s.moveCount });
-  s.log.push(`${defOf(s, id).name} fights for P${army}`);
+  note(s, `${defOf(s, id).name} fights for P${army}`, id);
 }
 
 /** Gives a borrowed character back to its owner's pantheon. */
@@ -1983,7 +1986,7 @@ export function returnBorrowed(s: GameState, id: string) {
   pl.pantheon = pl.pantheon.filter((x) => x !== id);
   pl.battlefield = pl.battlefield.filter((x) => x !== id);
   s.players[b.owner][b.zone].push(id);
-  s.log.push(`${defOf(s, id).name} returns to P${b.owner}`);
+  note(s, `${defOf(s, id).name} returns to P${b.owner}`, id);
 }
 
 /** Puk: a character taken "until your next move" comes back once that player makes another move. */
@@ -2009,7 +2012,7 @@ function takeControl(s: GameState, ctx: Ctx, id: string, until: 'permanent' | 'n
   s.players[ctx.controller][loc.zone].push(id);
   s.assigned = s.assigned.filter((x) => x !== id);
   if (until === 'nextMove') s.borrowed.push({ card: id, owner: loc.owner, by: ctx.controller, until, zone: loc.zone, move: s.moveCount });
-  s.log.push(`P${ctx.controller} takes control of ${defOf(s, id).name}`);
+  note(s, `P${ctx.controller} takes control of ${defOf(s, id).name}`, id);
 }
 
 /** Puts a card that already left play into its discard (or removes a token). */
@@ -2051,7 +2054,7 @@ function toExile(s: GameState, id: string, player: PlayerId) {
     return;
   }
   (s.players[player].exile ??= []).push(id);
-  s.log.push(`${defOf(s, id).name} is exiled`);
+  note(s, `${defOf(s, id).name} is exiled`, id);
 }
 
 /** Puts voodoo counters on a character. */
@@ -2078,7 +2081,7 @@ export function putCounters(s: GameState, id: string, n: number, owner: PlayerId
     s.cards[tk] = { id: tk, defId, owner, power: 0, tired: false, attachments: [] };
     s.cards[id].attachments.push(tk);
   }
-  if (n > 0) s.log.push(`${defOf(s, id).name} gets ${n === 1 ? 'a voodoo counter' : `${n} voodoo counters`}`);
+  if (n > 0) note(s, `${defOf(s, id).name} gets ${n === 1 ? 'a voodoo counter' : `${n} voodoo counters`}`, id);
 }
 
 /** Records a card put into play (Ishtar's Healing counts a GOD, a mortal, a weapon and a summon in one turn). */
@@ -2093,7 +2096,7 @@ export function notePutIntoPlay(s: GameState, player: PlayerId, id: string) {
       if (st.owner === player && st.ability.type === 'fourKinds') {
         list.push('paid');
         gainReserve(s, player, st.ability.amount);
-        s.log.push(`P${player} gains ${st.ability.amount} POWER (${defOf(s, st.card).name})`);
+        note(s, `P${player} gains ${st.ability.amount} POWER (${defOf(s, st.card).name})`, st.card);
       }
 }
 

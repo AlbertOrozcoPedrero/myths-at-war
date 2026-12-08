@@ -1,11 +1,19 @@
 import { useRef, useState } from 'react';
 import { Animated, Easing, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
 import { CONFIG } from '../../config';
+import type { CardDef } from '../../engine';
 import { useGame } from '../../store/gameStore';
+import { typeColor } from '../cardStyle';
 import { COLORS } from '../theme';
+import { Art } from './CardFace';
 import { logLine } from './Overlays';
 
 const native = Platform.OS !== 'web';
+/** How much each target picture tucks under the one before it (px). */
+const THUMB_OVERLAP = 8;
+/** The +X chip's slot to the right of the target pictures, and how far the chip tucks over the last one (px). */
+const CHIP_SLOT = 24;
+const CHIP_TUCK = 4;
 
 /**
  * The play log: swipe in from the right edge of the screen to pull it out,
@@ -13,8 +21,14 @@ const native = Platform.OS !== 'web';
  */
 export function LogDrawer() {
   const log = useGame((s) => s.game.log);
+  const logCards = useGame((s) => s.game.logCards);
+  const state = useGame((s) => s.game);
   const me = useGame((s) => s.me);
+  const inspectLog = useGame((s) => s.inspectLog);
   const { width } = useWindowDimensions();
+  // The targets column: room for the most pictures a line shows, overlapping a little.
+  // Always the same width (with the chip's slot even when empty), so the pictures line up down the log.
+  const targetsWidth = CONFIG.ui.logThumbWidth + (CONFIG.ui.logThumbsMax - 1) * (CONFIG.ui.logThumbWidth - THUMB_OVERLAP) + CHIP_SLOT - CHIP_TUCK;
   const panel = Math.min(width * CONFIG.ui.logDrawerWidth, CONFIG.ui.logDrawerMaxWidth);
   // 0 = closed (off screen to the right), 1 = open.
   const [t] = useState(() => new Animated.Value(0));
@@ -62,15 +76,48 @@ export function LogDrawer() {
           {log.map((line, i) => {
             const text = logLine(line, me);
             const mine = text.startsWith('You');
+            const cards = (logCards?.[i] ?? []).filter((c) => state.defs[c.def]);
+            const words = <Text style={[styles.line, mine && styles.mine, cards.length > 0 && styles.lineBeside]}>{text}</Text>;
+            if (cards.length === 0) return <View key={i}>{words}</View>;
+            // A line about cards: the card acting on the left, what happened, then what it acts on in a column on the right.
+            // Tap the line (or a picture) to see a card.
+            const [source, ...targets] = cards;
+            const shown = targets.slice(0, CONFIG.ui.logThumbsMax);
             return (
-              <Text key={i} style={[styles.line, mine && styles.mine]}>
-                {text}
-              </Text>
+              <Pressable key={i} onPress={() => inspectLog(cards, 0)} style={({ pressed }) => [styles.row, pressed && styles.rowPressed]} accessibilityRole="button">
+                <Thumb def={state.defs[source.def]} />
+                {words}
+                <View style={[styles.targets, { width: targetsWidth }]}>
+                  {shown.map((c, k) => (
+                    <Pressable key={c.id} onPress={() => inspectLog(cards, k + 1)} hitSlop={2} style={k > 0 && styles.thumbNext}>
+                      <Thumb def={state.defs[c.def]} />
+                    </Pressable>
+                  ))}
+                  {/* More targets than fit: how many more, in a chip just right of the last picture (the carousel shows them all). */}
+                  <View pointerEvents="none" style={styles.chipSlot}>
+                    {targets.length > shown.length && (
+                      <View style={styles.more}>
+                        <Text style={styles.moreText}>+{targets.length - shown.length}</Text>
+                      </View>
+                    )}
+                  </View>
+                </View>
+              </Pressable>
             );
           })}
         </ScrollView>
       </Animated.View>
     </>
+  );
+}
+
+/** A card's picture, small, in its type-colored frame. */
+function Thumb({ def }: { def: CardDef }) {
+  const w = CONFIG.ui.logThumbWidth;
+  return (
+    <View style={[styles.thumb, { width: w, height: Math.round(w * CONFIG.ui.cardAspect), borderColor: typeColor(def) }]}>
+      <Art def={def} size={w * 0.6} />
+    </View>
   );
 }
 
@@ -93,5 +140,14 @@ const styles = StyleSheet.create({
   lines: { gap: 6, paddingBottom: 24 },
   line: { color: COLORS.muted, fontSize: 12, lineHeight: 16 },
   mine: { color: COLORS.text },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 3, marginHorizontal: -4, paddingHorizontal: 4, paddingVertical: 2 },
+  rowPressed: { backgroundColor: 'rgba(255,255,255,0.08)' },
+  lineBeside: { flex: 1 },
+  targets: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center' },
+  thumbNext: { marginLeft: -THUMB_OVERLAP },
+  chipSlot: { width: CHIP_SLOT, marginLeft: -CHIP_TUCK, alignItems: 'flex-start', justifyContent: 'center' },
+  more: { minWidth: 20, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: '#2b2536', borderWidth: 1, borderColor: COLORS.text, alignItems: 'center', justifyContent: 'center' },
+  moreText: { color: COLORS.text, fontSize: 10, fontWeight: 'bold' },
+  thumb: { borderWidth: 1.5, borderRadius: 2, overflow: 'hidden', backgroundColor: COLORS.panel },
   empty: { color: COLORS.muted, fontSize: 12 },
 });

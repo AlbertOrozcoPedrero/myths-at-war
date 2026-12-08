@@ -282,6 +282,12 @@ export interface PendingChoice {
   into: string;
 }
 
+/** A card named in a log line: its instance and its definition when the line was written. */
+export interface LogCard {
+  id: string;
+  def: string;
+}
+
 export interface GameState {
   rng: number;
   defs: CardCatalog;
@@ -302,6 +308,8 @@ export interface GameState {
   lastBattle: BattleResult | null;
   winner: PlayerId | 'draw' | null;
   log: string[];
+  /** The cards each log line names, lined up with `log` (write both with `note()`). */
+  logCards?: LogCard[][];
   /** Ability uses this turn, by "cardId:abilityIndex". */
   used: Record<string, number>;
   modifiers: Modifier[];

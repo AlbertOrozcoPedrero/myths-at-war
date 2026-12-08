@@ -274,6 +274,9 @@ export const CONFIG = {
     /** Play log drawer: fraction of the screen width it covers, and its largest width. */
     logDrawerWidth: 0.82,
     logDrawerMaxWidth: 420,
+    /** Play log: a line about cards shows the acting card's picture on the left and its targets' on the right (this wide, at most this many targets). */
+    logThumbWidth: 26,
+    logThumbsMax: 2,
     /** Pause before each bot move, so you can follow what it does. */
     botDelayMs: 650,
     /**

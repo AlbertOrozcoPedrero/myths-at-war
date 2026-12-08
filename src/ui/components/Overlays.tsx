@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { CONFIG } from '../../config';
-import { attackOf, locate, maxPowerOf, type GameState, type PlayerId } from '../../engine';
+import { attackOf, characterDef, locate, maxPowerOf, type GameState, type PlayerId } from '../../engine';
 import { useGame } from '../../store/gameStore';
 import { actionLabel, cardActions, isMultiPick, offBoardOptions } from '../interactions';
 import { COLORS, PIXEL_BORDER } from '../theme';
@@ -50,9 +50,24 @@ export function ActionMenu() {
  */
 export function CardView() {
   const id = useGame((s) => s.inspecting);
+  const fromLog = useGame((s) => s.inspectingLog);
   const state = useGame((s) => s.game);
   const me = useGame((s) => s.me);
-  const { inspect, dispatch } = useGame.getState();
+  const { inspect, inspectLog, dispatch } = useGame.getState();
+  if (fromLog) {
+    // A play log line: the card that acted and its targets, as a carousel. A card still in play (as the same card)
+    // shows its numbers now; one hidden or gone shows as it was printed. Nothing to do with them from here.
+    const pages = fromLog.cards
+      .filter((c) => state.defs[c.def])
+      .map((c) => {
+        const inPlay = state.players.some((pl) => pl.pantheon.includes(c.id) || pl.battlefield.includes(c.id)) && state.cards[c.id]?.defId === c.def;
+        const live = inPlay && characterDef(state, c.id) ? { attack: attackOf(state, c.id), power: state.cards[c.id].power, maxPower: maxPowerOf(state, c.id) } : undefined;
+        return { def: state.defs[c.def], live };
+      });
+    if (pages.length === 0) return null;
+    const [first, ...rest] = pages;
+    return <Spotlight def={first.def} live={first.live} more={rest} startPage={Math.min(fromLog.start, pages.length - 1)} onClose={() => inspectLog(null)} />;
+  }
   if (!id || !state.cards[id]) return null;
   const c = state.cards[id];
   const def = state.defs[c.defId];

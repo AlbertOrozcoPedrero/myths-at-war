@@ -73,6 +73,7 @@ export const useOnline = create<Session>()((set, get) => {
   const sendState = () => {
     const view = viewFor(useGame.getState().game, 1, CATALOG);
     view.state.log = view.state.log.slice(-CONFIG.online.logLines);
+    view.state.logCards = view.state.logCards?.slice(-CONFIG.online.logLines);
     send({ t: 'state', view });
   };
 
