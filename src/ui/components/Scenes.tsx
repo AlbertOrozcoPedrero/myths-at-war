@@ -235,10 +235,12 @@ export function Scene({ scene }: { scene: SceneId }) {
             />
           </Pressable>
         );
-        // Your face-up oracle card can be dragged up to discard it (when the rules allow it now).
-        if (p !== me || !top || !canDiscard(top)) return pile;
+        // Your face-up oracle card can be dragged up to discard it (when the rules allow it now). The wrapper is
+        // always there, only switched on and off: adding or removing it would rebuild the oracle, which then
+        // misses its card leaving (the flight to the field, the burn of a discard).
+        const discardable = p === me && !!top && canDiscard(top);
         return (
-          <Grab enabled={canDrag} handlers={grabHandlers(top, 'oracles', [top])}>
+          <Grab enabled={canDrag && discardable} handlers={grabHandlers(top ?? '', 'oracles', top ? [top] : [])}>
             {pile}
           </Grab>
         );

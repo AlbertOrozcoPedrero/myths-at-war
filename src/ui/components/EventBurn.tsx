@@ -1,5 +1,8 @@
 import { lazy, Suspense } from 'react';
-import type { Animated } from 'react-native';
+import { Animated, Easing, StyleSheet } from 'react-native';
+import { CONFIG } from '../../config';
+import { eventMs } from '../revealPlan';
+import { COLORS } from '../theme';
 import type { CardDef } from '../../engine';
 import { loadSkia } from '../skia';
 import { CardFace } from './CardFace';
@@ -23,3 +26,28 @@ export function EventBurn({ burn, def, width, height }: { burn: Animated.Value; 
     </Suspense>
   );
 }
+
+/**
+ * A card going away in fire, where it lies: it lifts out glowing, like a card being played, then burns
+ * away where it hangs. `done` runs 0..1 over `eventMs()` (the lift, then the glow fading); `burn` 0..1 is
+ * the fire (JS driver: the burn changes sizes). Used by a resolved event in a reveal and by a card
+ * discarded from an oracle.
+ */
+export function LiftAndBurn({ done, burn, def, width, height }: { done: Animated.Value; burn: Animated.Value; def: CardDef; width: number; height: number }) {
+  const u = CONFIG.ui;
+  // Shares of the time (0..1 of `done`): the lift, and the first half of the burn, over which the glow fades.
+  const total = eventMs();
+  const lifted = u.eventLiftMs / total;
+  const glowGone = (u.eventBurnDelayMs + u.eventBurnMs * 0.5) / total;
+  const lift = (from: number, to: number) => done.interpolate({ inputRange: [0, lifted], outputRange: [from, to], extrapolate: 'clamp', easing: Easing.out(Easing.quad) });
+  return (
+    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { transform: [{ translateY: lift(0, -height * u.liftRise) }, { scale: lift(1, u.liftScale) }] }]}>
+      <Animated.View style={[styles.liftGlow, { opacity: done.interpolate({ inputRange: [0, lifted, glowGone], outputRange: [0, 1, 0], extrapolate: 'clamp' }) }]} />
+      <EventBurn burn={burn} def={def} width={width} height={height} />
+    </Animated.View>
+  );
+}
+
+const styles = StyleSheet.create({
+  liftGlow: { ...StyleSheet.absoluteFill, margin: -3, borderRadius: 4, borderWidth: 2, borderColor: COLORS.glow, boxShadow: '0px 0px 16px 6px rgba(255,236,170,0.75)' },
+});

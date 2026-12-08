@@ -1,13 +1,13 @@
 import { useLayoutEffect, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
 import { CONFIG } from '../../config';
-import { attackOf, costOf, maxPowerOf, type CardDef, type GameState, type Oracle } from '../../engine';
+import { attackOf, costOf, maxPowerOf, type GameState, type Oracle } from '../../engine';
 import { eventMs, type OracleReveal } from '../revealPlan';
 import { COLORS, PIXEL_BORDER } from '../theme';
 import { CardFace } from './CardFace';
 import { CardBack } from './CardBack';
 import { DeployFlight } from './DeployFlight';
-import { EventBurn } from './EventBurn';
+import { LiftAndBurn } from './EventBurn';
 import { PowerFloats } from './PowerFloats';
 import { Glow } from '../fx/Glow';
 
@@ -73,7 +73,7 @@ export function OraclePile({ state, oracle, width, height, highlight, dim, revea
       <View style={[styles.top, size]}>
         <Animated.View style={[StyleSheet.absoluteFill, { opacity: anim.faceOpacity, transform: [{ scaleX: anim.scaleX }] }]}>
           {current}
-          {isEvent && faceDef && <EventLayer anim={anim} def={faceDef} width={cardW} height={cardH} />}
+          {isEvent && faceDef && <LiftAndBurn done={anim.done} burn={anim.burn} def={faceDef} width={cardW} height={cardH} />}
         </Animated.View>
         {plan && plan.flipAt !== null && (
           <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: anim.backOpacity, transform: [{ scaleX: anim.scaleX }] }]}>
@@ -85,7 +85,7 @@ export function OraclePile({ state, oracle, width, height, highlight, dim, revea
       <View pointerEvents="none" style={[styles.top, { width: cardW, height: cardH, zIndex: 30 }]}>
         <PowerFloats cardId={oracle.revealed ? topId ?? null : null} power={oracle.revealed && top ? top.power : 0} width={cardW} height={cardH} />
         {/* A card played from here flies off toward its owner's field (toward the middle line). */}
-        <DeployFlight state={state} cardId={oracle.revealed ? topId ?? null : null} def={oracle.revealed ? def : null} live={live} width={cardW} down={opponent} />
+        <DeployFlight state={state} cardId={oracle.revealed ? topId ?? null : null} def={oracle.revealed ? def : null} live={live} width={cardW} down={opponent} revealing={!!reveal} />
       </View>
       {oracle.cards.length > 0 && (
         <View style={styles.count}>
@@ -95,8 +95,6 @@ export function OraclePile({ state, oracle, width, height, highlight, dim, revea
     </View>
   );
 }
-
-type RevealAnim = ReturnType<typeof useReveal>;
 
 /**
  * The reveal's timing, kept by the oracle so nothing remounts: the card back flips over to show the
@@ -149,29 +147,7 @@ function useReveal(reveal: Props['reveal']) {
   };
 }
 
-/**
- * A resolved event over the oracle's card: it lifts out glowing, like a card being played, then burns
- * away where it hangs, uncovering the oracle's next card underneath.
- */
-function EventLayer({ anim, def, width, height }: { anim: RevealAnim; def: CardDef; width: number; height: number }) {
-  const { done, burn } = anim;
-  const u = CONFIG.ui;
-  // Shares of the event's time (0..1 of `done`): the lift, and the first half of the burn, over which
-  // the glow fades.
-  const total = eventMs();
-  const lifted = u.eventLiftMs / total;
-  const glowGone = (u.eventBurnDelayMs + u.eventBurnMs * 0.5) / total;
-  const lift = (from: number, to: number) => done.interpolate({ inputRange: [0, lifted], outputRange: [from, to], extrapolate: 'clamp', easing: Easing.out(Easing.quad) });
-  return (
-    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { transform: [{ translateY: lift(0, -height * u.liftRise) }, { scale: lift(1, u.liftScale) }] }]}>
-      <Animated.View style={[styles.liftGlow, { opacity: done.interpolate({ inputRange: [0, lifted, glowGone], outputRange: [0, 1, 0], extrapolate: 'clamp' }) }]} />
-      <EventBurn burn={burn} def={def} width={width} height={height} />
-    </Animated.View>
-  );
-}
-
 const styles = StyleSheet.create({
-  liftGlow: { ...StyleSheet.absoluteFill, margin: -3, borderRadius: 4, borderWidth: 2, borderColor: COLORS.glow, boxShadow: '0px 0px 16px 6px rgba(255,236,170,0.75)' },
   edge: { position: 'absolute', ...PIXEL_BORDER, borderColor: COLORS.border, backgroundColor: COLORS.cardBack },
   top: { position: 'absolute', left: 0, top: 0 },
   count: { position: 'absolute', right: 0, bottom: 0, backgroundColor: COLORS.bg, paddingHorizontal: 3, borderWidth: 1, borderColor: COLORS.border },

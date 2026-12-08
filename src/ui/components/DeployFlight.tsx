@@ -7,6 +7,8 @@ import type { CardDef, GameState } from '../../engine';
 import { COLORS } from '../theme';
 import type { LiveNumbers } from '../cardStyle';
 import { CardFace } from './CardFace';
+import { LiftAndBurn } from './EventBurn';
+import { eventMs } from '../revealPlan';
 
 const native = Platform.OS !== 'web';
 let nextId = 0;
@@ -26,6 +28,8 @@ interface Props {
   width: number;
   /** Fly down instead of up: the opponent's oracles are above their field. */
   down?: boolean;
+  /** A reveal is playing on this oracle: a resolved event burns in the reveal itself, not here. */
+  revealing?: boolean;
 }
 
 function sameLive(a?: LiveNumbers, b?: LiveNumbers): boolean {
@@ -37,30 +41,65 @@ function inPlay(state: GameState, id: string): boolean {
   return state.players.some((p) => [...p.pantheon, ...p.battlefield].some((c) => c === id || state.cards[c]?.attachments.includes(id)));
 }
 
+/** Whether a card went to a discard pile. */
+function discarded(state: GameState, id: string): boolean {
+  return state.players.some((p) => p.godsDiscard.includes(id) || p.designDiscard.includes(id));
+}
+
 /**
  * A card played from an oracle takes off toward its owner's field: it lifts out of the oracle, glowing,
  * then shoots toward the middle line (up for you, down for the opponent) and fades out there, as it
  * goes into the pantheon zone beyond the half's edge. It watches the oracle's top card itself, so it works for every way a card gets played, for
- * both players. A card that leaves any other way (discarded, burned, exiled) doesn't fly.
+ * both players. A card discarded from it (by its owner or an effect) burns away where it lay, like a resolved
+ * event; one that leaves any other way (exiled, taken) just goes.
  */
-export function DeployFlight({ state, cardId, def, live, width, down }: Props) {
+export function DeployFlight({ state, cardId, def, live, width, down, revealing }: Props) {
   const [seen, setSeen] = useState<Seen>({ id: cardId, def, live });
-  const [flights, setFlights] = useState<{ key: number; def: CardDef; live?: LiveNumbers }[]>([]);
+  const [flights, setFlights] = useState<{ key: number; kind: 'fly' | 'burn'; def: CardDef; live?: LiveNumbers }[]>([]);
   // Compare with the last card seen while rendering (React's way to react to a changed prop). The live
   // numbers are kept so the card flies off as it was, with its POWER.
   if (seen.id !== cardId || !sameLive(seen.live, live)) {
     setSeen({ id: cardId, def, live });
-    if (seen.id && seen.def && seen.id !== cardId && inPlay(state, seen.id)) {
-      setFlights((f) => [...f, { key: nextId++, def: seen.def!, live: seen.live }]);
+    if (seen.id && seen.def && seen.id !== cardId) {
+      const kind = inPlay(state, seen.id) ? 'fly' : !revealing && discarded(state, seen.id) ? 'burn' : null;
+      if (kind) setFlights((f) => [...f, { key: nextId++, kind, def: seen.def!, live: seen.live }]);
     }
   }
   if (flights.length === 0) return null;
   return (
     <>
-      {flights.map((f) => (
-        <Flight key={f.key} def={f.def} live={f.live} width={width} down={!!down} onDone={() => setFlights((all) => all.filter((x) => x.key !== f.key))} />
-      ))}
+      {flights.map((f) => {
+        const onDone = () => setFlights((all) => all.filter((x) => x.key !== f.key));
+        return f.kind === 'fly' ? (
+          <Flight key={f.key} def={f.def} live={f.live} width={width} down={!!down} onDone={onDone} />
+        ) : (
+          <Burn key={f.key} def={f.def} width={width} onDone={onDone} />
+        );
+      })}
     </>
+  );
+}
+
+/** A discarded card burning away where it lay (the same lift and fire as a resolved event). */
+function Burn({ def, width, onDone }: { def: CardDef; width: number; onDone: () => void }) {
+  const u = CONFIG.ui;
+  const [done] = useState(() => new Animated.Value(0));
+  const [burn] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    const anim = Animated.parallel([
+      Animated.timing(done, { toValue: 1, duration: eventMs(), easing: Easing.linear, useNativeDriver: native }),
+      Animated.sequence([Animated.delay(u.eventBurnDelayMs), Animated.timing(burn, { toValue: 1, duration: u.eventBurnMs, easing: Easing.linear, useNativeDriver: false })]),
+    ]);
+    anim.start(({ finished }) => finished && onDone());
+    return () => anim.stop();
+    // onDone changes every render; the animation only needs to start once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [done, burn]);
+  const height = width * u.cardAspect;
+  return (
+    <View pointerEvents="none" style={[styles.flight, { width, height }]}>
+      <LiftAndBurn done={done} burn={burn} def={def} width={width} height={height} />
+    </View>
   );
 }
 

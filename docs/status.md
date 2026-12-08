@@ -46,7 +46,7 @@ _Last updated: 2026-12-08._
 
 - **Showing what happens (plan agreed with the user, 2026-12-08; build in this order, one commit each, show the user before committing):**
   1. ~~**Passed chip**~~ done: a "PASSED" chip on the passed player's bar until someone acts or the phase ends (`passedPlayer()`). The user will rework the bars later; a chip is fine for now.
-  2. **Oracle discard burns:** a card discarded from an oracle burns away like a resolved event (reuse `EventBurn`), instead of just disappearing.
+  2. ~~**Oracle discard burns**~~ done: a card discarded from an oracle lifts and burns away like a resolved event.
   3. **Meditate effect** (besides the +2 POWER float): build all three to compare, the user picks one: *calm aura* (soft rings in the mythology color breathe out, a few motes rise), *spirit swirl* (a ribbon of light spirals around the card and sinks in, then the POWER badge glows), *power drawn in* (sparks fly in from around and gather into the POWER badge, which pulses as +2 appears).
   4. **New battle clash** (`TurnEndShow`): each character's ATTACK number flies off its card into its army's total, left to right, both armies at the same time; the total ticks up as each number lands. Then the two totals clash: keep the sparks, remove the flash halo and the shockwave. The loser's battlefield shakes (whoever lost, you or the opponent; nothing on a tie) and the loser's reserve on its bar shows -X.
   5. **Log thumbnails:** each log line about a card starts with a small picture of it; tap the line to open the card in the spotlight. Lines without a card (offers, passes) stay text. Needs the engine's log to record card ids (today `log` is plain `string[]`), e.g. `{ text, cards: string[] }`, keeping `logLine` wording.
