@@ -48,6 +48,7 @@ _Last updated: 2026-12-05._
 - **More Skia effects:** destroyed characters burn away with the events' fire shader in their mythology color (the user chose this over shatter or ash); a shine or foil on the phase banner. Style: smooth and soft, like the first batch.
 - **Groa + Laguz (unconfirmed bug):** the user once couldn't see Laguz's Use button in the spotlight with Groa tired. Not reproduced: it shows in tests and in the browser. If seen again, note whose move it was, whether Laguz was already used this turn, and whether an oracle had a face-up character.
 
+- **Card art, Cthulhu next** (the user chose it; follow `docs/card-art.md`: new ChatGPT chat, R'lyeh deck first).
 - **Card art, rest of the first four mythologies** (to finish before starting another mythology; ChatGPT's free image quota is about 20-25 images a day):
   - Greek: Atlantis, Pallanteum, Phlegethon, Stygian Lagoon, Deucalion's Cataclysm, Golden Fleece, Apple of Discord, Bow of Ses, Shield of Perseus, and the actions GA002, GA007, GA008, GA012, GA014, GA015, GA017, GA019;
   - Aztec: Mictlan, El Dorado, Maize Mazes, New Fire Ritual, Judgment of Ammit, and the actions AA007, AA008, AA014, AA015;

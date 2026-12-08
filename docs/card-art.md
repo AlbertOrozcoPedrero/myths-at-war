@@ -4,12 +4,34 @@ How card illustrations are made and what they must look like. Status (what is do
 
 ## Pipeline
 
-1. In ChatGPT, open a new chat per mythology (keeps its style in context), attach a 2x2 of finished god cards as a style reference (the Egyptian chat used Amaterasu, Ame-no-Mi-Kurami, Takami-Musubi and Inari: JC001, JC004, JC006, JC015), and send the **style guide** below as the first message (it answers "Ready").
-2. Send one batch per message: a 2x2 grid of four cards, named by position (TOP-LEFT, TOP-RIGHT, BOTTOM-LEFT, BOTTOM-RIGHT), each with the mythology in brackets and a short scene description that says the pose.
-3. Download the image, then cut it: `node scripts/card-art/split.js <out dir> <image.png> TL TR BL BR` (card ids; one id for a single image; `A+B` writes the same art for a variant print).
-4. Copy the JPEGs to `assets/cards/` and run `node scripts/card-art/map.js` (regenerates `src/ui/cardArt.ts`).
+Claude makes the art itself by driving ChatGPT (the user's free plan) in Chrome with the Claude in Chrome tools. One chat per mythology, so its style stays in that chat's context. Order: the prebuilt deck's gods-deck cards first, then its design-deck cards (`src/data/decks.ts`), then the rest of the mythology.
 
-The free ChatGPT plan makes about 25 images a day. If the style drifts toward smooth painting, start the next batch with a reminder: "keep it clearly PIXEL ART (chunky visible pixels, 1-px dark outlines, dithering, flat colors)".
+**Setup (once per mythology)**
+
+1. Write the mythology's palette under "Mythology palettes" below if it is missing.
+2. List its cards and what each one is: `node -e` over `src/data/cards.json` (`cards[]` has `id`, `name`, `kind`, `traits`, `effects[].text`, `flavor`). Plan batches of four in deck order; a card id whose art already exists in `assets/cards/` is done.
+3. Build the style reference: `node scripts/card-art/style-ref.js <scratchpad>/style-ref.jpg` (four Japanese gods).
+4. In Chrome, open `https://chatgpt.com/` (a new chat). Upload the reference with `file_upload` on the "Adjuntar fotos" file input, then type the first message: the style guide below with the mythology's palette line filled in, plus one sentence: "The attached image shows four finished cards from the game: it is the STYLE REFERENCE for rendering, lighting and detail level; match that rendering, do not copy its subjects." Composer: the textbox "Pregunta a ChatGPT" (the UI is in Spanish); Enter sends, so the message must be one paragraph without line breaks.
+5. Wait for "Ready", then paste `scripts/card-art/chatgpt-helpers.js` into the javascript tool on that tab and run `await window.__dlNew('x', true)`.
+
+**Each batch**
+
+1. Type "BATCH <n> (<mythology>, ...). TOP-LEFT (<kind>): NAME, scene... TOP-RIGHT: ... BOTTOM-LEFT: ... BOTTOM-RIGHT: ..." and press Enter. Say each card's role (god, mortal, creature, place, object, event, action) and its pose; vary facing direction and camera angle across a batch.
+2. `await new Promise(r=>setTimeout(r,5000)); await window.__poll('<prefix><nn>', <n>)`; repeat on WAIT. DONE means the PNG is in the Windows Downloads folder (`/mnt/c/Users/orozc/Downloads`).
+3. `scripts/card-art/take.sh <prefix><nn> TL TR BL BR` (card ids), then look at the preview it prints (Read the jpg). Redo a cell if it has text, gore or is off-style. Send the next batch while reviewing to save time.
+4. ChatGPT sometimes shows two options ("¿Qué opción prefieres?"): pick the better one with "Prefiero esta opción", then poll again.
+5. STOP or a message about "cuota" means the daily quota is gone (it says when it comes back, about 24 hours later). Wrap up with what you have.
+
+**Wrap up**
+
+1. `cp ~/.cache/myths-art/out/*.jpg assets/cards/ && node scripts/card-art/map.js` (regenerates `src/ui/cardArt.ts`).
+2. `npx tsc --noEmit` and `npm test`.
+3. `npx expo start --web --port 8081`, open `http://localhost:8081/collection`, filter by the mythology, screenshot, and send the screenshots to the user before committing. Stop the server afterwards.
+4. Update `docs/status.md` (card art counts and missing cards) in the same commit; commit; ask before pushing. Close the Chrome tab.
+
+The free ChatGPT plan makes about 20-26 images a day; one mythology (about 18 grids) fits in a day. If the style drifts toward smooth painting, start the next batch with: "keep it clearly PIXEL ART (chunky visible pixels, 1-px dark outlines, dithering, flat colors)".
+
+Tools by hand: `scripts/card-art/split.js <out dir> <image.png> TL TR BL BR` cuts a grid (one id for a single image; `A+B` writes the same art for a variant print); `take.sh` wraps it.
 
 ## Style guide (first message of every art chat)
 
@@ -38,6 +60,7 @@ Each mythology keeps the same shared style but its own colors and motifs, so a c
 - **Greek:** marble white, Aegean blue, olive green, bronze and gold, terracotta and black-figure pottery accents, warm Mediterranean light.
 - **Aztec:** jade green, turquoise, obsidian black, gold, deep red and ochre, quetzal-feather greens, stepped stone temples and codex-style patterns.
 - **Egyptian:** lapis-lazuli blue, turquoise faience, gold, sandstone ochre, Nile green, kohl black, white linen, carnelian red; night skies deep indigo with gold stars. Motifs: sun disc, wings, ankh, scarab, lotus and papyrus columns, pyramids, the Nile and dunes, temple walls with carved decorative reliefs (ornament only, no readable glyphs). Animal-headed gods have noble, stylized heads (falcon, jackal, ibis, lioness, cat) on human bodies, with broad gold-and-lapis collars and their proper crowns.
+- **Cthulhu (the Great Old Ones):** abyssal teal and sickly sea-green, deep violet and bruise purple, bone white, tarnished brass, ink black, eerie bioluminescent cyan glows; yellow only for Hastur and the Yellow Sign. Motifs: cyclopean non-Euclidean architecture, sunken cities, tentacles, alien stars and strange moons, fog-bound 1920s New England towns, old libraries and gas lamps. Great Old Ones are colossal and cosmic, often only partly seen (rising from fog, sea or sky), scale shown by tiny humans or ships; horror comes from scale and atmosphere, never gore. Mortals are 1920s scholars, dreamers, madmen and robed cultists.
 - Other mythologies: write their palette here before their first batch.
 
 ## What makes a good god card
