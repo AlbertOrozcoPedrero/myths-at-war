@@ -45,7 +45,7 @@ window.__poll = async (label, n) => {
     await window.__bottom();
     all = document.querySelector('main').innerText;
     const txt = all.slice(all.lastIndexOf('BATCH ' + n + ' ('));
-    if (/infringir|normas de contenido|cuota de uso|usage limit|content policy|quota/i.test(txt)) return 'STOP ' + txt.slice(-300);
+    if (/infringir|normas de contenido|cuota|usage limit|content policy|quota/i.test(txt)) return 'STOP ' + txt.slice(-300);
     const busy = /Haciendo|Creando|Generando|Creating|Generating|\d+\s*%/.test(txt.slice(-600));
     const answered = /ChatGPT (dijo|said):/.test(txt);
     if (!busy && answered) {
