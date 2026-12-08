@@ -168,6 +168,7 @@ Possible actions (passing ends nothing by itself and is not an action):
 - **Uses:** each ability can be used **once per turn** unless it says otherwise.
 - **Tired cards:** they can't use abilities unless the ability says so.
 - **CONFRONTATION abilities of characters** work only while the character is fighting (on the battlefield); an equipment or summon follows its carrier. Resources and the pantheon card use theirs from the pantheon.
+  - **Resources shown on the Battlefield are still in the pantheon.** The board also draws a player's resources with a CONFRONTATION ability on the Battlefield scene (while that player has characters there), only so they can be used where the battle is. That's display only: for every rule they stay in the pantheon. They aren't fighters, add no ATTACK, aren't assigned or sent back in Reorganization, effects that touch "the battlefield" or "fighters" don't affect them, and effects that touch the pantheon do. When writing rules or card text, always say they're in the pantheon.
 - **Equipment and summons:** their abilities work even if the carrier is tired; only the equipment itself being tired stops them. A tired equipment doesn't halve its carrier's ATTACK (only a tired carrier fights at half).
 - **Where:** abilities work from the pantheon and the battlefield. A few work from other zones (e.g. Bennu from the discard pile).
 - **No interruptions:** an ability or card resolves completely before anything else happens.
@@ -294,7 +295,7 @@ Nidavellir, Brigid, Laughter of the Woods, Loka, Red Fort of Agra, Tower of Babe
 
 #### Still open
 
-- **Is Assignment really part of Confrontation?** For now yes (so Samsara's "before CONFRONTATION" also means before Assignment). Revisit if a card or rule doesn't fit.
+- ~~Is Assignment really part of Confrontation?~~ Yes, confirmed by the user (2026-12-08): Samsara's "before CONFRONTATION" means before Assignment.
 
 ---
 

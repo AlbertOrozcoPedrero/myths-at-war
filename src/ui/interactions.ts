@@ -1,5 +1,5 @@
 import { CONFIG } from '../config';
-import { legalActions, locate, other, type Action, type GameState, type PlayerId } from '../engine';
+import { abilityAt, legalActions, locate, other, type Action, type GameState, type PlayerId } from '../engine';
 import type { SceneId } from './scenes';
 
 /**
@@ -181,4 +181,17 @@ export function actionLabel(action: Action, state?: GameState): string {
     default:
       return action.type;
   }
+}
+
+/**
+ * A player's resources with a CONFRONTATION ability, shown on the Battlefield too so they can be used where the battle
+ * is; only while that player has characters there (no presence, no part in the confrontation). Display only: for
+ * every rule they're still in the pantheon (not fighters, no ATTACK); see game-mechanics.md, section 6.
+ */
+export function battleResources(state: GameState, p: PlayerId): string[] {
+  if (state.players[p].battlefield.length === 0) return [];
+  return state.players[p].pantheon.filter((id) => {
+    const def = state.defs[state.cards[id].defId];
+    return def.kind === 'resource' && (def.effects ?? []).some((_, i) => abilityAt(state, id, i)?.timing === 'confrontation');
+  });
 }

@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View, type HostInstance } from 'react-native';
 import { CONFIG } from '../../config';
-import { armyAttack, other, type Oracle, type PlayerId } from '../../engine';
+import { armyAttack, other, type GameState, type Oracle, type PlayerId } from '../../engine';
 import { useGame, type ShowStep } from '../../store/gameStore';
 import { measureTargets, registerDropTarget, type Rect } from '../dropTargets';
 import { moveTo, nearestSpot, orderedHand } from '../handLayout';
-import { activeCards, cardActions, usableGear, choiceOptions, handTargets, isMultiPick, oracleAction, passedPlayer } from '../interactions';
+import { activeCards, cardActions, usableGear, choiceOptions, handTargets, isMultiPick, oracleAction, passedPlayer, battleResources } from '../interactions';
 import { bannerKey } from '../phaseLabel';
 import { compactOrder, stackCards } from '../stacks';
+import { destroyedBetween } from '../destroyed';
+import { burnValues, CardBurn, GearBurn, ghostStyle, type BurnValues } from './BoardBurn';
 import type { SceneId } from '../scenes';
 import { COLORS } from '../theme';
 import { CardFace } from './CardFace';
@@ -61,6 +63,25 @@ export function Scene({ scene }: { scene: SceneId }) {
 
   const opp = other(me);
   const side = (p: PlayerId) => (p === me ? COLORS.me : COLORS.opponent);
+
+  // Destroyed cards burn where they were (`BoardBurn`): kept here, drawn from the state before, until their fire is out.
+  const gameNo = useGame((s) => s.gameNo);
+  const [dying, setDying] = useState<{ id: string; p: PlayerId; zone: 'pantheon' | 'battle'; at: number; prev: GameState; fx: BurnValues }[]>([]);
+  const [dyingGear, setDyingGear] = useState<{ id: string; carrier: string; prev: GameState }[]>([]);
+  // Worked out while rendering (React's way to react to a changed value), not in an effect: the burning copy must
+  // replace the card in the same frame, or the card blinks out for a frame first.
+  const [seenGame, setSeenGame] = useState({ game: live, gameNo });
+  if (seenGame.game !== live || seenGame.gameNo !== gameNo) {
+    setSeenGame({ game: live, gameNo });
+    if (seenGame.gameNo !== gameNo) {
+      setDying([]);
+      setDyingGear([]);
+    } else {
+      const gone = destroyedBetween(seenGame.game, live);
+      if (gone.cards.length) setDying((d) => [...d, ...gone.cards.map((c) => ({ ...c, prev: seenGame.game, fx: burnValues() }))]);
+      if (gone.gear.length) setDyingGear((d) => [...d, ...gone.gear.map((g) => ({ ...g, prev: seenGame.game }))]);
+    }
+  }
   const active = showing ? new Set<string>() : activeCards(state, me, selectedHand);
   const options = showing ? new Set<string>() : choiceOptions(state, me);
   // While you pick a target (a choice, or equipping), everything that isn't one fades back.
@@ -162,7 +183,9 @@ export function Scene({ scene }: { scene: SceneId }) {
     cancel: () => putDrag(null),
   });
 
-  const cards = (zone: SceneId, p: PlayerId, all: string[], empty: string) => {
+  // `guests`: cards that live elsewhere but show here too (battle resources on the Battlefield): drawn like the rest
+  // but not dragged, and not registered as drop targets (their own place is the pantheon).
+  const cards = (zone: SceneId, p: PlayerId, all: string[], empty: string, guests: string[] = []) => {
     // A crowded pantheon puts its tired characters in a small back row at the far edge, so the ready ones get the room.
     // (Off for now: `tiredRowFrom` 0.)
     const crowded = zone === 'pantheon' && all.length >= CONFIG.ui.crowdedFrom;
@@ -173,11 +196,16 @@ export function Scene({ scene }: { scene: SceneId }) {
     const count = new Map(stacks?.map((g) => [g.id, g.count]));
     // Tapping a stack acts on its last card, so the one that changes lands right after the stack.
     const actOn = new Map(stacks?.map((g) => [g.id, g.members[g.members.length - 1]]));
+    const members = new Map(stacks?.filter((g) => g.count > 1).map((g) => [g.id, g.members]));
     const ids = stacks ? stacks.map((g) => g.id) : rest;
     const row = zone === 'oracles' ? ids : rowOf(zone, ids);
     const mine = p === me && zone !== 'oracles';
     // While one of these is held, the others make room where it would go.
     const laidOut = drag && mine && drag.zone === zone ? moveTo(drag.base, drag.id, drag.assign ? drag.base.indexOf(drag.id) : drag.at) : row;
+    // Destroyed cards keep their place while they burn.
+    const dyingHere = zone === 'oracles' ? [] : dying.filter((d) => d.p === p && d.zone === zone && !all.includes(d.id));
+    const display = [...laidOut];
+    for (const d of [...dyingHere].sort((a, b) => a.at - b.at)) display.splice(Math.min(d.at, display.length), 0, d.id);
     const plain = (id: string, size: { width: number; height: number }) => (
       <Pressable ref={(v) => registerDropTarget(id, v)} accessibilityLabel={state.defs[state.cards[id].defId].name} onPress={() => pressCard(id)} onLongPress={() => inspect(id)} delayLongPress={LONG_PRESS_MS}>
         <CardToken state={state} id={id} sideColor={side(p)} highlight={active.has(id)} picked={picked.includes(id)} toward={p === me ? -1 : 1} dim={targeting && !active.has(id)} usableGear={[]} {...size} />
@@ -186,38 +214,62 @@ export function Scene({ scene }: { scene: SceneId }) {
     const grid = (
       <FitGrid
         layoutKey={key(zone, p)}
-        items={ids}
+        items={[...ids, ...dyingHere.map((d) => d.id), ...guests]}
+        raised={(id) => dyingGear.some((g) => g.carrier === id) || dyingHere.some((d) => d.id === id)}
         keyOf={(id) => id}
-        slotOf={(id) => Math.max(0, laidOut.indexOf(id))}
+        slotOf={(id) => (guests.includes(id) ? display.length + guests.indexOf(id) : Math.max(0, display.indexOf(id)))}
         maxCardWidth={CONFIG.ui.maxCardWidth[zone]}
         emptyLabel={empty}
         renderItem={(id, size) => {
+          if (guests.includes(id)) return plain(id, size);
+          // A destroyed card is drawn as it was (the state before) in the very same tree as when it was alive, so
+          // nothing re-mounts (its picture would blink for a frame); its fire is drawn over it (`CardBurn`).
+          const dead = dyingHere.find((d) => d.id === id);
+          const st = dead ? dead.prev : state;
+          const live = !dead;
+          const burning = live ? dyingGear.filter((g) => g.carrier === id) : [];
           const card = (
-            <Pressable ref={(v) => registerDropTarget(id, v)} accessibilityLabel={state.defs[state.cards[id].defId].name} onPress={() => pressCard(actOn.get(id) ?? id)} onLongPress={() => inspect(id)} delayLongPress={LONG_PRESS_MS}>
+            <Pressable
+              ref={(v) => {
+                if (live) registerDropTarget(id, v);
+              }}
+              disabled={!live}
+              accessibilityLabel={st.defs[st.cards[id].defId].name}
+              onPress={() => pressCard(actOn.get(id) ?? id)}
+              onLongPress={() => inspect(id)}
+              delayLongPress={LONG_PRESS_MS}
+            >
               <CardToken
-                state={state}
+                state={st}
                 id={id}
                 sideColor={side(p)}
                 // The card you're holding is hidden in its row (it's drawn over the board instead).
-                highlight={active.has(id) && drag?.id !== id}
-                picked={picked.includes(id)}
-                assigned={state.phase === 'assignment' && state.assigned.includes(id) && drag?.id !== id}
+                highlight={live && active.has(id) && drag?.id !== id}
+                picked={live && picked.includes(id)}
+                assigned={live && state.phase === 'assignment' && state.assigned.includes(id) && drag?.id !== id}
                 toward={p === me ? -1 : 1}
-                hovered={dropHover === id}
-                usableGear={state.pending || selectedHand || showing ? [] : usableGear(state, me, id)}
-                dim={targeting && !active.has(id)}
+                hovered={live && dropHover === id}
+                usableGear={!live || state.pending || selectedHand || showing ? [] : usableGear(state, me, id)}
+                dim={live && targeting && !active.has(id)}
                 count={count.get(id)}
+                members={members.get(id)}
                 {...size}
               />
             </Pressable>
           );
-          if (!mine) return card;
           return (
-            <View style={{ flex: 1, opacity: drag?.id === id ? 0 : 1 }}>
-              <Grab enabled={canDrag} handlers={grabHandlers(id, zone as 'pantheon' | 'battle', ids)}>
-                {card}
-              </Grab>
-            </View>
+            <>
+              <Animated.View style={[{ flex: 1, opacity: drag?.id === id ? 0 : 1 }, dead && ghostStyle(dead.fx, size.width, size.height)]}>
+                <Grab enabled={live && mine && canDrag} handlers={grabHandlers(id, zone as 'pantheon' | 'battle', ids)}>
+                  {card}
+                </Grab>
+                {/* Gear destroyed off this card lifts out of it and burns over it. */}
+                {burning.map((g) => (
+                  <GearBurn key={g.id} prev={g.prev} id={g.id} go={!showing} onDone={() => setDyingGear((all) => all.filter((x) => x.id !== g.id))} {...size} />
+                ))}
+              </Animated.View>
+              {dead && <CardBurn prev={dead.prev} id={id} fx={dead.fx} go={!showing} onDone={() => setDying((all) => all.filter((d) => d.id !== id))} {...size} />}
+            </>
           );
         }}
       />
@@ -296,7 +348,7 @@ export function Scene({ scene }: { scene: SceneId }) {
     return cards('pantheon', p, state.players[p].pantheon, 'No cards in play');
   };
   const zone = (z: SceneId, p: PlayerId): ReactNode =>
-    z === 'oracles' ? oracles(p) : z === 'pantheon' ? pantheonZone(p) : cards('battle', p, state.players[p].battlefield, 'No fighters');
+    z === 'oracles' ? oracles(p) : z === 'pantheon' ? pantheonZone(p) : cards('battle', p, state.players[p].battlefield, 'No fighters', battleResources(state, p));
 
   let middle: ReactNode = <PhaseLine />;
   if (scene === 'battle') {

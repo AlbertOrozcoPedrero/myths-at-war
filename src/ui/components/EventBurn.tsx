@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import { Animated, Easing, StyleSheet } from 'react-native';
 import { CONFIG } from '../../config';
 import { eventMs } from '../revealPlan';
@@ -19,10 +19,10 @@ const FireCanvas = lazy(() =>
  * Skia shader in `burn/FireCanvas.tsx` draws the card and eats it along a ragged glowing front. Until
  * Skia is ready (the first time on the web), it shows the plain card.
  */
-export function EventBurn({ burn, def, width, height }: { burn: Animated.Value; def: CardDef; width: number; height: number }) {
+export function EventBurn({ burn, def, width, height, fire, cover, onReady }: { burn: Animated.Value; def: CardDef; width: number; height: number; fire?: string; cover?: ReactNode; onReady?: () => void }) {
   return (
-    <Suspense fallback={<CardFace def={def} width={width} />}>
-      <FireCanvas def={def} width={width} height={height} burn={burn} />
+    <Suspense fallback={cover ?? <CardFace def={def} width={width} />}>
+      <FireCanvas def={def} width={width} height={height} burn={burn} fire={fire} cover={cover} onReady={onReady} />
     </Suspense>
   );
 }
@@ -33,7 +33,7 @@ export function EventBurn({ burn, def, width, height }: { burn: Animated.Value; 
  * the fire (JS driver: the burn changes sizes). Used by a resolved event in a reveal and by a card
  * discarded from an oracle.
  */
-export function LiftAndBurn({ done, burn, def, width, height }: { done: Animated.Value; burn: Animated.Value; def: CardDef; width: number; height: number }) {
+export function LiftAndBurn({ done, burn, def, width, height, fire, cover }: { done: Animated.Value; burn: Animated.Value; def: CardDef; width: number; height: number; fire?: string; cover?: ReactNode }) {
   const u = CONFIG.ui;
   // Shares of the time (0..1 of `done`): the lift, and the first half of the burn, over which the glow fades.
   const total = eventMs();
@@ -43,7 +43,7 @@ export function LiftAndBurn({ done, burn, def, width, height }: { done: Animated
   return (
     <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { transform: [{ translateY: lift(0, -height * u.liftRise) }, { scale: lift(1, u.liftScale) }] }]}>
       <Animated.View style={[styles.liftGlow, { opacity: done.interpolate({ inputRange: [0, lifted, glowGone], outputRange: [0, 1, 0], extrapolate: 'clamp' }) }]} />
-      <EventBurn burn={burn} def={def} width={width} height={height} />
+      <EventBurn burn={burn} def={def} width={width} height={height} fire={fire} cover={cover} />
     </Animated.View>
   );
 }

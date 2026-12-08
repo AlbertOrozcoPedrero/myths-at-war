@@ -1,4 +1,4 @@
-import { other, type GameState, type Phase, type PlayerId } from '../../engine';
+import { abilityAt, other, type GameState, type Phase, type PlayerId } from '../../engine';
 
 /**
  * Building game states for the test scenarios (and the dev hooks): plain characters with set numbers, put where a
@@ -77,4 +77,29 @@ export function battleState(game: GameState, me: PlayerId, mine: number[], their
   for (const attack of theirs) addCharacter(s, other(me), 'battlefield', { attack });
   s.passes = 1;
   return s;
+}
+
+/**
+ * Resources for a player's pantheon: `battle` ones have a CONFRONTATION ability, the others don't. Their mythology's
+ * first, any mythology's when it has none.
+ */
+export function resourceDefs(s: GameState, p: PlayerId, battle: boolean): string[] {
+  const probe = (defId: string) => {
+    const id = `probe-${defId}`;
+    s.cards[id] = { id, defId, owner: p, power: 0, tired: false, attachments: [] };
+    const has = (s.defs[defId].effects ?? []).some((_, i) => abilityAt(s, id, i)?.timing === 'confrontation');
+    delete s.cards[id];
+    return has === battle;
+  };
+  const all = Object.values(s.defs).filter((d) => d.kind === 'resource' && d.effects?.some(Boolean) && probe(d.id));
+  const own = all.filter((d) => d.mythology === s.players[p].mythology);
+  return (own.length > 0 ? own : all).map((d) => d.id);
+}
+
+/** A resource in the player's pantheon. */
+export function addResource(s: GameState, p: PlayerId, defId: string): string {
+  const id = `test-${p}-${made++}`;
+  s.cards[id] = { id, defId, owner: p, power: 0, tired: false, attachments: [] };
+  s.players[p].pantheon.push(id);
+  return id;
 }

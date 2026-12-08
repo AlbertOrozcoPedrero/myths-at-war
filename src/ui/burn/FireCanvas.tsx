@@ -1,6 +1,6 @@
 // Only imported once Skia is ready (see loadSkia): on the web, importing Skia earlier breaks it.
 import { Canvas, ColorShader, Fill, ImageShader, Shader, Skia, useImage } from '@shopify/react-native-skia';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, View, type Animated } from 'react-native';
 import type { CardDef } from '../../engine';
 import { CARD_ART } from '../cardArt';
@@ -22,6 +22,7 @@ uniform float seed;
 uniform float border;
 uniform float4 frame;
 uniform float2 origin;
+uniform float4 fire;
 
 float hash(float2 p) { return fract(sin(dot(p, float2(127.1, 311.7)) + seed) * 43758.5453); }
 float noise(float2 p) {
@@ -48,14 +49,14 @@ half4 main(float2 xy) {
     // Already gone: the edge keeps glowing a moment, and a few sparks linger.
     float a = smoothstep(-0.03, 0.0, d) * 0.85;
     a = max(a, step(0.993, hash(floor(xy / 1.5))) * smoothstep(-0.18, 0.0, d));
-    return half4(half3(1.0, 0.45, 0.08) * a, a);
+    return half4(half3(fire.rgb) * a, a);
   }
   bool edge = xy.x < border || xy.y < border || xy.x > size.x - border || xy.y > size.y - border;
   float3 col = edge ? frame.rgb : float3(image.eval(xy).rgb);
   // Browning ahead of the front, then the glowing edge.
   col = mix(col, col * 0.3 + float3(0.10, 0.04, 0.0), smoothstep(0.12, 0.0, d) * 0.85);
   float g = smoothstep(0.035, 0.0, d);
-  col = mix(col, mix(float3(1.0, 0.35, 0.02), float3(1.0, 0.95, 0.65), smoothstep(0.5, 1.0, g)), g);
+  col = mix(col, mix(fire.rgb * 0.9, mix(fire.rgb, float3(1.0, 0.97, 0.85), 0.75), smoothstep(0.5, 1.0, g)), g);
   return half4(half3(col), 1.0);
 }`)!;
 
@@ -64,7 +65,10 @@ function rgb(hex: string): number[] {
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255, 1];
 }
 
-export default function FireCanvas({ def, width, height, burn }: { def: CardDef; width: number; height: number; burn: Animated.Value }) {
+/** The events' fire: orange. A destroyed card burns in its mythology's color instead (`fire`). */
+const EVENT_FIRE = '#ff7314';
+
+export default function FireCanvas({ def, width, height, burn, fire = EVENT_FIRE, cover, onReady }: { def: CardDef; width: number; height: number; burn: Animated.Value; fire?: string; cover?: ReactNode; onReady?: () => void }) {
   const art = CARD_ART[def.id] as number | undefined;
   const image = useImage(art);
   const [progress, setProgress] = useState(0);
@@ -76,11 +80,16 @@ export default function FireCanvas({ def, width, height, burn }: { def: CardDef;
   const border = frameWidth(width);
   // A card without art burns in its mythology color (like its face without art, minus the initial).
   const ready = !art || !!image;
+  useEffect(() => {
+    if (ready) onReady?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
   return (
     <View style={{ width, height }}>
-      <Canvas style={{ width, height }}>
+      {/* Hidden until the fire starts and has the picture (it's mounted early so the picture is loaded by then). */}
+      <Canvas style={{ width, height, opacity: progress > 0 && ready ? 1 : 0 }}>
         <Fill>
-          <Shader source={SOURCE} uniforms={{ size: [width, height], progress, seed, border, frame: rgb(typeColor(def)), origin }}>
+          <Shader source={SOURCE} uniforms={{ size: [width, height], progress, seed, border, frame: rgb(typeColor(def)), origin, fire: rgb(fire) }}>
             {art ? (
               <ImageShader image={image} fit="cover" rect={{ x: border, y: border, width: width - 2 * border, height: height - 2 * border }} />
             ) : (
@@ -92,9 +101,7 @@ export default function FireCanvas({ def, width, height, burn }: { def: CardDef;
       {/* The normal card on top until the fire starts (and until Skia has the picture), so the card
           looks like every other card and never shows a blank frame while its picture loads. */}
       {(progress === 0 || !ready) && (
-        <View style={StyleSheet.absoluteFill}>
-          <CardFace def={def} width={width} />
-        </View>
+        <View style={StyleSheet.absoluteFill}>{cover ?? <CardFace def={def} width={width} />}</View>
       )}
     </View>
   );

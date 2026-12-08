@@ -11,6 +11,8 @@ interface Props {
   /** The card whose POWER this tracks (another card here starts fresh, with no float). */
   cardId: string | null;
   power: number;
+  /** The POWER it had before it mounted, if it was drawn elsewhere (inside a stack). */
+  from?: number;
   /** The card's size: floats start at its POWER badge (top right) and rise over the card. */
   width: number;
   height: number;
@@ -20,8 +22,9 @@ interface Props {
  * Shows each change of a card's POWER as "+2P" (green) or "−1P" (red) floating up from its POWER badge.
  * It watches the number itself, so any effect, move or reset shows without the engine knowing about it.
  */
-export function PowerFloats({ cardId, power, width, height }: Props) {
-  const [seen, setSeen] = useState({ cardId, power });
+export function PowerFloats({ cardId, power, from, width, height }: Props) {
+  // `from`: the POWER it had before it was drawn here (a card that just left its stack), so that change floats too.
+  const [seen, setSeen] = useState({ cardId, power: from ?? power });
   const [floats, setFloats] = useState<{ id: number; delta: number }[]>([]);
   // Compare with the last value seen while rendering (React's way to react to a changed prop).
   if (seen.cardId !== cardId || seen.power !== power) {

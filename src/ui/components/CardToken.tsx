@@ -1,3 +1,4 @@
+import { lastSeen, markSeen } from '../lastSeen';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, Text, View, type HostInstance } from 'react-native';
 import { CONFIG } from '../../config';
@@ -35,6 +36,8 @@ interface Props {
   lifted?: boolean;
   /** Stands for this many identical cards (a crowded pantheon): a second card peeks out behind and a ×N tag shows. */
   count?: number;
+  /** The cards of its stack (when `count` > 1), so their numbers are remembered for when one leaves it. */
+  members?: string[];
 }
 
 /**
@@ -43,7 +46,7 @@ interface Props {
  * card to see the whole unit. Was: equipment cards behind it, each sticking out above as a
  * tab (character + equipment = a "unit"). Names and text show only in the spotlight.
  */
-export function CardToken({ state, id, width, height, highlight, picked, assigned, toward = -1, hovered, usableGear = [], dim, lifted, count = 1, sideColor }: Props) {
+export function CardToken({ state, id, width, height, highlight, picked, assigned, toward = -1, hovered, usableGear = [], dim, lifted, count = 1, sideColor, members }: Props) {
   const c = state.cards[id];
   const def = state.defs[c.defId];
   // A card a play is about to change keeps its old numbers until the play's beam reaches it (see PlayShow).
@@ -63,7 +66,11 @@ export function CardToken({ state, id, width, height, highlight, picked, assigne
 
   // Meditating (it tires and gains POWER at once): an effect around the card on the board's effects canvas.
   const box = useRef<HostInstance>(null);
-  const was = useRef({ tired: c.tired, power: c.power });
+  // A card that just left its stack starts from its numbers while it was in it (`lastSeen`), so its change still shows.
+  const was = useRef(lastSeen(id) ?? { tired: c.tired, power: c.power });
+  useEffect(() => {
+    for (const m of members ?? [id]) markSeen(m, state.cards[m].tired, state.cards[m].power);
+  });
   useEffect(() => {
     const before = was.current;
     was.current = { tired: c.tired, power: c.power };
@@ -117,7 +124,7 @@ export function CardToken({ state, id, width, height, highlight, picked, assigne
         )}
         {/* POWER gained or lost floats up from the badge (outside the tilt, so it rises straight). */}
         <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, width: cardW, height: cardH, zIndex: 30 }}>
-          <PowerFloats cardId={id} power={power} width={cardW} height={cardH} />
+          <PowerFloats cardId={id} power={power} from={lastSeen(id)?.power} width={cardW} height={cardH} />
         </View>
         {/* Equipment: one badge per piece, by type (summons blue); a usable one glows, a tired one is dim. Not tilted:
             equipment on a tired character isn't tired. */}

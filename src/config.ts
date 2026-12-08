@@ -355,6 +355,15 @@ export const CONFIG = {
     eventLiftMs: 250,
     eventBurnDelayMs: 150,
     eventBurnMs: 800,
+    /** A destroyed card lifts while its equipment and summons rise off it as cards (burnGearRiseMs), one step; the fire starts burnStartMs in. */
+    burnGearRiseMs: 320,
+    burnStartMs: 300,
+    /** Those cards' width, as a share of the character's. */
+    burnGearShare: 0.6,
+    /** At most this many lift off (the rest burn with the character). */
+    burnGearMax: 5,
+    /** A destroyed card's fire waits for its picture at most this long. */
+    burnReadyWaitMs: 1200,
     /** Power offer: once both have picked, a pause, the opponent's coin flips, then both offers stay a moment. */
     offerPauseMs: 300,
     offerFlipMs: 420,

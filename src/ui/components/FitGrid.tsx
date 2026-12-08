@@ -22,10 +22,12 @@ interface Props<T> {
    * being dragged is never re-mounted) and glide to their places.
    */
   slotOf?: (item: T) => number;
+  /** Draw this item's slot over its neighbours (something rises out of it). */
+  raised?: (item: T) => boolean;
 }
 
 /** Lays out cards with the fit rule: as big as possible, any count, never overflowing. */
-export function FitGrid<T>({ layoutKey, items, maxCardWidth, renderItem, keyOf, emptyLabel = 'Empty', minSlots = 0, slotOf }: Props<T>) {
+export function FitGrid<T>({ layoutKey, items, maxCardWidth, renderItem, keyOf, emptyLabel = 'Empty', minSlots = 0, slotOf, raised }: Props<T>) {
   const [area, setArea] = useState(() => measured.get(layoutKey) ?? { width: 0, height: 0 });
   const onLayout = (e: LayoutChangeEvent) => {
     const width = Math.round(e.nativeEvent.layout.width);
@@ -47,7 +49,7 @@ export function FitGrid<T>({ layoutKey, items, maxCardWidth, renderItem, keyOf, 
           {items.map((item) => {
             const slot = slotOf(item);
             return (
-              <Slot key={keyOf(item)} x={(slot % cols) * (fit.cardWidth + gap)} y={Math.floor(slot / cols) * (fit.cardHeight + gap)} width={fit.cardWidth} height={fit.cardHeight}>
+              <Slot key={keyOf(item)} raised={raised?.(item)} x={(slot % cols) * (fit.cardWidth + gap)} y={Math.floor(slot / cols) * (fit.cardHeight + gap)} width={fit.cardWidth} height={fit.cardHeight}>
                 {renderItem(item, { width: fit.cardWidth, height: fit.cardHeight })}
               </Slot>
             );
@@ -69,14 +71,14 @@ export function FitGrid<T>({ layoutKey, items, maxCardWidth, renderItem, keyOf, 
 const native = Platform.OS !== 'web';
 
 /** One card's place in a slotted grid: it glides when its place changes. */
-function Slot({ x, y, width, height, children }: { x: number; y: number; width: number; height: number; children: ReactNode }) {
+function Slot({ x, y, width, height, raised, children }: { x: number; y: number; width: number; height: number; raised?: boolean; children: ReactNode }) {
   const [at] = useState(() => new Animated.ValueXY({ x, y }));
   useEffect(() => {
     const anim = Animated.timing(at, { toValue: { x, y }, duration: CONFIG.ui.slotGlideMs, easing: Easing.out(Easing.cubic), useNativeDriver: native });
     anim.start();
     return () => anim.stop();
   }, [x, y, at]);
-  return <Animated.View style={{ position: 'absolute', left: 0, top: 0, width, height, transform: at.getTranslateTransform() }}>{children}</Animated.View>;
+  return <Animated.View style={{ position: 'absolute', left: 0, top: 0, width, height, zIndex: raised ? 5 : 0, transform: at.getTranslateTransform() }}>{children}</Animated.View>;
 }
 
 const styles = StyleSheet.create({

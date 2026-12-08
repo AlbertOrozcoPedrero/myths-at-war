@@ -50,7 +50,7 @@ _Last updated: 2026-12-08._
 ## Bars and crowded boards (2026-12-08)
 
 - ~~**Bars**~~ done (not committed yet): thin bars (36 px) with no close button (an options ☰ menu on the top bar has Resume and Main menu instead), the pantheon card as a small picture that glows while its ability is unused this turn, the reserve as a POWER-style badge, and the pantheon's name. The user chose this layout from three sketches (badge in the middle, art banner).
-- **Crowded pantheon** (built, not committed; 2026-12-08): from 16 characters (user's pick, where cards would start shrinking), identical ones stack into one card with ×N (same card, numbers, tired state and equipment). A card that can only meditate no longer glows (user's call). The tired back row was tried and turned off (user didn't like it; `tiredRowFrom` 0). A card that changes and leaves its stack shows right next to it (user's call). Open: effects aimed at the other cards in it (a play's target, a meditate burst) have nothing on screen to land on. Tests: 20/30/40 × 0–30% tired, 20/30/40 mixed, and three stack tests. Earlier notes: with 20 characters cards shrink to ~50 px, tired cards tilt over their neighbours, nearly everything glows and the hand covers the last row. Ideas proposed: pile identical cards with a ×N count, tired cards in their own smaller back row, a minimum size with a +N slot opening the whole pantheon, round tokens when crowded. Test: "20 in your pantheon".
+- **Crowded pantheon** (done 2026-12-08): from 16 characters (user's pick, where cards would start shrinking), identical ones stack into one card with ×N (same card, numbers, tired state and equipment). A card that can only meditate no longer glows (user's call). The tired back row was tried and turned off (user didn't like it; `tiredRowFrom` 0). A card that changes and leaves its stack shows right next to it (user's call). A copy that changes and leaves its stack still shows its change (POWER float, meditate swirl). Tests: 20/30/40 × 0–30% tired, 20/30/40 mixed, and three stack tests. Earlier notes: with 20 characters cards shrink to ~50 px, tired cards tilt over their neighbours, nearly everything glows and the hand covers the last row. Ideas proposed: pile identical cards with a ×N count, tired cards in their own smaller back row, a minimum size with a +N slot opening the whole pantheon, round tokens when crowded. Test: "20 in your pantheon".
 
 ## Next (ideas, not started)
 
@@ -60,23 +60,24 @@ _Last updated: 2026-12-08._
   3. ~~**Meditate effect**~~ done: a light in the mythology color swirls into the POWER badge, which pulses once.
   4. ~~**New battle clash**~~ done: the board dims, a copy of each ATTACK badge flies into its army's big total badge, which swells and wobbles like a bubble absorbing it (row by row from the top, left to right, both armies at once); after a pause the totals collide with sparks; the winner's total charges straight through the loser's, which shatters into orbs in its mythology color and badge shards, counts down by the loser's ATTACK, carries the margin into the loser's half and explodes there (the half shakes) and the margin flies to the loser's reserve on its bar (-X). A tie cracks both totals and stamps TIE.
   5. ~~**Log thumbnails**~~ done: the engine writes every log line with `note(state, text, ...cardIds)`, which keeps `log` as text and lines up `logCards` (each named card's id and definition). An effect's targets are added to the line that played its card (`noteTargets`: "You use ASGARD → THOR"), face-up cards only, so nothing hidden is named. In the play log a line shows the acting card's picture on the left, the text, and its targets' pictures in a column on the right (up to `logThumbsMax`; more show as a +X chip just right of the last picture). Tapping the line opens a spotlight carousel of the acting card and all its targets; tapping a target's picture opens the carousel on that target. Cards still in play show their numbers now.
-  6. **Played-card show** (built 2026-12-08, `PlayShow`; not committed yet, the user is trying it on the phone): every card played or activated, by either player, once every choice is made, slides in at the middle left, pulses with a glow in its player's color (the targets' numbers change then) and slides back out fast. **Showing the targets is open, for later:** a zone tour with beams and an effect card listing each target with chips were both built and dropped by the user as not intuitive.
-  7. **Resources with battle abilities on the battlefield** (asked 2026-12-08, after step 6 unless the user moves it): a player's resources with a confrontation ability also show on the Battlefield scene, but only while that player has characters there (no presence, no part in the confrontation), so they can be used from where the battle is. Details (where they sit, how they look) still to agree with the user.
+  6. ~~**Played-card show**~~ done (`PlayShow`): every card played or activated, by either player, once every choice is made, slides in at the middle left, pulses with a glow in its player's color (the targets' numbers change then) and slides back out fast. Showing the targets is parked (the user's call: not now, maybe later): a zone tour with beams and an effect card listing each target with chips were both built and dropped as not intuitive.
+  7. ~~**Resources with battle abilities on the battlefield**~~ done (not committed; the user chose "just show them as regular cards"): a player's resources with a confrontation ability also show on the Battlefield scene, but only while that player has characters there (no presence, no part in the confrontation), so they can be used from where the battle is. They sit after the fighters, as regular cards.
 
 - **Background on phones:** check the board background's battery and smoothness on a phone (it redraws `backdropFps` times a second; lower it or the star count if it costs too much).
-- **More Skia effects:** destroyed characters burn away with the events' fire shader in their mythology color (the user chose this over shatter or ash); a shine or foil on the phase banner. Style: smooth and soft, like the first batch.
-- **Groa + Laguz (unconfirmed bug):** the user once couldn't see Laguz's Use button in the spotlight with Groa tired. Not reproduced: it shows in tests and in the browser. If seen again, note whose move it was, whether Laguz was already used this turn, and whether an oracle had a face-up character.
+- ~~**Burning destroyed cards**~~ built (not committed, shown to the user as frames): in their mythology color; one step (the user's call): a character lifts while its equipment rises off it, and everything burns together; a lone equipment or summon rises off its character and burns.
+- **Card size jump when a card leaves** (noted by the user, 2026-12-08, for later): going from 5 characters to 4 (e.g. after one burns), the cards jump to a clearly bigger size (one row of 5 at 69 px → 76 px wide, see the "Pantheon rows" tests). Maybe glide the size change, or keep the size until the row changes.
+- **More Skia effects:** a shine or foil on the phase banner. Style: smooth and soft, like the first batch.
 
 - **Card art, rest of Greek and Japanese** (one ChatGPT chat per mythology, see `docs/card-art.md`; to finish before starting another mythology; ChatGPT's free image quota is about 20-25 images a day):
   - Greek: Atlantis, Pallanteum, Phlegethon, Stygian Lagoon, Deucalion's Cataclysm, Golden Fleece, Apple of Discord, Bow of Ses, Shield of Perseus, and the actions GA002, GA007, GA008, GA012, GA014, GA015, GA017, GA019;
   - Japanese: Rokurokubi, Takeyama, Hebi, Izanami's Curse, Jorogumo, Protection of Orochi;
   - then the other mythologies. Greek GA003 (Sphinx's Riddle) has stray "?" marks in its art; maybe redo it.
 
-- **Mythology icons** in other mythology marks (today in characters' ATTACK badges and pantheons' top-left badge).
+- **Mythology icons:** already in ATTACK badges, pantheon cards, the reserve badge and the board background; no other place planned.
 
 - **ERA II:** the last 16 cards (each needs a small new effect), a prebuilt deck per new mythology, then pixel art (`scripts/cards/HANDOFF-new-cards.md` part 3). The board doesn't show exile, voodoo counters or NEWS cards specially yet (they work in the engine).
 
-- **Reorganization animation:** cards flying back from the Battlefield to the Pantheons and straightening up. Today the step only shows the result.
+- **Reorganization animation** (parked by the user, 2026-12-08): cards flying back from the Battlefield to the Pantheons and straightening up. Today the step only shows the result.
 - **Bot:** make it use the oracle discard (it never does yet).
 - **Web load size:** Skia's code (about 0.3 MB compressed) is in the main web bundle; move it into a chunk loaded with its engine (`import()` came out empty in the dev export, so try the release export).
 - **Android build** through EAS (an APK to install), then iOS.
@@ -86,8 +87,7 @@ _Last updated: 2026-12-08._
 
 - **Piles view:** how to see both players' decks, discards and exile. Proposed: a fourth "Piles" scene tab with each player's Design deck, Design discard, Gods discard and Exile (top card and count; tap a pile to browse it). Not decided.
 
-- **Turn phases:** settled (five phases + End of turn; see `docs/game-mechanics.md` section 4). Still to revisit: whether Assignment is really part of Confrontation.
-- Whether any of the new cards is really ERA I: all 325 were marked ERA II from the photos, and nothing in the data says otherwise.
+- **Turn phases:** settled (five phases + End of turn; see `docs/game-mechanics.md` section 4). Assignment is the first part of Confrontation (confirmed by the user, 2026-12-08). All the new cards are ERA II (confirmed).
 - When a card's effect or a rule is unclear, **ask the user**; don't guess. Record the answer in `docs/game-mechanics.md`.
 
 ## Working notes

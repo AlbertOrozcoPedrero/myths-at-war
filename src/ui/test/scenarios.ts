@@ -5,7 +5,7 @@ import { useGame } from '../../store/gameStore';
 import { bannerKey } from '../phaseLabel';
 import { makePlay, playSpeed, playTimeline } from '../playShow';
 import { homeScene } from '../scenes';
-import { addCharacter, addOracleCharacter, atPhase, battleState, defsOf, type CharacterSpec } from './stage';
+import { addCharacter, addOracleCharacter, addResource, atPhase, battleState, defsOf, resourceDefs, type CharacterSpec } from './stage';
 
 /**
  * Test scenarios (the Test screen): each sets up a game state at the moment worth seeing, then (optionally) does
@@ -289,6 +289,97 @@ export const SCENARIOS: Scenario[] = [
       if (copies[3]) dispatch({ type: 'meditate', player: me, card: copies[3] });
     },
   },
+  // Resources with a CONFRONTATION ability show on the Battlefield too, while their player has characters there.
+  ...[
+    { id: 'bf-res', name: 'Battle resources, both sides', theirs: [3, 2] },
+    { id: 'bf-res-alone', name: 'Battle resources, they have no fighters', theirs: [] },
+  ].map(
+    ({ id, name, theirs }): Scenario => ({
+      id,
+      group: 'Battlefield',
+      name,
+      about: theirs.length
+        ? 'Each side has 2 resources with a CONFRONTATION ability (shown on the Battlefield after the fighters) and 1 without (only in the pantheon).'
+        : 'They have battle resources but no characters on the Battlefield, so theirs don’t show there; yours do.',
+      build: (g, me) => {
+        const s = battleState(g, me, [3, 2, 4], theirs);
+        for (const p of [me, other(me)]) {
+          const battle = resourceDefs(s, p, true);
+          battle.slice(0, 2).forEach((d) => addResource(s, p, d));
+          const quiet = resourceDefs(s, p, false);
+          if (quiet[0]) addResource(s, p, quiet[0]);
+        }
+        s.passes = 0;
+        return s;
+      },
+    }),
+  ),
+  {
+    id: 'oracle-power',
+    group: 'Oracles',
+    name: 'Oracle cards with and without POWER',
+    about: 'Face-up characters on your oracles with 0, 2, 0 and 5 POWER: every pile should be the same size.',
+    build: (g, me) => {
+      const s = atPhase(g, 'influence', me);
+      [0, 2, 0, 5].forEach((power, n) => n < s.players[me].oracles.length && addOracleCharacter(s, me, n, power));
+      [3, 0].forEach((power, n) => addOracleCharacter(s, other(me), n, power));
+      return s;
+    },
+  },
+  {
+    id: 'oracle-distribute',
+    group: 'Oracles',
+    name: 'Distribution: POWER onto an oracle',
+    about: 'Your Distribution with face-up characters on your oracles (no POWER yet): one POWER goes onto the second one. The pile must keep its size.',
+    build: (g, me) => {
+      const s = atPhase(g, 'oracle', me);
+      [0, 0, 0, 0].forEach((power, n) => n < s.players[me].oracles.length && addOracleCharacter(s, me, n, power));
+      s.oracleStep = { player: me, movesLeft: 3, placed: s.players[me].oracles.map(() => 0), revealNext: s.players[me].oracles.length, afterReveal: [] };
+      return s;
+    },
+    run: (me) => dispatch({ type: 'distribute', player: me, oracle: 1 }),
+  },
+  // Destroyed cards burn where they were, in their mythology's color. (The test removes them by hand, as an effect would.)
+  ...[
+    { id: 'burn-char', name: 'A character is destroyed', gear: 0, gearOnly: false, theirs: false },
+    { id: 'burn-char-gear', name: 'A character with 3 equipment is destroyed', gear: 3, gearOnly: false, theirs: false },
+    { id: 'burn-gear', name: 'An equipment is destroyed', gear: 2, gearOnly: true, theirs: false },
+    { id: 'burn-theirs', name: 'Their character with 2 equipment is destroyed', gear: 2, gearOnly: false, theirs: true },
+  ].map(
+    ({ id, name, gear, gearOnly, theirs }): Scenario => ({
+      id,
+      group: 'Destroyed',
+      name,
+      about: gearOnly
+        ? 'One of the two pieces of equipment on the middle character is destroyed: it lifts off as a card, hovers over the character, then burns. The character stays.'
+        : gear
+          ? 'The middle character is destroyed: its equipment lifts off as cards and hovers over it, then everything burns in its mythology’s color.'
+          : 'The middle character is destroyed: it lifts and burns away in its mythology’s color, and the others close the gap.',
+      build: (g, me) => {
+        const s = atPhase(g, 'influence', me);
+        const p = theirs ? other(me) : me;
+        const eq = defsOf(s, p, 'equipment');
+        for (let i = 0; i < 5; i++) addCharacter(s, p, 'pantheon', { power: i + 1, attack: i + 1, gear: i === 2 ? eq.slice(0, gear) : [] });
+        addCharacter(s, theirs ? me : other(me), 'pantheon', { power: 2 });
+        return s;
+      },
+      run: (me) => {
+        const s: GameState = JSON.parse(JSON.stringify(useGame.getState().game));
+        const pl = s.players[theirs ? other(me) : me];
+        const target = pl.pantheon[2];
+        if (gearOnly) {
+          const g = s.cards[target].attachments.shift();
+          if (g) pl.designDiscard.push(g);
+        } else {
+          pl.pantheon = pl.pantheon.filter((x) => x !== target);
+          pl.godsDiscard.push(target);
+          pl.designDiscard.push(...s.cards[target].attachments);
+          s.cards[target].attachments = [];
+        }
+        useGame.setState({ game: s });
+      },
+    }),
+  ),
   {
     id: 'crowd-battle',
     group: 'Crowded board',
