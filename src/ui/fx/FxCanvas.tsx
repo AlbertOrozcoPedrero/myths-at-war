@@ -20,6 +20,27 @@ interface Particle {
   /** Warm color from white-hot (0) to deep orange (1). */
   heat: number;
   clip: string | null;
+  /** A set color instead of the fire colors (meditation's mythology color). */
+  color?: string;
+}
+
+/** A point of light circling a card's POWER badge and spiralling into it, leaving a trail (meditation). */
+interface Spinner {
+  /** The badge, the circle's starting radius and the angle it starts at. */
+  cx: number;
+  cy: number;
+  r: number;
+  from: number;
+  color: string;
+  age: number;
+}
+
+/** A soft pop of light at a point (the POWER badge taking in the meditation). */
+interface Pop {
+  x: number;
+  y: number;
+  color: string;
+  age: number;
 }
 
 interface Wave {
@@ -53,9 +74,9 @@ const fire = (heat: number) => {
 export default function FxCanvas() {
   const root = useRef<HostInstance>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
-  const world = useRef({ particles: [] as Particle[], waves: [] as Wave[], flashes: [] as Flash[], clipBoxes: new Map<string, Box>() });
+  const world = useRef({ particles: [] as Particle[], waves: [] as Wave[], flashes: [] as Flash[], spinners: [] as Spinner[], pops: [] as Pop[], clipBoxes: new Map<string, Box>() });
   // What the last frame looked like (a copy: the simulation keeps moving in `world`).
-  const [shown, setShown] = useState<{ particles: Particle[]; waves: Wave[]; flashes: Flash[]; clipBoxes: Map<string, Box> }>({ particles: [], waves: [], flashes: [], clipBoxes: new Map() });
+  const [shown, setShown] = useState<{ particles: Particle[]; waves: Wave[]; flashes: Flash[]; spinners: Spinner[]; pops: Pop[]; clipBoxes: Map<string, Box> }>({ particles: [], waves: [], flashes: [], spinners: [], pops: [], clipBoxes: new Map() });
 
   useEffect(() => {
     const u = CONFIG.ui;
@@ -81,6 +102,10 @@ export default function FxCanvas() {
         for (const b of takeBursts()) {
           const x = b.x - (me?.x ?? 0);
           const y = b.y - (me?.y ?? 0);
+          if (b.kind === 'meditate') {
+            startMeditate(w, x, y, b.width, b.height, b.color, b.scale, b.tilt);
+            continue;
+          }
           w.flashes.push({ x, y, age: 0 });
           for (let i = 0; i < u.clashSparks; i++) {
             // Most sparks fly out along the line, some every way.
@@ -114,6 +139,18 @@ export default function FxCanvas() {
             });
         }
 
+        // The swirls leave a trail as they spiral in.
+        for (const s of w.spinners) {
+          s.age += dt;
+          const k = Math.min(1, (s.age * 1000) / CONFIG.ui.meditateSwirlMs);
+          const at = swirlAt(s, k);
+          for (let i = 0; i < 3; i++) w.particles.push({ x: at.x + rand(-2, 2), y: at.y + rand(-2, 2), vx: rand(-8, 8), vy: rand(-8, 8), age: 0, life: rand(0.35, 0.6), size: rand(1.6, 2.6), streak: false, heat: 0, clip: null, color: s.color });
+          if (k >= 1) w.pops.push({ x: s.cx, y: s.cy, color: s.color, age: 0 });
+        }
+        w.spinners = w.spinners.filter((s) => s.age < CONFIG.ui.meditateSwirlMs / 1000);
+        for (const q of w.pops) q.age += dt;
+        w.pops = w.pops.filter((q) => q.age < CONFIG.ui.meditatePulseMs / 1000);
+
         // Move everything on.
         for (const p of w.particles) {
           p.age += dt;
@@ -130,8 +167,8 @@ export default function FxCanvas() {
         for (const v of w.waves) v.age += dt;
         w.waves = w.waves.filter((v) => v.age < u.clashWaveMs / 1000);
 
-        setShown({ particles: w.particles.map((p) => ({ ...p })), waves: w.waves.map((v) => ({ ...v })), flashes: w.flashes.map((f) => ({ ...f })), clipBoxes: w.clipBoxes });
-        const busy = w.particles.length + w.flashes.length + w.waves.length + emitters.size > 0;
+        setShown({ particles: w.particles.map((p) => ({ ...p })), waves: w.waves.map((v) => ({ ...v })), flashes: w.flashes.map((f) => ({ ...f })), spinners: w.spinners.map((s) => ({ ...s })), pops: w.pops.map((q) => ({ ...q })), clipBoxes: w.clipBoxes });
+        const busy = w.particles.length + w.flashes.length + w.waves.length + w.spinners.length + w.pops.length + emitters.size > 0;
         if (busy) raf = requestAnimationFrame(tick);
         else last = 0;
       });
@@ -147,7 +184,7 @@ export default function FxCanvas() {
     };
   }, []);
 
-  const { particles, waves, flashes, clipBoxes } = shown;
+  const { particles, waves, flashes, pops, clipBoxes } = shown;
   const { w: W, h: H } = size;
   const u = CONFIG.ui;
   const clipOf = (c: string | null) => {
@@ -181,12 +218,21 @@ export default function FxCanvas() {
               </Circle>
             );
           })}
+          {/* Meditation: a pulse at the POWER badge as the swirl reaches it. */}
+          {pops.map((q, i) => {
+            const t = q.age / (CONFIG.ui.meditatePulseMs / 1000);
+            return (
+              <Circle key={`p${i}`} cx={q.x} cy={q.y} r={6 + t * 22} color={q.color} opacity={(1 - t) * 0.8}>
+                <BlurMask blur={4 + t * 6} style="normal" />
+              </Circle>
+            );
+          })}
           {/* Sparks and embers. */}
           {groupByClip(particles).map(([clip, list]) => (
             <Group key={clip ?? 'all'} clip={clipOf(clip)}>
               {list.map((p, i) => {
                 const t = p.age / p.life;
-                const color = fire(p.heat + t * 0.6);
+                const color = p.color ?? fire(p.heat + t * 0.6);
                 const alpha = 1 - t * t;
                 return p.streak ? (
                   <Line key={i} p1={vec(p.x - p.vx * 0.035, p.y - p.vy * 0.035)} p2={vec(p.x, p.y)} color={color} opacity={alpha} strokeWidth={p.size} strokeCap="round">
@@ -204,6 +250,39 @@ export default function FxCanvas() {
       )}
     </View>
   );
+}
+
+/** Where a swirl is at `k` (0..1): a little more than a turn around the badge, closing in onto it. */
+function swirlAt(s: Spinner, k: number) {
+  const a = s.from + k * 1.25 * 2 * Math.PI;
+  const r = s.r * (1 - k) * (1 - k * 0.3);
+  return { x: s.cx + Math.cos(a) * r, y: s.cy + Math.sin(a) * r };
+}
+
+/**
+ * A character meditating, its card in the box (x, y, w, h): a point of light in its mythology color swirls
+ * into its POWER badge and the badge pulses once. The card tires as it meditates, so its face is `scale`
+ * of the box and leans `tilt` degrees; the badge is found on that.
+ */
+function startMeditate(w: { spinners: Spinner[] }, bx: number, by: number, bw: number, bh: number, myth: string, scale: number, tilt: number) {
+  // Lightened toward white, so it shows over its own half's fog (tinted the same color).
+  const color = lighten(myth, 0.45);
+  const cx = bx + bw / 2;
+  const cy = by + bh / 2;
+  const cw = bw * scale;
+  const ch = bh * scale;
+  const a = (tilt * Math.PI) / 180;
+  // The POWER badge: the face's top-right corner.
+  const dx = cw * 0.36;
+  const dy = -ch * 0.4;
+  w.spinners.push({ cx: cx + dx * Math.cos(a) - dy * Math.sin(a), cy: cy + dx * Math.sin(a) + dy * Math.cos(a), r: cw * CONFIG.ui.meditateSwirlRadius, from: Math.PI * 0.75, color, age: 0 });
+}
+
+/** A `#rrggbb` color mixed toward white by `k` (0..1). */
+function lighten(hex: string, k: number): string {
+  const n = parseInt(hex.slice(1, 7), 16);
+  const mix = (c: number) => Math.round(c + (255 - c) * k);
+  return `rgb(${mix((n >> 16) & 255)},${mix((n >> 8) & 255)},${mix(n & 255)})`;
 }
 
 function groupByClip(particles: Particle[]): [string | null, Particle[]][] {

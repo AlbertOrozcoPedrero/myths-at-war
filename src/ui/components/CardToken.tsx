@@ -1,13 +1,14 @@
-import { useEffect, useState } from 'react';
-import { Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Platform, StyleSheet, Text, View, type HostInstance } from 'react-native';
 import { CONFIG } from '../../config';
 import { attackOf, maxPowerOf, type GameState } from '../../engine';
 import { textOn, typeColor } from '../cardStyle';
-import { COLORS, GEAR_ICON_DEFAULT, GEAR_ICONS } from '../theme';
+import { COLORS, GEAR_ICON_DEFAULT, GEAR_ICONS, MYTHOLOGY_COLORS } from '../theme';
 import { CardFace, chipFont } from './CardFace';
 import { PowerFloats } from './PowerFloats';
 import { PulseGlow } from './Pulse';
 import { Glow } from '../fx/Glow';
+import { burst } from '../fx/registry';
 
 interface Props {
   state: GameState;
@@ -54,6 +55,16 @@ export function CardToken({ state, id, width, height, highlight, picked, assigne
   const shown = gear.slice(0, gearIconsShown);
   const gearSize = Math.round(font * 1.7);
 
+  // Meditating (it tires and gains POWER at once): an effect around the card on the board's effects canvas.
+  const box = useRef<HostInstance>(null);
+  const was = useRef({ tired: c.tired, power: c.power });
+  useEffect(() => {
+    const before = was.current;
+    was.current = { tired: c.tired, power: c.power };
+    if (before.tired || !c.tired || c.power <= before.power) return;
+    box.current?.measureInWindow((x, y, w, h) => w > 0 && burst({ kind: 'meditate', x, y, width: w, height: h, color: MYTHOLOGY_COLORS[def.mythology], scale: CONFIG.ui.tiredScale, tilt: CONFIG.ui.tiredTiltDeg }));
+  }, [c.tired, c.power, def.mythology]);
+
   const { tiredTiltDeg, tiredScale, tiredShade, dimOpacity } = CONFIG.ui;
   // A tired card leans left (and shrinks a little so the lean still fits its spot) and darkens. It's
   // drawn at the smaller size rather than scaled down: on iPhones a picture shrunk by a transform is
@@ -82,7 +93,7 @@ export function CardToken({ state, id, width, height, highlight, picked, assigne
   };
   return (
     <View style={[{ width, height, alignItems: 'center', justifyContent: 'flex-end' }, dim && !hovered && { opacity: dimOpacity }]}>
-      <Animated.View style={[{ width: cardW, height: cardH }, motion, hovered && { zIndex: 2 }]}>
+      <Animated.View ref={box} collapsable={false} style={[{ width: cardW, height: cardH }, motion, hovered && { zIndex: 2 }]}>
         {/* One glow at a time, strongest first; it leans with a tired card. */}
         {(hovered || assigned || (highlight && !picked)) && (
           <Glow kind={hovered ? 'hover' : assigned ? 'battle' : 'pulse'} tilt={tired ? tiredTiltDeg : 0} scale={tired ? tiredScale : 1} />

@@ -7,7 +7,7 @@ import type { Box } from './measure';
  * here imports Skia, so any component can use it before Skia has loaded (on the web it downloads first).
  *
  * - Emitters: things leaving a trail of embers (a card flying off an oracle).
- * - Bursts: one-off effects at a point on screen (the battle clash).
+ * - Bursts: one-off effects at a point on screen (the battle clash, a character meditating).
  *
  * Glows are not drawn here: each card draws its own (`Glow`), so it follows the card's animations.
  */
@@ -24,14 +24,27 @@ export interface Emitter {
   clip: string | null;
 }
 
-export type Burst = {
-  kind: 'clash';
-  /** Screen point of the impact. */
-  x: number;
-  y: number;
-  /** Where the shockwave rolls: over the loser's half (-1 up, 1 down), or both ways on a tie (0). */
-  toward: -1 | 0 | 1;
-};
+export type Burst =
+  | {
+      kind: 'clash';
+      /** Screen point of the impact. */
+      x: number;
+      y: number;
+      /** Where the shockwave rolls: over the loser's half (-1 up, 1 down), or both ways on a tie (0). */
+      toward: -1 | 0 | 1;
+    }
+  | {
+      /** A character meditating: an effect around its card (screen box), in its mythology color. */
+      kind: 'meditate';
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+      color: string;
+      /** The card's face inside that box: its share of the size, and its lean (degrees; a tired card). */
+      scale: number;
+      tilt: number;
+    };
 
 export const emitters = new Map<number, Emitter>();
 export const clips = new Map<string, HostInstance>();

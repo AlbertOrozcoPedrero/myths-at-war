@@ -161,6 +161,10 @@ export const CONFIG = {
     clashSparks: 46,
     clashFlashMs: 380,
     clashWaveMs: 720,
+    /** A character meditating (Skia): a light swirls into its POWER badge (radius as a share of the card's width), then the badge pulses. Together about as long as the +2P float (`powerFloatMs`), which shows right away. */
+    meditateSwirlMs: 650,
+    meditateSwirlRadius: 0.45,
+    meditatePulseMs: 350,
     /**
      * The board's background (Skia, `Backdrop`): slow fog in each side's mythology color, twinkling stars, and each
      * side's mythology icon as an outline facing its player. Frames a second (it only drifts), fog patches per half,
