@@ -1,0 +1,149 @@
+import { CATALOG } from '../../data/catalog';
+import { DEFAULT_DECKS, toDeck } from '../../data/decks';
+import { applyAction, createGame, legalActions } from '../index';
+import { costOf, traitsOf } from '../selectors';
+import type { GameState, PlayerId } from '../types';
+import { endOfTurnCleanup } from './engine';
+
+// Cards that waited for new pieces of the effect language (2026-12-10).
+function game(phase: 'influence' | 'confrontation' = 'influence'): GameState {
+  const s = createGame({ seed: 1, catalog: CATALOG, decks: [toDeck(DEFAULT_DECKS[0]), toDeck(DEFAULT_DECKS[1])] });
+  s.phase = phase;
+  s.turn = 2;
+  s.active = 0;
+  s.priority = 0;
+  return s;
+}
+let n = 0;
+function put(s: GameState, p: PlayerId, defId: string, power = 0, zone: 'pantheon' | 'hand' | 'battlefield' | 'designDeck' = 'pantheon') {
+  const id = `t${n++}`;
+  s.defs[defId] ??= CATALOG[defId];
+  s.cards[id] = { id, defId, owner: p, power, tired: false, attachments: [] };
+  if (zone === 'designDeck') s.players[p].designDeck.unshift(id);
+  else s.players[p][zone].push(id);
+  if (zone === 'battlefield') s.fought.push(id);
+  return id;
+}
+function attach(s: GameState, carrier: string, defId: string) {
+  const id = `t${n++}`;
+  s.defs[defId] ??= CATALOG[defId];
+  s.cards[id] = { id, defId, owner: s.cards[carrier].owner, power: 0, tired: false, attachments: [] };
+  s.cards[carrier].attachments.push(id);
+  return id;
+}
+/** Makes a player's pantheon card this one. */
+function pantheon(s: GameState, p: PlayerId, defId: string) {
+  s.defs[defId] ??= CATALOG[defId];
+  s.cards[s.players[p].pantheonId].defId = defId;
+  s.players[p].pantheonCard = defId;
+  return s.players[p].pantheonId;
+}
+const use = (s: GameState, card: string, ability = 0, player: PlayerId = 0) => applyAction(s, { type: 'useAbility', player, card, ability });
+const play = (s: GameState, card: string, player: PlayerId = 0) => applyAction(s, { type: 'playCard', player, card });
+const pick = (s: GameState, cards: string[], player: PlayerId = 0) => applyAction(s, { type: 'choose', player, cards });
+const option = (s: GameState, i: number, player: PlayerId = 0) => applyAction(s, { type: 'chooseOption', player, option: i });
+/** Both players pass (and confirm distribution, answer choices) until the next turn's INFLUENCE phase. */
+function toNextInfluence(s: GameState): GameState {
+  const turn = s.turn;
+  for (let i = 0; i < 200 && !(s.phase === 'influence' && s.turn > turn); i++) {
+    const acts = ([0, 1] as PlayerId[]).flatMap((p) => legalActions(s, p));
+    const a = acts.find((x) => x.type === 'pass' || x.type === 'confirmDistribution') ?? acts[0];
+    if (!a) throw new Error(`stuck in ${s.phase}`);
+    s = applyAction(s, a);
+  }
+  return s;
+}
+describe('cards made playable: costs, POWER and meditation', () => {
+  it('Nidavellir: every weapon and armour costs 1 less this turn, not just the first', () => {
+    let s = game();
+    const nid = pantheon(s, 0, 'NT003');
+    const thor = put(s, 0, 'NC002', 9);
+    const w1 = put(s, 0, 'JQ004', 0, 'hand'); // Yari
+    const armour = put(s, 0, 'JQ002', 0, 'hand'); // Yoroi
+    const before = [costOf(s, w1, thor), costOf(s, armour, thor)];
+    s = use(s, nid);
+    expect([costOf(s, w1, thor), costOf(s, armour, thor)]).toEqual([before[0] - 1, before[1] - 1]);
+    s.priority = 0;
+    s = applyAction(s, { type: 'equip', player: 0, card: w1, target: thor });
+    expect(s.cards[thor].power).toBe(9 - (before[0] - 1));
+    expect(costOf(s, armour, thor)).toBe(before[1] - 1); // still discounted
+  });
+
+  it('Ritual Dagger: the next INFLUENCE action is paid from the character; then it is used up', () => {
+    let s = game();
+    const thor = put(s, 0, 'NC002', 6);
+    const dagger = attach(s, thor, 'VQ003');
+    const nid = pantheon(s, 0, 'NT003'); // costs nothing: an action that uses the dagger up
+    s = use(s, dagger);
+    const reserve = s.players[0].reserve;
+    const weapon = put(s, 0, 'JQ004', 0, 'hand');
+    const harald = put(s, 0, 'NC011', 1);
+    const cost = costOf(s, weapon, harald);
+    s.priority = 0;
+    s = applyAction(s, { type: 'equip', player: 0, card: weapon, target: harald });
+    expect(s.cards[thor].power).toBe(6 - cost); // Thor paid
+    expect(s.cards[harald].power).toBe(1);
+    expect(s.players[0].reserve).toBe(reserve);
+    // A second use: the next action that costs nothing uses it up.
+    s.cards[dagger].tired = false;
+    delete s.used[`${dagger}:0`];
+    s.priority = 0;
+    s = use(s, dagger);
+    s.priority = 0;
+    s = use(s, nid);
+    expect(s.rules.some((r) => r.rule.kind === 'payNextFromCard')).toBe(true); // spent, gone at the next action
+    const harald2 = put(s, 0, 'NC011', 1);
+    s.priority = 0;
+    s = applyAction(s, { type: 'meditate', player: 0, card: harald2 });
+    expect(s.rules.some((r) => r.rule.kind === 'payNextFromCard')).toBe(false);
+  });
+
+  it('Votive Axe: the chosen character can’t gain POWER this turn', () => {
+    let s = game('confrontation');
+    const thor = put(s, 0, 'NC002', 3, 'battlefield');
+    const axe = attach(s, thor, 'TQ004');
+    const enemy = put(s, 1, 'JC009', 1, 'battlefield');
+    s = use(s, axe);
+    s = pick(s, [enemy]);
+    expect(s.rules).toContainEqual(expect.objectContaining({ rule: { kind: 'noGain', card: enemy } }));
+    s.phase = 'influence';
+    s.priority = 1;
+    s.players[1].battlefield = s.players[1].battlefield.filter((x) => x !== enemy);
+    s.players[1].pantheon.push(enemy);
+    s = applyAction(s, { type: 'meditate', player: 1, card: enemy });
+    expect(s.cards[enemy].power).toBe(1);
+  });
+
+  it('Etana and the Eagle: only the chosen character can’t meditate', () => {
+    let s = game();
+    const harald = put(s, 0, 'NC011', 1);
+    const etana = attach(s, harald, 'MS003');
+    const tengu = put(s, 1, 'JC009', 1);
+    const other = put(s, 1, 'JC009', 1);
+    s = use(s, etana);
+    s = pick(s, [tengu]);
+    expect(() => applyAction(s, { type: 'meditate', player: 1, card: tengu })).toThrow("can't meditate");
+    s = applyAction(s, { type: 'meditate', player: 1, card: other });
+    expect(s.cards[other].tired).toBe(true);
+  });
+
+  it('Loka: meditate in CONFRONTATION; GOD lasts until your next INFLUENCE phase', () => {
+    let s = game('confrontation');
+    const harald = put(s, 0, 'NC011', 1);
+    put(s, 0, 'NC002', 3, 'battlefield');
+    expect(legalActions(s, 0).some((a) => a.type === 'meditate')).toBe(false);
+    pantheon(s, 0, 'HT001');
+    expect(legalActions(s, 0)).toContainEqual({ type: 'meditate', player: 0, card: harald });
+
+    s = game();
+    const loka = pantheon(s, 0, 'HT001');
+    const mortal = put(s, 0, 'NC011', 1);
+    s = use(s, loka, 1);
+    s = pick(s, [mortal]);
+    expect(traitsOf(s, mortal)).toContain('GOD');
+    endOfTurnCleanup(s);
+    expect(traitsOf(s, mortal)).toContain('GOD');
+    s = toNextInfluence(s);
+    expect(traitsOf(s, mortal)).not.toContain('GOD');
+  });
+});

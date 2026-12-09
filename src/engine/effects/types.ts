@@ -263,15 +263,30 @@ export type StaticAbility =
   /** Garou: +ATTACK while the starting player doesn't control it. */
   | { type: 'attackUnlessActive'; amount: number }
   /** Equipment: only characters like this can carry it (Linga: mortals; Tomahawk: WARRIORs). */
-  | { type: 'equipRestriction'; traits?: string[]; mortal?: boolean };
+  | { type: 'equipRestriction'; traits?: string[]; mortal?: boolean }
+  /** Equipment: its carrier can't be destroyed (Cloak of Light). */
+  | { type: 'carrierIndestructible' }
+  /** Pantheon: your characters can meditate in CONFRONTATION too (Loka). */
+  | { type: 'meditateInConfrontation' };
 
 /**
  * Rules that last for a while (this turn, until your next influence phase, …).
  * Each is stored in GameState.rules with the player who created it.
  */
 export type RuleSpec =
-  /** Nobody can meditate. */
-  | { kind: 'noMeditate' }
+  /** Nobody can meditate (`card`: only that character, Etana and the Eagle). */
+  | { kind: 'noMeditate'; card?: string }
+  /** The card can't gain POWER (Votive Axe). */
+  | { kind: 'noGain'; card?: string }
+  /** This owner's equipment with one of these traits costs less to equip, every time this turn (Nidavellir). */
+  | { kind: 'equipDiscount'; amount: number; traits: string[] }
+  /** If this owner wins this turn's confrontation, they gain half the margin (rounded down) (Brigid). */
+  | { kind: 'winHalfMargin' }
+  /**
+   * This owner's next INFLUENCE action is paid from the card's POWER instead of the reserve; an action that costs
+   * nothing uses it up anyway (Ritual Dagger, the user's ruling 2026-12-10).
+   */
+  | { kind: 'payNextFromCard'; card?: string; spent?: number }
   /** Meditating gives extra POWER. */
   | { kind: 'meditateBonus'; amount: number }
   /** Characters matching can't be destroyed. */
@@ -377,6 +392,8 @@ export type Effect =
       /** Remove every trait except these (Summoning the Tindalos). */
       clearTraitsExcept?: string[];
       permanent?: boolean;
+      /** Until your next INFLUENCE phase (Loka). */
+      untilYourNextInfluence?: boolean;
       /** Until the start of the next turn: same as end of turn here (POWER is trimmed first). */
     }
   /** Remove ATTACK changes made by effects this turn: bonuses, penalties or both. */

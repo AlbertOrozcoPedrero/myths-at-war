@@ -214,6 +214,9 @@ export function costOf(state: GameState, id: string, carrier?: string): number {
   // Discounts from the owner's statics (Underworld for DEMONs, Market of Thebes for weapons).
   const owner = controllerOf(state, id);
   if (d.kind === 'equipment') for (const r of rulesOf(state, 'nextEquipDiscount')) if (r.owner === owner) cost -= r.rule.amount;
+  // Nidavellir: every weapon and armour equipped this turn.
+  if (d.kind === 'equipment')
+    for (const r of rulesOf(state, 'equipDiscount')) if (r.owner === owner && r.rule.traits.some((t) => d.traits.includes(t))) cost -= r.rule.amount;
   for (const s of activeStatics(state)) {
     if (s.owner !== owner) continue;
     const a = s.ability;

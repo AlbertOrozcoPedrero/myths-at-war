@@ -31,8 +31,7 @@ export const ERA2_CLASSIC: Record<string, CardAbilities> = {
   // ---- Norse ----
 
   // NIDAVELLIR — INFLUENCE: Reduce by 1 POWER the cost of weapons and armour when you equip them to your characters this turn.
-  // Not yet: nextEquipDiscount is used up by the first equip and applies to every kind of equipment.
-  NT003: [null],
+  NT003: [influence([], [{ type: 'rule', rule: { kind: 'equipDiscount', amount: 1, traits: ['WEAPON', 'ARMOR'] }, duration: 'turn' }])],
 
   // GRIDR — CONFRONTATION: Cancel a character's ability.
   NC018: [confrontation([], [{ type: 'silence', duration: 'turn', oneAbility: true, target: choose("Choose a character to cancel", { hasAbility: true }) }])],

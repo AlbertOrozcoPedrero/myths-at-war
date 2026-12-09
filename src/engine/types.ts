@@ -226,6 +226,8 @@ export interface Modifier {
   /** The card counts as this mythology while this lasts (Transformation). */
   mythology?: Mythology;
   permanent?: boolean;
+  /** Lasts until its creator's next INFLUENCE phase: the turn it was made (Loka). */
+  nextInfluence?: number;
 }
 
 /** A lasting rule in play (see RuleSpec), with who made it and when. */

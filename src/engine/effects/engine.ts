@@ -375,7 +375,8 @@ function splitOptions(state: GameState, ctx: Ctx, picks: string[]): string[] {
 // ---------------------------------------------------------------------------
 
 function canPay(state: GameState, ctx: Ctx, cost: Cost): boolean {
-  if (cost.type === 'reserve') return state.players[ctx.controller].reserve >= cost.amount;
+  const dagger = daggerCard(state, ctx.controller, state.resolving ? 'pay' : 'check');
+  if (cost.type === 'reserve') return dagger ? state.cards[dagger].power >= cost.amount : state.players[ctx.controller].reserve >= cost.amount;
   if (cost.type === 'split') {
     const fighters = state.players[ctx.controller].battlefield;
     return fighters.length > 0 && fighters.reduce((sum, id) => sum + state.cards[id].power, 0) >= cost.amount;
@@ -392,7 +393,7 @@ function canPay(state: GameState, ctx: Ctx, cost: Cost): boolean {
   const ids = fixedTargets(state, ctx, cost.target) ?? [];
   if (ids.length === 0) return false;
   if (cost.type === 'tire') return ids.every((id) => !state.cards[id].tired);
-  if (cost.type === 'removePower') return ids.every((id) => state.cards[id].power >= amountOf(state, ctx, cost.amount));
+  if (cost.type === 'removePower') return ids.every((id) => state.cards[dagger ?? id].power >= amountOf(state, ctx, cost.amount) * (dagger ? ids.length : 1));
   return true;
 }
 
@@ -1286,9 +1287,12 @@ function pay(s: GameState, ctx: Ctx, cost: Cost) {
   switch (cost.type) {
     case 'select':
       return;
-    case 'reserve':
-      s.players[ctx.controller].reserve -= cost.amount;
+    case 'reserve': {
+      const from = daggerCard(s, ctx.controller, 'pay');
+      if (from) s.cards[from].power -= cost.amount;
+      else s.players[ctx.controller].reserve -= cost.amount;
       return;
+    }
     case 'split':
       for (const id of cost.picks ?? []) s.cards[id].power -= 1;
       return;
@@ -1316,7 +1320,8 @@ function pay(s: GameState, ctx: Ctx, cost: Cost) {
       return;
     case 'removePower': {
       const n = amountOf(s, ctx, cost.amount);
-      for (const id of ids) s.cards[id].power -= n;
+      const from = daggerCard(s, ctx.controller, 'pay');
+      for (const id of ids) s.cards[from ?? id].power -= n;
       ctx.nums[REMOVED] = n * ids.length;
       return;
     }
@@ -1402,7 +1407,15 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
         let maxPower = e.maxPower === undefined ? undefined : amount(e.maxPower);
         if (e.minZero && attack !== undefined) attack = Math.max(attack, -attackOf(s, id));
         if (e.minZero && maxPower !== undefined) maxPower = Math.max(maxPower, -maxPowerOf(s, id));
-        s.modifiers.push({ card: id, attack, maxPower, addTraits: e.addTraits, onlyTraits: e.clearTraitsExcept, permanent: e.permanent });
+        s.modifiers.push({
+          card: id,
+          attack,
+          maxPower,
+          addTraits: e.addTraits,
+          onlyTraits: e.clearTraitsExcept,
+          permanent: e.permanent,
+          ...(e.untilYourNextInfluence ? { nextInfluence: s.turn } : {}),
+        });
         if (e.addTraits && characterDef(s, id)) note(s, `${defOf(s, id).name} gains ${e.addTraits.join(', ')}`, id);
       }
       break;
@@ -1539,11 +1552,11 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
       if (e.move === 'meditate') {
         c.tired = true;
         (s.meditated ??= []).push(c.id);
-        c.power += CONFIG.meditatePower + rulesOf(s, 'meditateBonus').reduce((sum, r) => sum + r.rule.amount, 0);
+        if (!gainBlocked(s, c.id)) c.power += CONFIG.meditatePower + rulesOf(s, 'meditateBonus').reduce((sum, r) => sum + r.rule.amount, 0);
         note(s, `P${p} meditates with ${defOf(s, c.id).name}`, c.id);
       } else if (e.move === 'equip' && e.target) {
         const target = s.cards[e.target];
-        target.power -= costOf(s, e.card, target.id);
+        s.cards[daggerCard(s, p, 'pay') ?? target.id].power -= costOf(s, e.card, target.id);
         s.players[p].hand = s.players[p].hand.filter((id) => id !== e.card);
         target.attachments.push(e.card);
         notePutIntoPlay(s, p, e.card);
@@ -1572,7 +1585,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
         n = from ? takePower(s, ctx, from, n) : 0;
       }
       if (e.to === 'yourReserve') s.players[ctx.controller].reserve += n;
-      else for (const id of (fixedTargets(s, ctx, e.to) ?? []).slice(0, 1)) s.cards[id].power += n;
+      else for (const id of (fixedTargets(s, ctx, e.to) ?? []).slice(0, 1)) if (!gainBlocked(s, id)) s.cards[id].power += n;
       break;
     }
     case 'rehand': {
@@ -1598,12 +1611,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
       const top = pl.designDeck[0];
       if (!top) break;
       const d = defOf(s, top);
-      const f = e.filter;
-      const ok =
-        (f.kinds ?? ALL_KINDS).includes(d.kind) &&
-        (!f.slot || (d.kind === 'equipment' && (d.summon ? 'summon' : d.slot) === f.slot)) &&
-        (!f.traits || f.traits.some((tr) => d.traits.includes(tr)));
-      if (ok) {
+      if (defMatches(s, top, e.filter)) {
         pl.hand.push(pl.designDeck.shift()!);
         note(s, `P${ctx.controller} reveals ${d.name} and takes it`, top);
       }
@@ -1730,7 +1738,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
       s.afterBattleDestroy.push(...ids());
       break;
     case 'fillPower':
-      for (const id of ids()) s.cards[id].power = Math.max(s.cards[id].power, maxPowerOf(s, id));
+      for (const id of ids()) if (!gainBlocked(s, id)) s.cards[id].power = Math.max(s.cards[id].power, maxPowerOf(s, id));
       break;
     case 'preventAssign':
       s.cantAssign.push(...ids());
@@ -1882,7 +1890,50 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
 }
 
 /** Libations: this turn only characters that meditated can gain POWER. */
+/** A card outside play (in a deck) matches a filter's kind, slot and traits. */
+function defMatches(s: GameState, id: string, f: CardFilter): boolean {
+  const d = defOf(s, id);
+  return (
+    (f.kinds ?? ALL_KINDS).includes(d.kind) &&
+    (!f.slot || (d.kind === 'equipment' && (d.summon ? 'summon' : d.slot) === f.slot)) &&
+    (!f.traits || f.traits.some((tr) => d.traits.includes(tr)))
+  );
+}
+
+function shuffleDesignDeck(s: GameState, player: PlayerId) {
+  const pl = s.players[player];
+  const shuffled = shuffle(pl.designDeck, s.rng);
+  pl.designDeck = shuffled.items;
+  s.rng = shuffled.state;
+}
+
+/**
+ * Ritual Dagger: the card that pays the POWER costs of this player's INFLUENCE action, if any.
+ * `check` (is the next action affordable?): a rule not used yet. `pay`: the rule the current action took.
+ */
+export function daggerCard(state: GameState, player: PlayerId, when: 'check' | 'pay'): string | null {
+  if (state.phase !== 'influence') return null;
+  const r = rulesOf(state, 'payNextFromCard').find(
+    (x) => x.owner === player && (when === 'check' ? x.rule.spent === undefined : x.rule.spent === state.moveCount),
+  );
+  const card = r?.rule.card;
+  return card && state.cards[card] && locate(state, card).zone !== 'none' ? card : null;
+}
+
+/** A player starts an INFLUENCE action: the Ritual Dagger rule it uses is spent, an older one is gone. */
+export function startInfluenceAction(s: GameState, player: PlayerId) {
+  if (s.phase !== 'influence') return;
+  s.rules = s.rules.filter((r) => !(r.rule.kind === 'payNextFromCard' && r.owner === player && r.rule.spent !== undefined));
+  for (const r of rulesOf(s, 'payNextFromCard')) if (r.owner === player) r.rule.spent = s.moveCount;
+}
+
+/** Votive Axe: this card can't gain POWER this turn. */
+export function gainBlocked(s: GameState, id: string): boolean {
+  return rulesOf(s, 'noGain').some((r) => r.rule.card === id);
+}
+
 function canGainPower(s: GameState, id: string): boolean {
+  if (gainBlocked(s, id)) return false;
   if (rulesOf(s, 'gainOnlyMeditating').length === 0) return true;
   return (s.meditated ?? []).includes(id);
 }
@@ -2135,7 +2186,7 @@ export function endOfTurnCleanup(s: GameState) {
   s.readyFighters = [];
   s.gained = [];
   s.timingSwaps = [];
-  s.modifiers = s.modifiers.filter((m) => m.permanent);
+  s.modifiers = s.modifiers.filter((m) => m.permanent || m.nextInfluence !== undefined);
   s.drainedFighters = [];
   s.noAttack = [];
   s.meditated = [];

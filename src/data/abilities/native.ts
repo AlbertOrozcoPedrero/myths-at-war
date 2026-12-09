@@ -191,8 +191,7 @@ export const NATIVE: Record<string, CardAbilities> = {
   TQ003: [null],
 
   // VOTIVE AXE — CONFRONTATION: Choose a character: it can't gain POWER this turn.
-  // Not encodable yet: no per-card "can't gain POWER" rule (gainCap is global).
-  TQ004: [null],
+  TQ004: [confrontation([], [{ type: 'rule', rule: { kind: 'noGain' }, target: choose('Choose a character', {}), duration: 'turn' }])],
 
   // AGRIMONY — CONFRONTATION: Remove all ATTACK bonuses and penalties from a character.
   TS001: [confrontation([], [{ type: 'clearAttackChanges', which: 'all', target: choose('Choose a character', {}) }])],

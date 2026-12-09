@@ -46,6 +46,8 @@ import {
   startEvent,
   startPlayCard,
   VOODOO,
+  daggerCard,
+  startInfluenceAction,
 } from './effects/engine';
 import type { BattleMode, Effect } from './effects/types';
 import type { Action, GameState, PlayerId } from './types';
@@ -126,11 +128,14 @@ export function validate(state: GameState, action: Action): string | null {
     }
 
     case 'meditate': {
-      if (state.phase !== 'influence') return 'Only during influence';
+      // Loka: its owner's characters can meditate in CONFRONTATION too.
+      const loka = state.phase === 'confrontation' && hasStatic(state, me.pantheonId, 'meditateInConfrontation');
+      if (state.phase !== 'influence' && !loka) return 'Only during influence';
       if (!me.pantheon.includes(action.card)) return 'Card is not in your pantheon';
       if (!characterDef(state, action.card)) return 'Only characters can meditate';
       if (card(state, action.card).tired) return 'Card is tired';
-      if (rulesOf(state, 'noMeditate').length > 0) return 'No one can meditate this turn';
+      if (rulesOf(state, 'noMeditate').some((r) => !r.rule.card)) return 'No one can meditate this turn';
+      if (rulesOf(state, 'noMeditate').some((r) => r.rule.card === action.card)) return "This character can't meditate this turn";
       if (hasStatic(state, action.card, 'noMeditate')) return "This character can't meditate";
       return taxProblem(state, action.player, action.card);
     }
@@ -141,7 +146,10 @@ export function validate(state: GameState, action: Action): string | null {
       if (defOf(state, action.card).kind !== 'equipment') return 'Not equipment';
       if (!me.pantheon.includes(action.target) || !characterDef(state, action.target))
         return 'Target must be one of your characters in the pantheon';
-      return equipProblem(state, action.card, action.target) ?? taxProblem(state, action.player, action.card);
+      // Ritual Dagger: the cost comes from the dagger's character instead.
+      const dagger = daggerCard(state, action.player, 'check');
+      if (dagger && card(state, dagger).power < costOf(state, action.card, action.target)) return 'Not enough POWER on the Ritual Dagger character';
+      return equipProblem(state, action.card, action.target, !!dagger) ?? taxProblem(state, action.player, action.card);
     }
 
     case 'assign': {
@@ -221,6 +229,7 @@ export function legalActions(state: GameState, player: PlayerId): Action[] {
       candidates.push({ type: 'pass', player });
       break;
     case 'confrontation':
+      for (const id of me.pantheon) candidates.push({ type: 'meditate', player, card: id });
       candidates.push(...abilityActions(state, player));
       for (const h of me.hand) candidates.push({ type: 'playCard', player, card: h });
       candidates.push({ type: 'pass', player });
@@ -258,7 +267,10 @@ export function applyAction(state: GameState, action: Action): GameState {
   const s = clone(state);
   const p = action.player;
   const me = s.players[p];
-  if (['useAbility', 'playCard', 'meditate', 'equip', 'assign'].includes(action.type)) s.moveCount += 1;
+  if (['useAbility', 'playCard', 'meditate', 'equip', 'assign'].includes(action.type)) {
+    s.moveCount += 1;
+    startInfluenceAction(s, p); // Ritual Dagger
+  }
 
   switch (action.type) {
     case 'offer': {
@@ -500,7 +512,10 @@ function confirmDistribution(s: GameState, p: PlayerId) {
 function startAlternatingPhase(s: GameState, phase: 'influence' | 'assignment' | 'confrontation') {
   notePhase(s, phase);
   s.phase = phase;
-  if (phase === 'influence') s.rules = s.rules.filter((r) => !(r.until === 'untilYourNextInfluence' && r.turn < s.turn));
+  if (phase === 'influence') {
+    s.rules = s.rules.filter((r) => !(r.until === 'untilYourNextInfluence' && r.turn < s.turn));
+    s.modifiers = s.modifiers.filter((m) => m.nextInfluence === undefined || m.nextInfluence >= s.turn); // Loka
+  }
   s.priority = s.active;
   s.passes = 0;
 }

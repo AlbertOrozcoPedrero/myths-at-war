@@ -205,8 +205,7 @@ export const SUMERIAN: Record<string, CardAbilities> = {
   MS002: [influence([destroyCost(self)], [{ type: 'destroy', target: choose('Choose a summon to destroy', { kinds: ['equipment'], summon: true, zones: IN_PLAY, not: ['self'] }) }])],
 
   // ETANA AND THE EAGLE — INFLUENCE: Choose a character: it can't meditate this turn.
-  // Not encoded: no effect stops one character meditating this turn (the noMeditate rule stops everyone).
-  MS003: [null],
+  MS003: [influence([], [{ type: 'rule', rule: { kind: 'noMeditate' }, target: choose('Choose a character', {}), duration: 'turn' }])],
 
   // MUSHUSSU — INFLUENCE: Destroy a PORTAL.
   MS004: [influence([], [{ type: 'destroy', target: choose('Choose a PORTAL to destroy', { kinds: ['action'], traits: ['PORTAL'], zones: ['pantheon'] }) }])],

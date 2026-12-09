@@ -48,7 +48,7 @@ describe('catalog', () => {
   });
 
   it('reads the new mythologies and moved cards', () => {
-    expect(CATALOG.HT001).toMatchObject({ kind: 'pantheon', mythology: 'hindu', era: 2, unplayable: true });
+    expect(CATALOG.HT001).toMatchObject({ kind: 'pantheon', mythology: 'hindu', era: 2 });
     expect(CATALOG.TC001.mythology).toBe('native');
     expect(CATALOG.MA010).toMatchObject({ name: 'ABODE OF APSU', mythology: 'sumerian' });
     expect(CATALOG.HA008).toMatchObject({ name: 'YONI', mythology: 'hindu' });

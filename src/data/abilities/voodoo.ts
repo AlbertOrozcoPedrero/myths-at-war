@@ -154,8 +154,7 @@ export const VOODOO: Record<string, CardAbilities> = {
   VQ002: [influence([destroyCost(self)], [{ type: 'rule', rule: { kind: 'reserveProtected', phase: 'influence' }, duration: 'turn' }])],
 
   // RITUAL DAGGER — INFLUENCE: Pay the POWER cost of your next INFLUENCE action from this character's POWER.
-  // Not playable yet: no rule to pay the next INFLUENCE action's cost from a character instead of the reserve.
-  VQ003: [null],
+  VQ003: [influence([], [{ type: 'rule', rule: { kind: 'payNextFromCard' }, target: carrier, duration: 'turn' }])],
 
   // THE GRIMOIRE — INFLUENCE: Put a card from a discard pile into your exile.
   VQ004: [influence([], [{ type: 'exile', to: 'you', target: choose('Choose a card in a discard pile', IN_DISCARD) }])],

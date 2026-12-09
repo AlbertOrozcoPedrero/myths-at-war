@@ -24,8 +24,10 @@ import {
 export const HINDU: Record<string, CardAbilities> = {
   // LOKA — static: Your characters can meditate in CONFRONTATION.
   //        INFLUENCE: Give the trait GOD to a character until your next INFLUENCE phase.
-  // Not encodable yet: no static for meditating in CONFRONTATION, and `modify` has no "until your next INFLUENCE" duration.
-  HT001: [null, null],
+  HT001: [
+    null,
+    influence([], [{ type: 'modify', addTraits: ['GOD'], untilYourNextInfluence: true, target: choose('Choose a character', {}) }]),
+  ],
 
   // NARAKA — CONFRONTATION: Tire your character with the trait SUMMONER: draw a card.
   HT002: [confrontation([tire(choose('Choose your SUMMONER to tire', { who: 'you', traits: ['SUMMONER'] }))], [{ type: 'draw', amount: 1 }])],
@@ -235,6 +237,8 @@ export const HINDU: Record<string, CardAbilities> = {
 
 /** Always-on abilities of these cards. */
 export const HINDU_STATICS: Record<string, StaticAbility[]> = {
+  // LOKA — Your characters can meditate in CONFRONTATION.
+  HT001: [{ type: 'meditateInConfrontation' }],
   // SHIVA — Can carry two weapons.
   HC006: [{ type: 'weaponSlots', amount: 2 }],
   // KALI — Can carry up to eight weapons.
