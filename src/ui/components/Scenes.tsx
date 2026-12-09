@@ -37,6 +37,8 @@ interface BoardDrag {
   base: string[];
   slots: Rect[];
   at: number;
+  /** Let go, sliding into its place: no held shadow any more (it showed over the other cards). */
+  landing?: boolean;
   /**
    * Over the enemy's half (the top one) with a card that can go somewhere from there: letting go sends
    * a pantheon card to battle (Assignment) or discards an oracle card (Distribution).
@@ -135,6 +137,10 @@ export function Scene({ scene }: { scene: SceneId }) {
   const dragRef = useRef<BoardDrag | null>(null);
   const justDropped = useRef(false);
   const [lift] = useState(() => new Animated.ValueXY());
+  // The held card's size: a little bigger while held, back to normal as it slides into its new place.
+  const [liftScale] = useState(() => new Animated.Value(1));
+  // Sliding into its new place after you let go (a new grab waits for it).
+  const landing = useRef(false);
   const [sceneBox, setSceneBox] = useState({ w: 0, h: 0 });
   const putDrag = (d: BoardDrag | null) => {
     if (!d && dragRef.current) {
@@ -166,7 +172,9 @@ export function Scene({ scene }: { scene: SceneId }) {
 
   const grabHandlers = (id: string, zone: BoardDrag['zone'], ids: string[]) => ({
     grab: () => {
+      if (landing.current) return;
       lift.setValue({ x: 0, y: 0 });
+      liftScale.setValue(CONFIG.ui.dragLiftScale);
       const base = zone === 'oracles' ? [id] : rowOf(zone, ids);
       root.current?.measureInWindow((sx, sy) =>
         measureTargets(base).then((found) => {
@@ -190,10 +198,27 @@ export function Scene({ scene }: { scene: SceneId }) {
     },
     drop: () => {
       const d = dragRef.current;
-      putDrag(null);
       if (!d) return;
-      if (d.assign) dispatch(d.zone === 'oracles' ? { type: 'discardOracle', player: me, card: d.id } : { type: 'assign', player: me, card: d.id });
-      else if (d.zone !== 'oracles') setBoardOrder(d.zone, moveTo(d.base, d.id, d.at));
+      if (d.assign) {
+        putDrag(null);
+        dispatch(d.zone === 'oracles' ? { type: 'discardOracle', player: me, card: d.id } : { type: 'assign', player: me, card: d.id });
+        return;
+      }
+      // It slides into the place it's going to (the others already made room there), then the board takes it back.
+      const to = d.zone === 'oracles' ? d.rect : d.slots[d.at] ?? d.rect;
+      landing.current = true;
+      putDrag({ ...d, landing: true });
+      // Letting go isn't a tap: ignore the press it ends with (the drag only ends once it has landed).
+      justDropped.current = true;
+      setTimeout(() => (justDropped.current = false), CONFIG.ui.dragLandMs + 400);
+      Animated.parallel([
+        Animated.timing(lift, { toValue: { x: to.x - d.rect.x, y: to.y - d.rect.y }, duration: CONFIG.ui.dragLandMs, easing: Easing.out(Easing.cubic), useNativeDriver: native }),
+        Animated.timing(liftScale, { toValue: 1, duration: CONFIG.ui.dragLandMs, easing: Easing.out(Easing.cubic), useNativeDriver: native }),
+      ]).start(() => {
+        landing.current = false;
+        putDrag(null);
+        if (d.zone !== 'oracles') setBoardOrder(d.zone, moveTo(d.base, d.id, d.at));
+      });
     },
     cancel: () => putDrag(null),
   });
@@ -444,9 +469,23 @@ export function Scene({ scene }: { scene: SceneId }) {
           )}
           <Animated.View
             pointerEvents="none"
-            style={{ position: 'absolute', left: drag.rect.x, top: drag.rect.y, width: drag.rect.width, height: drag.rect.height, zIndex: 30, transform: [...lift.getTranslateTransform(), { scale: 1.08 }] }}
+            style={{ position: 'absolute', left: drag.rect.x, top: drag.rect.y, width: drag.rect.width, height: drag.rect.height, zIndex: 30, transform: [...lift.getTranslateTransform(), { scale: liftScale }] }}
           >
-            <CardToken state={state} id={drag.id} sideColor={COLORS.me} assigned={drag.assign && drag.zone !== 'oracles'} dim={drag.assign && drag.zone === 'oracles'} lifted width={drag.rect.width} height={drag.rect.height} />
+            {/* Marked as on the board: its gem, gold frame and gear chips go with it. */}
+            <CardToken
+              state={state}
+              id={drag.id}
+              sideColor={COLORS.me}
+              assigned={drag.assign && drag.zone !== 'oracles'}
+              dim={drag.assign && drag.zone === 'oracles'}
+              highlight={drag.zone !== 'oracles' && active.has(drag.id)}
+              uses={drag.zone !== 'oracles' ? usesOf(drag.id) : undefined}
+              ready={drag.zone !== 'oracles' && (left?.own.get(drag.id) ?? 0) > 0}
+              usableGear={drag.zone !== 'oracles' && !showing ? usableGear(state, me, drag.id) : []}
+              lifted={!drag.landing}
+              width={drag.rect.width}
+              height={drag.rect.height}
+            />
           </Animated.View>
         </>
       )}
