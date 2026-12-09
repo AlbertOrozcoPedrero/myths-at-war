@@ -2,6 +2,8 @@ import type { Mythology } from '../engine';
 
 /** Board colors. Dark, high contrast, chunky pixel-style borders. */
 export const COLORS = {
+  /** The dim behind a popup over the board (the unit fan). */
+  dim: 'rgba(8,6,12,0.62)',
   bg: '#14111c',
   panel: '#1e1929',
   panelHigh: '#2a2338',

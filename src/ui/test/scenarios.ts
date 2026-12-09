@@ -419,7 +419,7 @@ export const SCENARIOS: Scenario[] = [
     group: 'Equipment',
     name: 'Characters with 0 to 10 equipment',
     about:
-      'Your turn, 11 characters in your pantheon carrying 0, 1, 2 … 10 pieces each: weapons, armor, amulets, chariots, books, poison, cauldrons, other equipment and summons mixed (yours first, the rest from any mythology so every icon shows). The even ones (2, 4, 6, 8, 10) carry only equipment with an INFLUENCE ability, so several can be used at once. Usable ones glow.',
+      'Your turn, 11 characters in your pantheon carrying 0, 1, 2 … 10 pieces each: weapons, armor, amulets, chariots, books, poison, cauldrons, other equipment and summons mixed (yours first, the rest from any mythology so every icon shows). The even ones (2, 4, 6, 8, 10) carry only equipment with an INFLUENCE ability, so several can be used at once. The characters have INFLUENCE abilities too: the even ones two (Greek GC003), the odd ones one; every third is tired (Meditate greyed). A Smithy sits face-up on each of your oracles (for the second ability of Hephaestus). Usable ones have the gold gem.',
     build: (g, me) => {
       const s = atPhase(g, 'influence', me);
       const myth = s.players[me].mythology;
@@ -435,6 +435,11 @@ export const SCENARIOS: Scenario[] = [
       const mixed = listsOf(all);
       // Only equipment with an INFLUENCE ability (usable now, when its condition is met), to see several on one card.
       const influence = listsOf(all.filter((d) => d.effects?.some((e) => e?.timing === 'influence')));
+      // Characters with INFLUENCE abilities: two (only GC003 has two) or one (the player's mythology first).
+      const chars = Object.values(CATALOG).filter((d) => d.kind === 'character' && !d.token);
+      const inf = (d: (typeof chars)[number]) => (d.effects ?? []).filter((e) => e?.timing === 'influence').length;
+      const two = chars.filter((d) => inf(d) === 2);
+      const one = chars.filter((d) => inf(d) === 1).sort((x, y) => Number(y.mythology === myth) - Number(x.mythology === myth));
       for (let n = 0; n <= 10; n++) {
         const lists = n % 2 === 0 ? influence : mixed;
         const gear = Array.from({ length: n }, (_, k) => {
@@ -443,8 +448,19 @@ export const SCENARIOS: Scenario[] = [
           s.defs[d.id] = d;
           return d.id;
         });
-        addCharacter(s, me, 'pantheon', { power: 1 + (n % 3), attack: 1 + (n % 4), gear });
+        const who = n % 2 === 0 && two.length > 0 ? two[0] : one[n % one.length];
+        s.defs[who.id] = who;
+        addCharacter(s, me, 'pantheon', { def: who.id, power: 1 + (n % 3), attack: 1 + (n % 4), gear, tired: n % 3 === 2 });
       }
+      // A Smithy face-up on every one of your oracles, for Hephaestus's second ability (gain 1 POWER on a Smithy).
+      const smithy = CATALOG.NR003;
+      s.defs[smithy.id] = smithy;
+      s.players[me].oracles.forEach((o, k) => {
+        const sid = `test-smithy-${k}`;
+        s.cards[sid] = { id: sid, defId: smithy.id, owner: me, power: 0, tired: false, attachments: [] };
+        o.cards.unshift(sid);
+        o.revealed = true;
+      });
       addCharacter(s, other(me), 'pantheon', { power: 2 });
       return s;
     },

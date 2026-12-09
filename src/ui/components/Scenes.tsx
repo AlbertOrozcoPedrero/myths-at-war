@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { typeColor } from '../cardStyle';
+import { useFanHole } from '../fanHole';
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View, type HostInstance } from 'react-native';
 import { CONFIG } from '../../config';
 import { armyAttack, other, type GameState, type Oracle, type PlayerId } from '../../engine';
@@ -54,6 +56,11 @@ export function Scene({ scene }: { scene: SceneId }) {
   const selectedHand = useGame((s) => s.selectedHand);
   const { dispatch, openMenu, inspect, selectHand, togglePick } = useGame.getState();
   const picked = useGame((s) => s.picked);
+  const menuCard = useGame((s) => s.menuCard);
+  // A unit fan open on a character on this board: which half it's in (that half rises over the board's dim).
+  const fanCard = menuCard ? state.cards[menuCard] : undefined;
+  const fanSide = fanCard && (state.players[fanCard.owner].pantheon.includes(menuCard!) || state.players[fanCard.owner].battlefield.includes(menuCard!)) ? fanCard.owner : null;
+  const fanOn = fanSide !== null;
   const dropHover = useGame((s) => s.dropHover);
   const boardOrder = useGame((s) => s.boardOrder);
   const { setBoardOrder } = useGame.getState();
@@ -106,9 +113,11 @@ export function Scene({ scene }: { scene: SceneId }) {
       else selectHand(null);
       return;
     }
-    // A character with something to do or equipment to look at fans its unit out (`UnitFan`); else it's read.
+    // A character of yours (its buttons always show, greyed when not usable), one with equipment to look at, or
+    // anything with something to do fans out / opens its menu (`UnitFan`); else it's read.
     const c = state.cards[id];
-    if (cardActions(state, me, id).length > 0 || (state.defs[c.defId].kind === 'character' && c.attachments.length > 0)) openMenu(id);
+    const character = state.defs[c.defId].kind === 'character';
+    if (cardActions(state, me, id).length > 0 || (character && (c.owner === me || c.attachments.length > 0))) openMenu(id);
     else inspect(id);
   };
 
@@ -396,14 +405,25 @@ export function Scene({ scene }: { scene: SceneId }) {
   // The board is one column: opponent's oracles, pantheon, battlefield, then yours in the mirror order.
   // Each half shows one zone and scrolls to the next, both halves together, the middle line staying put.
   return (
-    <View ref={root} style={styles.scene} onLayout={(e) => setSceneBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
-      <ZoneStrip name="top" order={OPP_ORDER} current={scene} render={(z) => zone(z, opp)} />
+    <View
+      ref={root}
+      style={styles.scene}
+      onLayout={(e) => {
+        setSceneBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height });
+        // Where the board is on screen, so a unit fan's dim covers only what's around it (`fanHole`).
+        root.current?.measureInWindow((x, y, w, h) => useFanHole.setState({ scene: { x, y, w, h } }));
+      }}
+    >
+      <ZoneStrip name="top" order={OPP_ORDER} current={scene} render={(z) => zone(z, opp)} above={fanSide === opp} />
       {/* The middle line, with the PASSED chip on the passer's side of it. */}
       <View style={styles.middle}>
         {middle}
         <PassedChip />
       </View>
-      <ZoneStrip name="bottom" order={MY_ORDER} current={scene} render={(z) => zone(z, me)} />
+      <ZoneStrip name="bottom" order={MY_ORDER} current={scene} render={(z) => zone(z, me)} above={fanSide === me} />
+      {/* A unit fan is open: the board dims itself, and the half with the character rises over this dim, dimming all
+          but the character in it (so the real card stays bright: no copy, no hole; the fan dims around the board). */}
+      {fanOn && <Pressable style={styles.fanDim} onPress={() => openMenu(null)} accessibilityLabel="Close" />}
       {/* Embers and the battle clash, over the cards (Skia). */}
       <BoardFx />
       {/* The card you're holding, drawn over both halves so it can go up to the enemy's. */}
@@ -504,7 +524,7 @@ const MY_ORDER: SceneId[] = ['battle', 'pantheon', 'oracles'];
  * scrolls there (up or down, whichever way the zone lies). Zones out of view stay mounted, so their cards
  * keep their pictures and animations, and can't be tapped.
  */
-function ZoneStrip({ name, order, current, render }: { name: 'top' | 'bottom'; order: SceneId[]; current: SceneId; render: (z: SceneId) => ReactNode }) {
+function ZoneStrip({ name, order, current, render, above }: { name: 'top' | 'bottom'; order: SceneId[]; current: SceneId; render: (z: SceneId) => ReactNode; above?: boolean }) {
   const [height, setHeight] = useState(0);
   const at = order.indexOf(current);
   const [pos] = useState(() => new Animated.Value(at));
@@ -515,7 +535,7 @@ function ZoneStrip({ name, order, current, render }: { name: 'top' | 'bottom'; o
   }, [at, pos]);
   return (
     // Effects of cards in this half (embers) stay inside it.
-    <View ref={(v) => setClip(name, v)} collapsable={false} style={styles.strip} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
+    <View ref={(v) => setClip(name, v)} collapsable={false} style={[styles.strip, above && styles.lifted]} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
       <ClipContext.Provider value={name}>
       {height > 0 && (
         <Animated.View
@@ -672,6 +692,8 @@ const styles = StyleSheet.create({
   offerNote: { color: COLORS.muted, fontSize: 12, textAlign: 'center', paddingHorizontal: 24 },
   scene: { flex: 1 },
   strip: { flex: 1, overflow: 'hidden' },
+  lifted: { zIndex: 41 },
+  fanDim: { ...StyleSheet.absoluteFill, zIndex: 40, backgroundColor: COLORS.dim },
   half: { padding: 10 },
   versus: { alignItems: 'center', minWidth: 28 },
   total: { position: 'absolute', fontSize: 14, fontWeight: 'bold', lineHeight: 15 },

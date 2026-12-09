@@ -312,9 +312,26 @@ export const CONFIG = {
     unitFanCardShare: 0.9,
     unitFanCardMin: 54,
     unitFanCardMax: 84,
-    unitFanTiltDeg: 6,
-    unitFanPickRise: 0.18,
+    /** The fan's arc: how far its end cards drop (share of a card's height) and tilt (degrees), per card, up to a max. */
+    unitFanArcPerCard: 0.035,
+    unitFanArcMax: 0.32,
+    unitFanTiltPerCard: 2.2,
+    unitFanTiltMax: 16,
+    /** How dark the other pieces go while one is picked (0–1). */
+    unitFanDimShade: 0.6,
+    /** A card held on the board is drawn this much bigger; let go, it slides into its new place in this long. */
+    dragLiftScale: 1.08,
+    /** A hand card held over a target: corner brackets this share of the card's width long, this thick, this far out. */
+    targetCornerShare: 0.22,
+    targetCornerLine: 3,
+    targetCornerGap: 3,
+    /** The white edge round each bracket, and how faint a valid target's corners are until hovered. */
+    targetCornerEdge: 1,
+    targetCornerIdle: 0.4,
+    dragLandMs: 180,
     unitFanInMs: 200,
+    /** Width of the fan's button column (px): fits "Meditate", the longest label, and never changes with the labels. */
+    unitFanButtonW: 86,
     /** Play log drawer: fraction of the screen width it covers, and its largest width. */
     logDrawerWidth: 0.82,
     logDrawerMaxWidth: 420,

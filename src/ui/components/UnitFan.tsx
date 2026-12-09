@@ -3,11 +3,10 @@ import { Animated, Easing, Platform, Pressable, StyleSheet, View, type HostInsta
 import { CONFIG } from '../../config';
 import { useGame } from '../../store/gameStore';
 import { measureTargets, type Rect } from '../dropTargets';
-import { actionLabel, cardActions, hasUseAbility, usableGear } from '../interactions';
+import { useFanHole, type HoleBox } from '../fanHole';
+import { actionLabel, cardActions, cardButtons, usableGear, usesLeft } from '../interactions';
 import { COLORS, PIXEL_BORDER } from '../theme';
-import { Glow } from '../fx/Glow';
 import { CardFace } from './CardFace';
-import { CardToken } from './CardToken';
 import { PixelButton } from './PixelButton';
 
 const native = Platform.OS !== 'web';
@@ -41,25 +40,37 @@ export function UnitFan({ id }: { id: string }) {
     return () => anim.stop();
   }, [ready, open]);
 
+  // The board dims itself and lifts the real character over its dim (see `fanHole`); this dim covers only what's
+  // around the board. A character not on the board (none today) gets the whole dim.
+  const scene = useFanHole((h) => h.scene);
+  const onBoard = !!state.cards[id] && (state.players[state.cards[id].owner].pantheon.includes(id) || state.players[state.cards[id].owner].battlefield.includes(id));
+  const hole = box && scene && onBoard ? { x: Math.round(scene.x - box.x), y: Math.round(scene.y - box.y), w: Math.round(scene.w), h: Math.round(scene.h) } : null;
+
   const card = state.cards[id];
   const close = () => openMenu(null);
   const layer = (
     <View
       ref={root}
+      pointerEvents="box-none"
       style={StyleSheet.absoluteFill}
       onLayout={(e) => {
         const { width: w, height: h } = e.nativeEvent.layout;
         root.current?.measureInWindow((x, y) => setBox({ x, y, w, h }));
       }}
     >
-      <Pressable style={styles.scrim} onPress={close} accessibilityLabel="Close" />
+      {/* The dim leaves the board open: the board dims itself and lifts the real character over its dim. */}
+      {box && hole ? (
+        holeAround(hole, box).map((r, i) => (
+          <Pressable key={i} style={[styles.scrim, { left: r.x, top: r.y, width: r.w, height: r.h, right: undefined, bottom: undefined }]} onPress={close} accessibilityLabel="Close" />
+        ))
+      ) : (
+        <Pressable style={[styles.scrim, !box && { opacity: 0 }]} onPress={close} accessibilityLabel="Close" />
+      )}
     </View>
   );
-  if (!card || !box || !rect) return <View style={styles.layer}>{layer}</View>;
+  if (!card || !box || !rect) return <View pointerEvents="box-none" style={styles.layer}>{layer}</View>;
 
   const u = CONFIG.ui;
-  const def = state.defs[card.defId];
-  const mine = card.owner === me;
   const actions = state.pending ? [] : cardActions(state, me, id);
   const usable = state.pending ? [] : usableGear(state, me, id);
   // The character, where it is on the board (in this layer's coordinates).
@@ -78,48 +89,70 @@ export function UnitFan({ id }: { id: string }) {
   const above = r.y - ph - 20 > 0;
   const fanTop = above ? r.y - ph - 16 : r.y + r.h + 16;
   const mid = (n - 1) / 2;
+  const uses_ = usesLeft(state, me);
+  const arc = Math.min(u.unitFanArcMax, u.unitFanArcPerCard * n);
+  const tilt = Math.min(u.unitFanTiltMax, u.unitFanTiltPerCard * n);
 
-  // The buttons: the character's, or the picked piece's.
+  // Two columns of buttons (the user's design): the character's always under it, and a picked piece's beside the
+  // piece. Every button the card has shows, greyed when it can't be used now (`cardButtons`: never hidden). Short
+  // labels (the full text is in the card's spotlight).
   const pg = picked && gear.includes(picked) ? picked : null;
-  const shownDef = pg ? state.defs[state.cards[pg].defId] : def;
-  const own = actions.filter((a) => 'card' in a && a.card === (pg ?? id));
-  // Short labels, so the row fits right under the card (the full text is in the card's spotlight).
-  const short = (a: (typeof own)[number]) =>
-    a.type === 'useAbility' ? (own.filter((b) => b.type === 'useAbility').length > 1 ? `Use ${a.ability + 1}` : 'Use') : a.type === 'meditate' ? 'Meditate' : actionLabel(a, state).split(' · ')[0];
-  const buttons: { label: string; onPress: () => void; primary?: boolean; disabled?: boolean }[] = own.map((a) => ({
-    label: short(a),
-    primary: true,
-    onPress: () => {
-      close();
-      dispatch(a);
-    },
-  }));
-  if (pg && own.length === 0 && mine && hasUseAbility(shownDef)) buttons.push({ label: 'Use', disabled: true, onPress: () => {} });
-  const view = () => inspect(id, pg ? gear.indexOf(pg) + 1 : 0);
-  // A short column (the user's call): the buttons, then a magnifying glass (View card), all one width. Right under
-  // the card when there's room, else on the other side of the character (over it for a fan below, over the fan).
+  const buttonsOf = (cardId: string) =>
+    cardButtons(state, me, cardId, actions.filter((a) => 'card' in a && a.card === cardId)).map((b) => {
+      const a = b.action;
+      return {
+        label: b.kind === 'meditate' ? 'Meditate' : b.kind === 'use' ? (b.useNo ? `Use ${b.useNo}` : 'Use') : a ? actionLabel(a, state).split(' · ')[0] : '',
+        primary: !!a,
+        disabled: !a,
+        onPress: () => {
+          if (!a) return;
+          close();
+          dispatch(a);
+        },
+      };
+    });
   const btnH = 32;
   const gap = 6;
-  const rowW = Math.max(btnH * 1.6, ...buttons.map((b) => b.label.length * 7.5 + 26));
-  const rowH = (buttons.length + 1) * btnH + buttons.length * gap;
+  const rowW = u.unitFanButtonW; // one width whatever the labels say (Use / Meditate), so the column never jumps
+  const heightOf = (count: number) => (count + 1) * btnH + count * gap;
+  const unitButtons = buttonsOf(id);
+  // The character's column: right under the card when there's room, else on its other side.
+  const rowH = heightOf(unitButtons.length);
   const room = (y: number) => y >= 8 && y + rowH <= box.h - 8;
   const under = r.y + r.h + 8;
   const rowTop = above ? (room(under) ? under : fanTop - rowH - 10) : room(r.y - rowH - 8) ? r.y - rowH - 8 : Math.min(box.h - rowH - 8, fanTop + ph + 12);
   const rowLeft = Math.max(8, Math.min(box.w - 8 - rowW, cx - rowW / 2));
+  // The picked piece's column: to its right, or its left when there's no room.
+  const pi = pg ? gear.indexOf(pg) : -1;
+  const pieceButtons = pg ? buttonsOf(pg) : [];
+  const pieceH = heightOf(pieceButtons.length);
+  const px = left + pi * step;
+  const pieceLeft = px + pw + 8 + rowW <= box.w - 8 ? px + pw + 8 : Math.max(8, px - rowW - 8);
+  const pt = n > 1 ? (pi - mid) / Math.max(mid, 1) : 0;
+  const pieceTop = Math.max(8, Math.min(box.h - 8 - pieceH, fanTop + pt * pt * ph * arc * (above ? 1 : -1)));
+  const column = (list: typeof unitButtons, x: number, y: number, h: number, page: number) => (
+    <View style={[styles.row, { left: x, top: y, width: rowW, height: h }]}>
+      {list.map((b) => (
+        <PixelButton key={b.label} label={b.label} primary={b.primary} disabled={b.disabled} onPress={b.onPress} small style={{ width: rowW, height: btnH, justifyContent: 'center', paddingHorizontal: 0 }} />
+      ))}
+      <Pressable onPress={() => inspect(id, page)} accessibilityLabel="View card" style={({ pressed }) => [styles.lens, { width: rowW, height: btnH }, pressed && { backgroundColor: COLORS.border }]}>
+        <Magnifier size={btnH * 0.5} />
+      </Pressable>
+    </View>
+  );
 
   return (
-    <View style={styles.layer}>
+    <View pointerEvents="box-none" style={styles.layer}>
       {layer}
+      {/* Over the hole: invisible, it only catches the character's taps (back to its buttons) and long press (read it). */}
+      <Pressable onPress={() => setPicked(null)} onLongPress={() => inspect(id)} delayLongPress={LONG_PRESS_MS} accessibilityLabel={state.defs[card.defId].name} style={{ position: 'absolute', left: r.x, top: r.y, width: r.w, height: r.h }} />
       <Animated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill, { opacity: open }]}>
-        {/* The character itself, drawn again over the dim (the one on the board stays where it is). */}
-        <Pressable onPress={() => setPicked(null)} onLongPress={() => inspect(id)} delayLongPress={LONG_PRESS_MS} style={{ position: 'absolute', left: r.x, top: r.y }}>
-          <CardToken state={state} id={id} width={r.w} height={r.h} sideColor={mine ? COLORS.me : COLORS.opponent} usableGear={usable} highlight={!pg && own.length > 0} />
-        </Pressable>
         {gear.map((g, i) => {
           const gd = state.defs[state.cards[g].defId];
           const t = n > 1 ? (i - mid) / Math.max(mid, 1) : 0;
           const x = left + i * step;
-          const y = fanTop + Math.abs(t) * ph * 0.06 * (above ? 1 : -1);
+          // An arc that deepens and tilts more with more cards (a long fan looked flat; the user's call).
+          const y = fanTop + t * t * ph * arc * (above ? 1 : -1);
           const on = pg === g;
           const go = (a: number, b: number) => open.interpolate({ inputRange: [0, 1], outputRange: [a, b] });
           return (
@@ -134,29 +167,23 @@ export function UnitFan({ id }: { id: string }) {
                 zIndex: on ? 50 : i,
                 transform: [
                   { translateX: go(cx - pw / 2, x) },
-                  { translateY: go(r.y + r.h / 2 - ph / 2, y - (on ? ph * u.unitFanPickRise : 0)) },
-                  { rotate: `${t * u.unitFanTiltDeg}deg` },
+                  { translateY: go(r.y + r.h / 2 - ph / 2, y) },
+                  { rotate: `${t * tilt}deg` },
                   { scale: go(0.3, 1) },
                 ],
               }}
             >
               <Pressable onPress={() => setPicked(on ? null : g)} onLongPress={() => inspect(id, i + 1)} delayLongPress={LONG_PRESS_MS} accessibilityLabel={gd.name}>
-                {usable.includes(g) && <Glow kind="pulse" />}
-                <View style={[on && styles.pickedRing, state.cards[g].tired && { opacity: 0.55 }]}>
-                  <CardFace def={gd} width={pw} />
+                {/* A picked piece stays as it is; the rest of the fan darkens behind it (shaded, not see-through). */}
+                <View style={state.cards[g].tired && { opacity: 0.55 }}>
+                  <CardFace def={gd} width={pw} glow={usable.includes(g)} uses={uses_.own.get(g)} outline={usable.includes(g) ? COLORS.gold : undefined} shade={pg && !on ? u.unitFanDimShade : 0} />
                 </View>
               </Pressable>
             </Animated.View>
           );
         })}
-        <View style={[styles.row, { left: rowLeft, top: rowTop, width: rowW, height: rowH }]}>
-          {buttons.map((b) => (
-            <PixelButton key={b.label} label={b.label} primary={b.primary} disabled={b.disabled} onPress={b.onPress} small style={{ width: rowW, height: btnH, justifyContent: 'center', paddingHorizontal: 0 }} />
-          ))}
-          <Pressable onPress={view} accessibilityLabel="View card" style={({ pressed }) => [styles.lens, { width: rowW, height: btnH }, pressed && { backgroundColor: COLORS.border }]}>
-            <Magnifier size={btnH * 0.5} />
-          </Pressable>
-        </View>
+        {column(unitButtons, rowLeft, rowTop, rowH, 0)}
+        {pg && column(pieceButtons, pieceLeft, pieceTop, pieceH, pi + 1)}
       </Animated.View>
     </View>
   );
@@ -164,11 +191,20 @@ export function UnitFan({ id }: { id: string }) {
 
 const styles = StyleSheet.create({
   layer: { ...StyleSheet.absoluteFill, zIndex: 10 },
-  scrim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(8,6,12,0.62)' },
-  row: { position: 'absolute', alignItems: 'center', gap: 6 },
+  scrim: { ...StyleSheet.absoluteFill, backgroundColor: COLORS.dim },
+  row: { position: 'absolute', alignItems: 'center', gap: 6, zIndex: 60 },
   lens: { ...PIXEL_BORDER, borderColor: COLORS.border, backgroundColor: COLORS.panelHigh, alignItems: 'center', justifyContent: 'center' },
-  pickedRing: { borderWidth: 2, borderColor: COLORS.gold, borderRadius: 4, margin: -2 },
 });
+
+/** The four pieces of the dim around a hole (`h`, in the layer's coordinates) that leaves the character undimmed. */
+function holeAround(h: HoleBox, box: { w: number; h: number }) {
+  return [
+    { x: 0, y: 0, w: box.w, h: Math.max(0, h.y) },
+    { x: 0, y: h.y + h.h, w: box.w, h: Math.max(0, box.h - h.y - h.h) },
+    { x: 0, y: h.y, w: Math.max(0, h.x), h: h.h },
+    { x: h.x + h.w, y: h.y, w: Math.max(0, box.w - h.x - h.w), h: h.h },
+  ];
+}
 
 /** A magnifying glass drawn with views (a ring and a handle), so it looks the same everywhere (no emoji). */
 function Magnifier({ size }: { size: number }) {

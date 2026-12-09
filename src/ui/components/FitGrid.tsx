@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Animated, Easing, Platform, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import { CONFIG } from '../../config';
 import { fitGrid } from '../fit';
 import { COLORS } from '../theme';
@@ -24,10 +24,15 @@ interface Props<T> {
   slotOf?: (item: T) => number;
   /** Draw this item's slot over its neighbours (something rises out of it). */
   raised?: (item: T) => boolean;
+  /**
+   * Dim everything here but this item (a unit fan is open on it): a dim over the whole grid, spreading as far as the
+   * board half clips it, and the item's slot over that dim. A tap on the dim calls `onClose`.
+   */
+  lifted?: { item: (item: T) => boolean; onClose: () => void } | null;
 }
 
 /** Lays out cards with the fit rule: as big as possible, any count, never overflowing. */
-export function FitGrid<T>({ layoutKey, items, maxCardWidth, renderItem, keyOf, emptyLabel = 'Empty', minSlots = 0, slotOf, raised }: Props<T>) {
+export function FitGrid<T>({ layoutKey, items, maxCardWidth, renderItem, keyOf, emptyLabel = 'Empty', minSlots = 0, slotOf, raised, lifted }: Props<T>) {
   const [area, setArea] = useState(() => measured.get(layoutKey) ?? { width: 0, height: 0 });
   const onLayout = (e: LayoutChangeEvent) => {
     const width = Math.round(e.nativeEvent.layout.width);
@@ -46,10 +51,11 @@ export function FitGrid<T>({ layoutKey, items, maxCardWidth, renderItem, keyOf, 
         <Text style={styles.empty}>{emptyLabel}</Text>
       ) : fit.cardWidth > 0 && slotOf ? (
         <View style={{ width: cols * fit.cardWidth + (cols - 1) * gap, height: Math.ceil(items.length / cols) * (fit.cardHeight + gap) - gap }}>
+          {lifted && items.some(lifted.item) && <Pressable style={styles.dim} onPress={lifted.onClose} accessibilityLabel="Close" />}
           {items.map((item) => {
             const slot = slotOf(item);
             return (
-              <Slot key={keyOf(item)} raised={raised?.(item)} x={(slot % cols) * (fit.cardWidth + gap)} y={Math.floor(slot / cols) * (fit.cardHeight + gap)} width={fit.cardWidth} height={fit.cardHeight}>
+              <Slot key={keyOf(item)} raised={raised?.(item)} lifted={!!lifted && lifted.item(item)} x={(slot % cols) * (fit.cardWidth + gap)} y={Math.floor(slot / cols) * (fit.cardHeight + gap)} width={fit.cardWidth} height={fit.cardHeight}>
                 {renderItem(item, { width: fit.cardWidth, height: fit.cardHeight })}
               </Slot>
             );
@@ -71,17 +77,19 @@ export function FitGrid<T>({ layoutKey, items, maxCardWidth, renderItem, keyOf, 
 const native = Platform.OS !== 'web';
 
 /** One card's place in a slotted grid: it glides when its place changes. */
-function Slot({ x, y, width, height, raised, children }: { x: number; y: number; width: number; height: number; raised?: boolean; children: ReactNode }) {
+function Slot({ x, y, width, height, raised, lifted, children }: { x: number; y: number; width: number; height: number; raised?: boolean; lifted?: boolean; children: ReactNode }) {
   const [at] = useState(() => new Animated.ValueXY({ x, y }));
   useEffect(() => {
     const anim = Animated.timing(at, { toValue: { x, y }, duration: CONFIG.ui.slotGlideMs, easing: Easing.out(Easing.cubic), useNativeDriver: native });
     anim.start();
     return () => anim.stop();
   }, [x, y, at]);
-  return <Animated.View style={{ position: 'absolute', left: 0, top: 0, width, height, zIndex: raised ? 5 : 0, transform: at.getTranslateTransform() }}>{children}</Animated.View>;
+  return <Animated.View style={{ position: 'absolute', left: 0, top: 0, width, height, zIndex: lifted ? 51 : raised ? 5 : 0, transform: at.getTranslateTransform() }}>{children}</Animated.View>;
 }
 
 const styles = StyleSheet.create({
+  // Far past the grid on every side: the board half's clip trims it to the half.
+  dim: { position: 'absolute', left: -4000, top: -4000, width: 9000, height: 9000, zIndex: 50, backgroundColor: COLORS.dim },
   area: { flex: 1, alignItems: 'center', justifyContent: 'center', alignSelf: 'stretch' },
   empty: { color: COLORS.muted, fontSize: 12 },
 });
