@@ -250,8 +250,39 @@ export const NATIVE: Record<string, CardAbilities> = {
   TA005: [confrontation([], [noReadyInPlay])],
 
   // THE TURTLE'S BACK — INFLUENCE: Name Action or Equipment: look at the top card of a player's design deck; if it is of the named type, discard it.
-  // Not encodable yet: no effect looks at (and discards from) another player's design deck.
-  TA006: [null],
+  TA006: [
+    influence([], [
+      {
+        type: 'choice',
+        prompt: 'Name a type',
+        labels: ['Action', 'Equipment'],
+        branches: [
+          [
+          {
+            type: 'choice',
+            prompt: 'Whose design deck?',
+            labels: ['Yours', "Your opponent's"],
+            branches: [
+              [{ type: 'discardDesignTopIf', player: 'you', kinds: ['action'] }],
+              [{ type: 'discardDesignTopIf', player: 'opponent', kinds: ['action'] }],
+            ],
+          },
+        ],
+          [
+          {
+            type: 'choice',
+            prompt: 'Whose design deck?',
+            labels: ['Yours', "Your opponent's"],
+            branches: [
+              [{ type: 'discardDesignTopIf', player: 'you', kinds: ['equipment'] }],
+              [{ type: 'discardDesignTopIf', player: 'opponent', kinds: ['equipment'] }],
+            ],
+          },
+        ],
+        ],
+      },
+    ]),
+  ],
 
   // THE TWELVE YEARS — INFLUENCE: Remove 1 POWER from your character: permanently give +1 ATTACK and the trait WARRIOR to that character.
   TA007: [

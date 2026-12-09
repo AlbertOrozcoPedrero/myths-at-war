@@ -407,6 +407,12 @@ export type Effect =
   | { type: 'peekDesignTop' }
   /** Look at the top card of your design deck; if it matches, reveal it and put it in your hand. */
   | { type: 'takeDesignTopIf'; filter: CardFilter }
+  /** Look at the top `amount` cards of your design deck, draw one; the others stay on top (Red Fort of Agra). */
+  | { type: 'pickFromDesignTop'; amount: number }
+  /** Look at the top card of a player's design deck; if it's one of these kinds, discard it (The Turtle's Back). */
+  | { type: 'discardDesignTopIf'; player: 'you' | 'opponent'; kinds: CardDef['kind'][] }
+  /** Search your design deck for a matching card, put it in your hand, then shuffle (Maneki Neko). */
+  | { type: 'searchDesignToHand'; filter: CardFilter }
   /** Find a card by name in your design deck and equip it on the target, paying its cost; then shuffle. */
   | { type: 'searchEquip'; name: string; target: Target }
   /** Move a card to its owner's pantheon (from an oracle, the battlefield or the discard, with 0 POWER from the discard). */

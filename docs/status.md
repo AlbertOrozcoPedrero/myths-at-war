@@ -12,7 +12,7 @@ _Last updated: 2026-12-10._
 - **Bot:** tries every legal move and plays the one that scores best.
 - **Cards and decks:**
   - the full catalog and a collection screen with filters;
-  - the ERA II expansion: 325 more cards and four new mythologies (Hindu, Sumerian, Native, Voodoo). **314 are playable**; 11 still need engine pieces (list in `docs/game-mechanics.md`, "ERA II expansion data"). New rules: exile, voodoo counters, PORTAL and NEWS cards, hand limit 7, phase order, assignment costs;
+  - the ERA II expansion: 325 more cards and four new mythologies (Hindu, Sumerian, Native, Voodoo). **317 are playable**; 8 still need engine pieces (list in `docs/game-mechanics.md`, "ERA II expansion data"). New rules: exile, voodoo counters, PORTAL and NEWS cards, hand limit 7, phase order, assignment costs;
   - seven prebuilt decks (Asgard, Takamagahara, Olympus, Tlalocan, Nut, R'lyeh, Underworld);
   - a deck builder with saved decks and deck codes.
 - **Online play:** one phone hosts and a friend joins with a code, through a Cloudflare Worker relay. The web version is live (see `docs/online.md`).

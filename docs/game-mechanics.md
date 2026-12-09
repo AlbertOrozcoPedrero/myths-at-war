@@ -289,9 +289,9 @@ Possible actions (passing ends nothing by itself and is not an action):
 - **Tlahtocolli Sacrifice:** half the cost (rounded down) goes on a friendly character or resource in your oracle.
 - **Also as encoded:** Mistletoe Rite's -1 MAX POWER is a cost; Arthur's Honour's KNIGHT is permanent; Umu tires summons too; Gros-Bon-Ange ends on a tie; Papa Legba can feed a face-up character or resource in your oracle; Kalfu's Smile counts both sides; Agwe moves a character from a pantheon; Nergal's Plague skips a player with nothing to tire; Descent into the Underworld cancels the opponent's pantheon card.
 
-#### Not playable yet (11 cards: the engine can't express them yet)
+#### Not playable yet (8 cards: the engine can't express them yet)
 
-Brigid, Laughter of the Woods, Red Fort of Agra, Tower of Babel, Cloak of Light, The Turtle's Back, Papa Legba's House, Sale of the Soul, Bodily Weakness, Ecstasy, Maneki Neko. Each needs a small new piece of the effect language; see the comments next to each card in `src/data/abilities/`.
+Brigid, Laughter of the Woods, Tower of Babel, Cloak of Light, Papa Legba's House, Sale of the Soul, Bodily Weakness, Ecstasy. Each needs a small new piece of the effect language; see the comments next to each card in `src/data/abilities/`.
 
 #### Made playable on 2026-12-10
 
@@ -299,8 +299,11 @@ How each one reads:
 
 - **Nidavellir:** every weapon and armour you equip this turn costs 1 POWER less (not just the first; summons and other equipment don't).
 - **Loka:** your characters can meditate in CONFRONTATION too (as a CONFRONTATION action, from the pantheon). Its INFLUENCE trait GOD lasts until your next INFLUENCE phase.
+- **Red Fort of Agra:** look at the top two cards of your design deck, draw one; the other goes back on top (the user, 2026-12-10).
 - **Etana and the Eagle, Votive Axe:** only the chosen character can't meditate / can't gain POWER this turn (POWER from any source: effects, meditation, moved POWER).
+- **The Turtle's Back:** name Action or Equipment, then pick a player; you look at the top card of their design deck and discard it if it is of that type.
 - **Ritual Dagger:** the POWER costs of your next INFLUENCE action (a reserve cost, an equip cost, POWER removed from a card) come from the dagger's character instead. Any action uses it up, even one that costs nothing (the user, 2026-12-10).
+- **Maneki Neko:** search your design deck for a PORTAL into your hand, then shuffle the deck.
 
 #### Still open
 

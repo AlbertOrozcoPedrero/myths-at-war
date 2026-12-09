@@ -130,8 +130,7 @@ export const HINDU: Record<string, CardAbilities> = {
   HR004: [null],
 
   // RED FORT OF AGRA — INFLUENCE: Tire Red Fort of Agra: look at the top two cards of your design deck; draw one.
-  // Not encodable yet: no "look at the top N of your design deck, take one" effect.
-  HR005: [null],
+  HR005: [influence([tire(self)], [{ type: 'pickFromDesignTop', amount: 2 }])],
 
   // ---- Events ----
 

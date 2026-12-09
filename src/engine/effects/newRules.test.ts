@@ -147,3 +147,50 @@ describe('cards made playable: costs, POWER and meditation', () => {
     expect(traitsOf(s, mortal)).not.toContain('GOD');
   });
 });
+
+describe('cards made playable: the design deck', () => {
+  it('Red Fort of Agra: draw one of the top two; the other stays on top', () => {
+    let s = game();
+    const fort = put(s, 0, 'HR005');
+    const second = put(s, 0, 'XA003', 0, 'designDeck');
+    const first = put(s, 0, 'XA005', 0, 'designDeck');
+    s = use(s, fort);
+    expect(s.pending?.options).toEqual([first, second]);
+    s = pick(s, [second]);
+    expect(s.players[0].hand).toContain(second);
+    expect(s.players[0].designDeck[0]).toBe(first);
+    expect(s.cards[fort].tired).toBe(true);
+  });
+
+  it('Maneki Neko: a PORTAL from the design deck into the hand', () => {
+    let s = game();
+    const cat = put(s, 0, 'XA006', 0, 'hand');
+    const portal = Object.values(CATALOG).find((d) => d.kind === 'action' && d.traits.includes('PORTAL'))!.id;
+    const card = put(s, 0, portal, 0, 'designDeck');
+    s.players[0].designDeck.push(s.players[0].designDeck.shift()!); // at the bottom
+    const size = s.players[0].designDeck.length;
+    s = play(s, cat);
+    s = pick(s, [card]);
+    expect(s.players[0].hand).toContain(card);
+    expect(s.players[0].designDeck).toHaveLength(size - 1);
+  });
+
+  it('The Turtle’s Back: discards the top card only if it is of the named type', () => {
+    let s = game();
+    const turtle = put(s, 0, 'TA006', 0, 'hand');
+    const action = put(s, 1, 'XA005', 0, 'designDeck');
+    s = play(s, turtle);
+    s = option(s, 1); // Equipment
+    s = option(s, 1); // the opponent's deck
+    s = option(s, 0); // Done
+    expect(s.players[1].designDeck[0]).toBe(action);
+
+    s.priority = 0;
+    const again = put(s, 0, 'TA006', 0, 'hand');
+    s = play(s, again);
+    s = option(s, 0); // Action
+    s = option(s, 1);
+    s = option(s, 0);
+    expect(s.players[1].designDiscard).toContain(action);
+  });
+});

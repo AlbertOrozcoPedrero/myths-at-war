@@ -400,8 +400,7 @@ export const ERA2_CLASSIC: Record<string, CardAbilities> = {
   XA005: [confrontation([], [{ type: 'clearAttackChanges', which: 'bonuses', target: choose('Choose a character', {}) }])],
 
   // MANEKI NEKO — INFLUENCE: Search your design deck for a PORTAL and put it into your hand. Shuffle the rest of the design deck.
-  // Not yet: no effect searches the design deck for a card to put in the hand.
-  XA006: [null],
+  XA006: [influence([], [{ type: 'searchDesignToHand', filter: { kinds: ['action'], traits: ['PORTAL'] } }])],
 };
 
 /** Always-on abilities of these cards. */

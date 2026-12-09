@@ -67,6 +67,9 @@ const PICK_ABILITY = '__ability';
 const ARMY = '__army';
 const DISCARD = '__discard';
 const MYTH = '__myth';
+const PICK_TOP = '__pickTop';
+const SEARCH_HAND = '__searchHand';
+const DESIGN_TOP = '__designTop';
 /** Copied abilities use indexes from here on. */
 export const GAINED = 100;
 const REMOVED = '_removed';
@@ -882,6 +885,40 @@ export function advance(s: GameState): 'done' | 'waiting' {
         s.pending = { player, source, prompt: 'Choose a card to put on top', options, reveal: options, min: 1, max: 1, cancellable: false, into: AKHET };
         return 'waiting';
       }
+      case 'pickFromDesignTop': {
+        // Red Fort of Agra: look at the top cards, draw one; the others stay on top.
+        const top = s.players[player].designDeck.slice(0, effect.amount);
+        if (top.length === 0) {
+          r.steps.shift();
+          continue steps;
+        }
+        s.pending = { player, source, prompt: 'Draw one of the top cards of your design deck', options: top, reveal: top, min: 1, max: 1, cancellable: false, into: PICK_TOP };
+        return 'waiting';
+      }
+      case 'searchDesignToHand': {
+        // Maneki Neko: take a matching card, then the design deck is shuffled.
+        const options = s.players[player].designDeck.filter((id) => defMatches(s, id, effect.filter));
+        if (options.length === 0) {
+          shuffleDesignDeck(s, player);
+          note(s, `P${player} finds nothing and shuffles`);
+          r.steps.shift();
+          continue steps;
+        }
+        s.pending = { player, source, prompt: 'Choose a card to put into your hand', options, reveal: options, min: 1, max: 1, cancellable: false, into: SEARCH_HAND };
+        return 'waiting';
+      }
+      case 'discardDesignTopIf': {
+        // The Turtle's Back: look at the top card; it is discarded if it is of the named kind.
+        const whose = effect.player === 'you' ? player : otherPlayer(player);
+        const top = s.players[whose].designDeck[0];
+        if (!top) {
+          r.steps.shift();
+          continue steps;
+        }
+        const hit = effect.kinds.includes(defOf(s, top).kind);
+        s.pending = { player, source, prompt: hit ? 'It is discarded' : 'It stays on top', labels: ['Done'], reveal: [top], cancellable: false, into: DESIGN_TOP };
+        return 'waiting';
+      }
       case 'peekDesignTop': {
         const deck = s.players[player].designDeck;
         if (deck.length === 0) {
@@ -1154,6 +1191,15 @@ export function answerChoice(s: GameState, cards: string[]): 'done' | 'waiting' 
       oracle.revealed = true;
     }
     r.steps.shift();
+  } else if (p.into === PICK_TOP || p.into === SEARCH_HAND) {
+    const pl = s.players[r.controller];
+    pl.designDeck = pl.designDeck.filter((id) => id !== cards[0]);
+    pl.hand.push(cards[0]);
+    if (p.into === SEARCH_HAND) {
+      shuffleDesignDeck(s, r.controller);
+      note(s, `P${r.controller} takes ${defOf(s, cards[0]).name} and shuffles`, cards[0]);
+    } else note(s, `P${r.controller} draws a card`);
+    r.steps.shift();
   } else if (p.into === REORDER) {
     const step = r.steps[0];
     if (step.kind === 'effect' && step.effect.type === 'reorderOracle') (step.effect.order ??= []).push(cards[0]);
@@ -1198,6 +1244,16 @@ export function answerOption(s: GameState, option: number): 'done' | 'waiting' {
     if (option === 1) {
       const deck = s.players[r.controller].designDeck;
       deck.push(deck.shift()!);
+    }
+  } else if (p.into === DESIGN_TOP && effect?.type === 'discardDesignTopIf') {
+    r.steps.shift();
+    const whose = effect.player === 'you' ? r.controller : otherPlayer(r.controller);
+    const pl = s.players[whose];
+    const top = pl.designDeck[0];
+    if (top && effect.kinds.includes(defOf(s, top).kind)) {
+      pl.designDeck.shift();
+      pl.designDiscard.push(top);
+      note(s, `${defOf(s, top).name} is discarded from P${whose}'s design deck`, top);
     }
   } else if (p.into === CHOICE && effect?.type === 'choice') {
     r.steps.shift();
