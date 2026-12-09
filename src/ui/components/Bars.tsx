@@ -1,4 +1,5 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { leaveGame } from '../leaveGame';
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { CONFIG } from '../../config';
@@ -121,8 +122,9 @@ function Options() {
   const { test } = useLocalSearchParams<{ test?: string }>();
   const leave = () => {
     setOpen(false);
-    if (test && router.canGoBack()) router.back();
-    else router.replace(test ? '/tests' : '/');
+    // Back to the screen already under the game (the game screen closes): replacing it would pile up another
+    // copy of that screen under every game, all still running.
+    leaveGame(test ? 'tests' : 'menu');
   };
   return (
     <>

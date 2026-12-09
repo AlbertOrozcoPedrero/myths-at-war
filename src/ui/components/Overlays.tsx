@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { router } from 'expo-router';
 import { CONFIG } from '../../config';
-import { attackOf, characterDef, locate, maxPowerOf, phaseOfLine, type GameState, type PlayerId } from '../../engine';
+import { attackOf, characterDef, locate, maxPowerOf, phaseOfLine, type Action, type GameState, type PlayerId } from '../../engine';
 import { useGame } from '../../store/gameStore';
-import { actionLabel, cardActions, hasUseAbility, isHandPick, isMultiPick, offBoardOptions } from '../interactions';
+import { actionLabel, cardActions, cardButtons, isHandPick, type CardButton, isMultiPick, offBoardOptions } from '../interactions';
 import { COLORS, PIXEL_BORDER } from '../theme';
 import { Spotlight, type SpotlightAction } from './Spotlight';
-import { SpotlightCard } from './SpotlightCard';
+import { SpotlightCard, type AbilityUse } from './SpotlightCard';
 import { PixelButton } from './PixelButton';
 import { UnitFan } from './UnitFan';
+import { leaveGame } from '../leaveGame';
 
 /** Dimmed layer that closes on tap outside its content. */
 export function Scrim({ onClose, children, align = 'center' }: { onClose: () => void; children: React.ReactNode; align?: 'center' | 'flex-end' }) {
@@ -154,7 +154,7 @@ export function PhasePrompt() {
           ) : (
             <Button label="Rematch" onPress={() => rematch()} primary />
           )}
-          <Button label="Main menu" onPress={() => router.replace('/')} />
+          <Button label="Main menu" onPress={() => leaveGame('menu')} />
         </View>
       </View>
     );
