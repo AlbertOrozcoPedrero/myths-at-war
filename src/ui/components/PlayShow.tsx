@@ -2,15 +2,15 @@ import { useEffect, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 import { CONFIG } from '../../config';
 import { useGame } from '../../store/gameStore';
-import { playSpeed, playTimeline } from '../playShow';
 import { COLORS } from '../theme';
+import { playSpeed, playTimeline } from '../playShow';
 import { CardFace } from './CardFace';
 
 const native = Platform.OS !== 'web';
 
 /**
  * A card just played or activated (by you or the opponent), once it has resolved with every choice made: it slides in
- * from the left edge to the middle of the board's left side, pulses once with a glow in its player's color (the
+ * from the left edge to the middle of the board's left side, pulses once with a white glow (the
  * targets' new numbers show then: `land`), stays a moment and slides back out. The board doesn't move. Times:
  * `playTimeline`. (Showing the targets is for later.)
  */
@@ -37,9 +37,11 @@ export function PlayShow() {
       Animated.timing(slide, { toValue: 1, duration: u.playInMs * speed, easing: Easing.out(Easing.back(1.2)), useNativeDriver: native }),
       Animated.timing(pulse, { toValue: 1, duration: u.playPulseMs * speed, easing: Easing.linear, useNativeDriver: native }),
       Animated.delay(u.playStayMs * speed),
-      Animated.timing(slide, { toValue: 2, duration: u.playOutMs * speed, easing: Easing.inOut(Easing.quad), useNativeDriver: native }),
+      // Out as quick as in: the same time (`playOutMs` = `playInMs`) and a fast start (a slow start felt sluggish).
+      Animated.timing(slide, { toValue: 2, duration: u.playOutMs * speed, easing: Easing.out(Easing.cubic), useNativeDriver: native }),
     ]);
-    anim.start();
+    // The show goes on once it has really slid out (not on a timer of the same length, which cut it short).
+    anim.start(({ finished }) => finished && useGame.getState().stepDone(step.id));
     // The pulse: the targets show their new numbers.
     const t = setTimeout(() => !stopped && useGame.getState().land(play.targets.map((c) => c.id)), times.pulseAt);
     return () => {
@@ -54,7 +56,6 @@ export function PlayShow() {
   const def = defs[step.play.source.def];
   if (box.w === 0 || !def) return <View pointerEvents="none" style={styles.layer} onLayout={onLayout} />;
   const u = CONFIG.ui;
-  const color = step.play.player === me ? COLORS.me : COLORS.opponent;
   const cardW = Math.min(box.w * u.playCardShare, u.playCardMax);
   const cardH = cardW * u.cardAspect;
   const x = 12;
@@ -74,13 +75,13 @@ export function PlayShow() {
           },
         ]}
       >
-        {/* A steady glow, flaring with the pulse. */}
-        <View style={[StyleSheet.absoluteFill, styles.glow, { borderColor: color, boxShadow: `0px 0px 12px 3px ${color}` }]} />
+        {/* A steady white glow, flaring with the pulse: white reads over any card frame (the user's call, 2026-12-09). */}
+        <View style={[StyleSheet.absoluteFill, styles.glow, { boxShadow: `0px 0px 12px 3px ${COLORS.glow}` }]} />
         <Animated.View
           style={[
             StyleSheet.absoluteFill,
             styles.glow,
-            { borderColor: color, boxShadow: `0px 0px 30px 10px ${color}` },
+            { boxShadow: `0px 0px 30px 10px ${COLORS.glow}` },
             { opacity: pulse.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 1, 0] }) },
           ]}
         />
@@ -93,5 +94,5 @@ export function PlayShow() {
 const styles = StyleSheet.create({
   layer: { ...StyleSheet.absoluteFill, zIndex: 11 },
   card: { position: 'absolute' },
-  glow: { borderRadius: 6, borderWidth: 2 },
+  glow: { borderRadius: 6, borderWidth: 2, borderColor: COLORS.glow },
 });

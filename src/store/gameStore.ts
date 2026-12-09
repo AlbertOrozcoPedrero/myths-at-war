@@ -115,6 +115,8 @@ export interface GameStore {
   /** Targets the current play's beam has reached: they show their new numbers (until then, the ones before). */
   landed: string[];
   land: (ids: string[]) => void;
+  /** A show step's animation has really finished (a play's slide-out): go on to the next step now. */
+  stepDone: (id: number) => void;
   /** Test scenarios: plays these show steps now, as if the game had made them. */
   stageShow: (steps: DistributiveOmit<ShowStep, 'id'>[]) => void;
   /** The last banner that has played (see bannerKey); the middle line hides its name until then, and the Power offer's coins wait for it. */
@@ -235,7 +237,10 @@ export const useGame = create<GameStore>()((set, get) => {
     showTimer = null;
     const step = get().show[0];
     if (!step) return scheduleBot();
-    showTimer = setTimeout(endStep, showStepMs(step));
+    // A play's own animation says when it's done (`stepDone`): it starts a little after this (a render, its layout,
+    // the phone's animation start), so a timer of its exact length cut its slide-out short (the card vanished or
+    // jumped). The timer stays as a safety net, with some slack.
+    showTimer = setTimeout(endStep, showStepMs(step) + (step.kind === 'play' ? CONFIG.ui.playDoneSlackMs : 0));
   };
   const endStep = () => {
     set({ show: get().show.slice(1), landed: [] });
@@ -300,6 +305,9 @@ export const useGame = create<GameStore>()((set, get) => {
     skipShow: () => get().show.length > 0 && endStep(),
     landed: [],
     land: (ids) => set({ landed: [...get().landed, ...ids] }),
+    stepDone: (id) => {
+      if (get().show[0]?.id === id) endStep();
+    },
     stageShow: (steps) => {
       set({ show: [...get().show, ...steps.map((st) => ({ ...st, id: ++showId }) as ShowStep)] });
       if (get().show.length === steps.length) runShow();
