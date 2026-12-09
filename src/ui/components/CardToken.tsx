@@ -73,7 +73,8 @@ export function CardToken({ state, id, width, height, highlight, picked, assigne
   // A card that just left its stack starts from its numbers while it was in it (`lastSeen`), so its change still shows.
   const was = useRef(lastSeen(id) ?? { tired: c.tired, power: c.power });
   useEffect(() => {
-    for (const m of members ?? [id]) markSeen(m, state.cards[m].tired, state.cards[m].power);
+    for (const m of members ?? [id])
+      markSeen(m, { tired: state.cards[m].tired, power: state.cards[m].power, ...(live && { attack: attackOf(state, m), maxPower: maxPowerOf(state, m) }) });
   });
   useEffect(() => {
     const before = was.current;
@@ -126,16 +127,27 @@ export function CardToken({ state, id, width, height, highlight, picked, assigne
             <Text style={[styles.countText, { fontSize: Math.max(9, font * 0.95) }]}>×{count}</Text>
           </View>
         )}
-        {/* POWER gained or lost floats up from the badge (outside the tilt, so it rises straight). */}
+        {/* POWER, ATTACK and MAX POWER gained or lost float up from their badges (outside the tilt, so they rise straight). */}
         <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, width: cardW, height: cardH, zIndex: 30 }}>
           <PowerFloats cardId={id} power={power} from={lastSeen(id)?.power} width={cardW} height={cardH} />
+          {live && (
+            <>
+              <PowerFloats stat="attack" cardId={id} power={live.attack} from={lastSeen(id)?.attack} width={cardW} height={cardH} />
+              <PowerFloats stat="maxPower" cardId={id} power={live.maxPower} from={lastSeen(id)?.maxPower} width={cardW} height={cardH} />
+            </>
+          )}
         </View>
         {/* Equipment: a chip for its equipment and one for its summons down the right edge, half off the card (so a
-            row below can't cover them), with how many when more than one; it pulses when one of them can be used now
-            and dims when they're all tired. Not tilted: equipment on a tired character isn't tired. */}
+            row below can't cover them), with how many when more than one; a gold ring when one of them can be used
+            now, dimmed when they're all tired. They lean with a tired card, staying on its edge (the user's call). */}
         {chips.length > 0 && (
-          <View pointerEvents="none" style={[styles.gearCol, { right: -gearSize / 2, top: cardH * CONFIG.ui.gearChipsTop, gap: Math.max(4, font * CONFIG.ui.gearChipsGap) }]}>
-            {chips.map(({ summon, pieces }) => {
+          <View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: cardW, height: cardH, zIndex: 32 }, tiredStyle]}>
+          {/* Anchored at the bottom (a single chip sits where the lower one of two would), equipment above summons. */}
+          <View pointerEvents="none" style={[styles.gearCol, { right: (cardW - faceW) / 2 - gearSize / 2, bottom: (cardH - faceW * cardAspect) / 2 + faceW * cardAspect * CONFIG.ui.gearChipsBottom, gap: Math.max(2, font * CONFIG.ui.gearChipsGap) }]}>
+            {chips.map(({ summon, pieces }, _, all) => {
+              const counted = pieces.length > 1;
+              // Chips with a count take the wider one's width; a chip without one stays small (the user's call).
+              const align = counted && all.every((c) => c.pieces.length > 1) ? 'stretch' : 'flex-end';
               const color = typeColor(state.defs[state.cards[pieces[0]].defId]); // summons blue, other equipment green
               const usable = pieces.some((g) => usableGear.includes(g));
               return (

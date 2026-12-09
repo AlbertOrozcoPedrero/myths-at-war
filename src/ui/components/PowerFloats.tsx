@@ -7,8 +7,15 @@ import { chipFont } from './CardFace';
 const native = Platform.OS !== 'web';
 let nextId = 0;
 
+/** Which number it watches: POWER (the default), ATTACK or MAX POWER. */
+export type FloatStat = 'power' | 'attack' | 'maxPower';
+
+/** The short name after the number, and the badge it floats up from. */
+const STAT_LABEL: Record<FloatStat, string> = { power: 'P', attack: 'ATK', maxPower: 'PM' };
+
 interface Props {
-  /** The card whose POWER this tracks (another card here starts fresh, with no float). */
+  stat?: FloatStat;
+  /** The card whose number this tracks (another card here starts fresh, with no float). */
   cardId: string | null;
   power: number;
   /** The POWER it had before it mounted, if it was drawn elsewhere (inside a stack). */
@@ -19,10 +26,11 @@ interface Props {
 }
 
 /**
- * Shows each change of a card's POWER as "+2P" (green) or "−1P" (red) floating up from its POWER badge.
- * It watches the number itself, so any effect, move or reset shows without the engine knowing about it.
+ * Shows each change of a card's POWER as "+2P" (green) or "−1P" (red) floating up from its POWER badge; ATTACK
+ * ("+1ATK", from the ATTACK badge, top left) and MAX POWER ("+1PM", from the POWER badge, a line lower so it
+ * doesn't cover a POWER float) the same way. It watches the number itself, so any effect, move or reset shows without the engine knowing about it.
  */
-export function PowerFloats({ cardId, power, from, width, height }: Props) {
+export function PowerFloats({ stat = 'power', cardId, power, from, width, height }: Props) {
   // `from`: the POWER it had before it was drawn here (a card that just left its stack), so that change floats too.
   const [seen, setSeen] = useState({ cardId, power: from ?? power });
   const [floats, setFloats] = useState<{ id: number; delta: number }[]>([]);
@@ -35,13 +43,13 @@ export function PowerFloats({ cardId, power, from, width, height }: Props) {
   return (
     <>
       {floats.map((f) => (
-        <Float key={f.id} delta={f.delta} width={width} height={height} onDone={() => setFloats((all) => all.filter((x) => x.id !== f.id))} />
+        <Float key={f.id} stat={stat} delta={f.delta} width={width} height={height} onDone={() => setFloats((all) => all.filter((x) => x.id !== f.id))} />
       ))}
     </>
   );
 }
 
-function Float({ delta, width, height, onDone }: { delta: number; width: number; height: number; onDone: () => void }) {
+function Float({ stat, delta, width, height, onDone }: { stat: FloatStat; delta: number; width: number; height: number; onDone: () => void }) {
   const [t] = useState(() => new Animated.Value(0));
   useEffect(() => {
     const anim = Animated.timing(t, { toValue: 1, duration: CONFIG.ui.powerFloatMs, easing: Easing.out(Easing.cubic), useNativeDriver: native });
@@ -56,7 +64,8 @@ function Float({ delta, width, height, onDone }: { delta: number; width: number;
       pointerEvents="none"
       style={[
         styles.float,
-        { fontSize: font, color: delta > 0 ? COLORS.powerUp : COLORS.powerDown, right: 0, top: font * 0.3 },
+        { fontSize: font, color: delta > 0 ? COLORS.powerUp : COLORS.powerDown, top: font * (stat === 'maxPower' ? 1.5 : 0.3) },
+        stat === 'attack' ? { left: 0 } : { right: 0 },
         {
           opacity: t.interpolate({ inputRange: [0, 0.1, 0.7, 1], outputRange: [0, 1, 1, 0] }),
           transform: [
@@ -66,7 +75,7 @@ function Float({ delta, width, height, onDone }: { delta: number; width: number;
         },
       ]}
     >
-      {delta > 0 ? `+${delta}P` : `−${-delta}P`}
+      {delta > 0 ? `+${delta}${STAT_LABEL[stat]}` : `−${-delta}${STAT_LABEL[stat]}`}
     </Animated.Text>
   );
 }
