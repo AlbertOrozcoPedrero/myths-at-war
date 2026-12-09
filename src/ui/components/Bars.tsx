@@ -5,7 +5,6 @@ import { Animated, Easing, Modal, Platform, Pressable, StyleSheet, Text, View } 
 import { CONFIG } from '../../config';
 import { other, type GameState, type PlayerId } from '../../engine';
 import { typeColor } from '../cardStyle';
-import { Glow } from '../fx/Glow';
 import { Art } from './CardFace';
 import { NumberBadge } from './NumberBadge';
 import { PixelButton } from './PixelButton';
@@ -17,15 +16,7 @@ function pantheonName(state: GameState, p: PlayerId) {
   return state.defs[state.players[p].pantheonCard].name;
 }
 
-/** Whether a player's pantheon card has an ability not used yet this turn. */
-function pantheonUnused(state: GameState, p: PlayerId): boolean {
-  const id = state.players[p].pantheonId;
-  const def = state.defs[state.cards[id].defId];
-  if (!def.effects?.some(Boolean)) return false;
-  return !Object.entries(state.used).some(([k, n]) => n > 0 && k.startsWith(`${id}:`));
-}
-
-/** A player's pantheon card, small. It glows while its ability is still unused this turn. */
+/** A player's pantheon card, small (no gem: the user's call, 2026-12-09). */
 function PantheonThumb({ state, player }: { state: GameState; player: PlayerId }) {
   const def = state.defs[state.cards[state.players[player].pantheonId].defId];
   const w = CONFIG.ui.barThumbWidth;
@@ -34,7 +25,6 @@ function PantheonThumb({ state, player }: { state: GameState; player: PlayerId }
       <View style={[styles.thumb, { width: w, height: Math.round(w * CONFIG.ui.cardAspect), borderColor: typeColor(def) }]}>
         <Art def={def} size={w * 0.6} />
       </View>
-      {pantheonUnused(state, player) && <Glow kind="pulse" radius={2} />}
     </View>
   );
 }

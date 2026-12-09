@@ -10,7 +10,6 @@ import { CardBack } from './CardBack';
 import { DeployFlight } from './DeployFlight';
 import { LiftAndBurn } from './EventBurn';
 import { PowerFloats } from './PowerFloats';
-import { Glow } from '../fx/Glow';
 
 interface Props {
   state: GameState;
@@ -68,12 +67,7 @@ export function OraclePile({ state, oracle, width, height, highlight, dim, revea
       {Array.from({ length: depth }, (_, i) => (
         <View key={i} style={[styles.edge, { width: cardW, height: cardH, left: (depth - i) * edge, top: (depth - i) * edge }]} />
       ))}
-      {/* The slot glows, not the card. */}
-      {highlight && !reveal && (
-        <View pointerEvents="none" style={[styles.top, size]}>
-          <Glow kind="pulse" />
-        </View>
-      )}
+
       <View style={[styles.top, size]}>
         <Animated.View style={[StyleSheet.absoluteFill, { opacity: anim.faceOpacity, transform: [{ scaleX: anim.scaleX }] }]}>
           {current}

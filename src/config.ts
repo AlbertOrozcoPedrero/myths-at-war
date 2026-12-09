@@ -191,7 +191,6 @@ export const CONFIG = {
     crowdedFrom: 16,
     /** Card width in that back row (they overlap when there are more than fit across). */
     tiredRowCardWidth: 34,
-    tiredShade: 0.45,
     pulseLow: 0.3,
     dimOpacity: 0.3,
     /** How long a card takes to fade into the spotlight. */
@@ -229,7 +228,10 @@ export const CONFIG = {
     /** The shadow a card casts on the board while you hold it (hand cards and board cards being moved). */
     heldShadow: '0px 18px 16px 2px rgba(0,0,0,0.9), 0px 6px 6px rgba(0,0,0,0.8)',
     /** A character going to battle leans toward the enemy by this share of its height. */
-    assignedLift: 0.16,
+    /** Nudge of a badge's number (share of its font size, + is down) so the digits sit on the circle's center. */
+    badgeDigitNudge: 0.06,
+    /** The crossed swords over a card going to battle (`BattleMark`): share of the card's width. */
+    battleMarkShare: 0.78,
     /** Board cards: moving a finger this far (px) picks the card up to rearrange (or assign). */
     boardDragSlop: 8,
     /** Board cards glide to a new place in this long (rearranging). */
@@ -287,15 +289,25 @@ export const CONFIG = {
     shelfFanMaxDeg: 24,
     shelfFanDrop: 2.2,
     /** Equipment behind a character: each card sticks out this fraction of the card's height above it; at most this many show. */
-    /** A character's equipment chips (one for equipment, one for summons) start this far down its right edge (share of its height). */
-    gearChipsTop: 0.58,
-    /** Space between the equipment chip and the summons chip (in chip-font sizes). */
-    gearChipsGap: 0.8,
+    /** The gold gem at a usable card's top (`UsableMark`): share of the card's width, at least this many px. */
+    usableGemShare: 0.16,
+    usableGemMin: 8,
+    /** A gem showing a count (abilities left) is this much bigger. */
+    usableGemCountScale: 1.45,
+    /** How much of the gem's height sticks out over the card's top edge (0 = its point on the edge). */
+    usableGemOver: 0.25,
+    /**
+     * A character's chips (one for equipment, one for summons) sit on its right edge, anchored this far above its
+     * bottom (share of its height): one chip alone sits at the bottom; with two, equipment is on top. The gap between
+     * them is in chip-font sizes.
+     */
+    gearChipsBottom: 0.1,
+    gearChipsGap: 0.25,
     /**
      * Tapping a character fans its unit out over the board (`UnitFan`): its equipment and summons as cards
-     * (`unitFanCardShare` of the character's width, at least `unitFanCardMin` px, at most `unitFanCardMax`), each
-     * tilted up to `unitFanTiltDeg` toward the ends, overlapping as much as they must to fit the screen; the one you
-     * tap rises `unitFanPickRise` of its height. The fan opens over `unitFanInMs`.
+     * (`unitFanCardShare` of the character's width, at least `unitFanCardMin` px, at most `unitFanCardMax`), on an
+     * arc that deepens with more cards (`unitFanArc*`, `unitFanTilt*`), overlapping as much as they must to fit the screen; a picked
+     * one stays put while the rest dim. The fan opens over `unitFanInMs`.
      */
     unitFanCardShare: 0.9,
     unitFanCardMin: 54,

@@ -449,6 +449,19 @@ export const SCENARIOS: Scenario[] = [
       return s;
     },
   },
+  {
+    id: 'battle-assigned',
+    group: 'Battle',
+    name: 'Cards going to battle',
+    about: 'Assignment, your turn: three of your characters and two of the opponent are already sent to battle (crossed swords over the art), the rest stay. One of yours is tired.',
+    build: (g, me) => {
+      const s = atPhase(g, 'assignment', me);
+      const mine = [0, 1, 2, 3, 4].map((k) => addCharacter(s, me, 'pantheon', { power: 3, attack: 2 + k, tired: k === 4 }));
+      const theirs = [0, 1, 2].map((k) => addCharacter(s, other(me), 'pantheon', { power: 3, attack: 1 + k }));
+      s.assigned = [mine[0], mine[2], mine[4], theirs[0], theirs[1]];
+      return s;
+    },
+  },
 ];
 
 /** Starts a scenario: a fresh game against the bot, moved to the scenario's state (no deal, no banner replay). */

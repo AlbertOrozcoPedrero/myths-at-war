@@ -56,10 +56,3 @@ export const TYPE_COLORS = {
 /** Pixel-style frame: square corners, solid 2px borders. */
 export const PIXEL_BORDER = { borderWidth: 2, borderRadius: 2 } as const;
 
-/**
- * Equipment hint on a character in play: one small icon per piece of equipment, by its type (trait).
- * U+FE0E asks for the plain text glyph, not a color emoji.
- */
-/** The chips on a character's right edge: one for its equipment, one for its summons (the user's call: no icon per type). */
-export const GEAR_ICON_EQUIPMENT = '\u2694\uFE0E';
-export const GEAR_ICON_SUMMON = '\u2726';

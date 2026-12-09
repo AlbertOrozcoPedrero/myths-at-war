@@ -488,7 +488,8 @@ function HandCard({ id, def, spot, layerWidth, glow, marked, dim, enabled, dragg
         },
       ]}
     >
-      <CardFace def={def} width={W} glow={glow} />
+      {/* No gem in the hand (the user's call, 2026-12-09): `glow` only decides what a tap or drag can do. */}
+      <CardFace def={def} width={W} />
       {marked && (
         <View pointerEvents="none" style={styles.marked}>
           <View style={styles.markBadge}>

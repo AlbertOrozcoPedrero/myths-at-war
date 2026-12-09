@@ -5,7 +5,7 @@ import { armyAttack, other, type GameState, type Oracle, type PlayerId } from '.
 import { useGame, type ShowStep } from '../../store/gameStore';
 import { measureTargets, registerDropTarget, type Rect } from '../dropTargets';
 import { moveTo, nearestSpot, orderedHand } from '../handLayout';
-import { activeCards, cardActions, usableGear, choiceOptions, handTargets, isMultiPick, oracleAction, passedPlayer, battleResources } from '../interactions';
+import { activeCards, usesLeft, cardActions, usableGear, choiceOptions, handTargets, isMultiPick, oracleAction, passedPlayer, battleResources } from '../interactions';
 import { bannerKey } from '../phaseLabel';
 import { compactOrder, stackCards } from '../stacks';
 import { destroyedBetween } from '../destroyed';
@@ -17,7 +17,6 @@ import { CardToken } from './CardToken';
 import { FitGrid } from './FitGrid';
 import { Grab } from './Grab';
 import { OraclePile } from './OraclePile';
-import { PulseGlow } from './Pulse';
 import { BoardFx } from '../fx/BoardFx';
 import { ClipContext, setClip } from '../fx/registry';
 import { shakes, shakeX } from '../fx/impact';
@@ -83,6 +82,11 @@ export function Scene({ scene }: { scene: SceneId }) {
     }
   }
   const active = showing ? new Set<string>() : activeCards(state, me, selectedHand);
+  // How many abilities each unit still has to use (its own and its equipment's): the gem shows the number.
+  // Kept while a hand card is held too: the board's gems and gold frames stay as they are (the user's call, 2026-12-09).
+  const left = showing ? null : usesLeft(state, me);
+  // With its fan open (the card shows through the dim), a character counts only its own: the pieces show theirs.
+  const usesOf = (id: string) => (id === menuCard ? left?.own.get(id) : left?.unit.get(id));
   const options = showing ? new Set<string>() : choiceOptions(state, me);
   // While you pick a target (a choice, or equipping), everything that isn't one fades back.
   const targeting = (!!state.pending && options.size > 0) || !!selectedHand;
@@ -210,14 +214,16 @@ export function Scene({ scene }: { scene: SceneId }) {
     for (const d of [...dyingHere].sort((a, b) => a.at - b.at)) display.splice(Math.min(d.at, display.length), 0, d.id);
     const plain = (id: string, size: { width: number; height: number }) => (
       <Pressable ref={(v) => registerDropTarget(id, v)} accessibilityLabel={state.defs[state.cards[id].defId].name} onPress={() => pressCard(id)} onLongPress={() => inspect(id)} delayLongPress={LONG_PRESS_MS}>
-        <CardToken state={state} id={id} sideColor={side(p)} highlight={active.has(id)} picked={picked.includes(id)} toward={p === me ? -1 : 1} dim={targeting && !active.has(id)} usableGear={[]} {...size} />
+        <CardToken state={state} id={id} sideColor={side(p)} highlight={active.has(id)} picked={picked.includes(id)} dim={targeting && !active.has(id)} usableGear={[]} {...size} />
       </Pressable>
     );
     const grid = (
       <FitGrid
         layoutKey={key(zone, p)}
         items={[...ids, ...dyingHere.map((d) => d.id), ...guests]}
-        raised={(id) => dyingGear.some((g) => g.carrier === id) || dyingHere.some((d) => d.id === id)}
+        // A hand card's target under your finger rises too, so its corner brackets go over the neighbours.
+        raised={(id) => id === dropHover || dyingGear.some((g) => g.carrier === id) || dyingHere.some((d) => d.id === id)}
+        lifted={fanOn ? { item: (id) => id === menuCard || !!members.get(id)?.includes(menuCard!), onClose: () => openMenu(null) } : null}
         keyOf={(id) => id}
         slotOf={(id) => (guests.includes(id) ? display.length + guests.indexOf(id) : Math.max(0, display.indexOf(id)))}
         maxCardWidth={CONFIG.ui.maxCardWidth[zone]}
@@ -246,11 +252,17 @@ export function Scene({ scene }: { scene: SceneId }) {
                 id={id}
                 sideColor={side(p)}
                 // The card you're holding is hidden in its row (it's drawn over the board instead).
-                highlight={live && active.has(id) && drag?.id !== id}
+                // While a hand card is held, `active` is its targets: the gem still means "has an ability to use".
+                highlight={live && (id === menuCard || selectedHand ? (usesOf(id) ?? 0) > 0 : active.has(id)) && drag?.id !== id}
+                uses={live ? usesOf(id) : undefined}
+                ready={live && drag?.id !== id && (left?.own.get(id) ?? 0) > 0}
                 picked={live && picked.includes(id)}
                 assigned={live && state.phase === 'assignment' && state.assigned.includes(id) && drag?.id !== id}
-                toward={p === me ? -1 : 1}
                 hovered={live && dropHover === id}
+                // A held hand card's valid targets show its corners dimmed; the one under your finger, bright (and it grows).
+                target={live && !!selectedHand && active.has(id)}
+                // The held hand card's color (green equipment, blue summon) for the target corners.
+                hoverColor={selectedHand && state.cards[selectedHand] ? typeColor(state.defs[state.cards[selectedHand].defId]) : undefined}
                 usableGear={!live || state.pending || selectedHand || showing ? [] : usableGear(state, me, id)}
                 dim={live && targeting && !active.has(id)}
                 count={count.get(id)}
@@ -580,8 +592,7 @@ function OfferSide({ p, reveal }: { p: PlayerId; reveal?: Extract<ShowStep, { ki
 function Coin({ value, glow, faint }: { value: number | null; glow?: boolean; faint?: boolean }) {
   return (
     <View style={faint && { opacity: 0.4 }}>
-      {glow && <PulseGlow radius={COIN} />}
-      <View style={[styles.coin, value === null && styles.coinBack]}>
+      <View style={[styles.coin, value === null && styles.coinBack, glow && styles.coinUsable]}>
         <Text style={[styles.coinText, value === null && styles.coinBackText]}>{value ?? '?'}</Text>
       </View>
     </View>
@@ -652,6 +663,8 @@ const styles = StyleSheet.create({
   startCard: { alignItems: 'center', gap: 6 },
   startLabel: { fontSize: 12, fontWeight: 'bold', letterSpacing: 1 },
   coins: { flexDirection: 'row', gap: 14, marginVertical: 12 },
+  // The higher offer: a white ring (still, same size), not a glow.
+  coinUsable: { borderWidth: 2, borderColor: COLORS.glow },
   coin: { width: COIN, height: COIN, borderRadius: COIN / 2, backgroundColor: COLORS.gold, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#000', boxShadow: '0px 2px 5px rgba(0,0,0,0.8)' },
   coinText: { color: COLORS.bg, fontSize: 26, fontWeight: 'bold' },
   coinBack: { backgroundColor: COLORS.cardBack, borderWidth: 2, borderColor: COLORS.gold },

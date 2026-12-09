@@ -7,7 +7,7 @@ import { CARD_ART } from '../cardArt';
 import { cornersOf, mythIconOf, typeColor, type Corners, type LiveNumbers } from '../cardStyle';
 import { COLORS, MYTHOLOGY_COLORS } from '../theme';
 import { NumberBadge } from './NumberBadge';
-import { PulseGlow } from './Pulse';
+import { UsableMark } from './UsableMark';
 
 /** Chip size for a card width: just big enough to read, leaving room for the art. */
 export const chipFont = (width: number) => Math.max(8, Math.min(16, Math.round(width * 0.12)));
@@ -53,8 +53,10 @@ interface Props {
   named?: boolean;
   /** Border color override; the type color shows otherwise. */
   outline?: string;
-  /** Pulse a white glow around it: you can use or pick this card. */
+  /** You can use or pick this card: a gold gem on its top edge (`UsableMark`); same size. */
   glow?: boolean;
+  /** How many abilities you can still use (the gem shows the number). */
+  uses?: number;
   /** Darken the card (0–1): a tired card. */
   shade?: number;
   style?: StyleProp<ViewStyle>;
@@ -62,12 +64,12 @@ interface Props {
 
 /**
  * A card: type-colored frame, full art and corner numbers (and the name, where asked).
- * Always the same layout whether it glows or not, so turning the glow on and off never rebuilds the card
+ * Always the same layout whether it's marked usable or not, so turning the mark on and off never rebuilds the card
  * (that reloaded its image, which flickered). It's also skipped when nothing it shows has changed.
  */
 export const CardFace = memo(CardFaceView, sameCard);
 
-function CardFaceView({ def, width, live, named, outline, glow, shade, style }: Props) {
+function CardFaceView({ def, width, live, named, outline, glow, uses, shade, style }: Props) {
   const frame = frameWidth(width);
   const color = typeColor(def);
   const font = chipFont(width);
@@ -84,18 +86,13 @@ function CardFaceView({ def, width, live, named, outline, glow, shade, style }: 
           </View>
         )}
       </View>
+      {glow && <UsableMark width={width} count={uses} />}
       {/* Drawn over the frame, not inside it, so the badges sit right in the corners (like the spotlight). */}
       <CornerChips corners={cornersOf(def, live)} width={width} color={color} icon={mythIconOf(def)} />
       {!!shade && <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.shade, { backgroundColor: `rgba(0,0,0,${shade})` }]} />}
     </View>
   );
-  // The glow sits outside the card's frame, so it needs a wrapper the card's size.
-  return (
-    <View style={style}>
-      {glow && <PulseGlow />}
-      {card}
-    </View>
-  );
+  return <View style={style}>{card}</View>;
 }
 
 /** Whether two sets of props draw the same card (the engine hands out new objects on every move). */
@@ -109,6 +106,7 @@ function sameCard(a: Props, b: Props): boolean {
     a.named === b.named &&
     a.outline === b.outline &&
     a.glow === b.glow &&
+    a.uses === b.uses &&
     a.shade === b.shade &&
     sameLive &&
     shallowEqual(StyleSheet.flatten(a.style) ?? {}, StyleSheet.flatten(b.style) ?? {})
