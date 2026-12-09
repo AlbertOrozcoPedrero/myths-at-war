@@ -13,6 +13,18 @@ import type { SceneId } from './scenes';
  * Equip is offered from the hand.
  */
 /**
+ * The legal actions for a state, worked out once: a state never changes (each action makes a new one), and the board
+ * asks for them many times a render (each card's gear, uses and buttons) and on every move of a drag. Listing them
+ * checks every action against the rules, so asking again each time made opening the fan and dragging slow.
+ */
+const legalCache = new WeakMap<GameState, Partial<Record<PlayerId, Action[]>>>();
+export function legalFor(state: GameState, me: PlayerId): Action[] {
+  let byPlayer = legalCache.get(state);
+  if (!byPlayer) legalCache.set(state, (byPlayer = {}));
+  return (byPlayer[me] ??= legalActions(state, me));
+}
+
+/**
  * Who has just passed in an alternating phase (Influence, Assignment, Confrontation), or null. Passes are
  * counted in a row and any action resets the count, so while it's 1 the passer is the player without
  * priority; one more pass ends the phase.
@@ -24,7 +36,7 @@ export function passedPlayer(state: GameState): PlayerId | null {
 
 export function cardActions(state: GameState, me: PlayerId, cardId: string): Action[] {
   const own = new Set([cardId, ...(state.cards[cardId]?.attachments ?? [])]);
-  return legalActions(state, me).filter((a) => 'card' in a && own.has(a.card) && a.type !== 'equip');
+  return legalFor(state, me).filter((a) => 'card' in a && own.has(a.card) && a.type !== 'equip');
 }
 
 /** The equipment on a unit whose abilities you can use right now. */
@@ -98,19 +110,19 @@ export function choiceScenes(state: GameState, me: PlayerId): SceneId[] {
 
 /** Whether a design card in your hand can be played right now. */
 export function canPlay(state: GameState, me: PlayerId, handId: string): boolean {
-  return legalActions(state, me).some((a) => a.type === 'playCard' && a.card === handId);
+  return legalFor(state, me).some((a) => a.type === 'playCard' && a.card === handId);
 }
 
 /** Cards a hand card can be played on right now. */
 export function handTargets(state: GameState, me: PlayerId, handId: string): string[] {
-  return legalActions(state, me)
+  return legalFor(state, me)
     .filter((a): a is Extract<Action, { type: 'equip' }> => a.type === 'equip' && a.card === handId)
     .map((a) => a.target);
 }
 
 /** The move for tapping one of your oracles, if any. */
 export function oracleAction(state: GameState, me: PlayerId, oracle: number): Action | null {
-  return legalActions(state, me).find((a) => a.type === 'distribute' && a.oracle === oracle) ?? null;
+  return legalFor(state, me).find((a) => a.type === 'distribute' && a.oracle === oracle) ?? null;
 }
 
 /** Every card id that has something to do right now (to highlight it). */
@@ -118,9 +130,10 @@ export function activeCards(state: GameState, me: PlayerId, selectedHand: string
   if (state.pending) return choiceOptions(state, me);
   if (selectedHand) return new Set(handTargets(state, me, selectedHand));
   const ids = new Set<string>();
-  for (const a of legalActions(state, me)) {
-    // Every ready character can meditate, so that alone doesn't glow: the glow means "has an ability to use".
-    if (!('card' in a) || a.type === 'equip' || a.type === 'playCard' || a.type === 'meditate') continue;
+  for (const a of legalFor(state, me)) {
+    // Every ready character can meditate (and be sent to battle), so that alone doesn't mark it: the gem means
+    // "has an ability to use".
+    if (!('card' in a) || a.type === 'equip' || a.type === 'playCard' || a.type === 'meditate' || a.type === 'assign') continue;
     const at = locate(state, a.card);
     ids.add(at.zone === 'attached' ? at.carrier : a.card);
   }
@@ -136,7 +149,7 @@ export interface MainButton {
 
 /** What the big button in the bottom bar does. */
 export function mainButton(state: GameState, me: PlayerId, picked: string[] = []): MainButton {
-  const legal = legalActions(state, me);
+  const legal = legalFor(state, me);
   if (state.pending) {
     if (state.pending.player !== me) return { label: 'Opponent…', action: null, waiting: true };
     if (isMultiPick(state)) {
