@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CONFIG } from '../config';
@@ -9,7 +9,7 @@ import { HOME_SHOW } from '../ui/home/homeShow';
 import { COLORS } from '../ui/theme';
 
 /**
- * Main screen: two gods face each other at the top (they keep changing), the title in a banner below
+ * Main screen: two gods face each other at the top (a random pair each time you come back to it), the title in a banner below
  * their faces, like the phase banners in a game, and the menu. A long press on the title opens the
  * main screen editor.
  */
@@ -17,10 +17,12 @@ export default function Home() {
   const window = useWindowDimensions();
   const width = Math.min(window.width, CONFIG.ui.homeMaxWidth);
   const stageH = Math.round(window.height * CONFIG.ui.homeStageShare);
+  // Under another screen (the game, the decks…), the gods aren't drawn at all.
+  const focused = useIsFocused();
   return (
     <View style={styles.root}>
       <View style={[styles.column, { width }]}>
-        <HomeHeader width={width} height={stageH} show={HOME_SHOW} onTitleLongPress={() => router.push('/home-editor')} />
+        <HomeHeader width={width} height={stageH} show={HOME_SHOW} active={focused} onTitleLongPress={() => router.push('/home-editor')} />
         <SafeAreaView edges={['bottom']} style={styles.menuArea}>
           <View style={styles.menu}>
             <PixelButton label="Play" primary onPress={() => router.push('/play')} style={styles.item} />

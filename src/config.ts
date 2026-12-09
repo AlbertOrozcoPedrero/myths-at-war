@@ -172,7 +172,7 @@ export const CONFIG = {
      * their opacity and blur, stars, the icon's size (share of the board's width, capped by a share of a half's
      * height), its line width (px) and opacity.
      */
-    backdropFps: 24,
+    backdropStepMs: 1000,
     backdropFogPatches: 4,
     backdropFogAlpha: 0.07,
     backdropFogBlur: 40,

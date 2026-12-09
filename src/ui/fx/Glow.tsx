@@ -5,21 +5,29 @@ import { COLORS } from '../theme';
 
 const native = Platform.OS !== 'web';
 
-/** One beat for every glow, so they all breathe together. */
+/** One beat for every glow, so they all breathe together. It runs only while some glow is on screen. */
 const beat = new Animated.Value(0);
-let running = false;
+let users = 0;
+let loop: Animated.CompositeAnimation | null = null;
 
 export function useBeat() {
   useEffect(() => {
-    if (running) return;
-    running = true;
-    const half = CONFIG.ui.pulseMs / 2;
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(beat, { toValue: 1, duration: half, easing: Easing.inOut(Easing.sin), useNativeDriver: native }),
-        Animated.timing(beat, { toValue: 0, duration: half, easing: Easing.inOut(Easing.sin), useNativeDriver: native }),
-      ]),
-    ).start();
+    if (users++ === 0) {
+      const half = CONFIG.ui.pulseMs / 2;
+      loop = Animated.loop(
+        Animated.sequence([
+          Animated.timing(beat, { toValue: 1, duration: half, easing: Easing.inOut(Easing.sin), useNativeDriver: native }),
+          Animated.timing(beat, { toValue: 0, duration: half, easing: Easing.inOut(Easing.sin), useNativeDriver: native }),
+        ]),
+      );
+      loop.start();
+    }
+    return () => {
+      if (--users === 0) {
+        loop?.stop();
+        loop = null;
+      }
+    };
   }, []);
   return beat;
 }

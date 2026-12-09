@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, type RefObject } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 import { CONFIG } from '../../config';
 import { CARD_ART } from '../cardArt';
@@ -18,76 +18,47 @@ const GodCanvas = lazy(() =>
 export type HomeHold = { left?: number; right?: number };
 
 /**
- * The top of the main screen: a god on each side, blended into each other in the middle. Each side shows
- * its own list (`show`) in random order: the first change after `stayMs` plus the side's delay, then
- * every `stayMs`. Two gods of the same mythology never face each other (see nextGod). Changing
- * `restart` starts both sides over.
+ * The top of the main screen: a god on each side, blended into each other in the middle. Each side picks one
+ * at random from its own list (`show`) when the screen opens, and keeps it (the user's call, 2026-12-08: no
+ * loop, it cost battery). Two gods of the same mythology never face each other (see nextGod). Changing
+ * `restart` picks again. While `active` is false (the screen is covered by another) nothing is drawn or loaded,
+ * and coming back picks a new pair.
  */
-export function HomeStage({ width, height, show, hold, restart = 0 }: { width: number; height: number; show: HomeShow; hold?: HomeHold; restart?: number }) {
-  // The god showing on each side, so each side can stay clear of the other's mythology.
-  const showing = useRef<Record<Side, string | undefined>>({ left: undefined, right: undefined });
-  const props = { width, height, show, restart, showing };
+export function HomeStage({ width, height, show, hold, restart = 0, active = true }: { width: number; height: number; show: HomeShow; hold?: HomeHold; restart?: number; active?: boolean }) {
+  if (!active) return <View style={{ width, height }} pointerEvents="none" />;
+  // A new `restart` remounts the stage, so it picks a new pair.
+  return <Stage key={restart} width={width} height={height} show={show} hold={hold} />;
+}
+
+function Stage({ width, height, show, hold }: { width: number; height: number; show: HomeShow; hold?: HomeHold }) {
+  // The pair, picked once: the right god first, then a left one of another mythology.
+  const [pick] = useState(() => {
+    const right = nextGod(show.right, -1, undefined, new Set());
+    const left = nextGod(show.left, -1, show.right[right]?.id, new Set());
+    return { left, right };
+  });
+  const props = { width, height, show };
   return (
     <View style={{ width, height }} pointerEvents="none">
       {/* The right god first, so the left one's fading edge lies over it. */}
-      <SideShow side="right" hold={hold?.right} {...props} />
-      <SideShow side="left" hold={hold?.left} {...props} />
+      <SideShow side="right" at={hold?.right ?? pick.right} {...props} />
+      <SideShow side="left" at={hold?.left ?? pick.left} {...props} />
     </View>
   );
 }
 
 let nextKey = 0;
 
-function SideShow({ side, width, height, show, hold, restart, showing }: {
-  side: Side;
-  width: number;
-  height: number;
-  show: HomeShow;
-  hold?: number;
-  restart: number;
-  showing: RefObject<Record<Side, string | undefined>>;
-}) {
+/** One side's god; when `at` changes (the editor), the new one fades in over the old one. */
+function SideShow({ side, width, height, show, at }: { side: Side; width: number; height: number; show: HomeShow; at: number }) {
   const cards = show[side];
   const count = cards.length;
-  const other: Side = side === 'left' ? 'right' : 'left';
-  // The god showing (its place in the list, -1 before the first) and the ones fading under it; keys are
-  // unique per appearance.
-  const [state, setState] = useState(() => ({ at: hold ?? -1, key: nextKey++, leaving: [] as { card: HomeCard; key: number }[] }));
-  const at = useRef(hold ?? -1);
-  const showAt = (next: number) => {
-    at.current = next;
-    showing.current[side] = cards[next]?.id;
-    setState((s) => {
-      if (s.at === next) return s;
-      const old = cards[Math.min(s.at, count - 1)];
-      return { at: next, key: nextKey++, leaving: old ? [...s.leaving, { card: old, key: s.key }] : s.leaving };
-    });
-  };
-
-  // Held: show that god.
-  useEffect(() => {
-    if (hold !== undefined) showAt(hold);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hold]);
-
-  // Playing: a random god now, then another on the side's own clock. The pick happens right as the side
-  // changes, so even when both sides change together the second one sees the first one's new god.
-  const ids = cards.map((c) => c.id).join();
-  useEffect(() => {
-    if (hold !== undefined) return;
-    const seen = new Set<number>();
-    const change = () => {
-      const next = nextGod(cards, at.current, showing.current[other], seen);
-      if (next >= 0) showAt(next);
-    };
-    change();
-    let timer = setTimeout(function tick() {
-      change();
-      timer = setTimeout(tick, show.stayMs);
-    }, show.stayMs + show.delayMs[side]);
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hold, restart, ids, show.stayMs, show.delayMs[side]]);
+  // The god showing (its place in the list) and the ones fading under it; keys are unique per appearance.
+  const [state, setState] = useState(() => ({ at, key: nextKey++, leaving: [] as { card: HomeCard; key: number }[] }));
+  if (state.at !== at) {
+    const old = cards[Math.min(state.at, count - 1)];
+    setState({ at, key: nextKey++, leaving: old && state.at >= 0 ? [...state.leaving, { card: old, key: state.key }] : state.leaving });
+  }
 
   const layerW = width * CONFIG.ui.homeGodWidth;
   const now = count > 0 ? cards[Math.min(state.at, count - 1)] : null;

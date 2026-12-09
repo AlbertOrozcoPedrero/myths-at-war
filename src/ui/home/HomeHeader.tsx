@@ -10,12 +10,14 @@ import type { HomeShow } from './homeShow';
  * gods' faces (like the phase banners in a game). The main screen editor shows the very same thing.
  * `overlay` lies over the stage (the editor's drag area).
  */
-export function HomeHeader({ width, height, show, hold, restart, onTitleLongPress, overlay }: {
+export function HomeHeader({ width, height, show, hold, restart, active, onTitleLongPress, overlay }: {
   width: number;
   height: number;
   show: HomeShow;
   hold?: HomeHold;
   restart?: number;
+  /** False while the screen is covered: the gods aren't drawn (and a new pair is picked on return). */
+  active?: boolean;
   onTitleLongPress?: () => void;
   overlay?: ReactNode;
 }) {
@@ -23,7 +25,7 @@ export function HomeHeader({ width, height, show, hold, restart, onTitleLongPres
   const titleSize = Math.min(34, width * 0.08);
   return (
     <View style={{ width, height: height + bandH * 0.25 }}>
-      <HomeStage width={width} height={height} show={show} hold={hold} restart={restart} />
+      <HomeStage width={width} height={height} show={show} hold={hold} restart={restart} active={active} />
       {overlay}
       <Pressable onLongPress={onTitleLongPress} delayLongPress={800} style={[styles.band, { top: height - bandH * 0.75, height: bandH }]}>
         <View style={[styles.edge, { top: 0 }]} />
