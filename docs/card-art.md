@@ -78,3 +78,6 @@ The Japanese gods are the reference (Amaterasu, Ame-no-Mi-Kurami, Takami-Musubi,
 - Check that each subject sits in the middle of its cell: two Cthulhu cells put the figures at the edges (cropped on small cards); a single-image redo saying "EXACTLY IN THE CENTER ... the left and right thirds are only background" fixed them.
 - For a lone card, ask for "ONE single illustration filling the whole canvas, not a grid"; `split.js` takes a single id.
 - Ask for no text: one card (Sphinx's Riddle) came back with "?" marks.
+- Books and manuscripts get fake script on their pages (Hindu Codes did): ask for them closed or with BLANK pages, "no writing, no squiggles".
+- When ChatGPT offers two options, cut the one you prefer: `touch` its PNG in Downloads so `take.sh` takes it as the newest.
+- Hindu (40 cards, 11 images) took one sitting; Linga and Yoni were drawn as temple shrine scenes (a garlanded stone lingam in a sanctum; a cave-spring shrine), reverent and abstract.
