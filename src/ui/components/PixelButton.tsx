@@ -39,11 +39,12 @@ const styles = StyleSheet.create({
   small: { paddingVertical: 5, paddingHorizontal: 10 },
   primary: { borderColor: COLORS.gold },
   selected: { backgroundColor: COLORS.gold },
-  disabled: { opacity: 0.4 },
+  // Greyed but solid: see-through buttons let the cards behind show through (the unit fan sits over the board).
+  disabled: { backgroundColor: COLORS.panel, borderColor: COLORS.border },
   pressed: { backgroundColor: COLORS.border },
   text: { color: COLORS.text, fontSize: 14 },
   smallText: { fontSize: 12 },
   primaryText: { color: COLORS.gold, fontWeight: 'bold' },
   selectedText: { color: COLORS.bg, fontWeight: 'bold' },
-  disabledText: { color: COLORS.muted },
+  disabledText: { color: COLORS.muted, opacity: 0.6 },
 });

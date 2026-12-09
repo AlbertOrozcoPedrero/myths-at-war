@@ -34,7 +34,7 @@ export function HandView() {
     const targets = handTargets(state, me, id);
     if (targets.length > 0)
       out.push({
-        label: 'Equip…',
+        label: 'Equip',
         primary: true,
         onPress: () => {
           openHand(false);

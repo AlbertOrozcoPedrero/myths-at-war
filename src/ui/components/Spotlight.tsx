@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
+import { typeColor } from '../cardStyle';
+import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CONFIG } from '../../config';
 import type { CardDef } from '../../engine';
 import type { LiveNumbers } from '../cardStyle';
 import { COLORS } from '../theme';
 import { PixelButton } from './PixelButton';
-import { SpotlightCard } from './SpotlightCard';
+import { SpotlightCard, type AbilityUse } from './SpotlightCard';
 
 export interface SpotlightAction {
   label: string;
@@ -22,6 +23,8 @@ export interface SpotlightPage {
   actions?: SpotlightAction[];
   /** Its square between the arrows is marked (a piece of equipment you can still use). */
   mark?: boolean;
+  /** Its abilities you use yourself: tap the text to use one (see `AbilityUse`). */
+  uses?: (AbilityUse | undefined)[];
 }
 
 interface Props {
@@ -34,6 +37,8 @@ interface Props {
   more?: SpotlightPage[];
   /** The first card's square is marked (see `SpotlightPage.mark`). */
   mark?: boolean;
+  /** The first card's abilities you use yourself (see `SpotlightPage.uses`). */
+  uses?: (AbilityUse | undefined)[];
   /** The page to open on (0 = the first card). */
   startPage?: number;
   /** Extra controls under the card (the deck editor's − / +). */
@@ -47,13 +52,13 @@ const native = Platform.OS !== 'web';
  * A card in the spotlight: it fades in, big, in the middle of the screen. A unit (character + equipment) shows as a carousel. Buttons sit
  * under the card, never on it. Tap outside to close.
  */
-export function Spotlight({ def, live, note, actions = [], mark, more = [], startPage = 0, children, onClose }: Props) {
+export function Spotlight({ def, live, note, actions = [], mark, uses, more = [], startPage = 0, children, onClose }: Props) {
   const { width, height: screenHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   // Stay clear of the notch and the home bar.
   const height = screenHeight - insets.top - insets.bottom;
   const { spotlightMaxWidth } = CONFIG.ui;
-  const pages: SpotlightPage[] = [{ def, live, actions, mark }, ...more];
+  const pages: SpotlightPage[] = [{ def, live, actions, mark, uses }, ...more];
   const carousel = pages.length > 1;
   // Room under the card: each button row, the carousel's arrows, a note, extra controls.
   const { spotlightGapSpace, spotlightButtonSpace, spotlightPagerSpace, spotlightExtraSpace } = CONFIG.ui;
@@ -63,14 +68,28 @@ export function Spotlight({ def, live, note, actions = [], mark, more = [], star
   const [rise] = useState(() => new Animated.Value(0));
   const [page, setPage] = useState(startPage);
   const scroller = useRef<ScrollViewInstance>(null);
+  const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The scroll position, live: the gold square slides along the page squares with your finger.
+  const [scrollX] = useState(() => new Animated.Value(startPage * pageWOf(cardWidth)));
+  // Once the scroll stops (`spotlightSettleMs` without moving), the buttons follow the page it landed on.
+  const pageW = pageWOf(cardWidth);
+  useEffect(() => {
+    const id = scrollX.addListener(({ value }) => {
+      if (settle.current) clearTimeout(settle.current);
+      settle.current = setTimeout(() => setPage(Math.round(value / pageW)), CONFIG.ui.spotlightSettleMs);
+    });
+    return () => {
+      scrollX.removeListener(id);
+      if (settle.current) clearTimeout(settle.current);
+    };
+  }, [scrollX, pageW]);
 
   useEffect(() => {
     rise.setValue(0);
     Animated.timing(rise, { toValue: 1, duration: CONFIG.ui.spotlightInMs, easing: Easing.out(Easing.quad), useNativeDriver: native }).start();
   }, [def.id, rise]);
 
-  // Each carousel page is the card plus a gap, so neighbouring cards don't touch.
-  const pageW = cardWidth + CONFIG.ui.spotlightPageGap;
+  // Each carousel page is the card plus a gap, so neighbouring cards don't touch (`pageW`, above).
   const go = (i: number) => {
     const to = Math.max(0, Math.min(pages.length - 1, i));
     scroller.current?.scrollTo({ x: to * pageW, animated: true });
@@ -91,7 +110,7 @@ export function Spotlight({ def, live, note, actions = [], mark, more = [], star
       <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close" />
       <Animated.View style={{ transform, opacity: rise }}>
         {carousel ? (
-          <ScrollView
+          <Animated.ScrollView
             ref={scroller}
             horizontal
             pagingEnabled
@@ -101,20 +120,27 @@ export function Spotlight({ def, live, note, actions = [], mark, more = [], star
             scrollEventThrottle={16}
             contentOffset={{ x: startPage * pageW, y: 0 }}
             onLayout={() => startPage > 0 && scroller.current?.scrollTo({ x: startPage * pageW, animated: false })}
-            onScroll={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / pageW))}
+            // Follow the scroll only once it has stopped (`spotlightSettleMs` without moving): switching at the halfway
+            // point, or at every card the swipe passed or bounced over, flipped the squares and buttons back and forth.
+            // The gold square follows the swipe live (no re-render); the buttons switch once it lands.
+            onScroll={Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], { useNativeDriver: false })}
+            onMomentumScrollEnd={(e) => {
+              if (settle.current) clearTimeout(settle.current);
+              setPage(Math.round(e.nativeEvent.contentOffset.x / pageW));
+            }}
           >
             {/* Tappable cards inside the scroller (not around it) catch taps without stealing swipes. */}
             {pages.map((p, i) => (
               <View key={i} style={{ width: pageW, alignItems: 'center' }}>
                 <Pressable onPress={() => {}}>
-                  <SpotlightCard def={p.def} width={cardWidth} live={p.live} />
+                  <SpotlightCard def={p.def} width={cardWidth} live={p.live} uses={p.uses} />
                 </Pressable>
               </View>
             ))}
-          </ScrollView>
+          </Animated.ScrollView>
         ) : (
           <Pressable onPress={() => {}}>
-            <SpotlightCard def={def} width={cardWidth} live={live} />
+            <SpotlightCard def={def} width={cardWidth} live={live} uses={uses} />
           </Pressable>
         )}
       </Animated.View>
@@ -124,11 +150,20 @@ export function Spotlight({ def, live, note, actions = [], mark, more = [], star
             <Pressable onPress={() => go(page - 1)} hitSlop={12} accessibilityLabel="Previous card">
               <Text style={[styles.arrow, page === 0 && styles.arrowOff]}>‹</Text>
             </Pressable>
-            {pages.map((p, i) => (
-              <Pressable key={i} onPress={() => go(i)} hitSlop={6} accessibilityLabel={p.def.name}>
-                <View style={[styles.dot, p.mark && styles.dotMark, i === page && styles.dotOn]} />
-              </Pressable>
-            ))}
+            <View style={styles.dots}>
+              {pages.map((p, i) => (
+                <Pressable key={i} onPress={() => go(i)} hitSlop={6} accessibilityLabel={p.def.name} style={styles.dotSlot}>
+                  <View style={[styles.dot, { backgroundColor: typeColor(p.def) }, p.mark && styles.dotMark]} />
+                </Pressable>
+              ))}
+              <Animated.View
+                pointerEvents="none"
+                style={[
+                  styles.pointer,
+                  { transform: [{ translateX: scrollX.interpolate({ inputRange: [0, (pages.length - 1) * pageW], outputRange: [0, (pages.length - 1) * (DOT_SLOT + DOT_GAP)], extrapolate: 'clamp' }) }] },
+                ]}
+              />
+            </View>
             <Pressable onPress={() => go(page + 1)} hitSlop={12} accessibilityLabel="Next card">
               <Text style={[styles.arrow, page === pages.length - 1 && styles.arrowOff]}>›</Text>
             </Pressable>
@@ -151,6 +186,11 @@ export function Spotlight({ def, live, note, actions = [], mark, more = [], star
   );
 }
 
+/** Each page square's place in the row, and the space between them (the live square slides by their sum). */
+const DOT_SLOT = 10;
+const DOT_GAP = 10;
+const pageWOf = (cardWidth: number) => cardWidth + CONFIG.ui.spotlightPageGap;
+
 const styles = StyleSheet.create({
   scrim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(8,6,12,0.82)', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 16, zIndex: 20 },
   controls: { gap: 8 },
@@ -160,7 +200,11 @@ const styles = StyleSheet.create({
   arrowOff: { opacity: 0.25 },
   pad: { opacity: 0 },
   dot: { width: 8, height: 8, backgroundColor: COLORS.border },
-  dotOn: { backgroundColor: COLORS.gold },
+  dots: { flexDirection: 'row', alignItems: 'center', gap: DOT_GAP, marginTop: 8 },
+  dotSlot: { width: DOT_SLOT, alignItems: 'center' },
+  // A gold triangle pointing down at the current square: over the first slot, slid along by the scroll.
+  pointer: { position: 'absolute', left: 0, top: -10, width: 0, height: 0, borderLeftWidth: DOT_SLOT / 2, borderRightWidth: DOT_SLOT / 2, borderTopWidth: 7, borderLeftColor: 'transparent', borderRightColor: 'transparent', borderTopColor: COLORS.gold },
   // Still usable: a ring in the glow color around the square (filled gold too when it's the page you're on).
-  dotMark: { borderWidth: 2, borderColor: COLORS.glow, width: 10, height: 10 },
+  // A card with an ability you can still use: a gold ring (like the gem and the usable chips).
+  dotMark: { borderWidth: 2, borderColor: COLORS.gold, width: 10, height: 10 },
 });

@@ -197,6 +197,8 @@ export const CONFIG = {
     /** How long a card takes to fade into the spotlight. */
     spotlightInMs: 180,
     /** Space between cards in a spotlight carousel. */
+    /** The carousel's squares and buttons follow a swipe once the scroll has been still this long (ms). */
+    spotlightSettleMs: 120,
     spotlightPageGap: 24,
     /**
      * Open hand (always one row): largest card width, how much of each card shows under the next, and the

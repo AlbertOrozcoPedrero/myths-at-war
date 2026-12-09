@@ -79,31 +79,50 @@ export function CardView() {
   const live = isCharacter ? { attack: attackOf(state, id), power: c.power, maxPower: maxPowerOf(state, id) } : undefined;
   const choosing = !!state.pending;
   const unitActions = choosing ? [] : cardActions(state, me, id);
-  const actionsFor = (card: string): SpotlightAction[] => {
-    const own = unitActions.filter((a) => 'card' in a && a.card === card);
-    const acts: SpotlightAction[] = own.map((a) => ({
-      // The card's text is right above, so an equipment button just says Use.
-      label: a.type === 'useAbility' && card !== id ? (own.length > 1 ? `Use ${a.ability + 1}` : 'Use') : actionLabel(a, state),
-      primary: true,
-      onPress: () => {
-        inspect(null);
-        openMenu(null); // the unit fan behind it, if it was opened from there
-        dispatch(a);
-      },
-    }));
-    // A piece of your equipment with an ability you can't use now (used already, wrong phase…) still shows Use, greyed.
-    if (card !== id && acts.length === 0 && c.owner === me && hasUseAbility(state.defs[state.cards[card].defId])) acts.push({ label: 'Use', onPress: () => {}, disabled: true });
-    return acts;
+  const go = (a: Action) => {
+    inspect(null);
+    openMenu(null); // the unit fan behind it, if it was opened from there
+    dispatch(a);
   };
-  const usableNow = (card: string) => unitActions.some((a) => 'card' in a && a.card === card);
-  const more = c.attachments.map((g) => ({ def: state.defs[state.cards[g].defId], actions: actionsFor(g), mark: usableNow(g) }));
+  // An ability with its printed text is used by tapping that text on the card (the user's design, 2026-12-08: it
+  // saves the room of a button each); greyed when it can't be used now. Only the rest are buttons under the card.
+  const buttonsOf = (card: string) => cardButtons(state, me, card, unitActions.filter((a) => 'card' in a && a.card === card));
+  const onText = (card: string, b: CardButton) => b.kind === 'use' && b.ability !== undefined && !!state.defs[state.cards[card].defId].abilities?.[b.ability];
+  const usesFor = (card: string): (AbilityUse | undefined)[] | undefined => {
+    if (state.cards[card].owner !== me) return undefined;
+    const out: (AbilityUse | undefined)[] = [];
+    for (const b of buttonsOf(card)) if (onText(card, b)) out[b.ability!] = b.action ? { onPress: () => go(b.action!) } : {};
+    return out;
+  };
+  const actionsFor = (card: string): SpotlightAction[] => {
+    // Every other button the card has (Meditate…), greyed when it can't be used now (`cardButtons`: never hidden).
+    // A Use left here (a gained ability, equipment with none) just says Use; others say what they do.
+    return buttonsOf(card).filter((b) => !onText(card, b) && !(b.kind === 'use' && !b.action && b.ability === undefined)).map((b): SpotlightAction => {
+      const a = b.action;
+      const use = b.useNo ? `Use ${b.useNo}` : 'Use';
+      // The same label whether it can be used now or not: the character's buttons say what they do (greyed or
+      // not), a piece's just say Use (its text is on the card right above).
+      const said = a ?? (b.kind === 'use' && b.ability !== undefined ? ({ type: 'useAbility', player: me, card, ability: b.ability } as const) : b.kind === 'meditate' ? ({ type: 'meditate', player: me, card } as const) : null);
+      return {
+        label: said && (card === id || b.kind !== 'use') ? actionLabel(said, state) : b.kind === 'meditate' ? 'Meditate' : use,
+        primary: !!a,
+        disabled: !a,
+        onPress: () => {
+          if (a) go(a);
+        },
+      };
+    });
+  };
+  // A square is marked for an ability you can use now (Meditate doesn't count: every ready character can).
+  const usableNow = (card: string) => unitActions.some((a) => a.type === 'useAbility' && a.card === card);
+  const more = c.attachments.map((g) => ({ def: state.defs[state.cards[g].defId], actions: actionsFor(g), mark: usableNow(g), uses: usesFor(g) }));
   return (
     <Spotlight
       key={`${id}-${startPage}`}
       def={def}
       live={live}
-      note={isCharacter && c.tired ? 'Tired' : undefined}
       actions={actionsFor(id)}
+      uses={usesFor(id)}
       mark={c.attachments.length > 0 && usableNow(id)}
       more={more}
       startPage={Math.min(startPage, c.attachments.length)}

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CONFIG } from '../../config';
 import type { CardDef } from '../../engine';
 import { cornersOf, mix, mythIconOf, typeColor, type LiveNumbers } from '../cardStyle';
@@ -26,9 +26,12 @@ const TEXT_SIZE = 13;
 const TEXT_LINE = 18;
 const TEXT_STEP = 0.05;
 
-/** Colors of the effect box: a character's is its mythology color watered down with black text; other cards keep the dark panel. */
+/**
+ * Colors of the effect box: a character's, equipment's or summon's is its card color watered down with black text
+ * (the user's call, 2026-12-09, for equipment and summons); other cards keep the dark panel.
+ */
 function effectPalette(def: CardDef, color: string) {
-  if (def.kind === 'character') {
+  if (def.kind === 'character' || def.kind === 'equipment') {
     return { bg: mix(color, PAPER, 1 - CONFIG.ui.spotlightWash), traits: INK, rule: INK, ruleOpacity: 0.35, text: INK, label: INK, flavor: '#3a3440' };
   }
   return { bg: COLORS.panel, traits: COLORS.gold, rule: COLORS.gold, ruleOpacity: 0.45, text: COLORS.text, label: COLORS.gold, flavor: COLORS.muted };
@@ -39,7 +42,15 @@ function effectPalette(def: CardDef, color: string) {
  * The myth-colored frame is thin; numbers sit in ringed badges a few pixels in from the corners, ATTACK top left with the
  * mythology's icon, POWER top right, COST bottom left.
  */
-export function SpotlightCard({ def, width, live }: { def: CardDef; width: number; live?: LiveNumbers }) {
+/**
+ * An ability you use yourself (INFLUENCE or CONFRONTATION), by its index in `abilities`: `onPress` when you can use
+ * it now (its text is the button), none when you can't (greyed). Abilities without an entry show as plain text.
+ */
+export interface AbilityUse {
+  onPress?: () => void;
+}
+
+export function SpotlightCard({ def, width, live, uses }: { def: CardDef; width: number; live?: LiveNumbers; uses?: (AbilityUse | undefined)[] }) {
   const { spotlightNameBand, spotlightBadge, spotlightBadgeInset, spotlightArtShare } = CONFIG.ui;
   const color = typeColor(def);
   const dark = mix(color, '#000000', 0.55);
@@ -105,12 +116,29 @@ export function SpotlightCard({ def, width, live }: { def: CardDef; width: numbe
                 onLayout={(e) => { const h = e.nativeEvent.layout.height; measured.current.content = h; setAbilitiesH(h); shrinkToFit(); }}
               >
                 {abilities.length === 0 && <Text style={[styles.muted, { color: pal.flavor }]}>No abilities.</Text>}
-                {abilities.map((a, i) => (
-                  <Text key={i} style={{ color: pal.text, fontSize: TEXT_SIZE * textScale, lineHeight: TEXT_LINE * textScale }}>
-                    {a.timing !== 'static' || def.kind === 'event' ? <Text style={[styles.timing, { color: pal.label }]}>{TIMING_LABEL[a.timing]}: </Text> : null}
-                    {a.text}
-                  </Text>
-                ))}
+                {abilities.map((a, i) => {
+                  const text = (
+                    <Text style={{ color: pal.text, fontSize: TEXT_SIZE * textScale, lineHeight: TEXT_LINE * textScale }}>
+                      {a.timing !== 'static' || def.kind === 'event' ? <Text style={[styles.timing, { color: pal.label }]}>{TIMING_LABEL[a.timing]}: </Text> : null}
+                      {a.text}
+                    </Text>
+                  );
+                  if (!uses) return <View key={i}>{text}</View>;
+                  // In a game, on your card: an ability you can use now is its own button (tap its text, gold box);
+                  // one you can't is greyed. Every ability keeps the same padding, so nothing moves when that changes.
+                  const use = uses[i];
+                  if (use?.onPress)
+                    return (
+                      <Pressable key={i} onPress={use.onPress} accessibilityRole="button" style={({ pressed }) => [styles.ability, styles.usable, pressed && styles.usablePressed]}>
+                        {text}
+                      </Pressable>
+                    );
+                  return (
+                    <View key={i} style={[styles.ability, use && styles.spent]}>
+                      {text}
+                    </View>
+                  );
+                })}
               </View>
             </ScrollView>
           </View>
@@ -150,4 +178,10 @@ const styles = StyleSheet.create({
   area: { flex: 1 },
   flavor: { position: 'absolute', bottom: BOX_BOTTOM, fontSize: 11.5, lineHeight: 15, fontStyle: 'italic', textAlign: 'center' },
   muted: { fontSize: 12, textAlign: 'center' },
+  // An ability as a button: a thin rounded border with a soft shadow around its text (tap to use it); one you
+  // can't use now is greyed. Same padding either way.
+  ability: { borderWidth: 1, borderColor: 'transparent', borderRadius: 6, paddingHorizontal: 5, paddingVertical: 3, marginHorizontal: 2, marginVertical: 2 },
+  usable: { borderColor: 'rgba(0,0,0,0.28)', backgroundColor: 'rgba(255,255,255,0.45)', boxShadow: '0px 1px 3px rgba(0,0,0,0.35)' },
+  usablePressed: { backgroundColor: 'rgba(0,0,0,0.08)', boxShadow: '0px 0px 1px rgba(0,0,0,0.35)' },
+  spent: { opacity: 0.38 },
 });

@@ -1,5 +1,5 @@
 import { CONFIG } from '../config';
-import { abilityAt, legalActions, locate, other, type Action, type CardDef, type GameState, type PlayerId } from '../engine';
+import { abilityAt, abilityIndexes, legalActions, locate, other, type Action, type GameState, type PlayerId } from '../engine';
 import type { SceneId } from './scenes';
 
 /**
@@ -43,11 +43,6 @@ export function cardActions(state: GameState, me: PlayerId, cardId: string): Act
 export function usableGear(state: GameState, me: PlayerId, unitId: string): string[] {
   const gear = new Set(state.cards[unitId]?.attachments ?? []);
   return [...new Set(cardActions(state, me, unitId).filter((a) => 'card' in a && gear.has(a.card)).map((a) => (a as { card: string }).card))];
-}
-
-/** A card with an ability its player uses (INFLUENCE or CONFRONTATION), whether or not it can be used now. */
-export function hasUseAbility(def: CardDef): boolean {
-  return (def.effects ?? []).some((e) => !!e && (e.timing === 'influence' || e.timing === 'confrontation'));
 }
 
 /** The card ids you may pick for the choice you're making now (empty if none). */
@@ -212,4 +207,63 @@ export function battleResources(state: GameState, p: PlayerId): string[] {
     const def = state.defs[state.cards[id].defId];
     return def.kind === 'resource' && (def.effects ?? []).some((_, i) => abilityAt(state, id, i)?.timing === 'confrontation');
   });
+}
+
+/** One button a card shows: what it does now, or `action: null` when it can't be done now (shown greyed). */
+export interface CardButton {
+  kind: 'meditate' | 'use' | 'other';
+  /** Its number among the card's Use buttons (1, 2…), when it has more than one. */
+  useNo?: number;
+  /** The ability it uses (for a Use button), so its label can be the same usable or not. */
+  ability?: number;
+  action: Action | null;
+}
+
+/**
+ * Every button one of your cards shows, whether it can be used now or not (the user's rule, 2026-12-08: grey a
+ * button out, never hide it; we may decide later to hide some). A character of yours in play always has Meditate;
+ * every ability you use (INFLUENCE or CONFRONTATION) has a Use; equipment with none still shows one Use. `own` is
+ * the card's legal actions now. An opponent's card shows only what's legal (nothing).
+ */
+export function cardButtons(state: GameState, me: PlayerId, card: string, own: Action[]): CardButton[] {
+  const c = state.cards[card];
+  const def = state.defs[c.defId];
+  if (c.owner !== me) return own.map((a) => ({ kind: 'other', action: a }));
+  const out: CardButton[] = [];
+  const zone = locate(state, card).zone;
+  if (def.kind === 'character' && (zone === 'pantheon' || zone === 'battlefield'))
+    out.push({ kind: 'meditate', action: own.find((a) => a.type === 'meditate') ?? null });
+  const used = (i: number) => {
+    const t = abilityAt(state, card, i)?.timing;
+    return t === 'influence' || t === 'confrontation';
+  };
+  const slots = abilityIndexes(state, card).filter((i) => used(i) || own.some((a) => a.type === 'useAbility' && a.ability === i));
+  const uses: { ability?: number; action: Action | null }[] = slots.map((i) => ({ ability: i, action: own.find((a) => a.type === 'useAbility' && a.ability === i) ?? null }));
+  if (uses.length === 0 && def.kind === 'equipment') uses.push({ action: null });
+  uses.forEach((u, k) => out.push({ kind: 'use', useNo: uses.length > 1 ? k + 1 : undefined, ...u }));
+  for (const a of own) if (a.type !== 'meditate' && a.type !== 'useAbility') out.push({ kind: 'other', action: a });
+  return out;
+}
+
+/**
+ * How many abilities you can still use now, by card: `own` counts each card's own (a piece of equipment's, a
+ * character's), `unit` adds a character's equipment and summons to its own (what its gem counts on the board, the
+ * fan closed). Meditate and sending to battle don't count (the user's call, 2026-12-08).
+ */
+export function usesLeft(state: GameState, me: PlayerId): { own: Map<string, number>; unit: Map<string, number> } {
+  const own = new Map<string, number>();
+  const unit = new Map<string, number>();
+  if (state.pending) return { own, unit };
+  const seen = new Set<string>();
+  for (const a of legalFor(state, me)) {
+    if (a.type !== 'useAbility') continue;
+    const key = `${a.card}:${a.ability}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    own.set(a.card, (own.get(a.card) ?? 0) + 1);
+    const at = locate(state, a.card);
+    const holder = at.zone === 'attached' ? at.carrier : a.card;
+    unit.set(holder, (unit.get(holder) ?? 0) + 1);
+  }
+  return { own, unit };
 }
