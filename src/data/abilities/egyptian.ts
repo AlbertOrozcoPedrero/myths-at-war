@@ -302,4 +302,15 @@ export const EGYPTIAN: Record<string, CardAbilities> = {
 
   // THE RISE OF AMUN — Your characters assigned this turn get +1 ATTACK and are destroyed after the battle.
   EA020: [influence([], [{ type: 'rule', rule: { kind: 'assignedBonus', attack: 1, destroyAfterBattle: true }, duration: 'turn' }])],
+
+  // (was GQ006)
+  // CHARIOTEER — Move this character to the battlefield if it has been there this turn.
+  EQ008: [
+    confrontation(
+      [],
+      [{ type: 'if', test: { card: carrier, filter: { foughtThisTurn: true, zones: ['pantheon'] } }, then: [{ type: 'moveToBattlefield', target: carrier }] }],
+      { fromPantheon: true },
+    ),
+  ],
+
 };

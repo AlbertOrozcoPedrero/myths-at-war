@@ -151,7 +151,7 @@ export const DEFAULT_DECKS: DeckList[] = [
       GQ008: 1, // THUNDERBOLT
       GQ009: 1, // TRIDENT
       GQ007: 1, // STAFF OF HERMES
-      GQ006: 1, // CHARIOTEER
+      EQ008: 1, // CHARIOTEER
       GS001: 1, // CALLIOPE
       GS002: 1, // MELPOMENE
       GS003: 1, // CLIO
@@ -359,9 +359,9 @@ export const DEFAULT_DECKS: DeckList[] = [
       GQ002: 1, // AMBROSIA
       AQ003: 1, // CHIMALLI
       NQ006: 1, // NORSE ARMOR
-      UA002: 2, // ANNIHILATION
+      NA014: 2, // ANNIHILATION
       UA003: 2, // PAIN AND LIFE
-      UA004: 2, // WILDFIRE
+      NA015: 2, // WILDFIRE
       HA008: 1, // YONI
       MA010: 1, // ABODE OF APSU
       GA011: 2, // CHARON

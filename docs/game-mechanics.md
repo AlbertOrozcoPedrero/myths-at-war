@@ -309,6 +309,24 @@ These waited for new pieces of the effect language. How each one reads:
 - **Ecstasy:** 2 POWER on your character; it is destroyed at the end of the turn.
 - **Maneki Neko:** search your design deck for a PORTAL into your hand, then shuffle the deck.
 
+#### Binder batch of 2026-12-10 *(confirmed with the user, 2026-12-10)*
+
+32 cards from `scripts/cards/cards.batch-2026-12-10.json`, in `src/data/cards.json` since 2026-12-10 with `"playable": false` until their abilities are written (brief: `scripts/cards/HANDOFF-2026-12-10.md`). How they read:
+
+- **Vánaras ("your unopposed character"):** works only when the opponent has no characters on the battlefield; then one of your fighters gets +2 ATTACK.
+- **Lahamu and Lahmu:** a cap. After it, each player may take at most 2 more actions in this phase. Passing is not an action and doesn't count; play goes on as usual (play, pass, play…) and the phase still ends on two passes in a row. A player who has used both can only pass.
+- **Marduk's Bow:** its INFLUENCE ability moves the character to the battlefield right away, with no assignment cost; it fights this turn.
+- **The Creation of Man:** each time you play a CONFRONTATION action, you choose whether to pay it from your fighter as usual or from your reserve.
+- **Rishis (cancel an ability of a card):** any card, until end of turn. Like the other cancel effects, it can't stop an always-on (continuous) ability, such as Belenus's "nothing the opponent does can remove his POWER".
+- **Jack:** Celtic, ERA I. It copies a trait from any card in play onto one of your characters, or removes a trait from a character in play; both are permanent.
+- **Pandora's Box:** can't be played while any card in your oracles has POWER on it. The same limit applies to **Bhutas** (JA014, splitting an oracle) and follows the oracle-discard rule (only a card with no POWER on it can leave an oracle).
+- **Return to the Origin:** a mortal on the battlefield; it keeps its POWER in the new oracle. An opponent with no mortal there does nothing.
+- **Scroll of the Titans:** reducing the margin stops at 0 (a tie); it never flips the winner.
+- **Yata no Kagami:** up to 3 POWER in total, split as you like among your ready characters.
+- **Cunning Fortune (Ladina Fortuna):** Cthulhu (printed PA018, the Cthulhu set's P prefix). The discard is a cost.
+- **Defaults used, not asked:** Addanc's POWER goes on the face-up top card of an oracle you choose; Lilith's Deception can target either player's resource; Odyssey makes each player tire one of their own fighters; Keiko counts the armor on all your characters in play.
+- **Mythology fixes:** Auriga is Egyptian (printed EX001), Annihilation and Wildfire are Norse (NA002, NA005), Thorey is Norse (NP017). Done 2026-12-10: Charioteer EQ008 (was GQ006), Annihilation NA014 (was UA002), Wildfire NA015 (was UA004), Thorey NC024 (was XC006); the old IDs are in `RENAMED_IDS`.
+
 #### Still open
 
 - ~~Is Assignment really part of Confrontation?~~ Yes, confirmed by the user (2026-12-08): Samsara's "before CONFRONTATION" means before Assignment.

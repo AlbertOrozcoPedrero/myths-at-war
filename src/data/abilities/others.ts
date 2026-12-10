@@ -76,10 +76,6 @@ export const OTHERS: Record<string, CardAbilities> = {
 
   // ALEXANDER — Remove 1 POWER from Alexander: move an enemy back to its pantheon.
   XC005: [confrontation([pay(1, self)], [{ type: 'moveToPantheon', target: choose('Choose an enemy to send back', { who: 'enemy' }) }])],
-
-  // THOREY — +1 ATTACK to your VALKYRIEs.
-  XC006: [influence([], [{ type: 'modify', attack: 1, target: all({ who: 'you', traits: ['VALKYRIE'] }) }])],
-
   // MUORK — Copy the ability of a resource with cost 2 or less.
   XC007: [influence([], [{ type: 'copyAbility', from: choose('Choose a resource with cost 2 or less', { kinds: ['resource'], zones: ['pantheon'], maxCost: 2, hasAbility: true }), to: self }])],
 
@@ -102,10 +98,6 @@ export const OTHERS: Record<string, CardAbilities> = {
       { type: 'draw', amount: { stat: 'maxPower', of: it('c') } },
     ]),
   ],
-
-  // ANNIHILATION — Destroy a drained mortal.
-  UA002: [confrontation([], [{ type: 'destroy', target: choose('Choose a drained mortal to destroy', { mortal: true, drained: true }) }])],
-
   // PAIN AND LIFE — -X MAX POWER (max 3, not below 0) permanently to your summoner; it gains +X ATTACK.
   // X is at most 3 and at most the summoner's MAX POWER (it can't go below 0), so the ATTACK is always +X.
   UA003: [
@@ -118,10 +110,6 @@ export const OTHERS: Record<string, CardAbilities> = {
       ],
     ),
   ],
-
-  // WILDFIRE — Remove 1 POWER from each character on the battlefield.
-  UA004: [confrontation([], [removePower(1, all({ zones: ['battlefield'] }))])],
-
   // ABODE OF APSU — The battle winner may move a God from their discard to the pantheon, or gain 4 POWER.
   MA010: [influence([], [{ type: 'battleMode', mode: 'apsu' }])],
 

@@ -58,6 +58,10 @@ export const MYTHOLOGIES: Mythology[] = [
 export const RENAMED_IDS: Record<string, string> = {
   UA001: 'MA010', // ABODE OF APSU: unknown → Sumerian
   UA005: 'HA008', // YONI: unknown → Hindu
+  GQ006: 'EQ008', // CHARIOTEER: Greek → Egyptian
+  UA002: 'NA014', // ANNIHILATION: unknown → Norse
+  UA004: 'NA015', // WILDFIRE: unknown → Norse
+  XC006: 'NC024', // THOREY: gray → Norse
 };
 
 export const currentId = (id: string) => RENAMED_IDS[id] ?? id;

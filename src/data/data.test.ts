@@ -7,7 +7,7 @@ import { DEFAULT_DECKS, toDeck } from './decks';
 describe('catalog', () => {
   it('builds every card from the JSON', () => {
     expect(ALL_CARDS).toHaveLength(RAW_CARDS.length);
-    expect(ALL_CARDS.length).toBe(708);
+    expect(ALL_CARDS.length).toBe(740);
     expect(ALL_CARDS.filter((d) => d.unplayable).length).toBeLessThanOrEqual(325);
   });
 
@@ -33,7 +33,7 @@ describe('catalog', () => {
   });
 
   it('treats neutral and unknown cards as gray', () => {
-    expect(CATALOG.UA002.mythology).toBe('gray');
+    expect(CATALOG.UA003.mythology).toBe('gray');
   });
 
   it('has no two cards with the same name', () => {

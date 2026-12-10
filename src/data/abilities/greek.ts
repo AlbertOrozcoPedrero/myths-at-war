@@ -165,16 +165,6 @@ export const GREEK: Record<string, CardAbilities> = {
 
   // APPLE OF DISCORD — Destroy this equipment: draw 2 cards.
   GQ005: [influence([destroyCost(self)], [{ type: 'draw', amount: 2 }])],
-
-  // CHARIOTEER — Move this character to the battlefield if it has been there this turn.
-  GQ006: [
-    confrontation(
-      [],
-      [{ type: 'if', test: { card: carrier, filter: { foughtThisTurn: true, zones: ['pantheon'] } }, then: [{ type: 'moveToBattlefield', target: carrier }] }],
-      { fromPantheon: true },
-    ),
-  ],
-
   // STAFF OF HERMES — Gain 1 POWER for each weapon equipped on your characters.
   GQ007: [confrontation([], [gain({ count: { who: 'you', kinds: ['equipment'], slot: 'weapon', zones: IN_PLAY } })])],
 

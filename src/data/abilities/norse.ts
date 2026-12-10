@@ -202,4 +202,19 @@ export const NORSE: Record<string, CardAbilities> = {
 
   // LOKI'S APPLES — Use an ability of an enemy character as if it were yours (that character pays its cost).
   NA011: [influence([], [{ type: 'borrowAbility', from: choose('Choose an enemy character', { who: 'enemy', hasAbility: true }) }])],
+
+  // (was UA002)
+  // ANNIHILATION — Destroy a drained mortal.
+  NA014: [confrontation([], [{ type: 'destroy', target: choose('Choose a drained mortal to destroy', { mortal: true, drained: true }) }])],
+
+
+  // (was UA004)
+  // WILDFIRE — Remove 1 POWER from each character on the battlefield.
+  NA015: [confrontation([], [removePower(1, all({ zones: ['battlefield'] }))])],
+
+
+  // (was XC006)
+  // THOREY — +1 ATTACK to your VALKYRIEs.
+  NC024: [influence([], [{ type: 'modify', attack: 1, target: all({ who: 'you', traits: ['VALKYRIE'] }) }])],
+
 };

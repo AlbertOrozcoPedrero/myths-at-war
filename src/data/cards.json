@@ -1,6 +1,6 @@
 {
- "version": 3,
- "generated": "2026-12-05",
+ "version": 4,
+ "generated": "2026-12-10",
  "idScheme": "<mythology><type><3-digit number>; variant printings append B",
  "mythologyLetters": {
   "N": "norse",
@@ -5075,13 +5075,13 @@
    "verify": "code number unreadable; artist VERIFY"
   },
   {
-   "id": "GQ006",
+   "id": "EQ008",
    "oldId": "GX-CHARIOTEER",
-   "printedCode": null,
+   "printedCode": "EX001",
    "name": "CHARIOTEER",
    "nameEs": "AURIGA",
    "kind": "equipment",
-   "mythology": "greek",
+   "mythology": "egyptian",
    "era": 1,
    "traits": [
     "CHARIOT"
@@ -5101,7 +5101,7 @@
    "artist": "Irene Medina",
    "copies": null,
    "photo": "IMG_2967",
-   "verify": "code number unreadable"
+   "verify": "Egyptian per printed code EX001 (user, 2026-12-10); was GQ006"
   },
   {
    "id": "GQ007",
@@ -9406,7 +9406,7 @@
   {
    "id": "EA015",
    "oldId": "EA-LADY-OF-DARKNESS",
-   "printedCode": null,
+   "printedCode": "PA026",
    "name": "LADY OF DARKNESS",
    "nameEs": "DAMA DE LA OSCURIDAD",
    "kind": "action",
@@ -9424,10 +9424,10 @@
    ],
    "flavor": "The evil version of Bastet.",
    "flavorOriginal": "La versión malvada de Bastet",
-   "artist": null,
+   "artist": "Alba Aragón",
    "copies": null,
    "photo": "IMG_2983",
-   "verify": "code number unreadable"
+   "verify": null
   },
   {
    "id": "EA016",
@@ -18778,13 +18778,13 @@
    "verify": "code inferred"
   },
   {
-   "id": "XC006",
+   "id": "NC024",
    "oldId": "PP016-N",
-   "printedCode": "PP016",
+   "printedCode": "NP017",
    "name": "THOREY",
    "nameEs": "THOREY",
    "kind": "character",
-   "mythology": "gray",
+   "mythology": "norse",
    "era": 1,
    "traits": [
     "VALKYRIE",
@@ -18805,7 +18805,7 @@
    "artist": "Chechu Nieto",
    "copies": null,
    "photo": "IMG_2939",
-   "verify": "2013 neutral set (code PP016 like the Power Spot cards); Norse-style frame"
+   "verify": "Norse per the English printing NP017 (user, 2026-12-10); was XC006 / PP016"
   },
   {
    "id": "XC007",
@@ -19492,13 +19492,13 @@
    "playable": false
   },
   {
-   "id": "UA002",
+   "id": "NA014",
    "oldId": "UA-ANNIHILATION",
-   "printedCode": null,
+   "printedCode": "NA002",
    "name": "ANNIHILATION",
    "nameEs": "ANIQUILACIÓN",
    "kind": "action",
-   "mythology": "neutral",
+   "mythology": "norse",
    "era": 1,
    "traits": [],
    "cost": 0,
@@ -19512,10 +19512,10 @@
    ],
    "flavor": "The weak call to death.",
    "flavorOriginal": "Los débiles llaman a la muerte",
-   "artist": null,
+   "artist": "Rip Studio",
    "copies": null,
    "photo": "IMG_2973",
-   "verify": "code unreadable; mythology unknown"
+   "verify": "Norse per printed code NA002 (user, 2026-12-10); was UA002"
   },
   {
    "id": "UA003",
@@ -19544,13 +19544,13 @@
    "verify": "code unreadable; mythology unknown"
   },
   {
-   "id": "UA004",
+   "id": "NA015",
    "oldId": "UA-WILDFIRE",
-   "printedCode": null,
+   "printedCode": "NA005",
    "name": "WILDFIRE",
    "nameEs": "INCENDIO",
    "kind": "action",
-   "mythology": "neutral",
+   "mythology": "norse",
    "era": 1,
    "traits": [
     "ENVIRONMENT"
@@ -19569,7 +19569,881 @@
    "artist": "Rip Studio",
    "copies": null,
    "photo": "IMG_2973",
-   "verify": "code unreadable; mythology unknown"
+   "verify": "Norse per printed code NA005 (user, 2026-12-10); was UA004. Preparación (NA002) was also read as NA005"
+  },
+  {
+   "id": "HA009",
+   "printedCode": null,
+   "name": "RISHIS",
+   "nameEs": "RISHIS",
+   "kind": "action",
+   "mythology": "hindu",
+   "era": 2,
+   "traits": [],
+   "cost": 0,
+   "timing": "influence",
+   "effects": [
+    {
+     "timing": "influence",
+     "text": "Tire your SEER: cancel an ability of a card.",
+     "original": "INFLUENCIA: Cansa tu vidente; elimina una habilidad de una carta."
+    }
+   ],
+   "flavor": "The sages who kept the sun shining.",
+   "flavorOriginal": "Los sabios que hicieron que el sol siguiera brillando",
+   "artist": null,
+   "copies": null,
+   "photo": "p1",
+   "verify": "Code and artist cut off in the photo.",
+   "playable": false
+  },
+  {
+   "id": "HA010",
+   "printedCode": null,
+   "name": "RUDRA'S ATTACK",
+   "nameEs": "ATAQUE DE RUDRA",
+   "kind": "action",
+   "mythology": "hindu",
+   "era": 2,
+   "traits": [],
+   "cost": 1,
+   "timing": "influence",
+   "effects": [
+    {
+     "timing": "influence",
+     "text": "The player who wins the next confrontation draws two cards.",
+     "original": "INFLUENCIA: El jugador que gane el próximo enfrentamiento roba dos cartas."
+    }
+   ],
+   "flavor": "The mightiest of the mighty, the attack of the fierce God.",
+   "flavorOriginal": "El más poderoso de los poderosos, el ataque del Dios feroz.",
+   "artist": null,
+   "copies": null,
+   "photo": "p1",
+   "verify": "Code and artist cut off in the photo.",
+   "playable": false
+  },
+  {
+   "id": "HA011",
+   "printedCode": null,
+   "name": "VANARAS",
+   "nameEs": "VÁNARAS",
+   "kind": "action",
+   "mythology": "hindu",
+   "era": 2,
+   "traits": [],
+   "cost": 0,
+   "timing": "confrontation",
+   "effects": [
+    {
+     "timing": "confrontation",
+     "text": "Give +2 ATTACK to your unopposed character.",
+     "original": "ENFRENTAMIENTO: Da +2F a tu personaje no enfrentado."
+    }
+   ],
+   "flavor": "Fun-loving, childish, annoying, irritable, adventurous, brave… with a long monkey tail.",
+   "flavorOriginal": "Divertidos, infantiles, fastidiosos, irritables, aventureros, valientes... con una larga cola de mono.",
+   "artist": "Miguel Vico",
+   "copies": null,
+   "photo": "p1",
+   "verify": "Printed code blurred (looks like HA013).",
+   "playable": false
+  },
+  {
+   "id": "HA012",
+   "printedCode": null,
+   "name": "HOLI",
+   "nameEs": "HOLY",
+   "kind": "action",
+   "mythology": "hindu",
+   "era": 2,
+   "traits": [
+    "PORTAL",
+    "UNIQUE"
+   ],
+   "cost": 1,
+   "timing": "influence",
+   "effects": [
+    {
+     "timing": "static",
+     "text": "Your characters in play belong to your mythology.",
+     "original": "Tus personajes en juego pertenecen a tu mitología."
+    },
+    {
+     "timing": "influence",
+     "text": "Put this card into play permanently in your pantheon.",
+     "original": "INFLUENCIA: Pon esta carta en juego permanente en tu panteón."
+    }
+   ],
+   "flavor": "Victory of good over evil. Fire, water and colour.",
+   "flavorOriginal": "Victoria del bien contra el mal. Fuego agua y color.",
+   "artist": "Sara Valenzuela",
+   "copies": null,
+   "photo": "p1",
+   "verify": "Printed code blurred (looks like HA007). The card prints HOLY; English name uses the festival's spelling, Holi.",
+   "playable": false
+  },
+  {
+   "id": "HA013",
+   "printedCode": "HA004",
+   "name": "NIRVANA",
+   "nameEs": "NIRVANA",
+   "kind": "action",
+   "mythology": "hindu",
+   "era": 2,
+   "traits": [
+    "ENVIRONMENT"
+   ],
+   "cost": 20,
+   "timing": "confrontation",
+   "effects": [
+    {
+     "timing": "confrontation",
+     "text": "Gain 20 POWER.",
+     "original": "ENFRENTAMIENTO: Gana 20P"
+    }
+   ],
+   "flavor": "Liberation from material desires.",
+   "flavorOriginal": "Liberación de los deseos materiales.",
+   "artist": "Miguel Vico",
+   "copies": null,
+   "photo": "p1",
+   "playable": false
+  },
+  {
+   "id": "HR006",
+   "printedCode": "HR005",
+   "name": "TAMIL NADU",
+   "nameEs": "TAMIL NADU",
+   "kind": "resource",
+   "mythology": "hindu",
+   "era": 2,
+   "traits": [],
+   "cost": 0,
+   "effects": [
+    {
+     "timing": "influence",
+     "text": "Tire your SEER: draw a card.",
+     "original": "INFLUENCIA: Cansa tu vidente: roba una carta."
+    }
+   ],
+   "flavor": "Tamil Nadu dresses up in celebration of the destruction of Surapadma.",
+   "flavorOriginal": "Tamil se viste de fiesta para celebrar la destrucción de Surapadma.",
+   "artist": "Ramón Romero",
+   "copies": null,
+   "photo": "p1",
+   "playable": false
+  },
+  {
+   "id": "MQ004",
+   "printedCode": "SX004",
+   "name": "MARDUK'S BOW",
+   "nameEs": "ARCO DE MARDUK",
+   "kind": "equipment",
+   "mythology": "sumerian",
+   "era": 2,
+   "traits": [
+    "WEAPON"
+   ],
+   "cost": 2,
+   "attack": 1,
+   "maxPower": 0,
+   "effects": [
+    {
+     "timing": "influence",
+     "text": "Move this character to the battlefield.",
+     "original": "INFLUENCIA: Mueve este personaje al campo de batalla."
+    }
+   ],
+   "flavor": "…And he armed himself with a bow and a thundering chariot to go in search of Tiamat.",
+   "flavorOriginal": "...Y se armó con un arco y un carro atronador para ir en busca de Tiamat",
+   "artist": "Javier Santamaría Carpio",
+   "copies": null,
+   "photo": "p1",
+   "playable": false
+  },
+  {
+   "id": "MQ005",
+   "printedCode": "SX002",
+   "name": "MARDUK'S SERRATED DAGGER",
+   "nameEs": "DAGA SERRADA DE MARDUK",
+   "kind": "equipment",
+   "mythology": "sumerian",
+   "era": 2,
+   "traits": [
+    "WEAPON"
+   ],
+   "cost": 2,
+   "attack": 1,
+   "maxPower": 0,
+   "effects": [
+    {
+     "timing": "confrontation",
+     "text": "Give this character +1 ATTACK permanently.",
+     "original": "ENFRENTAMIENTO: Da +1F permanente a este personaje."
+    }
+   ],
+   "flavor": "The dagger he carries on his belt is his help in keeping order in the heavens.",
+   "flavorOriginal": "La daga que sostiene en su correa es la ayuda para mantener el orden en los cielos",
+   "artist": "Javier Santamaría Carpio",
+   "copies": null,
+   "photo": "p1",
+   "playable": false
+  },
+  {
+   "id": "MA011",
+   "printedCode": "SA001",
+   "name": "THE CREATION OF MAN",
+   "nameEs": "LA CREACIÓN DEL HOMBRE",
+   "kind": "action",
+   "mythology": "sumerian",
+   "era": 2,
+   "traits": [
+    "PORTAL",
+    "UNIQUE"
+   ],
+   "cost": 1,
+   "timing": "influence",
+   "effects": [
+    {
+     "timing": "static",
+     "text": "Your CONFRONTATION actions can be paid from your reserve.",
+     "original": "Tus acciones de enfrentamiento pueden pagarse de tu reserva."
+    },
+    {
+     "timing": "influence",
+     "text": "Put this card into play permanently in your pantheon.",
+     "original": "INFLUENCIA: Pon esta carta en juego permanente en tu panteón."
+    }
+   ],
+   "flavor": "Marduk creates the cereals and the plants, the animals and, last of all, man.",
+   "flavorOriginal": "Marduk crea los cereales y las plantas, a los animales y por último al hombre.",
+   "artist": "Marc Selva",
+   "copies": null,
+   "photo": "p1",
+   "playable": false
+  },
+  {
+   "id": "MA012",
+   "printedCode": "SA009",
+   "name": "LAHAMU AND LAHMU",
+   "nameEs": "LAHAMU Y LAHMU",
+   "kind": "action",
+   "mythology": "sumerian",
+   "era": 2,
+   "traits": [],
+   "cost": 1,
+   "timing": "influence",
+   "effects": [
+    {
+     "timing": "influence",
+     "text": "All players can play at most two more actions this phase.",
+     "original": "INFLUENCIA: Todos los jugadores pueden jugar un máximo de dos acciones más en esta fase."
+    }
+   ],
+   "flavor": "They joined Tiamat's hosts, eager to defeat Enki.",
+   "flavorOriginal": "Se unieron a las huestes de Tiamat con deseo de derrotar a Enki.",
+   "artist": "Germán Gallego Lorén",
+   "copies": null,
+   "photo": "p1",
+   "playable": false
+  },
+  {
+   "id": "MA013",
+   "printedCode": "SA011",
+   "name": "LILITH'S DECEPTION",
+   "nameEs": "EL ENGAÑO DE LILITH",
+   "kind": "action",
+   "mythology": "sumerian",
+   "era": 2,
+   "traits": [],
+   "cost": 0,
+   "timing": "influence",
+   "effects": [
+    {
+     "timing": "influence",
+     "text": "Permanently change a resource's ability from INFLUENCE to CONFRONTATION.",
+     "original": "INFLUENCIA: Cambia permanentemente la habilidad de un recurso de INFLUENCIA a ENFRENTAMIENTO."
+    }
+   ],
+   "flavor": "Gilgamesh tricked her into leaving the tree and sent her to the desert.",
+   "flavorOriginal": "Gilgamesh consiguió engañarla para que abandonara el árbol y la envió al desierto.",
+   "artist": "Ramón Romero",
+   "copies": null,
+   "photo": "p1",
+   "playable": false
+  },
+  {
+   "id": "KQ008",
+   "printedCode": "CX002",
+   "name": "SWORD OF THE MOON",
+   "nameEs": "ESPADA DE LA LUNA",
+   "kind": "equipment",
+   "mythology": "celtic",
+   "era": 2,
+   "traits": [
+    "UNIQUE",
+    "WEAPON",
+    "ORICHALCUM"
+   ],
+   "cost": 2,
+   "attack": 1,
+   "maxPower": 1,
+   "effects": [
+    {
+     "timing": "static",
+     "text": "Can only be equipped to a GOD or a KING.",
+     "original": "Solo se puede equipar a un dios o rey."
+    },
+    {
+     "timing": "influence",
+     "text": "Reduce this character's assignment cost by 1 POWER.",
+     "original": "INFLUENCIA: Reduce en 1P el coste de asignación de este personaje."
+    }
+   ],
+   "flavor": "Wielded by great kings; some call it Excalibur.",
+   "flavorOriginal": "Empuñada por grandes reyes, algunos la llaman Excalibur",
+   "artist": "Abraham Giménez",
+   "copies": null,
+   "photo": "p1",
+   "playable": false
+  },
+  {
+   "id": "KA027",
+   "printedCode": "CA013",
+   "name": "FOMORIAN TYRANNY",
+   "nameEs": "TIRANÍA FOMORE",
+   "kind": "action",
+   "mythology": "celtic",
+   "era": 2,
+   "traits": [],
+   "cost": 1,
+   "timing": "influence",
+   "effects": [
+    {
+     "timing": "influence",
+     "text": "The player who wins the next confrontation gains 2 POWER and removes 2 POWER from their opponent.",
+     "original": "INFLUENCIA: El jugador que gane el próximo enfrentamiento gana 2P y elimina 2P de su oponente."
+    }
+   ],
+   "flavor": "The descendants of Nemed were victims of the tyranny of the kings Morc and Conann.",
+   "flavorOriginal": "Los descendientes de Nemed fueron víctimas de la tiranía de los reyes Morc y Conann",
+   "artist": "Emma Messina",
+   "copies": null,
+   "photo": "p1",
+   "playable": false
+  },
+  {
+   "id": "KA028",
+   "printedCode": "CA015",
+   "name": "ADDANC",
+   "nameEs": "ADDANC",
+   "kind": "action",
+   "mythology": "celtic",
+   "era": 2,
+   "traits": [],
+   "cost": 1,
+   "timing": "confrontation",
+   "effects": [
+    {
+     "timing": "confrontation",
+     "text": "Remove 1 POWER from an opponent's reserve; put 1 POWER on your face-up oracle card.",
+     "original": "ENFRENTAMIENTO: Elimina 1P de la reserva de un enemigo; gana 1P en tu oráculo revelado."
+    }
+   ],
+   "flavor": "It woke up in a rage and crushed the maiden.",
+   "flavorOriginal": "Se despertó encolerizado y aplastó a la doncella",
+   "artist": "Azul",
+   "copies": null,
+   "photo": "p1",
+   "playable": false
+  },
+  {
+   "id": "KA029",
+   "printedCode": null,
+   "name": "JACK",
+   "nameEs": "JACK",
+   "kind": "action",
+   "mythology": "celtic",
+   "era": 1,
+   "traits": [],
+   "cost": 0,
+   "timing": "influence",
+   "effects": [
+    {
+     "timing": "influence",
+     "text": "Permanently copy a trait onto one of your characters, or permanently remove a trait from a character in play.",
+     "original": "INFLUENCIA: Copia en uno de tus personajes o elimina de un personaje en juego permanentemente, una clave."
+    }
+   ],
+   "flavor": "Trick or treat.",
+   "flavorOriginal": "Truco o trato",
+   "artist": "Javier Santamaría",
+   "copies": null,
+   "photo": "p2",
+   "playable": false
+  },
+  {
+   "id": "KE003",
+   "printedCode": "CE001",
+   "name": "IMBOLC",
+   "nameEs": "IMBOLC",
+   "kind": "event",
+   "mythology": "celtic",
+   "era": 2,
+   "traits": [
+    "FESTIVAL"
+   ],
+   "cost": null,
+   "effects": [
+    {
+     "timing": "reveal",
+     "text": "Draw a card.",
+     "original": "Roba una carta."
+    }
+   ],
+   "flavor": "Bless us, Brigit, may the Wheel keep turning.",
+   "flavorOriginal": "Bendícenos Brigit, que la Rueda siga girando",
+   "artist": "Miguel Vico",
+   "copies": null,
+   "photo": "p2",
+   "playable": false
+  },
+  {
+   "id": "KE004",
+   "printedCode": "CE004",
+   "name": "SAMHAIN",
+   "nameEs": "SAMHAIN",
+   "kind": "event",
+   "mythology": "celtic",
+   "era": 2,
+   "traits": [
+    "FESTIVAL"
+   ],
+   "cost": null,
+   "effects": [
+    {
+     "timing": "reveal",
+     "text": "Move a mortal with cost less than 5 from your discard pile to your pantheon.",
+     "original": "Mueve un mortal de coste menor de 5 de tu descarte a tu panteón."
+    }
+   ],
+   "flavor": "Light the bonfires. Let the fire light up the night.",
+   "flavorOriginal": "Encended las hogueras. Que el fuego ilumine la noche.",
+   "artist": "Sara Valenzuela",
+   "copies": null,
+   "photo": "p2",
+   "playable": false
+  },
+  {
+   "id": "CA025",
+   "printedCode": "PA018",
+   "name": "CUNNING FORTUNE",
+   "nameEs": "LADINA FORTUNA",
+   "kind": "action",
+   "mythology": "cthulhu",
+   "era": 1,
+   "traits": [],
+   "cost": 1,
+   "timing": "confrontation",
+   "effects": [
+    {
+     "timing": "confrontation",
+     "text": "Discard a card; draw two cards.",
+     "original": "ENFRENTAMIENTO: Descarta una carta; roba dos cartas."
+    }
+   ],
+   "flavor": "Illusion and deceit are the weapons of the cunning, and you have proven a master of their use.",
+   "flavorOriginal": "La ilusión y el engaño son las armas del astuto y tu has demostrado ser maestro en su uso",
+   "artist": "Alba Aragón",
+   "copies": null,
+   "photo": "p2",
+   "playable": false
+  },
+  {
+   "id": "GS006",
+   "printedCode": "GI005",
+   "name": "URANIA",
+   "nameEs": "URANIA",
+   "kind": "summon",
+   "mythology": "greek",
+   "era": 1,
+   "traits": [
+    "MUSE",
+    "UNIQUE"
+   ],
+   "cost": 0,
+   "attack": null,
+   "maxPower": -1,
+   "effects": [
+    {
+     "timing": "confrontation",
+     "text": "Remove 1 POWER from your summoner: gain 2 POWER.",
+     "original": "ENFRENTAMIENTO: Elimina 1P en tu invocador; gana 2P."
+    }
+   ],
+   "flavor": "The youngest of all the muses, devoted to astronomy, mathematics and all the exact sciences.",
+   "flavorOriginal": "La menor de todas las musas, dedicada a la astronomía, las matemáticas y todas las ciencias exactas",
+   "artist": "Dramian Corvus",
+   "copies": null,
+   "photo": "p3",
+   "verify": "Printed code GI005 is also on Euterpe (GS005) in the catalog: one of the two was misread.",
+   "playable": false
+  },
+  {
+   "id": "GA020",
+   "printedCode": "GA004",
+   "name": "PANDORA'S BOX",
+   "nameEs": "LA CAJA DE PANDORA",
+   "kind": "action",
+   "mythology": "greek",
+   "era": 1,
+   "traits": [],
+   "cost": 0,
+   "timing": "influence",
+   "effects": [
+    {
+     "timing": "influence",
+     "text": "Shuffle the cards left in your oracles, make 5 new oracles and deal the cards face down, one at a time, from left to right.",
+     "original": "INFLUENCIA: Baraja las cartas restantes en tus oráculos, crea 5 oráculos nuevos y colócalas cartas boca abajo de una en una de izquierda a derecha."
+    }
+   ],
+   "flavor": "Never accept a gift from Zeus.",
+   "flavorOriginal": "Nunca aceptes un regalo de Zeus",
+   "artist": "Marina Polo",
+   "copies": null,
+   "photo": "p3",
+   "playable": false
+  },
+  {
+   "id": "GA021",
+   "printedCode": "GA018",
+   "name": "ODYSSEY",
+   "nameEs": "ODISEA",
+   "kind": "action",
+   "mythology": "greek",
+   "era": 2,
+   "traits": [],
+   "cost": 0,
+   "timing": "confrontation",
+   "effects": [
+    {
+     "timing": "confrontation",
+     "text": "Each player must tire a character on the battlefield.",
+     "original": "ENFRENTAMIENTO: Cada jugador debe cansar un personaje en el campo de batalla."
+    }
+   ],
+   "flavor": "Polyphemus, son of Poseidon, swallowed several of his companions.",
+   "flavorOriginal": "Polifemo hijo de Poseidón, engulló a varios de sus compañeros",
+   "artist": "Sara Valenzuela",
+   "copies": null,
+   "photo": "p3",
+   "playable": false
+  },
+  {
+   "id": "GA022",
+   "printedCode": "GA017",
+   "name": "SCROLL OF THE TITANS",
+   "nameEs": "PERGAMINO DE LOS TITANES",
+   "kind": "action",
+   "mythology": "greek",
+   "era": 2,
+   "traits": [],
+   "cost": 1,
+   "timing": "confrontation",
+   "effects": [
+    {
+     "timing": "confrontation",
+     "text": "Increase or reduce the battle margin by 2.",
+     "original": "ENFRENTAMIENTO: Aumenta o reduce en 2 el diferencial de batalla."
+    }
+   ],
+   "flavor": "\"It's a scroll. A scroll about the Titans,\" she said hoarsely, her still-red eyes fixed on Eros. \"Someone wants them back, and now they know how.\"",
+   "flavorOriginal": "Es un pergamino. Un pergamino sobre los Titanes —aclaró ella con voz ronca, sus ojos todavía rojos clavados en Eros—. Alguien los quiere de vuelta y ahora sabe cómo",
+   "artist": "Ramsés Bosque",
+   "copies": null,
+   "photo": "p3",
+   "verify": "Printed code GA017 is also on Jason's Ships (GA008) in the catalog: one of the two was misread.",
+   "playable": false
+  },
+  {
+   "id": "GQ012",
+   "printedCode": "GX010",
+   "name": "ATHENA'S OWL",
+   "nameEs": "EL MOCHUELO DE ATENEA",
+   "kind": "equipment",
+   "mythology": "greek",
+   "era": 2,
+   "traits": [
+    "UNIQUE"
+   ],
+   "cost": 2,
+   "attack": 0,
+   "maxPower": 2,
+   "effects": [
+    {
+     "timing": "static",
+     "text": "This character has the trait SEER.",
+     "original": "Da la clave Vidente a este personaje."
+    },
+    {
+     "timing": "influence",
+     "text": "Cancel a pantheon's ability.",
+     "original": "INFLUENCIA: Elimina la habilidad de un panteón."
+    }
+   ],
+   "flavor": "The owl tended to Athena with a goatskin breastplate; the Goddess was brought to safety.",
+   "flavorOriginal": "La lechuza atendió a Atenea con una coraza de piel de cabra, la Diosa fue puesta a salvo.",
+   "artist": "Sara Valenzuela",
+   "copies": null,
+   "photo": "p3",
+   "playable": false
+  },
+  {
+   "id": "AA016",
+   "printedCode": "AA005",
+   "name": "THE WARRIOR'S OFFERING",
+   "nameEs": "OFRENDA DEL GUERRERO",
+   "kind": "action",
+   "mythology": "aztec",
+   "era": 1,
+   "traits": [],
+   "cost": 1,
+   "timing": "confrontation",
+   "effects": [
+    {
+     "timing": "confrontation",
+     "text": "Tire an enemy character.",
+     "original": "ENFRENTAMIENTO: Cansa a un personaje enemigo."
+    }
+   ],
+   "flavor": "The right thigh and the torso went to the young man who had fought most heroically; the left thigh to the second bravest; the right arm to the third, and so on until no portion was left.",
+   "flavorOriginal": "El muslo derecho y el torso correspondían al joven que se había comportado más heroicamente; el muslo izquierdo iba al segundo joven más valiente; el brazo derecho al tercero, y así sucesivamente hasta que no quedaba ninguna porción.",
+   "artist": "Marina Polo",
+   "copies": null,
+   "photo": "p3",
+   "playable": false
+  },
+  {
+   "id": "JS008",
+   "printedCode": "JI004",
+   "name": "AMIKIRI",
+   "nameEs": "AMIKIRI",
+   "kind": "summon",
+   "mythology": "japanese",
+   "era": 1,
+   "traits": [
+    "SPIRIT",
+    "UNIQUE"
+   ],
+   "cost": 0,
+   "attack": null,
+   "maxPower": -1,
+   "effects": [
+    {
+     "timing": "influence",
+     "text": "Tire your summoner: choose an enemy character; it can't be assigned to the battlefield this turn.",
+     "original": "INFLUENCIA: Cansa tu invocador; elige a un enemigo que no puede asignarse este turno al campo de batalla."
+    }
+   ],
+   "flavor": "Swift swimmers and net cutters.",
+   "flavorOriginal": "Rápidos nadadores y cortadores de redes",
+   "artist": "Alba Aragón",
+   "copies": null,
+   "photo": "p4",
+   "verify": "Printed code JI004 is also on Aosaginoghi (JS004) in the catalog: one of the two was misread.",
+   "playable": false
+  },
+  {
+   "id": "JQ011",
+   "printedCode": "JX009",
+   "name": "YATA NO KAGAMI",
+   "nameEs": "YATA NO KAGAMI",
+   "kind": "equipment",
+   "mythology": "japanese",
+   "era": 1,
+   "traits": [
+    "UNIQUE",
+    "ORICHALCUM"
+   ],
+   "cost": 2,
+   "attack": 0,
+   "maxPower": 2,
+   "effects": [
+    {
+     "timing": "static",
+     "text": "Can only be equipped to a GOD.",
+     "original": "Solo puede equiparse a un Dios"
+    },
+    {
+     "timing": "influence",
+     "text": "Remove up to 3 POWER from your ready characters; gain as much POWER as you removed.",
+     "original": "INFLUENCIA: Elimina hasta 3P de tus personajes preparados, gana tanto P como has eliminado."
+    }
+   ],
+   "flavor": "What once gave the light back to the world.",
+   "flavorOriginal": "Lo que una vez devolvió la luz al mundo.",
+   "artist": "Jonathan Pérez",
+   "copies": null,
+   "photo": "p4",
+   "verify": "Printed code JX009 is also on Tanabata Cloak (JQ005) in the catalog: one of the two was misread.",
+   "playable": false
+  },
+  {
+   "id": "JQ012",
+   "printedCode": null,
+   "name": "KEIKO",
+   "nameEs": "KEIKO",
+   "kind": "equipment",
+   "mythology": "japanese",
+   "era": 2,
+   "traits": [
+    "ARMOR"
+   ],
+   "cost": 1,
+   "attack": 0,
+   "maxPower": 0,
+   "effects": [
+    {
+     "timing": "confrontation",
+     "text": "Gain 1 POWER for each armor equipped on your characters.",
+     "original": "ENFRENTAMIENTO: Gana 1P por cada armadura equipada en tus personajes."
+    }
+   ],
+   "flavor": "Light armour for stealthy attacks and ambushes in battle.",
+   "flavorOriginal": "Una armadura ligera para ataques sigilosos y emboscadas en la batalla.",
+   "artist": "Amelia S.",
+   "copies": null,
+   "photo": "p4",
+   "verify": "Code and artist blurred (looks like 'JX011 AMELLAS'; Amelia S. drew Creation XA002).",
+   "playable": false
+  },
+  {
+   "id": "JA021",
+   "printedCode": "JA002",
+   "name": "EXPULSION",
+   "nameEs": "EXPULSIÓN",
+   "kind": "action",
+   "mythology": "japanese",
+   "era": 1,
+   "traits": [],
+   "cost": 1,
+   "timing": "confrontation",
+   "effects": [
+    {
+     "timing": "confrontation",
+     "text": "Move an enemy character to its pantheon.",
+     "original": "ENFRENTAMIENTO: Mueve a un personaje enemigo a su panteón."
+    }
+   ],
+   "flavor": "When the enemy is stronger: retreat or die.",
+   "flavorOriginal": "Cuando el enemigo es superior: retirarse o morir",
+   "artist": "Rip Studio",
+   "copies": null,
+   "photo": "p4",
+   "playable": false
+  },
+  {
+   "id": "JA022",
+   "printedCode": "JA010",
+   "name": "OPEN GATES",
+   "nameEs": "PUERTAS ABIERTAS",
+   "kind": "action",
+   "mythology": "japanese",
+   "era": 1,
+   "traits": [],
+   "cost": 1,
+   "timing": "confrontation",
+   "effects": [
+    {
+     "timing": "confrontation",
+     "text": "Move your character to your pantheon; your opponent may move one of their characters to their pantheon; if they don't, you gain 4 POWER.",
+     "original": "ENFRENTAMIENTO: Mueve a tu personaje a tu panteón; el oponente puede mover uno de sus personajes a su panteón, si no lo mueve ganas 4P."
+    }
+   ],
+   "flavor": "Go in peace if you do not wish to fight.",
+   "flavorOriginal": "Ve en paz si no deseas luchar",
+   "artist": "Rip Studio",
+   "copies": null,
+   "photo": "p4",
+   "playable": false
+  },
+  {
+   "id": "JA023",
+   "printedCode": "JA013",
+   "name": "RETURN TO THE ORIGIN",
+   "nameEs": "VUELTA AL ORIGEN",
+   "kind": "action",
+   "mythology": "japanese",
+   "era": 1,
+   "traits": [],
+   "cost": 1,
+   "timing": "confrontation",
+   "effects": [
+    {
+     "timing": "confrontation",
+     "text": "Choose your mortal, discard its equipment and make a new oracle with it; your opponent must do the same.",
+     "original": "ENFRENTAMIENTO: Elige a tu mortal, descarta sus equipos y crea un oráculo nuevo con él, tu oponente debe hacer lo mismo."
+    }
+   ],
+   "flavor": "Focus on your one goal.",
+   "flavorOriginal": "Concentraos en vuestro único objetivo",
+   "artist": "Asier del Rosal",
+   "copies": null,
+   "photo": "p4",
+   "playable": false
+  },
+  {
+   "id": "NA016",
+   "printedCode": "NA007",
+   "name": "MUSPELHEIM",
+   "nameEs": "MÚSPEL",
+   "kind": "action",
+   "mythology": "norse",
+   "era": 1,
+   "traits": [
+    "ENVIRONMENT"
+   ],
+   "cost": 2,
+   "timing": "confrontation",
+   "effects": [
+    {
+     "timing": "confrontation",
+     "text": "Give -1 ATTACK to two of your characters; give -3 ATTACK to two enemy characters.",
+     "original": "ENFRENTAMIENTO: Da -1F a dos de tus personajes; da -3F a dos personajes enemigos."
+    }
+   ],
+   "flavor": "The home of fire.",
+   "flavorOriginal": "El hogar del fuego",
+   "artist": "Aisha Ullah",
+   "copies": null,
+   "photo": "p5",
+   "playable": false
+  },
+  {
+   "id": "NA017",
+   "printedCode": "NA004",
+   "name": "FREYA'S SPELL",
+   "nameEs": "EMBRUJO DE FREYA",
+   "kind": "action",
+   "mythology": "norse",
+   "era": 1,
+   "traits": [],
+   "cost": 0,
+   "timing": "confrontation",
+   "effects": [
+    {
+     "timing": "confrontation",
+     "text": "Choose an enemy character; take control of it until you play your next action, or return it before the CONFRONTATION resolves. You can't destroy it.",
+     "original": "ENFRENTAMIENTO: Elige a un personaje enemigo; toma control sobre él hasta que juegues tu siguiente acción o devuélvelo antes de la resolución del ENFRENTAMIENTO. No puedes destruirlo."
+    }
+   ],
+   "flavor": "Freya stole Frey's powers, but after she used them Frey took them back.",
+   "flavorOriginal": "Freya robó sus poderes a Frey, pero después de utilizarlos Frey los recuperó.",
+   "artist": "Marina Polo",
+   "copies": null,
+   "photo": "p5",
+   "playable": false
   }
  ]
 }
