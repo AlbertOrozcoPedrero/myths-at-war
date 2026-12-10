@@ -84,3 +84,6 @@ The Japanese gods are the reference (Amaterasu, Ame-no-Mi-Kurami, Takami-Musubi,
 - Floating clocks come back with Roman numerals (Voodoo City of Kapko): for timeless or time themes ask for empty hourglasses, "no clock faces, no numerals".
 - Voodoo (44 cards, 11 images plus one redo) took one sitting; the Loa came out dignified with the palette's depiction notes, and Ghede and Baron Samedi stay apart by color (purple coat vs black tailcoat).
 - Hindu (40 cards, 11 images) took one sitting; Linga and Yoni were drawn as temple shrine scenes (a garlanded stone lingam in a sanctum; a cave-spring shrine), reverent and abstract.
+- In an old chat, `__dlNew` can pick up older images that load lazily while scrolling (Celtic batch 17 downloaded six earlier grids with it). If `__poll` returns several files, keep the one whose size is new, delete the rest from Downloads and `touch` the right one before `take.sh`.
+- Don't add a wait before `__poll` longer than a couple of seconds: its eight rounds already use most of the tool's 45 s limit.
+- Japanese and Greek finished on 2026-12-11; Greek got its own chat because the old one mixed Greek and Aztec.
