@@ -595,6 +595,12 @@ function resolveBattle(s: GameState) {
   note(s, `Battle ${attack[0]}–${attack[1]}` + (winner === null ? ', tie' : `, P${winner} wins by ${margin}`));
 
   if (winner !== null) {
+    // Brigid: the winner gains half the margin.
+    for (const r of rulesOf(s, 'winHalfMargin')) {
+      if (r.owner !== winner) continue;
+      gainReserve(s, winner, Math.floor(margin / 2));
+      note(s, `P${winner} gains ${Math.floor(margin / 2)} POWER`);
+    }
     // Voodoo counters on the winner's characters are destroyed.
     const pl = s.players[winner];
     for (const id of [...pl.pantheon, ...pl.battlefield])
@@ -674,6 +680,8 @@ function battleModeEffects(mode: Exclude<BattleMode, 'normal' | 'destroyUpToMarg
 
 /** After the resolution: cards marked to die after the battle are destroyed, then the winner check and reorganization. */
 function finishBattle(s: GameState) {
+  // Papa Legba's House: characters taken for the confrontation go back.
+  for (const b of [...s.borrowed]) if (b.until === 'confrontation') returnBorrowed(s, b.card);
   for (const id of s.afterBattleDestroy) destroy(s, id);
   s.afterBattleDestroy = [];
   const empty = s.players.map((pl) => pl.reserve <= 0);
@@ -696,7 +704,10 @@ function reorganize(s: GameState) {
   s.cantReadyUntil = Object.fromEntries(Object.entries(until).filter(([, t]) => t > s.turn));
   for (const pl of s.players) {
     // Esharra, Sharur: some fighters stay on the battlefield until the next confrontation.
-    pl.pantheon.push(...pl.battlefield.filter((id) => !stay.includes(id)));
+    const back = pl.battlefield.filter((id) => !stay.includes(id));
+    pl.pantheon.push(...back);
+    // Tower of Babel: destroyed when it returns to the pantheon.
+    for (const id of back) if ((s.destroyIfReturns ?? []).includes(id)) destroy(s, id);
     pl.battlefield = pl.battlefield.filter((id) => stay.includes(id));
     for (const id of [...pl.pantheon, ...pl.battlefield]) {
       const c = s.cards[id];

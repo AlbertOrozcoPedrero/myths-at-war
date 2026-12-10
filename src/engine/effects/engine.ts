@@ -272,7 +272,8 @@ export function amountOf(state: GameState, ctx: Ctx, a: Amount): number {
   if ('overHandLimit' in a) return Math.max(0, state.players[ctx.controller].hand.length - handLimitOf(state, ctx.controller));
   if ('counters' in a) {
     const id = fixedTargets(state, ctx, a.counters)?.[0];
-    return id && state.cards[id] ? countersOn(state, id) : 0;
+    const n = id && state.cards[id] ? countersOn(state, id) : 0;
+    return a.negate ? -n : n;
   }
   if ('distinctTraits' in a) {
     const ids = candidates(state, ctx, a.distinctTraits);
@@ -1081,7 +1082,8 @@ function afterTargetsQuestion(s: GameState, ctx: Ctx, e: Effect): 'go' | 'skip' 
     case 'borrowAbility': {
       const from = ids(e.from)[0];
       if (!from) return 'skip';
-      const usable = abilityIndexes(s, from).filter((i) => i < GAINED && borrowable(s, ctx, from, i, e.type === 'borrowAbility'));
+      const opts = e.type === 'borrowAbility' ? { timing: e.timing, ownUse: e.ownUse } : {};
+      const usable = abilityIndexes(s, from).filter((i) => i < GAINED && borrowable(s, ctx, from, i, e.type === 'borrowAbility', opts));
       if (usable.length === 0) return 'skip';
       if (usable.length === 1) {
         takeAbility(s, ctx, e, from, usable[0]);
@@ -1103,9 +1105,12 @@ function afterTargetsQuestion(s: GameState, ctx: Ctx, e: Effect): 'go' | 'skip' 
 }
 
 /** Whether an ability of another card can be copied or borrowed now (its costs payable when borrowed). */
-function borrowable(s: GameState, ctx: Ctx, from: string, index: number, borrow: boolean): boolean {
+function borrowable(s: GameState, ctx: Ctx, from: string, index: number, borrow: boolean, opts: { timing?: AbilityTiming; ownUse?: boolean } = {}): boolean {
   const ability = abilityAt(s, from, index);
   if (!ability || ability.timing === 'reveal') return false;
+  if (opts.timing && ability.timing !== opts.timing) return false;
+  // Laughter of the Woods: it is that card's own use, so it must still have one left.
+  if (opts.ownUse && ((s.used[usageKey(from, index)] ?? 0) >= (ability.usesPerTurn ?? 1) || silenceProblem(s, from, index))) return false;
   if (!borrow) return true;
   const theirs: Ctx = { ...ctx, source: from };
   return ability.costs.every((c) => c.type !== 'split' && c.type !== 'select' && canPay(s, theirs, c));
@@ -1120,6 +1125,7 @@ function takeAbility(s: GameState, ctx: Ctx, e: Extract<Effect, { type: 'copyAbi
     }
     return;
   }
+  if (e.ownUse) s.used[usageKey(from, index)] = (s.used[usageKey(from, index)] ?? 0) + 1;
   runBorrowed(s, ctx, from, index);
 }
 
@@ -1538,6 +1544,11 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
           if (defOf(s, id).kind === 'resource') s.cards[id].power = 0;
         }
         if (loc.zone === 'battlefield') s.players[loc.owner].battlefield = s.players[loc.owner].battlefield.filter((x) => x !== id);
+        if (loc.zone === 'battlefield' && (s.destroyIfReturns ?? []).includes(id)) {
+          s.players[loc.owner].pantheon.push(id);
+          destroy(s, id);
+          continue;
+        }
         if (loc.zone === 'godsDiscard') fromDiscard(s, id);
         if (loc.zone === 'exile') {
           // From an exile: to the pantheon of the player using the ability, who controls it (Maman Brigitte).
@@ -1792,6 +1803,13 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
       break; // asked in afterTargetsQuestion
     case 'destroyAfterBattle':
       s.afterBattleDestroy.push(...ids());
+      break;
+    case 'destroyAtEndOfTurn':
+      if (e.ifAssigned) (s.destroyIfAssigned ??= []).push(...ids());
+      else s.endOfTurnDestroy.push(...ids());
+      break;
+    case 'destroyIfReturns':
+      (s.destroyIfReturns ??= []).push(...ids());
       break;
     case 'fillPower':
       for (const id of ids()) if (!gainBlocked(s, id)) s.cards[id].power = Math.max(s.cards[id].power, maxPowerOf(s, id));
@@ -2049,7 +2067,8 @@ export function destroy(s: GameState, id: string) {
   const auraSaves = activeStatics(s).some(
     (st) => st.owner === loc.owner && st.ability.type === 'indestructibleAura' && matches(s, neutral, id, { zones: ['pantheon', 'battlefield'], ...st.ability.filter }),
   );
-  if (hasStatic(s, id, 'indestructible') || ruleSaves || auraSaves || shielded(s, id)) {
+  const cloaked = c.attachments.some((a) => hasStatic(s, a, 'carrierIndestructible'));
+  if (hasStatic(s, id, 'indestructible') || ruleSaves || auraSaves || cloaked || shielded(s, id)) {
     note(s, `${defOf(s, id).name} can't be destroyed`, id);
     return;
   }
@@ -2110,7 +2129,7 @@ function uncontrollable(s: GameState, id: string, holder: PlayerId): boolean {
 }
 
 /** Moves a card in play to another player's side (its owner stays the same). */
-function takeControl(s: GameState, ctx: Ctx, id: string, until: 'permanent' | 'nextMove') {
+function takeControl(s: GameState, ctx: Ctx, id: string, until: 'permanent' | 'nextMove' | 'confrontation') {
   const loc = locate(s, id);
   if (loc.zone !== 'pantheon' && loc.zone !== 'battlefield') return;
   if (loc.owner === ctx.controller || uncontrollable(s, id, loc.owner)) return;
@@ -2118,7 +2137,8 @@ function takeControl(s: GameState, ctx: Ctx, id: string, until: 'permanent' | 'n
   from[loc.zone] = from[loc.zone].filter((x) => x !== id);
   s.players[ctx.controller][loc.zone].push(id);
   s.assigned = s.assigned.filter((x) => x !== id);
-  if (until === 'nextMove') s.borrowed.push({ card: id, owner: loc.owner, by: ctx.controller, until, zone: loc.zone, move: s.moveCount });
+  if (until !== 'permanent') s.borrowed.push({ card: id, owner: loc.owner, by: ctx.controller, until, zone: loc.zone, move: s.moveCount });
+  if (loc.zone === 'battlefield' && !s.fought.includes(id)) s.fought.push(id);
   note(s, `P${ctx.controller} takes control of ${defOf(s, id).name}`, id);
 }
 
@@ -2232,6 +2252,10 @@ export function reserveEachTurn(s: GameState) {
 export function endOfTurnCleanup(s: GameState) {
   for (const id of s.endOfTurnDestroy) if (s.cards[id]) destroy(s, id);
   s.endOfTurnDestroy = [];
+  // Sale of the Soul: only if it went to the battlefield this turn.
+  for (const id of s.destroyIfAssigned ?? []) if (s.cards[id] && s.fought.includes(id)) destroy(s, id);
+  s.destroyIfAssigned = [];
+  s.destroyIfReturns = [];
   s.cantAssign = [];
   s.battleMode = null;
   s.fought = [];

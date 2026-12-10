@@ -323,6 +323,10 @@ export interface GameState {
   endOfTurnDestroy: string[];
   /** Cards destroyed right after this turn's battle (Last Breath). */
   afterBattleDestroy: string[];
+  /** Destroyed at the end of this turn if they went to the battlefield (Sale of the Soul). */
+  destroyIfAssigned?: string[];
+  /** Destroyed if they return to the pantheon this turn (Tower of Babel). */
+  destroyIfReturns?: string[];
   /** Characters that can't be assigned to battle this turn (Obstacles). */
   cantAssign: string[];
   /** A BATTLE action replacing this turn's resolution (the last one played wins). */
@@ -347,7 +351,8 @@ export interface GameState {
     card: string;
     owner: PlayerId;
     by: PlayerId;
-    until: 'nextMove' | 'turn';
+    /** `confrontation`: given back right after the battle (Papa Legba's House). */
+    until: 'nextMove' | 'turn' | 'confrontation';
     /** Where it goes back to. */
     zone: 'pantheon' | 'battlefield';
     /** Puk: the move count when control was taken; the next move gives it back. */

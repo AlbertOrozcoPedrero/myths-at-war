@@ -147,7 +147,7 @@ export type Amount =
   /** Distinct mythologies among matching cards (Hiawatha and Deganawidah); gray doesn't count. */
   | { distinctMythologies: CardFilter }
   /** Voodoo counters on the first card of a target. */
-  | { counters: Target }
+  | { counters: Target; negate?: boolean }
   /** Cards over the player's hand limit. */
   | { overHandLimit: true };
 
@@ -429,6 +429,10 @@ export type Effect =
   | { type: 'destroy'; target: Target }
   /** Destroy after this turn's battle resolves (Last Breath). */
   | { type: 'destroyAfterBattle'; target: Target }
+  /** Destroy at the end of this turn (Ecstasy); `ifAssigned`: only if it went to the battlefield this turn (Sale of the Soul). */
+  | { type: 'destroyAtEndOfTurn'; target: Target; ifAssigned?: boolean }
+  /** Destroy it if it returns to the pantheon this turn (Tower of Babel). */
+  | { type: 'destroyIfReturns'; target: Target }
   /** The card's abilities can be used again this turn. */
   | { type: 'resetUses'; target: Target }
   /** Can't be assigned to the battlefield this turn. */
@@ -473,7 +477,7 @@ export type Effect =
   | { type: 'reorderOracle'; target: Target; order?: string[] }
   // ---- control and copy ----
   /** Take control of a card. */
-  | { type: 'takeControl'; target: Target; until: 'permanent' | 'nextMove' }
+  | { type: 'takeControl'; target: Target; until: 'permanent' | 'nextMove' | 'confrontation' }
   /** Equip one of your characters with an enemy's equipment (you control it). */
   | { type: 'stealEquipment'; equipment: Target; to: Target }
   /** The receiving card gains an ability of the chosen card until end of turn. */
@@ -481,7 +485,7 @@ export type Effect =
   /** The receiving card's MAX POWER becomes the chosen card's until end of turn. */
   | { type: 'copyMaxPower'; from: Target; to: Target }
   /** Use an ability of another player's card as if it were yours; that card pays its cost. */
-  | { type: 'borrowAbility'; from: Target }
+  | { type: 'borrowAbility'; from: Target; timing?: AbilityTiming; ownUse?: boolean }
   /** One of a character's INFLUENCE abilities becomes a CONFRONTATION ability this turn. */
   | { type: 'swapTiming'; target: Target }
   /** Look at the opponent's hand. */

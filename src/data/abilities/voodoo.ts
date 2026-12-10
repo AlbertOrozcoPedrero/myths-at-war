@@ -124,8 +124,15 @@ export const VOODOO: Record<string, CardAbilities> = {
 
   // PAPA LEGBA'S HOUSE — CONFRONTATION: Choose a character with at least 4 voodoo counters and destroy them;
   //   take control of that character and return it at the end of CONFRONTATION.
-  // Not playable yet: takeControl has no "until the end of CONFRONTATION" duration.
-  VR001: [null],
+  VR001: [
+    confrontation(
+      [{ type: 'select', target: choose('Choose a character with at least 4 voodoo counters', { who: 'enemy', minCounters: 4 }, 'x') }],
+      [
+        { type: 'destroy', target: { all: counter(it('x')) } },
+        { type: 'takeControl', until: 'confrontation', target: it('x') },
+      ],
+    ),
+  ],
 
   // SUMMONING CIRCLE — CONFRONTATION: Put a card from a discard pile into its controller's exile. (No tire: once per turn.)
   VR002: [confrontation([], [{ type: 'exile', to: 'owner', target: choose('Choose a card in a discard pile', IN_DISCARD) }])],
@@ -134,8 +141,13 @@ export const VOODOO: Record<string, CardAbilities> = {
   VR003: [influence([], [{ type: 'voodoo', amount: 1, target: choose('Choose a character', {}) }])],
 
   // SALE OF THE SOUL — Give +2 ATTACK and 2 POWER to your character; if it is assigned, destroy it at the end of this turn.
-  // Not playable yet: no "if this card is assigned this turn, destroy it at the end of the turn" piece.
-  VE001: [null],
+  VE001: [
+    reveal([
+      { type: 'modify', attack: 2, target: choose('Choose your character', { who: 'you' }, 'x') },
+      { type: 'addPower', amount: 2, target: it('x') },
+      { type: 'destroyAtEndOfTurn', ifAssigned: true, target: it('x') },
+    ]),
+  ],
 
   // SOUL TRANSFER — Your character becomes an exact copy of an enemy character.
   VE002: [
@@ -180,8 +192,9 @@ export const VOODOO: Record<string, CardAbilities> = {
   // ---- Design cards (played from the hand) ----
 
   // BODILY WEAKNESS — CONFRONTATION: Give -1 ATTACK to a character for each voodoo counter it has equipped.
-  // Not playable yet: the { counters } amount can't be negated (modify needs -counters).
-  VA001: [null],
+  VA001: [
+    confrontation([], [{ type: 'modify', attack: { counters: it('x'), negate: true }, target: choose('Choose a character with voodoo counters', { minCounters: 1 }, 'x') }]),
+  ],
 
   // BODY CONTROL — CONFRONTATION: Remove 1 voodoo counter from a character: immediately use its ability as if it were yours.
   VA002: [

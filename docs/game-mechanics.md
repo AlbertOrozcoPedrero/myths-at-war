@@ -289,20 +289,24 @@ Possible actions (passing ends nothing by itself and is not an action):
 - **Tlahtocolli Sacrifice:** half the cost (rounded down) goes on a friendly character or resource in your oracle.
 - **Also as encoded:** Mistletoe Rite's -1 MAX POWER is a cost; Arthur's Honour's KNIGHT is permanent; Umu tires summons too; Gros-Bon-Ange ends on a tie; Papa Legba can feed a face-up character or resource in your oracle; Kalfu's Smile counts both sides; Agwe moves a character from a pantheon; Nergal's Plague skips a player with nothing to tire; Descent into the Underworld cancels the opponent's pantheon card.
 
-#### Not playable yet (8 cards: the engine can't express them yet)
+#### The last 16 cards (playable since 2026-12-10)
 
-Brigid, Laughter of the Woods, Tower of Babel, Cloak of Light, Papa Legba's House, Sale of the Soul, Bodily Weakness, Ecstasy. Each needs a small new piece of the effect language; see the comments next to each card in `src/data/abilities/`.
-
-#### Made playable on 2026-12-10
-
-How each one reads:
+These waited for new pieces of the effect language. How each one reads:
 
 - **Nidavellir:** every weapon and armour you equip this turn costs 1 POWER less (not just the first; summons and other equipment don't).
+- **Brigid:** if you win this turn's confrontation, gain half the margin of victory, rounded down, in your reserve.
+- **Laughter of the Woods:** use a CONFRONTATION ability of one of your pantheon characters as if it were fighting. It counts as that card's use for the turn (the user, 2026-12-10), so it needs a use left and the card pays the ability's costs.
 - **Loka:** your characters can meditate in CONFRONTATION too (as a CONFRONTATION action, from the pantheon). Its INFLUENCE trait GOD lasts until your next INFLUENCE phase.
 - **Red Fort of Agra:** look at the top two cards of your design deck, draw one; the other goes back on top (the user, 2026-12-10).
+- **Tower of Babel:** DEMON and +3 ATTACK until end of turn; if the character goes back from the battlefield to the pantheon this turn (Reorganization or an effect), it is destroyed. A character that never fights is safe.
+- **Cloak of Light:** its carrier can't be destroyed.
 - **Etana and the Eagle, Votive Axe:** only the chosen character can't meditate / can't gain POWER this turn (POWER from any source: effects, meditation, moved POWER).
 - **The Turtle's Back:** name Action or Equipment, then pick a player; you look at the top card of their design deck and discard it if it is of that type.
+- **Papa Legba's House:** an enemy fighter with at least 4 voodoo counters loses all of them and fights on your side (the user, 2026-12-10); right after the battle it goes back to its owner.
+- **Sale of the Soul:** your character gets +2 ATTACK and 2 POWER; if it goes to the battlefield this turn, it is destroyed at the end of the turn.
 - **Ritual Dagger:** the POWER costs of your next INFLUENCE action (a reserve cost, an equip cost, POWER removed from a card) come from the dagger's character instead. Any action uses it up, even one that costs nothing (the user, 2026-12-10).
+- **Bodily Weakness:** -1 ATTACK per voodoo counter on the character.
+- **Ecstasy:** 2 POWER on your character; it is destroyed at the end of the turn.
 - **Maneki Neko:** search your design deck for a PORTAL into your hand, then shuffle the deck.
 
 #### Still open
@@ -313,7 +317,7 @@ How each one reads:
 
 ## 7. Content target
 
-- **Cards:** all ERA I cards and the ERA II cards we have (most ERA II cards are not playable yet).
+- **Cards:** all ERA I cards and the ERA II cards we have; every card is playable.
 - **Mythologies:** Norse, Japanese, Egyptian, Aztec, Greek, Cthulhu, Celtic, Hindu, Sumerian, Native, Voodoo and Gray (no mythology).
 - **Prebuilt decks:** Asgard (Norse), Takamagahara (Japanese), Nut (Egypt), Tlalocan (Aztecs), Olympus (Greeks), R'lyeh (Cthulhu) and Underworld (Demons from every mythology).
 - **Card data:** card abilities are structured data in `src/data/abilities/`, with the effect DSL in `src/data/effects.ts`. The engine walker is in `src/engine/abilities.ts`. All game tunables are in `src/config.ts`.

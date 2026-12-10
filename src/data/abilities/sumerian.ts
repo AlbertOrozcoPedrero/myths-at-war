@@ -147,8 +147,15 @@ export const SUMERIAN: Record<string, CardAbilities> = {
   ],
 
   // TOWER OF BABEL — INFLUENCE: Tire Tower of Babel: give the trait DEMON and +3 ATTACK to your character, and destroy it if it returns to the pantheon this turn.
-  // Not encoded: no effect for "destroy it if it returns to the pantheon this turn".
-  MR005: [null],
+  MR005: [
+    influence(
+      [tire(self)],
+      [
+        { type: 'modify', addTraits: ['DEMON'], attack: 3, target: choose('Choose your character', { who: 'you' }, 'x') },
+        { type: 'destroyIfReturns', target: it('x') },
+      ],
+    ),
+  ],
 
   // UR — INFLUENCE: Tire Ur: move your character to the battlefield.
   MR006: [influence([tire(self)], [{ type: 'moveToBattlefield', target: choose('Choose your character in the pantheon', { who: 'you', zones: ['pantheon'] }) }])],
@@ -179,7 +186,6 @@ export const SUMERIAN: Record<string, CardAbilities> = {
   // ---- Equipment ----
 
   // CLOAK OF LIGHT — static: This character cannot be destroyed.
-  // Not encoded: no equipment static makes its carrier indestructible.
   MQ001: [null],
 
   // SHARUR — CONFRONTATION: Choose a character: it doesn't return to the pantheon at the end of the battle.
@@ -265,6 +271,8 @@ export const SUMERIAN: Record<string, CardAbilities> = {
 
 /** Always-on abilities of these cards. */
 export const SUMERIAN_STATICS: Record<string, StaticAbility[]> = {
+  // CLOAK OF LIGHT — This character cannot be destroyed.
+  MQ001: [{ type: 'carrierIndestructible' }],
   // NINURTA — Can carry two weapons.
   MC009: [{ type: 'weaponSlots', amount: 2 }],
   // ASHURBANIPAL — Cannot be destroyed.

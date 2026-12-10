@@ -68,8 +68,7 @@ export const CELTIC: Record<string, CardAbilities> = {
   ],
 
   // BRIGID — CONFRONTATION: If you win the confrontation, gain POWER equal to half the margin of victory.
-  // Not playable yet: needs a trigger after the battle resolves and an amount for the margin.
-  KC011: [null],
+  KC011: [confrontation([], [{ type: 'rule', rule: { kind: 'winHalfMargin' }, duration: 'turn' }])],
 
   // CU CHULAINN — CONFRONTATION: Give +1 ATTACK to Cú Chulainn for each tired character on the battlefield.
   KC012: [confrontation([], [{ type: 'modify', attack: { count: { who: 'any', zones: ['battlefield'], tired: true } }, target: self }])],
@@ -331,8 +330,16 @@ export const CELTIC: Record<string, CardAbilities> = {
   ],
 
   // LAUGHTER OF THE WOODS — CONFRONTATION: Use the ability of a character in your pantheon as if it were on the battlefield.
-  // Not playable yet: borrowAbility can't be limited to CONFRONTATION abilities, nor count as that card's use.
-  KA017: [null],
+  KA017: [
+    confrontation([], [
+      {
+        type: 'borrowAbility',
+        from: choose('Choose a character in your pantheon', { who: 'you', zones: ['pantheon'], hasAbility: true }),
+        timing: 'confrontation',
+        ownUse: true,
+      },
+    ]),
+  ],
 
   // LUNAR CALENDAR — INFLUENCE: Change the abilities of all equipment from INFLUENCE to CONFRONTATION.
   KA018: [influence([], [{ type: 'rule', rule: { kind: 'swapKinds', kinds: ['equipment'] }, duration: 'turn' }])],

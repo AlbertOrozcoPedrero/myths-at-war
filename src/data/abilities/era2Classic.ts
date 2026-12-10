@@ -389,8 +389,12 @@ export const ERA2_CLASSIC: Record<string, CardAbilities> = {
   XA002: [confrontation([], [{ type: 'createCharacter', token: { key: 'creation-monster', name: 'MONSTER', attack: 0, power: 0, maxPower: 1, traits: ['MONSTER'] } }])],
 
   // ECSTASY — INFLUENCE: Gain 2 POWER on your character; destroy it at the end of the turn.
-  // Not yet: no effect destroys an existing card at the end of the turn (only created characters).
-  XA003: [null],
+  XA003: [
+    influence([], [
+      { type: 'addPower', amount: 2, target: choose('Choose your character', { who: 'you' }, 'x') },
+      { type: 'destroyAtEndOfTurn', target: it('x') },
+    ]),
+  ],
 
   // KELPIE SIGHTING — NEWS. static: Events revealed in this oracle are discarded without effect.
   //   INFLUENCE: Put this card into play permanently on an oracle.

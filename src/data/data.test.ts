@@ -61,7 +61,9 @@ describe('default decks', () => {
   it('rejects cards that are not playable yet', () => {
     const list = DEFAULT_DECKS[0];
     const deck = toDeck(list);
-    const errors = validateDeck({ ...deck, gods: ['KC011', ...deck.gods.slice(1)] }, CATALOG);
+    // Every card is playable now (2026-12-10): a stand-in card waits for its abilities.
+    const catalog = { ...CATALOG, KC011: { ...CATALOG.KC011, unplayable: true } };
+    const errors = validateDeck({ ...deck, gods: ['KC011', ...deck.gods.slice(1)] }, catalog);
     expect(errors).toContain("BRIGID isn't playable yet");
   });
 

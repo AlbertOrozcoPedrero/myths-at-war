@@ -1,11 +1,11 @@
 import { CATALOG } from '../../data/catalog';
 import { DEFAULT_DECKS, toDeck } from '../../data/decks';
 import { applyAction, createGame, legalActions } from '../index';
-import { costOf, traitsOf } from '../selectors';
+import { attackOf, costOf, traitsOf } from '../selectors';
 import type { GameState, PlayerId } from '../types';
-import { endOfTurnCleanup } from './engine';
+import { endOfTurnCleanup, putCounters } from './engine';
 
-// Cards that waited for new pieces of the effect language (2026-12-10).
+// The 16 cards that waited for new pieces of the effect language (2026-12-10).
 function game(phase: 'influence' | 'confrontation' = 'influence'): GameState {
   const s = createGame({ seed: 1, catalog: CATALOG, decks: [toDeck(DEFAULT_DECKS[0]), toDeck(DEFAULT_DECKS[1])] });
   s.phase = phase;
@@ -192,5 +192,141 @@ describe('cards made playable: the design deck', () => {
     s = option(s, 1);
     s = option(s, 0);
     expect(s.players[1].designDiscard).toContain(action);
+  });
+});
+
+describe('cards made playable: destroying, control and the battle', () => {
+  it('Cloak of Light: its character can’t be destroyed', () => {
+    let s = game();
+    const thor = put(s, 0, 'NC002', 3);
+    attach(s, thor, 'MQ001');
+    const ecstasy = put(s, 0, 'XA003', 0, 'hand');
+    s = play(s, ecstasy);
+    s = pick(s, [thor]);
+    expect(s.cards[thor].power).toBe(5);
+    endOfTurnCleanup(s);
+    expect(s.players[0].pantheon).toContain(thor);
+  });
+
+  it('Ecstasy: 2 POWER now, destroyed at the end of the turn', () => {
+    let s = game();
+    const thor = put(s, 0, 'NC002', 3);
+    const ecstasy = put(s, 0, 'XA003', 0, 'hand');
+    s = play(s, ecstasy);
+    s = pick(s, [thor]);
+    expect(s.cards[thor].power).toBe(5);
+    endOfTurnCleanup(s);
+    expect(s.players[0].godsDiscard).toContain(thor);
+  });
+
+  it('Sale of the Soul: +2 ATTACK and 2 POWER; destroyed at the end of the turn only if assigned', () => {
+    let s = game();
+    const thor = put(s, 0, 'NC002', 3);
+    const harald = put(s, 0, 'NC011', 1);
+    const attack = attackOf(s, thor);
+    for (const [who, fights] of [
+      [thor, true],
+      [harald, false],
+    ] as const) {
+      const sale = put(s, 0, 'VE001');
+      s.players[0].pantheon.pop();
+      s.players[0].oracles[0] = { cards: [sale, ...s.players[0].oracles[0].cards], revealed: false };
+      const reveal = put(s, 0, 'NR002');
+      s.defs.revealer = { ...CATALOG['NR002'], id: 'revealer', effects: [{ timing: 'influence', costs: [], effects: [{ type: 'revealOracle', target: { choose: { zones: ['oracleHidden'], kinds: ['event'] }, prompt: 'Reveal' } }] }] };
+      s.cards[reveal].defId = 'revealer';
+      s.priority = 0;
+      s = use(s, reveal);
+      s = pick(s, [sale]);
+      s = pick(s, [who]);
+      if (fights) s.fought.push(who);
+    }
+    expect(attackOf(s, thor)).toBe(attack + 2);
+    expect(s.cards[harald].power).toBe(3);
+    endOfTurnCleanup(s);
+    expect(s.players[0].godsDiscard).toContain(thor);
+    expect(s.players[0].pantheon).toContain(harald);
+  });
+
+  it('Tower of Babel: +3 ATTACK and DEMON; destroyed when it returns to the pantheon', () => {
+    let s = game();
+    const tower = put(s, 0, 'MR005');
+    const thor = put(s, 0, 'NC002', 5);
+    const attack = attackOf(s, thor);
+    s = use(s, tower);
+    s = pick(s, [thor]);
+    expect(attackOf(s, thor)).toBe(attack + 3);
+    expect(traitsOf(s, thor)).toContain('DEMON');
+    s.players[0].pantheon = s.players[0].pantheon.filter((x) => x !== thor);
+    s.players[0].battlefield.push(thor);
+    s.fought.push(thor);
+    s.phase = 'confrontation';
+    s.priority = 0;
+    s.passes = 0;
+    s = applyAction(s, { type: 'pass', player: 0 });
+    s = applyAction(s, { type: 'pass', player: 1 });
+    expect(s.players[0].godsDiscard).toContain(thor);
+  });
+
+  it('Bodily Weakness: -1 ATTACK per voodoo counter', () => {
+    let s = game('confrontation');
+    put(s, 0, 'NC002', 3, 'battlefield');
+    const enemy = put(s, 1, 'NC002', 3, 'battlefield');
+    putCounters(s, enemy, 2, 0);
+    const attack = attackOf(s, enemy);
+    const card = put(s, 0, 'VA001', 0, 'hand');
+    s = play(s, card);
+    while (s.pending?.options?.includes(enemy) === false) s = pick(s, [s.pending.options[0]]);
+    s = pick(s, [enemy]);
+    expect(attackOf(s, enemy)).toBe(attack - 2);
+  });
+
+  it('Papa Legba’s House: takes a character with 4 counters for the confrontation, then gives it back', () => {
+    let s = game('confrontation');
+    const house = put(s, 0, 'VR001');
+    put(s, 0, 'NC011', 1, 'battlefield');
+    const enemy = put(s, 1, 'NC002', 3, 'battlefield');
+    putCounters(s, enemy, 4, 0);
+    s = use(s, house);
+    s = pick(s, [enemy]);
+    expect(s.cards[enemy].attachments).toHaveLength(0);
+    expect(s.players[0].battlefield).toContain(enemy);
+    s = applyAction(s, { type: 'pass', player: 1 });
+    s = applyAction(s, { type: 'pass', player: 0 });
+    expect(s.lastBattle?.winner).toBe(0); // it fought for P0
+    expect([...s.players[1].pantheon, ...s.players[1].battlefield]).toContain(enemy);
+  });
+
+  it('Brigid: winning the confrontation gains half the margin', () => {
+    let s = game('confrontation');
+    const brigid = put(s, 0, 'KC011', 4, 'battlefield');
+    put(s, 0, 'NC002', 5, 'battlefield');
+    put(s, 1, 'NC011', 1, 'battlefield');
+    s = use(s, brigid);
+    s = applyAction(s, { type: 'pass', player: 1 });
+    s = applyAction(s, { type: 'pass', player: 0 });
+    const half = Math.floor(s.lastBattle!.margin / 2);
+    expect(half).toBeGreaterThan(0);
+    expect(s.log.join('\n')).toContain(`P0 gains ${half} POWER`);
+  });
+
+  it('Laughter of the Woods: a pantheon character’s CONFRONTATION ability, as its own use', () => {
+    let s = game('confrontation');
+    s.defs.helper = { ...CATALOG['NC011'], id: 'helper', effects: [{ timing: 'confrontation', costs: [], effects: [{ type: 'gainReserve', player: 'you', amount: 2 }] }] };
+    const helper = put(s, 0, 'NC011', 1);
+    s.cards[helper].defId = 'helper';
+    put(s, 0, 'NC002', 3, 'battlefield');
+    const reserve = s.players[0].reserve;
+    const laugh = put(s, 0, 'KA017', 0, 'hand');
+    s = play(s, laugh);
+    while (s.pending?.options && !s.pending.options.includes(helper)) s = pick(s, [s.pending.options[0]]);
+    s = pick(s, [helper]);
+    expect(s.players[0].reserve).toBe(reserve + 2);
+    expect(s.used[`${helper}:0`]).toBe(1);
+    // Its use is spent: a second Laughter finds nothing to borrow.
+    s.priority = 0;
+    const again = put(s, 0, 'KA017', 0, 'hand');
+    s = play(s, again);
+    while (s.pending?.options) s = pick(s, [s.pending.options[0]]);
+    expect(s.players[0].reserve).toBe(reserve + 2);
   });
 });
