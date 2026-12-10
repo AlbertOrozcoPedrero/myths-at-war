@@ -81,4 +81,6 @@ The Japanese gods are the reference (Amaterasu, Ame-no-Mi-Kurami, Takami-Musubi,
 - Ask for no text: one card (Sphinx's Riddle) came back with "?" marks.
 - Books and manuscripts get fake script on their pages (Hindu Codes did): ask for them closed or with BLANK pages, "no writing, no squiggles".
 - When ChatGPT offers two options, cut the one you prefer: `touch` its PNG in Downloads so `take.sh` takes it as the newest.
+- Floating clocks come back with Roman numerals (Voodoo City of Kapko): for timeless or time themes ask for empty hourglasses, "no clock faces, no numerals".
+- Voodoo (44 cards, 11 images plus one redo) took one sitting; the Loa came out dignified with the palette's depiction notes, and Ghede and Baron Samedi stay apart by color (purple coat vs black tailcoat).
 - Hindu (40 cards, 11 images) took one sitting; Linga and Yoni were drawn as temple shrine scenes (a garlanded stone lingam in a sanctum; a cave-spring shrine), reverent and abstract.

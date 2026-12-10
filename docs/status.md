@@ -2,7 +2,7 @@
 
 The one page to read first in a new chat: what exists, what's next, what's still open. Keep it current: update it in the same commit as the work it describes.
 
-_Last updated: 2026-12-10._
+_Last updated: 2026-12-11._
 
 ## Done
 
@@ -40,7 +40,7 @@ _Last updated: 2026-12-10._
   - the oracle reveal played left to right; a resolved event lifts out glowing, then burns away like a photo held to a flame (a Skia shader); oracles are always the same size; a card played from an oracle flies toward its owner's field (up for you, down for the opponent) and fades out at the middle line;
   - the Resolution clash and the Reorganization step at the end of each turn.
 - **Card art** (pixel-art illustrations made with ChatGPT; how to make them and the style guide are in `docs/card-art.md`; cards without art show the mythology color and the name's initial):
-  - Counts after the 2026-12-10 batch (new cards have no art yet): Cthulhu 72/73, Egyptian 74/75, Norse 66/71, Aztec 62/64, Hindu 40/51, Celtic 64/82, Japanese 68/80, Greek 53/75. Earlier notes: Cthulhu 72/72 (all, in one day: 18 grids plus two single redos of Nyarlathotep and The Beast in the Cave), Egyptian 73/73, Norse 66/66 and Aztec 62/62 (all); Hindu 40/40 (all, 2026-12-09: 10 grids plus a single redo of Codes, in order gods, mortals, pantheons, resources, events, equipment, summons, actions, since there is no Hindu prebuilt deck yet); Celtic 64/76 (2026-12-10: 16 grids in one chat before the daily quota ran out, same order as Hindu since there is no Celtic prebuilt deck: every character, pantheon, resource, event, equipment and summon, and the actions up to Ibar Aibar); Japanese 68/74 and Greek 54/71 (every prebuilt-deck card plus most others). The 12 main Egyptian gods were redone bigger and more epic;
+  - Counts after the 2026-12-10 batch (new cards have no art yet): Cthulhu 72/73, Egyptian 74/75, Norse 66/71, Aztec 62/64, Hindu 40/51, Celtic 64/82, Japanese 68/80, Greek 53/75, **Voodoo 44/44** (all, 2026-12-10/11: 11 grids plus a single redo of City of Kapko, whose clocks had Roman numerals; order gods, Loa spirits, mortals, pantheons, resources, events, equipment, summons, actions, since there is no Voodoo prebuilt deck yet; chat https://chatgpt.com/c/6b1b2c40-f8d4-83ed-9261-c5ab66566477). Earlier notes: Cthulhu 72/72 (all, in one day: 18 grids plus two single redos of Nyarlathotep and The Beast in the Cave), Egyptian 73/73, Norse 66/66 and Aztec 62/62 (all); Hindu 40/40 (all, 2026-12-09: 10 grids plus a single redo of Codes, in order gods, mortals, pantheons, resources, events, equipment, summons, actions, since there is no Hindu prebuilt deck yet); Celtic 64/76 (2026-12-10: 16 grids in one chat before the daily quota ran out, same order as Hindu since there is no Celtic prebuilt deck: every character, pantheon, resource, event, equipment and summon, and the actions up to Ibar Aibar); Japanese 68/74 and Greek 54/71 (every prebuilt-deck card plus most others). The 12 main Egyptian gods were redone bigger and more epic;
   - poses vary on purpose; gods look divine (majestic, or in battle fury for war gods), mortals can be in action (from Egypt on, written in the style guide).
 
 ## Test scenarios
@@ -76,7 +76,7 @@ _Last updated: 2026-12-10._
   - Greek: Atlantis, Pallanteum, Phlegethon, Stygian Lagoon, Deucalion's Cataclysm, Golden Fleece, Apple of Discord, Bow of Ses, Shield of Perseus, and the actions GA002, GA007, GA008, GA012, GA014, GA015, GA017, GA019;
   - Japanese: Rokurokubi, Takeyama, Hebi, Izanami's Curse, Jorogumo, Protection of Orochi;
   - Celtic (continue the ChatGPT chat "Preparar arte celta", which already holds the style guide): the 12 actions KA015-KA026 (Knight of Cornwall, Lady of the Lake, Laughter of the Woods, Lunar Calendar, Ogham Script, Oisin's Curse, Sickle and Laurel, Tales of the Elders, Transformation, Voyage of Brendan, War Paint, Wicker Man); then single redos of Favour of the Undines KS002 (robe a bit see-through), Balor's Gaze KA004 (the slit-pupil eye is close to a well-known film eye) and Druidic Counsel KA013 (the old druid and curly-haired youth look too much like a famous wizard and hobbit);
-  - Hindu is done; then the other ERA II mythologies (Sumerian, Native, Voodoo). Greek GA003 (Sphinx's Riddle) has stray "?" marks in its art; maybe redo it.
+  - Hindu and Voodoo are done; then the other ERA II mythologies (Sumerian, Native). Greek GA003 (Sphinx's Riddle) has stray "?" marks in its art; maybe redo it.
 
 - **Mythology icons:** already in ATTACK badges, pantheon cards, the reserve badge and the board background; no other place planned.
 
