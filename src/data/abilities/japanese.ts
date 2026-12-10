@@ -341,5 +341,73 @@ export const JAPANESE: Record<string, CardAbilities> = {
   JA011: [influence([], [{ type: 'swapTiming', target: choose('Choose a character', { zones: IN_PLAY }) }])],
 
   // BHUTAS — Split one of your oracles into two.
-  JA014: [influence([], [{ type: 'splitOracle', target: choose('Choose one of your oracles', { who: 'you', zones: ORACLE_TOP, kinds: ANY_KIND }) }])],
+  // Only while no card in your oracles has POWER on it (the user, 2026-12-10, same as Pandora's Box).
+  JA014: [
+    influence([], [{ type: 'splitOracle', target: choose('Choose one of your oracles', { who: 'you', zones: ORACLE_TOP, kinds: ANY_KIND }) }], {
+      requires: { amount: { count: { who: 'you', zones: ['oracle'], kinds: ['character', 'resource', 'equipment', 'action', 'event'], minPower: 1 } }, atMost: 0 },
+    }),
+  ],
+
+  // ---- Binder batch of 2026-12-10 ----
+
+  // AMIKIRI — INFLUENCE: Tire your summoner: choose an enemy character; it can't be assigned to the battlefield this turn.
+  JS008: [influence([tire(carrier)], [{ type: 'preventAssign', target: choose('Choose an enemy character', { who: 'enemy', zones: ['pantheon'] }) }])],
+
+  // YATA NO KAGAMI — static: gods only. INFLUENCE: Remove up to 3 POWER (in total) from your ready characters; gain as much.
+  JQ011: [
+    null,
+    influence(
+      [],
+      [
+        { type: 'chooseNumber', prompt: 'Remove how much POWER (up to 3)?', min: 0, max: 3, into: 'x' },
+        { type: 'distribute', remove: true, amount: { number: 'x' }, target: choose('Remove 1 POWER from your ready character', { who: 'you', tired: false }) },
+        gain({ removed: true }),
+      ],
+    ),
+  ],
+
+  // KEIKO — CONFRONTATION: Gain 1 POWER for each armor equipped on your characters.
+  JQ012: [confrontation([], [gain({ count: { who: 'you', kinds: ['equipment'], slot: 'armor', zones: IN_PLAY } })])],
+
+  // EXPULSION — CONFRONTATION: Move an enemy character to its pantheon.
+  JA021: [confrontation([], [{ type: 'moveToPantheon', target: choose('Choose an enemy fighter', { who: 'enemy' }) }], { movesFighters: true })],
+
+  // OPEN GATES — CONFRONTATION: Move your character to your pantheon; your opponent may move one of theirs to their
+  //   pantheon; if they don't, you gain 4 POWER.
+  JA022: [
+    confrontation(
+      [],
+      [
+        { type: 'moveToPantheon', target: payer },
+        {
+          type: 'if',
+          test: { amount: { count: { who: 'enemy', zones: ['battlefield'] } }, atLeast: 1 },
+          then: [
+            {
+              type: 'choice',
+              by: 'opponent',
+              prompt: 'Open Gates: move one of your fighters back, or your opponent gains 4 POWER',
+              labels: ['Move one of my fighters back', 'Let them gain 4 POWER'],
+              branches: [
+                [{ type: 'moveToPantheon', target: { choose: { who: 'enemy', zones: ['battlefield'] }, prompt: 'Choose your fighter to move back', by: 'opponent' } }],
+                [gain(4)],
+              ],
+            },
+          ],
+          else: [gain(4)],
+        },
+      ],
+      { movesFighters: true },
+    ),
+  ],
+
+  // RETURN TO THE ORIGIN — CONFRONTATION: Each player chooses their mortal on the battlefield, discards its equipment and
+  //   makes a new oracle with it (it keeps its POWER). A player with no mortal there does nothing.
+  JA023: [
+    confrontation(
+      [],
+      [{ type: 'eachPlayer', effects: [{ type: 'newOracle', from: choose('Choose your mortal to make a new oracle with', { who: 'you', zones: ['battlefield'], mortal: true }) }] }],
+      { movesFighters: true },
+    ),
+  ],
 };

@@ -313,4 +313,12 @@ export const EGYPTIAN: Record<string, CardAbilities> = {
     ),
   ],
 
+
+  // APOP (binder photo p6 of 2026-12-10) — INFLUENCE: Tire Apop: cancel a character's ability (until end of turn).
+  EC024: [
+    influence(
+      [tire(self)],
+      [{ type: 'silence', duration: 'turn', oneAbility: true, target: choose("Choose a character to cancel", { zones: IN_PLAY, hasAbility: true }) }],
+    ),
+  ],
 };

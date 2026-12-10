@@ -1,7 +1,7 @@
-"""Transcription notes for the 2026-12-10 binder photos (5 photos, 39 cards, 32 new).
+"""Transcription notes for the 2026-12-10 binder photos (6 photos, 47 cards, 39 new).
 
 Run: python3 scripts/cards/batch-2026-12-10.py  ->  writes scripts/cards/cards.batch-2026-12-10.json
-Photos: chat uploads of 2026-12-10, called p1..p5 here (p1 = 15-card page, p2..p5 = 6-card pages).
+Photos: chat uploads of 2026-12-10, called p1..p6 here (p1 = 15-card page, p2..p5 = 6-card pages, p6 = 8-card page sent later).
 """
 import json, os
 
@@ -182,6 +182,35 @@ cards = [
            "ENFRENTAMIENTO: Elige a un personaje enemigo; toma control sobre él hasta que juegues tu siguiente acción o devuélvelo antes de la resolución del ENFRENTAMIENTO. No puedes destruirlo.")],
          "Freya stole Frey's powers, but after she used them Frey took them back.",
          "Freya robó sus poderes a Frey, pero después de utilizarlos Frey los recuperó.", "Marina Polo", "p5", timing=C),
+    # ---------------- p6 (sent later the same day): Hindu, Aztec, Egyptian; all ERA II ----------------
+    card("HC016", "HP016", "INDRA", "INDRA", "character", "hindu", 2, ["SUMMONER", "SEER"], 2,
+         [(I, "Give the GOD trait to a character.", "INFLUENCIA: Da la clave Dios a un personaje.")],
+         "He who gave himself to the morning sun, he who leads the waters.",
+         "El que se entregó al sol de la mañana, el que conduce las aguas", "Jessica Soria Gázquez", "p6", attack=1, maxPower=2),
+    card("HC017", "HP014", "NARADA", "NARADA", "character", "hindu", 2, ["SUMMONER", "SAGE"], 3,
+         [(I, "Look at the top card of a design deck; put it on the top or the bottom of that deck.",
+           "INFLUENCIA: Mira la primera carta de un mazo de designios; colócala arriba o abajo de ese mazo.")],
+         "I have travelled to places beyond imagination.", "Yo he viajado a lugares que están más allá de la imaginación.",
+         "Miguel Vico", "p6", attack=1, maxPower=5),
+    card("HC018", "HP015", "AGASTYA", "AGASTYA", "character", "hindu", 2, ["SUMMONER", "SEER"], 3,
+         [(I, "Look at 3 cards of a design deck and put them back in any order.", "INFLUENCIA: Mira 3 cartas de un mazo de designios y reordénalas.")],
+         "Once I met the Saptarshis, and there he was, talking with the gods.",
+         "En una ocasión conocí a los Saptarshis, y allí estaba él hablando con los dioses.", "Ernesto Gomis", "p6", attack=1, maxPower=5),
+    card("HC019", "HP018", "DURVASAS", "DURVASAS", "character", "hindu", 2, ["SUMMONER", "SEER", "SCHOLAR"], 1,
+         [(I, "Destroy a PORTAL.", "INFLUENCIA: Destruye un portal.")],
+         "Once upon a time there was a place that never was.", "Había una vez un lugar que no fue.", "Astor Iglesias", "p6",
+         attack=0, maxPower=2, verify="Prints 'Erudito' as a third trait: SCHOLAR (new trait; SAGE is 'Sabio')."),
+    card("HC020", "HP019", "APSARA", "APSARA", "character", "hindu", 2, ["SUMMONER", "SEER"], 0, [],
+         "They seduced mortals, kings and sages on Vishnu's orders.", "Sedujeron a mortales, reyes y sabios bajo las instrucciones de Vishnu.",
+         "Susana Conde", "p6", attack=0, maxPower=2),
+    card("AC024", "AP023", "TONATIUH", "TONATIUH", "character", "aztec", 2, ["GOD", "WARRIOR"], 5,
+         [(I, "Give +1 ATTACK to your Aztec WARRIORS.", "INFLUENCIA: Da +1 F a tus Guerreros aztecas.")],
+         "The fifth Sun gave strength and warmth to the whole kingdom.", "El quinto Sol, proporcionó fuerza y calidez a todo el reino.",
+         "Evelt Yanait", "p6", attack=2, maxPower=7, verify="© 2015."),
+    card("EC024", "EP019", "APOP", "APOP", "character", "egyptian", 2, ["CREATURE", "GOD"], 3,
+         [(I, "Tire Apop: cancel a character's ability.", "INFLUENCIA: Cansa Apop: elimina la habilidad de un personaje.")],
+         "Its venom dyed the sky red.", "Su veneno tiñó el cielo de rojo.", "Amelia S.", "p6", attack=1, maxPower=5,
+         verify="A different card from Apophis (EC020); the user confirmed both stay (2026-12-10)."),
 ]
 
 skipped = [
@@ -191,18 +220,19 @@ skipped = [
     {"photo": "p5", "nameEs": "THOREY", "existing": "XC006", "note": "English printing, code NP017 (© 2015), Norse-style frame; catalog has PP016 / gray"},
     {"photo": "p5", "nameEs": "DVERGER", "existing": "NC016", "note": "first printing ('no se puede ser movido'), NP016"},
     {"photo": "p5", "nameEs": "ANIQUILACIÓN", "existing": "UA002", "note": "printed code NA002 (Rip Studio): Norse, catalog says neutral"},
+    {"photo": "p6", "nameEs": "AMOSIS", "existing": "EC023", "note": "printed code EP020 (Javier Santamaría Carpio); ATTACK is 1, the catalog had 2 (the user: as printed)"},
     {"photo": "p5", "nameEs": "INCENDIO", "existing": "UA004", "note": "printed code NA005 (Rip Studio): Norse, catalog says neutral"},
 ]
 
 out = {
     "version": 4,
     "generated": "2026-12-10",
-    "source": "5 binder photos sent in chat on 2026-12-10 (p1 = 15 cards, p2..p5 = 6 cards each)",
+    "source": "6 binder photos sent in chat on 2026-12-10 (p1 = 15 cards, p2..p5 = 6 cards each, p6 = 8 cards)",
     "idScheme": "<mythology><type><3-digit number>; variant printings append B",
     "skipped": skipped,
     "cards": cards,
 }
-assert len(cards) == 32 and len({c["id"] for c in cards}) == 32
+assert len(cards) == 39 and len({c["id"] for c in cards}) == 39
 path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cards.batch-2026-12-10.json")
 with open(path, "w", encoding="utf-8") as f:
     json.dump(out, f, ensure_ascii=False, indent=1)

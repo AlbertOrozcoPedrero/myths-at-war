@@ -1335,8 +1335,8 @@
    "copies": null,
    "photo": "IMG_3043",
    "verify": null,
-   "playable": false,
-   "oldId": "KQ008"
+   "oldId": "KQ008",
+   "playable": false
   },
   {
    "id": "NS001",
@@ -7193,8 +7193,8 @@
    "copies": null,
    "photo": "IMG_3049",
    "verify": null,
-   "playable": false,
-   "oldId": "ES009"
+   "oldId": "ES009",
+   "playable": false
   },
   {
    "id": "AA001",
@@ -8294,7 +8294,7 @@
   },
   {
    "id": "EC023",
-   "printedCode": null,
+   "printedCode": "EP020",
    "name": "AHMOSE",
    "nameEs": "AMOSIS",
    "kind": "character",
@@ -8305,7 +8305,7 @@
     "BUILDER"
    ],
    "cost": 2,
-   "attack": 2,
+   "attack": 1,
    "maxPower": 3,
    "effects": [
     {
@@ -8324,7 +8324,8 @@
    "artist": "Javier Santamaría Carpio",
    "copies": null,
    "photo": "IMG_3035",
-   "playable": false
+   "playable": false,
+   "verify": "Binder photo 2026-12-10: printed EP020, ATTACK 1 (was 2 here; the user confirmed as printed)."
   },
   {
    "id": "ER001",
@@ -15574,8 +15575,8 @@
    "copies": null,
    "photo": "IMG_3040",
    "verify": null,
-   "playable": false,
-   "oldId": "HR001"
+   "oldId": "HR001",
+   "playable": false
   },
   {
    "id": "ME001",
@@ -19594,8 +19595,7 @@
    "artist": null,
    "copies": null,
    "photo": "p1",
-   "verify": "Code and artist cut off in the photo.",
-   "playable": false
+   "verify": "Code and artist cut off in the photo."
   },
   {
    "id": "HA010",
@@ -19620,8 +19620,7 @@
    "artist": null,
    "copies": null,
    "photo": "p1",
-   "verify": "Code and artist cut off in the photo.",
-   "playable": false
+   "verify": "Code and artist cut off in the photo."
   },
   {
    "id": "HA011",
@@ -19646,8 +19645,7 @@
    "artist": "Miguel Vico",
    "copies": null,
    "photo": "p1",
-   "verify": "Printed code blurred (looks like HA013).",
-   "playable": false
+   "verify": "Printed code blurred (looks like HA013)."
   },
   {
    "id": "HA012",
@@ -19680,8 +19678,7 @@
    "artist": "Sara Valenzuela",
    "copies": null,
    "photo": "p1",
-   "verify": "Printed code blurred (looks like HA007). The card prints HOLY; English name uses the festival's spelling, Holi.",
-   "playable": false
+   "verify": "Printed code blurred (looks like HA007). The card prints HOLY; English name uses the festival's spelling, Holi."
   },
   {
    "id": "HA013",
@@ -19707,8 +19704,7 @@
    "flavorOriginal": "Liberación de los deseos materiales.",
    "artist": "Miguel Vico",
    "copies": null,
-   "photo": "p1",
-   "playable": false
+   "photo": "p1"
   },
   {
    "id": "HR006",
@@ -19731,8 +19727,7 @@
    "flavorOriginal": "Tamil se viste de fiesta para celebrar la destrucción de Surapadma.",
    "artist": "Ramón Romero",
    "copies": null,
-   "photo": "p1",
-   "playable": false
+   "photo": "p1"
   },
   {
    "id": "MQ004",
@@ -19759,8 +19754,7 @@
    "flavorOriginal": "...Y se armó con un arco y un carro atronador para ir en busca de Tiamat",
    "artist": "Javier Santamaría Carpio",
    "copies": null,
-   "photo": "p1",
-   "playable": false
+   "photo": "p1"
   },
   {
    "id": "MQ005",
@@ -19787,8 +19781,7 @@
    "flavorOriginal": "La daga que sostiene en su correa es la ayuda para mantener el orden en los cielos",
    "artist": "Javier Santamaría Carpio",
    "copies": null,
-   "photo": "p1",
-   "playable": false
+   "photo": "p1"
   },
   {
    "id": "MA011",
@@ -19820,8 +19813,7 @@
    "flavorOriginal": "Marduk crea los cereales y las plantas, a los animales y por último al hombre.",
    "artist": "Marc Selva",
    "copies": null,
-   "photo": "p1",
-   "playable": false
+   "photo": "p1"
   },
   {
    "id": "MA012",
@@ -19845,8 +19837,7 @@
    "flavorOriginal": "Se unieron a las huestes de Tiamat con deseo de derrotar a Enki.",
    "artist": "Germán Gallego Lorén",
    "copies": null,
-   "photo": "p1",
-   "playable": false
+   "photo": "p1"
   },
   {
    "id": "MA013",
@@ -19870,8 +19861,7 @@
    "flavorOriginal": "Gilgamesh consiguió engañarla para que abandonara el árbol y la envió al desierto.",
    "artist": "Ramón Romero",
    "copies": null,
-   "photo": "p1",
-   "playable": false
+   "photo": "p1"
   },
   {
    "id": "KQ008",
@@ -19905,8 +19895,7 @@
    "flavorOriginal": "Empuñada por grandes reyes, algunos la llaman Excalibur",
    "artist": "Abraham Giménez",
    "copies": null,
-   "photo": "p1",
-   "playable": false
+   "photo": "p1"
   },
   {
    "id": "KA027",
@@ -19930,8 +19919,7 @@
    "flavorOriginal": "Los descendientes de Nemed fueron víctimas de la tiranía de los reyes Morc y Conann",
    "artist": "Emma Messina",
    "copies": null,
-   "photo": "p1",
-   "playable": false
+   "photo": "p1"
   },
   {
    "id": "KA028",
@@ -19955,8 +19943,7 @@
    "flavorOriginal": "Se despertó encolerizado y aplastó a la doncella",
    "artist": "Azul",
    "copies": null,
-   "photo": "p1",
-   "playable": false
+   "photo": "p1"
   },
   {
    "id": "KA029",
@@ -19980,8 +19967,7 @@
    "flavorOriginal": "Truco o trato",
    "artist": "Javier Santamaría",
    "copies": null,
-   "photo": "p2",
-   "playable": false
+   "photo": "p2"
   },
   {
    "id": "KE003",
@@ -20006,8 +19992,7 @@
    "flavorOriginal": "Bendícenos Brigit, que la Rueda siga girando",
    "artist": "Miguel Vico",
    "copies": null,
-   "photo": "p2",
-   "playable": false
+   "photo": "p2"
   },
   {
    "id": "KE004",
@@ -20032,8 +20017,7 @@
    "flavorOriginal": "Encended las hogueras. Que el fuego ilumine la noche.",
    "artist": "Sara Valenzuela",
    "copies": null,
-   "photo": "p2",
-   "playable": false
+   "photo": "p2"
   },
   {
    "id": "CA025",
@@ -20057,8 +20041,7 @@
    "flavorOriginal": "La ilusión y el engaño son las armas del astuto y tu has demostrado ser maestro en su uso",
    "artist": "Alba Aragón",
    "copies": null,
-   "photo": "p2",
-   "playable": false
+   "photo": "p2"
   },
   {
    "id": "GS006",
@@ -20087,8 +20070,7 @@
    "artist": "Dramian Corvus",
    "copies": null,
    "photo": "p3",
-   "verify": "Printed code GI005 is also on Euterpe (GS005) in the catalog: one of the two was misread.",
-   "playable": false
+   "verify": "Printed code GI005 is also on Euterpe (GS005) in the catalog: one of the two was misread."
   },
   {
    "id": "GA020",
@@ -20112,8 +20094,7 @@
    "flavorOriginal": "Nunca aceptes un regalo de Zeus",
    "artist": "Marina Polo",
    "copies": null,
-   "photo": "p3",
-   "playable": false
+   "photo": "p3"
   },
   {
    "id": "GA021",
@@ -20137,8 +20118,7 @@
    "flavorOriginal": "Polifemo hijo de Poseidón, engulló a varios de sus compañeros",
    "artist": "Sara Valenzuela",
    "copies": null,
-   "photo": "p3",
-   "playable": false
+   "photo": "p3"
   },
   {
    "id": "GA022",
@@ -20163,8 +20143,7 @@
    "artist": "Ramsés Bosque",
    "copies": null,
    "photo": "p3",
-   "verify": "Printed code GA017 is also on Jason's Ships (GA008) in the catalog: one of the two was misread.",
-   "playable": false
+   "verify": "Printed code GA017 is also on Jason's Ships (GA008) in the catalog: one of the two was misread."
   },
   {
    "id": "GQ012",
@@ -20196,8 +20175,7 @@
    "flavorOriginal": "La lechuza atendió a Atenea con una coraza de piel de cabra, la Diosa fue puesta a salvo.",
    "artist": "Sara Valenzuela",
    "copies": null,
-   "photo": "p3",
-   "playable": false
+   "photo": "p3"
   },
   {
    "id": "AA016",
@@ -20221,8 +20199,7 @@
    "flavorOriginal": "El muslo derecho y el torso correspondían al joven que se había comportado más heroicamente; el muslo izquierdo iba al segundo joven más valiente; el brazo derecho al tercero, y así sucesivamente hasta que no quedaba ninguna porción.",
    "artist": "Marina Polo",
    "copies": null,
-   "photo": "p3",
-   "playable": false
+   "photo": "p3"
   },
   {
    "id": "JS008",
@@ -20251,8 +20228,7 @@
    "artist": "Alba Aragón",
    "copies": null,
    "photo": "p4",
-   "verify": "Printed code JI004 is also on Aosaginoghi (JS004) in the catalog: one of the two was misread.",
-   "playable": false
+   "verify": "Printed code JI004 is also on Aosaginoghi (JS004) in the catalog: one of the two was misread."
   },
   {
    "id": "JQ011",
@@ -20286,8 +20262,7 @@
    "artist": "Jonathan Pérez",
    "copies": null,
    "photo": "p4",
-   "verify": "Printed code JX009 is also on Tanabata Cloak (JQ005) in the catalog: one of the two was misread.",
-   "playable": false
+   "verify": "Printed code JX009 is also on Tanabata Cloak (JQ005) in the catalog: one of the two was misread."
   },
   {
    "id": "JQ012",
@@ -20315,8 +20290,7 @@
    "artist": "Amelia S.",
    "copies": null,
    "photo": "p4",
-   "verify": "Code and artist blurred (looks like 'JX011 AMELLAS'; Amelia S. drew Creation XA002).",
-   "playable": false
+   "verify": "Code and artist blurred (looks like 'JX011 AMELLAS'; Amelia S. drew Creation XA002)."
   },
   {
    "id": "JA021",
@@ -20340,8 +20314,7 @@
    "flavorOriginal": "Cuando el enemigo es superior: retirarse o morir",
    "artist": "Rip Studio",
    "copies": null,
-   "photo": "p4",
-   "playable": false
+   "photo": "p4"
   },
   {
    "id": "JA022",
@@ -20365,8 +20338,7 @@
    "flavorOriginal": "Ve en paz si no deseas luchar",
    "artist": "Rip Studio",
    "copies": null,
-   "photo": "p4",
-   "playable": false
+   "photo": "p4"
   },
   {
    "id": "JA023",
@@ -20390,8 +20362,7 @@
    "flavorOriginal": "Concentraos en vuestro único objetivo",
    "artist": "Asier del Rosal",
    "copies": null,
-   "photo": "p4",
-   "playable": false
+   "photo": "p4"
   },
   {
    "id": "NA016",
@@ -20417,8 +20388,7 @@
    "flavorOriginal": "El hogar del fuego",
    "artist": "Aisha Ullah",
    "copies": null,
-   "photo": "p5",
-   "playable": false
+   "photo": "p5"
   },
   {
    "id": "NA017",
@@ -20442,8 +20412,201 @@
    "flavorOriginal": "Freya robó sus poderes a Frey, pero después de utilizarlos Frey los recuperó.",
    "artist": "Marina Polo",
    "copies": null,
-   "photo": "p5",
-   "playable": false
+   "photo": "p5"
+  },
+  {
+   "id": "HC016",
+   "printedCode": "HP016",
+   "name": "INDRA",
+   "nameEs": "INDRA",
+   "kind": "character",
+   "mythology": "hindu",
+   "era": 2,
+   "traits": [
+    "SUMMONER",
+    "SEER"
+   ],
+   "cost": 2,
+   "attack": 1,
+   "maxPower": 2,
+   "effects": [
+    {
+     "timing": "influence",
+     "text": "Give the GOD trait to a character.",
+     "original": "INFLUENCIA: Da la clave Dios a un personaje."
+    }
+   ],
+   "flavor": "He who gave himself to the morning sun, he who leads the waters.",
+   "flavorOriginal": "El que se entregó al sol de la mañana, el que conduce las aguas",
+   "artist": "Jessica Soria Gázquez",
+   "copies": null,
+   "photo": "p6"
+  },
+  {
+   "id": "HC017",
+   "printedCode": "HP014",
+   "name": "NARADA",
+   "nameEs": "NARADA",
+   "kind": "character",
+   "mythology": "hindu",
+   "era": 2,
+   "traits": [
+    "SUMMONER",
+    "SAGE"
+   ],
+   "cost": 3,
+   "attack": 1,
+   "maxPower": 5,
+   "effects": [
+    {
+     "timing": "influence",
+     "text": "Look at the top card of a design deck; put it on the top or the bottom of that deck.",
+     "original": "INFLUENCIA: Mira la primera carta de un mazo de designios; colócala arriba o abajo de ese mazo."
+    }
+   ],
+   "flavor": "I have travelled to places beyond imagination.",
+   "flavorOriginal": "Yo he viajado a lugares que están más allá de la imaginación.",
+   "artist": "Miguel Vico",
+   "copies": null,
+   "photo": "p6"
+  },
+  {
+   "id": "HC018",
+   "printedCode": "HP015",
+   "name": "AGASTYA",
+   "nameEs": "AGASTYA",
+   "kind": "character",
+   "mythology": "hindu",
+   "era": 2,
+   "traits": [
+    "SUMMONER",
+    "SEER"
+   ],
+   "cost": 3,
+   "attack": 1,
+   "maxPower": 5,
+   "effects": [
+    {
+     "timing": "influence",
+     "text": "Look at 3 cards of a design deck and put them back in any order.",
+     "original": "INFLUENCIA: Mira 3 cartas de un mazo de designios y reordénalas."
+    }
+   ],
+   "flavor": "Once I met the Saptarshis, and there he was, talking with the gods.",
+   "flavorOriginal": "En una ocasión conocí a los Saptarshis, y allí estaba él hablando con los dioses.",
+   "artist": "Ernesto Gomis",
+   "copies": null,
+   "photo": "p6"
+  },
+  {
+   "id": "HC019",
+   "printedCode": "HP018",
+   "name": "DURVASAS",
+   "nameEs": "DURVASAS",
+   "kind": "character",
+   "mythology": "hindu",
+   "era": 2,
+   "traits": [
+    "SUMMONER",
+    "SEER",
+    "SCHOLAR"
+   ],
+   "cost": 1,
+   "attack": 0,
+   "maxPower": 2,
+   "effects": [
+    {
+     "timing": "influence",
+     "text": "Destroy a PORTAL.",
+     "original": "INFLUENCIA: Destruye un portal."
+    }
+   ],
+   "flavor": "Once upon a time there was a place that never was.",
+   "flavorOriginal": "Había una vez un lugar que no fue.",
+   "artist": "Astor Iglesias",
+   "copies": null,
+   "photo": "p6",
+   "verify": "Prints 'Erudito' as a third trait: SCHOLAR (new trait; SAGE is 'Sabio')."
+  },
+  {
+   "id": "HC020",
+   "printedCode": "HP019",
+   "name": "APSARA",
+   "nameEs": "APSARA",
+   "kind": "character",
+   "mythology": "hindu",
+   "era": 2,
+   "traits": [
+    "SUMMONER",
+    "SEER"
+   ],
+   "cost": 0,
+   "attack": 0,
+   "maxPower": 2,
+   "effects": [],
+   "flavor": "They seduced mortals, kings and sages on Vishnu's orders.",
+   "flavorOriginal": "Sedujeron a mortales, reyes y sabios bajo las instrucciones de Vishnu.",
+   "artist": "Susana Conde",
+   "copies": null,
+   "photo": "p6"
+  },
+  {
+   "id": "AC024",
+   "printedCode": "AP023",
+   "name": "TONATIUH",
+   "nameEs": "TONATIUH",
+   "kind": "character",
+   "mythology": "aztec",
+   "era": 2,
+   "traits": [
+    "GOD",
+    "WARRIOR"
+   ],
+   "cost": 5,
+   "attack": 2,
+   "maxPower": 7,
+   "effects": [
+    {
+     "timing": "influence",
+     "text": "Give +1 ATTACK to your Aztec WARRIORS.",
+     "original": "INFLUENCIA: Da +1 F a tus Guerreros aztecas."
+    }
+   ],
+   "flavor": "The fifth Sun gave strength and warmth to the whole kingdom.",
+   "flavorOriginal": "El quinto Sol, proporcionó fuerza y calidez a todo el reino.",
+   "artist": "Evelt Yanait",
+   "copies": null,
+   "photo": "p6",
+   "verify": "© 2015."
+  },
+  {
+   "id": "EC024",
+   "printedCode": "EP019",
+   "name": "APOP",
+   "nameEs": "APOP",
+   "kind": "character",
+   "mythology": "egyptian",
+   "era": 2,
+   "traits": [
+    "CREATURE",
+    "GOD"
+   ],
+   "cost": 3,
+   "attack": 1,
+   "maxPower": 5,
+   "effects": [
+    {
+     "timing": "influence",
+     "text": "Tire Apop: cancel a character's ability.",
+     "original": "INFLUENCIA: Cansa Apop: elimina la habilidad de un personaje."
+    }
+   ],
+   "flavor": "Its venom dyed the sky red.",
+   "flavorOriginal": "Su veneno tiñó el cielo de rojo.",
+   "artist": "Amelia S.",
+   "copies": null,
+   "photo": "p6",
+   "verify": "A different card from Apophis (EC020); the user confirmed both stay (2026-12-10)."
   }
  ]
 }

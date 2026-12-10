@@ -392,6 +392,57 @@ export const CELTIC: Record<string, CardAbilities> = {
 
   // WICKER MAN — INFLUENCE: Cancel a character's ability (like Plague of Frogs).
   KA026: [influence([], [{ type: 'silence', duration: 'turn', oneAbility: true, target: choose('Choose a character to cancel', { zones: IN_PLAY, hasAbility: true }) }])],
+
+  // ---- Binder batch of 2026-12-10 ----
+
+  // SWORD OF THE MOON — static: only a GOD or a KING. INFLUENCE: Reduce this character's assignment cost by 1 POWER.
+  KQ008: [null, influence([], [{ type: 'rule', rule: { kind: 'cardAssignCost', amount: -1 }, duration: 'turn', target: carrier }])],
+
+  // FOMORIAN TYRANNY — INFLUENCE: The player who wins the next confrontation gains 2 POWER and removes 2 POWER from their opponent.
+  KA027: [influence([], [{ type: 'rule', rule: { kind: 'winnerGets', gain: 2, loserLoses: 2 }, duration: 'turn' }])],
+
+  // ADDANC — CONFRONTATION: Remove 1 POWER from an opponent's reserve; put 1 POWER on your face-up oracle card.
+  KA028: [
+    confrontation(
+      [],
+      [
+        { type: 'loseReserve', player: 'opponent', amount: 1 },
+        addPower(1, choose('Choose your face-up oracle card', { who: 'you', zones: ['oracle'], kinds: ANY_KIND })),
+      ],
+    ),
+  ],
+
+  // JACK — INFLUENCE: Permanently copy a trait onto one of your characters, or permanently remove a trait from a character in play.
+  KA029: [
+    influence(
+      [],
+      [
+        {
+          type: 'choice',
+          prompt: 'Jack',
+          labels: ['Copy a trait onto your character', 'Remove a trait from a character'],
+          branches: [
+            [
+              {
+                type: 'copyTrait',
+                from: choose('Choose a card to copy a trait from', { kinds: ['character', 'resource', 'equipment', 'action'], zones: IN_PLAY }),
+                target: choose('Choose your character', { who: 'you' }),
+              },
+            ],
+            [{ type: 'removeTrait', permanent: true, target: choose('Choose a character to lose a trait', { zones: IN_PLAY }) }],
+          ],
+        },
+      ],
+    ),
+  ],
+
+  // IMBOLC — FESTIVAL: Draw a card.
+  KE003: [reveal([{ type: 'draw', amount: 1 }])],
+
+  // SAMHAIN — FESTIVAL: Move a mortal with cost less than 5 from your discard pile to your pantheon.
+  KE004: [
+    reveal([{ type: 'moveToPantheon', target: choose('Choose a mortal (cost 4 or less) in your discard', { who: 'you', zones: ['discard'], mortal: true, maxCost: 4 }) }]),
+  ],
 };
 
 /** Always-on abilities of these cards. */
@@ -404,4 +455,6 @@ export const CELTIC_STATICS: Record<string, StaticAbility[]> = {
   KQ006: [{ type: 'shieldOthers' }],
   // DOCTRINE OF THE SOUL — Your summoners with at least one summon equipped gain +1 ATTACK.
   KA012: [{ type: 'aura', traits: ['SUMMONER'], carriesSummon: true, attack: 1 }],
+  // SWORD OF THE MOON — Can only be equipped to a GOD or a KING.
+  KQ008: [{ type: 'equipRestriction', traits: ['GOD', 'GODDESS', 'KING', 'QUEEN'] }],
 };

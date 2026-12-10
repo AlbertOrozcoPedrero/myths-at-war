@@ -209,4 +209,10 @@ export const AZTEC: Record<string, CardAbilities> = {
 
   // WARRIOR'S RITUAL — Destroy a character with 0 MAX POWER.
   AA013: [influence([], [{ type: 'destroy', target: choose('Choose a character with 0 MAX POWER', { maxMaxPower: 0, zones: IN_PLAY }) }])],
+
+  // THE WARRIOR'S OFFERING (binder batch of 2026-12-10) — CONFRONTATION: Tire an enemy character.
+  AA016: [confrontation([], [{ type: 'tire', target: choose('Choose an enemy character to tire', { who: 'enemy', tired: false }) }])],
+
+  // TONATIUH (binder photo p6 of 2026-12-10) — INFLUENCE: Give +1 ATTACK to your Aztec WARRIORS.
+  AC024: [influence([], [{ type: 'modify', attack: 1, target: all({ who: 'you', zones: IN_PLAY, traits: ['WARRIOR'], mythology: 'aztec' }) }])],
 };

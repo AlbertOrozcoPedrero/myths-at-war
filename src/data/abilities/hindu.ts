@@ -232,6 +232,92 @@ export const HINDU: Record<string, CardAbilities> = {
 
   // SURYA — CONFRONTATION: Move a drained character to the battlefield.
   HA007: [confrontation([], [{ type: 'moveToBattlefield', target: choose('Choose a drained character to move to the battlefield', { drained: true, zones: ['pantheon'] }) }], { movesFighters: true })],
+
+  // ---- Binder batch of 2026-12-10 ----
+
+  // RISHIS — INFLUENCE: Tire your SEER: cancel an ability of a card (any card, until end of turn; always-on abilities stay).
+  HA009: [
+    influence(
+      [tire(choose('Choose your SEER to tire', { who: 'you', traits: ['SEER'] }))],
+      [
+        {
+          type: 'choice',
+          prompt: 'Cancel an ability of…',
+          labels: ['A card in play', "Your opponent's pantheon", 'Your pantheon'],
+          branches: [
+            [
+              {
+                type: 'silence',
+                duration: 'turn',
+                oneAbility: true,
+                target: choose('Choose a card to cancel', { kinds: ['character', 'resource', 'equipment', 'action'], zones: IN_PLAY, hasAbility: true }),
+              },
+            ],
+            [{ type: 'silence', duration: 'turn', oneAbility: true, target: { ref: 'enemyPantheon' } }],
+            [{ type: 'silence', duration: 'turn', oneAbility: true, target: { ref: 'yourPantheon' } }],
+          ],
+        },
+      ],
+    ),
+  ],
+
+  // RUDRA'S ATTACK — INFLUENCE: The player who wins the next confrontation draws two cards.
+  HA010: [influence([], [{ type: 'rule', rule: { kind: 'winnerGets', draw: 2 }, duration: 'turn' }])],
+
+  // VANARAS — CONFRONTATION: +2 ATTACK to your unopposed character (only while the opponent has no fighters).
+  HA011: [
+    confrontation([], [{ type: 'modify', attack: 2, target: choose('Choose your fighter', { who: 'you' }) }], {
+      requires: { amount: { count: { who: 'enemy', zones: ['battlefield'] } }, atMost: 0 },
+    }),
+  ],
+
+  // HOLI — PORTAL. static: Your characters in play belong to your mythology.
+  //   INFLUENCE: Put this card into play permanently in your pantheon.
+  HA012: [null, influence([], [{ type: 'putIntoPlay' }])],
+
+  // NIRVANA — ENVIRONMENT. CONFRONTATION: Gain 20 POWER.
+  HA013: [confrontation([], [gain(20)])],
+
+  // TAMIL NADU — INFLUENCE: Tire your SEER: draw a card.
+  HR006: [influence([tire(choose('Choose your SEER to tire', { who: 'you', traits: ['SEER'] }))], [{ type: 'draw', amount: 1 }])],
+
+  // ---- Binder photo p6 of 2026-12-10 ----
+
+  // INDRA — INFLUENCE: Give the GOD trait to a character (until end of turn; the user, 2026-12-10).
+  HC016: [influence([], [{ type: 'modify', addTraits: ['GOD'], target: choose('Choose a character to become a GOD', { zones: IN_PLAY }) }])],
+
+  // NARADA — INFLUENCE: Look at the top card of a design deck (either player's); put it on the top or the bottom.
+  HC017: [
+    influence(
+      [],
+      [
+        {
+          type: 'choice',
+          prompt: 'Look at the top of…',
+          labels: ['Your design deck', "Your opponent's design deck"],
+          branches: [[{ type: 'peekDesignTop' }], [{ type: 'peekDesignTop', player: 'opponent' }]],
+        },
+      ],
+    ),
+  ],
+
+  // AGASTYA — INFLUENCE: Look at 3 cards of a design deck (either player's, the top 3) and put them back in any order.
+  HC018: [
+    influence(
+      [],
+      [
+        {
+          type: 'choice',
+          prompt: 'Reorder the top 3 cards of…',
+          labels: ['Your design deck', "Your opponent's design deck"],
+          branches: [[{ type: 'reorderDesignTop', amount: 3 }], [{ type: 'reorderDesignTop', amount: 3, player: 'opponent' }]],
+        },
+      ],
+    ),
+  ],
+
+  // DURVASAS — INFLUENCE: Destroy a PORTAL.
+  HC019: [influence([], [{ type: 'destroy', target: choose('Choose a PORTAL to destroy', { kinds: ['action'], traits: ['PORTAL'], zones: ['pantheon'] }) }])],
 };
 
 /** Always-on abilities of these cards. */
@@ -250,4 +336,6 @@ export const HINDU_STATICS: Record<string, StaticAbility[]> = {
   HA002: [{ type: 'indestructibleAura', filter: { mortal: true } }],
   // DIWALI — Your characters in play cannot be controlled by other players.
   HA003: [{ type: 'uncontrollable' }],
+  // HOLI — Your characters in play belong to your mythology.
+  HA012: [{ type: 'ownMythology' }],
 };

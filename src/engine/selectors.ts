@@ -90,7 +90,17 @@ export function hasTrait(state: GameState, id: string, trait: string): boolean {
 /** A card's mythology now (Transformation can change it until end of turn). */
 export function mythologyOf(state: GameState, id: string): Mythology {
   const changed = state.modifiers.filter((m) => m.card === id && m.mythology).pop();
-  return changed?.mythology ?? defOf(state, id).mythology;
+  if (changed?.mythology) return changed.mythology;
+  // Holi: a player's characters in play belong to that player's mythology.
+  for (const p of [0, 1] as PlayerId[]) {
+    const pl = state.players[p];
+    if (!pl.pantheon.includes(id) && !pl.battlefield.includes(id)) continue;
+    if (!characterDef(state, id)) break;
+    const holi = pl.pantheon.some((x) => !isSilenced(state, x) && (defOf(state, x).statics ?? []).some((a) => a.type === 'ownMythology'));
+    if (holi) return pl.mythology;
+    break;
+  }
+  return defOf(state, id).mythology;
 }
 
 /** GOD or GODDESS. */

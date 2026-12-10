@@ -26,6 +26,8 @@ export const STATICS: Record<string, StaticAbility[]> = {
   GT002: [{ type: 'reserveEachTurn', amount: -1 }],
   // MARKET OF THEBES — When you equip your weapons, their cost is reduced by 1 POWER.
   GR002: [{ type: 'weaponDiscount', amount: 1 }],
+  // ATHENA'S OWL — This character has the trait SEER.
+  GQ012: [{ type: 'grantTraits', traits: ['SEER'] }],
   // PEGASUS — This character has the traits WARRIOR and HERO.
   GQ001: [{ type: 'grantTraits', traits: ['WARRIOR', 'HERO'] }],
   // AMBROSIA — This character has the trait GOD.

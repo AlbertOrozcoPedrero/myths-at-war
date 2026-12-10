@@ -217,4 +217,21 @@ export const NORSE: Record<string, CardAbilities> = {
   // THOREY — +1 ATTACK to your VALKYRIEs.
   NC024: [influence([], [{ type: 'modify', attack: 1, target: all({ who: 'you', traits: ['VALKYRIE'] }) }])],
 
+
+  // ---- Binder batch of 2026-12-10 ----
+
+  // MUSPELHEIM — ENVIRONMENT. CONFRONTATION: Give -1 ATTACK to two of your characters; give -3 ATTACK to two enemy characters.
+  NA016: [
+    confrontation(
+      [],
+      [
+        { type: 'modify', attack: -1, target: { choose: { who: 'you' }, prompt: 'Choose two of your fighters (-1 ATTACK)', min: 2, max: 2 } },
+        { type: 'modify', attack: -3, target: { choose: { who: 'enemy' }, prompt: 'Choose two enemy fighters (-3 ATTACK)', min: 2, max: 2 } },
+      ],
+    ),
+  ],
+
+  // FREYA'S SPELL — CONFRONTATION: Take control of an enemy character until you play your next action, or give it back
+  //   before the confrontation resolves. You can't destroy it.
+  NA017: [confrontation([], [{ type: 'takeControl', until: 'nextMove', noDestroy: true, target: choose('Choose an enemy character', { who: 'enemy' }) }])],
 };

@@ -86,7 +86,8 @@ function mythologyOf(m: string): Mythology {
   return (MYTHOLOGIES as string[]).includes(m) ? (m as Mythology) : 'gray';
 }
 
-const GODS_ONLY = /can only be equipped to a god/i;
+/** "Can only be equipped to a GOD." (not "…a GOD or a KING", which is an equipRestriction static). */
+const GODS_ONLY = /can only be equipped to a god\b(?! or)/i;
 
 /** Reads "Costs X POWER less for <name>." or "… for characters with the trait <TRAIT>." */
 function discountOf(c: RawCard): CardDef['discount'] {

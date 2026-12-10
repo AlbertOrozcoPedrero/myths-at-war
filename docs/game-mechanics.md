@@ -132,7 +132,7 @@ Possible actions (passing ends nothing by itself and is not an action):
 1. **Army ATTACK** is the sum of the ATTACK of each fighter, except:
    - A fighter with **0 POWER adds nothing**.
    - A **tired** fighter adds **half** its ATTACK (rounded down).
-2. The higher total wins. The **loser's central reserve loses the difference** (margin of victory), stopping at 0. A reserve can never go below 0. On a tie, nothing happens.
+2. The higher total wins. The **loser's central reserve loses the difference** (margin of victory), stopping at 0. A reserve can never go below 0. On a tie, nothing happens. Effects that change the margin (Apkallu, Tristan, Scroll of the Titans) stop at 0, which counts as a tie: the winner never flips (the user, 2026-12-10).
 3. Some cards change the resolution (battle modes), e.g.:
    - destroy an enemy character with MAX POWER ≤ the margin (The Fall of Baldr);
    - steal POWER or a resource equal to the margin;
@@ -311,7 +311,7 @@ These waited for new pieces of the effect language. How each one reads:
 
 #### Binder batch of 2026-12-10 *(confirmed with the user, 2026-12-10)*
 
-32 cards from `scripts/cards/cards.batch-2026-12-10.json`, in `src/data/cards.json` since 2026-12-10 with `"playable": false` until their abilities are written (brief: `scripts/cards/HANDOFF-2026-12-10.md`). How they read:
+39 cards from `scripts/cards/cards.batch-2026-12-10.json` (32 from five photos, 7 more from a sixth: Indra, Narada, Agastya, Durvasas, Apsara, Tonatiuh, Apop), playable since 2026-12-10 (brief: `scripts/cards/HANDOFF-2026-12-10.md`; tests: `src/data/abilities/binder2026.test.ts`). How they read:
 
 - **Vánaras ("your unopposed character"):** works only when the opponent has no characters on the battlefield; then one of your fighters gets +2 ATTACK.
 - **Lahamu and Lahmu:** a cap. After it, each player may take at most 2 more actions in this phase. Passing is not an action and doesn't count; play goes on as usual (play, pass, play…) and the phase still ends on two passes in a row. A player who has used both can only pass.
@@ -324,6 +324,17 @@ These waited for new pieces of the effect language. How each one reads:
 - **Scroll of the Titans:** reducing the margin stops at 0 (a tie); it never flips the winner.
 - **Yata no Kagami:** up to 3 POWER in total, split as you like among your ready characters.
 - **Cunning Fortune (Ladina Fortuna):** Cthulhu (printed PA018, the Cthulhu set's P prefix). The discard is a cost.
+- **Indra:** the GOD trait lasts until end of turn.
+- **Narada and Agastya ("a design deck"):** either player's; you choose which each time. Agastya looks at the top 3 and puts them back in any order (`reorderDesignTop`; `peekDesignTop` can now look at the opponent's deck).
+- **Apop (EP019)** is a separate card from Apophis (EC020); both stay. **Ahmose (EC023)** has ATTACK 1, as printed (the catalog had 2).
+- **How the new pieces work in the engine:**
+  - `requires` on an ability: it can't be used or played unless the condition holds (Vánaras, Pandora's Box, Bhutas). A condition's amount can now have `atMost`.
+  - Rule `winnerGets` (Rudra's Attack, Fomorian Tyranny): applied after the battle when there is a winner. Rule `actionCap` (Lahamu): counts down on every action, blocks actions at 0, passes are free. Rule `cardAssignCost` (Sword of the Moon): one card's assignment cost.
+  - Static `ownMythology` (Holi): the owner's characters in play count as the owner's mythology. Static `confrontationFromReserve` (Creation of Man): the printed cost of a CONFRONTATION action becomes an `orReserve` cost; when both ways are possible the player is asked ("Your fighters" / "Your reserve"). From the reserve the player still names the fighter who plays it, for free.
+  - Effect `rebuildOracles` (Pandora's Box): every card in your oracles is shuffled and dealt face down into N new oracles; NEWS on them are discarded.
+  - `newOracle` from a card in play (Return to the Origin): its equipment is destroyed, it keeps its POWER, and the oracle goes face-up to its owner.
+  - `swapTiming` with `permanent` (Lilith's Deception) survives the end of turn. `takeControl` with `noDestroy` (Freya's Spell): the card can't be destroyed while borrowed.
+  - "Can only be equipped to a GOD or a KING" is not gods-only; it is an `equipRestriction` (GOD, GODDESS, KING, QUEEN).
 - **Defaults used, not asked:** Addanc's POWER goes on the face-up top card of an oracle you choose; Lilith's Deception can target either player's resource; Odyssey makes each player tire one of their own fighters; Keiko counts the armor on all your characters in play.
 - **Mythology fixes:** Auriga is Egyptian (printed EX001), Annihilation and Wildfire are Norse (NA002, NA005), Thorey is Norse (NP017). Done 2026-12-10: Charioteer EQ008 (was GQ006), Annihilation NA014 (was UA002), Wildfire NA015 (was UA004), Thorey NC024 (was XC006); the old IDs are in `RENAMED_IDS`.
 

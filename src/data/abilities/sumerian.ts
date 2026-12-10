@@ -267,6 +267,26 @@ export const SUMERIAN: Record<string, CardAbilities> = {
 
   // UMU — ENVIRONMENT, CONFRONTATION: Tire all equipment on the battlefield.
   MA009: [confrontation([], [{ type: 'tire', target: all({ kinds: ['equipment'], zones: ['battlefield'] }) }])],
+
+  // ---- Binder batch of 2026-12-10 ----
+
+  // MARDUK'S BOW — INFLUENCE: Move this character to the battlefield (no assignment cost; it fights this turn).
+  MQ004: [influence([], [{ type: 'moveToBattlefield', target: { ref: 'carrier' } }], { movesFighters: true })],
+
+  // MARDUK'S SERRATED DAGGER — CONFRONTATION: Give this character +1 ATTACK permanently.
+  MQ005: [confrontation([], [{ type: 'modify', attack: 1, permanent: true, target: { ref: 'carrier' } }])],
+
+  // THE CREATION OF MAN — PORTAL. static: Your CONFRONTATION actions can be paid from your reserve.
+  //   INFLUENCE: Put this card into play permanently in your pantheon.
+  MA011: [null, influence([], [{ type: 'putIntoPlay' }])],
+
+  // LAHAMU AND LAHMU — INFLUENCE: All players can play at most two more actions this phase (passing isn't an action).
+  MA012: [influence([], [{ type: 'rule', rule: { kind: 'actionCap', phase: 'influence', left: [2, 2] }, duration: 'turn' }])],
+
+  // LILITH'S DECEPTION — INFLUENCE: Permanently change a resource's ability from INFLUENCE to CONFRONTATION.
+  MA013: [
+    influence([], [{ type: 'swapTiming', permanent: true, target: choose('Choose a resource', { kinds: ['resource'], zones: IN_PLAY, hasAbility: true }) }]),
+  ],
 };
 
 /** Always-on abilities of these cards. */
@@ -285,4 +305,6 @@ export const SUMERIAN_STATICS: Record<string, StaticAbility[]> = {
   MQ003: [{ type: 'grantTraits', traits: ['GOD', 'DEMON', 'SUMMONER', 'KING', 'SEER'] }],
   // ISHTAR'S HEALING (PORTAL) — Put a God, a mortal, a weapon and a summon into play in the same turn: gain 10 POWER.
   MA003: [{ type: 'fourKinds', amount: 10 }],
+  // THE CREATION OF MAN — Your CONFRONTATION actions can be paid from your reserve.
+  MA011: [{ type: 'confrontationFromReserve' }],
 };

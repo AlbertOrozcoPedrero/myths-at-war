@@ -7,7 +7,7 @@ import { DEFAULT_DECKS, toDeck } from './decks';
 describe('catalog', () => {
   it('builds every card from the JSON', () => {
     expect(ALL_CARDS).toHaveLength(RAW_CARDS.length);
-    expect(ALL_CARDS.length).toBe(740);
+    expect(ALL_CARDS.length).toBe(747);
     expect(ALL_CARDS.filter((d) => d.unplayable).length).toBeLessThanOrEqual(325);
   });
 

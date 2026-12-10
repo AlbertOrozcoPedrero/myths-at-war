@@ -279,4 +279,52 @@ export const GREEK: Record<string, CardAbilities> = {
 
   // WAR TACTICS — No effect in a 1-vs-1 game.
   GA018: [influence([], [], { unplayable: true })],
+
+  // ---- Binder batch of 2026-12-10 ----
+
+  // URANIA — CONFRONTATION: Remove 1 POWER from your summoner: gain 2 POWER.
+  GS006: [confrontation([pay(1, carrier)], [gain(2)])],
+
+  // PANDORA'S BOX — INFLUENCE: Shuffle the cards left in your oracles and deal them face down into 5 new oracles.
+  //   Only while no card in your oracles has POWER on it (the user, 2026-12-10).
+  GA020: [influence([], [{ type: 'rebuildOracles', count: 5 }], { requires: { amount: { count: { who: 'you', zones: ['oracle'], kinds: ['character', 'resource', 'equipment', 'action', 'event'], minPower: 1 } }, atMost: 0 } })],
+
+  // ODYSSEY — CONFRONTATION: Each player must tire one of their characters on the battlefield.
+  GA021: [
+    confrontation([], [{ type: 'eachPlayer', effects: [{ type: 'tire', target: choose('Choose your fighter to tire', { who: 'you', zones: ['battlefield'], tired: false }) }] }]),
+  ],
+
+  // SCROLL OF THE TITANS — CONFRONTATION: Increase or reduce the battle margin by 2 (it stops at a tie).
+  GA022: [
+    confrontation(
+      [],
+      [
+        {
+          type: 'choice',
+          prompt: 'Scroll of the Titans',
+          labels: ['Margin +2', 'Margin −2'],
+          branches: [
+            [{ type: 'rule', rule: { kind: 'marginDelta', amount: 2 }, duration: 'turn' }],
+            [{ type: 'rule', rule: { kind: 'marginDelta', amount: -2 }, duration: 'turn' }],
+          ],
+        },
+      ],
+    ),
+  ],
+
+  // ATHENA'S OWL — static: SEER. INFLUENCE: Cancel a pantheon's ability (until end of turn).
+  GQ012: [
+    null,
+    influence(
+      [],
+      [
+        {
+          type: 'choice',
+          prompt: 'Cancel the ability of…',
+          labels: ["Your opponent's pantheon", 'Your pantheon'],
+          branches: [[{ type: 'silence', target: { ref: 'enemyPantheon' }, duration: 'turn' }], [{ type: 'silence', target: { ref: 'yourPantheon' }, duration: 'turn' }]],
+        },
+      ],
+    ),
+  ],
 };

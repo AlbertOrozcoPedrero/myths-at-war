@@ -171,6 +171,8 @@ describe('every ability on a busy board', () => {
     // ERA II cards often need a rare target (a SPIRIT, a NEWS card, a tired resource…); their own tests cover those.
     const era2 = notUsable.filter((l) => CATALOG[l.split(' ')[0]].era === 2).length;
     expect(notUsable.length - era2).toBeLessThan(20);
-    expect(era2).toBeLessThan(40);
+    // The binder batch of 2026-12-10 added more (Rishis and Tamil Nadu need a SEER, Vanaras an empty enemy battlefield,
+    // Pandora and Bhutas oracles with no POWER, Durvasas a PORTAL); binder2026.test.ts covers them.
+    expect(era2).toBeLessThan(50);
   });
 });

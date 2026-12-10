@@ -87,6 +87,9 @@ export function validate(state: GameState, action: Action): string | null {
         return 'Finish the current choice first';
     }
   }
+  // Lahamu and Lahmu: a player with no actions left this phase can only pass.
+  if (['useAbility', 'playCard', 'meditate', 'equip', 'assign'].includes(action.type) && rulesOf(state, 'actionCap').some((r) => r.rule.phase === state.phase && r.rule.left[action.player] <= 0))
+    return 'No actions left this phase';
 
   switch (action.type) {
     case 'offer': {
@@ -269,6 +272,8 @@ export function applyAction(state: GameState, action: Action): GameState {
   const me = s.players[p];
   if (['useAbility', 'playCard', 'meditate', 'equip', 'assign'].includes(action.type)) {
     s.moveCount += 1;
+    // Lahamu and Lahmu: one of this player's last actions of the phase.
+    for (const r of rulesOf(s, 'actionCap')) if (r.rule.phase === s.phase) r.rule.left[p] = Math.max(0, r.rule.left[p] - 1);
     startInfluenceAction(s, p); // Ritual Dagger
   }
 
@@ -587,14 +592,24 @@ function resolveBattle(s: GameState) {
   // Puk: anything taken "until your next move" goes back before the battle resolves.
   for (const b of [...s.borrowed]) if (b.until === 'nextMove') returnBorrowed(s, b.card);
   const attack: [number, number] = [armyAttack(s, 0), armyAttack(s, 1)];
-  const winner: PlayerId | null = attack[0] === attack[1] ? null : attack[0] > attack[1] ? 0 : 1;
-  // Apkallu, Tristan: the margin of victory goes up or down (never below 0).
+  // Apkallu, Tristan, Scroll of the Titans: the margin of victory goes up or down. It stops at 0, which is a tie
+  // (the winner never flips; the user, 2026-12-10).
   const delta = rulesOf(s, 'marginDelta').reduce((sum, r) => sum + r.rule.amount, 0);
-  const margin = winner === null ? 0 : Math.max(0, Math.abs(attack[0] - attack[1]) + delta);
+  const margin = attack[0] === attack[1] ? 0 : Math.max(0, Math.abs(attack[0] - attack[1]) + delta);
+  const winner: PlayerId | null = margin === 0 ? null : attack[0] > attack[1] ? 0 : 1;
   s.lastBattle = { turn: s.turn, attack, winner, margin };
   note(s, `Battle ${attack[0]}–${attack[1]}` + (winner === null ? ', tie' : `, P${winner} wins by ${margin}`));
 
   if (winner !== null) {
+    // Rudra's Attack, Fomorian Tyranny: whoever wins draws, gains, and takes reserve from the loser.
+    for (const r of rulesOf(s, 'winnerGets')) {
+      const { draw = 0, gain = 0, loserLoses = 0 } = r.rule;
+      const w = s.players[winner];
+      if (draw) w.hand.push(...w.designDeck.splice(0, draw));
+      if (gain) gainReserve(s, winner, gain);
+      if (loserLoses) s.players[other(winner)].reserve = Math.max(0, s.players[other(winner)].reserve - loserLoses);
+      note(s, `P${winner} wins the confrontation` + (draw ? `, draws ${draw}` : '') + (gain ? `, gains ${gain} POWER` : '') + (loserLoses ? `; P${other(winner)} loses ${loserLoses} POWER` : ''));
+    }
     // Brigid: the winner gains half the margin.
     for (const r of rulesOf(s, 'winHalfMargin')) {
       if (r.owner !== winner) continue;

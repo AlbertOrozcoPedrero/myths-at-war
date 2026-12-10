@@ -346,6 +346,8 @@ export interface GameState {
   gained: { card: string; from: string; index: number }[];
   /** Characters whose INFLUENCE abilities are CONFRONTATION abilities this turn. */
   timingSwaps: string[];
+  /** Cards whose INFLUENCE abilities are CONFRONTATION abilities for good (Lilith's Deception). */
+  permanentTimingSwaps?: string[];
   /** Characters fighting for (or controlled by) another player for a while. */
   borrowed: {
     card: string;
@@ -357,6 +359,8 @@ export interface GameState {
     zone: 'pantheon' | 'battlefield';
     /** Puk: the move count when control was taken; the next move gives it back. */
     move: number;
+    /** Freya's Spell: the player who took it can't destroy it. */
+    noDestroy?: boolean;
   }[];
   /** Moves made this game (cards, abilities, meditating, equipping, assigning). */
   moveCount: number;

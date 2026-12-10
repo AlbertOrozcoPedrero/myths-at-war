@@ -167,7 +167,12 @@ export type Cost =
   /** Drain a card as a cost (Hathor, Ra); the POWER removed can be counted with { removed: true }. */
   | { type: 'drain'; target: Target }
   /** ENVIRONMENT cost: X POWER split as you like among your fighters, one POWER per pick. */
-  | { type: 'split'; amount: number; picks?: string[] };
+  | { type: 'split'; amount: number; picks?: string[] }
+  /**
+   * The Creation of Man: a CONFRONTATION action's printed cost, which its player may pay from the reserve instead.
+   * `inner` is the normal cost (the payer's POWER, or the ENVIRONMENT split); `from` is set once the player has chosen.
+   */
+  | { type: 'orReserve'; amount: number; inner: Cost; from?: 'fighter' | 'reserve' };
 
 /** A card created by an effect (tokens vanish when destroyed). */
 export interface TokenSpec {
@@ -267,7 +272,11 @@ export type StaticAbility =
   /** Equipment: its carrier can't be destroyed (Cloak of Light). */
   | { type: 'carrierIndestructible' }
   /** Pantheon: your characters can meditate in CONFRONTATION too (Loka). */
-  | { type: 'meditateInConfrontation' };
+  | { type: 'meditateInConfrontation' }
+  /** PORTAL: its owner's characters in play belong to its owner's mythology (Holi). */
+  | { type: 'ownMythology' }
+  /** PORTAL: its owner may pay CONFRONTATION actions from the reserve (The Creation of Man). */
+  | { type: 'confrontationFromReserve' };
 
 /**
  * Rules that last for a while (this turn, until your next influence phase, …).
@@ -349,7 +358,13 @@ export type RuleSpec =
   /** This turn, other characters' abilities can't choose the card (Akupara). Design cards, resources and equipment still can. */
   | { kind: 'shieldFromCharacters'; card?: string }
   /** This turn, the card can use its abilities while tired (Amulet of Brokkr). */
-  | { kind: 'usesTired'; card?: string };
+  | { kind: 'usesTired'; card?: string }
+  /** Whoever wins this turn's confrontation draws, gains, and makes the loser lose reserve (Rudra's Attack, Fomorian Tyranny). */
+  | { kind: 'winnerGets'; draw?: number; gain?: number; loserLoses?: number }
+  /** Each player may take at most `left[player]` more actions in this phase; passing doesn't count (Lahamu and Lahmu). */
+  | { kind: 'actionCap'; phase: 'influence' | 'confrontation'; left: [number, number] }
+  /** Assigning this card costs more or less (Sword of the Moon). */
+  | { kind: 'cardAssignCost'; amount: number; card?: string };
 
 /** How long a rule or card-specific change lasts. */
 export type Duration = 'turn' | 'untilYourNextInfluence' | 'permanent' | 'once';
@@ -403,8 +418,10 @@ export type Effect =
   | { type: 'createEquipment'; token: TokenSpec; target: Target }
   /** Create characters in your pantheon, ready. */
   | { type: 'createCharacter'; token: CharacterTokenSpec; count?: Amount; destroyAtEndOfTurn?: boolean; destroyAfterBattle?: boolean; onBattlefield?: boolean; as?: string }
-  /** Look at the top card of your design deck; you may put it at the bottom. */
-  | { type: 'peekDesignTop' }
+  /** Look at the top card of a design deck (yours unless `player`); you may put it at the bottom. */
+  | { type: 'peekDesignTop'; player?: 'you' | 'opponent' }
+  /** Look at the top `amount` cards of a design deck and put them back in any order (Agastya). */
+  | { type: 'reorderDesignTop'; amount: number; player?: 'you' | 'opponent'; cards?: string[]; order?: string[] }
   /** Look at the top card of your design deck; if it matches, reveal it and put it in your hand. */
   | { type: 'takeDesignTopIf'; filter: CardFilter }
   /** Look at the top `amount` cards of your design deck, draw one; the others stay on top (Red Fort of Agra). */
@@ -459,6 +476,8 @@ export type Effect =
   // ---- oracles ----
   /** Create a new oracle (face down) from cards (shuffled). */
   | { type: 'newOracle'; from: Target; each?: boolean }
+  /** Shuffle every card left in your oracles and deal them face down into this many new oracles, left to right (Pandora's Box). */
+  | { type: 'rebuildOracles'; count: number }
   /** Split one of your oracles into two, as evenly as possible. */
   | { type: 'splitOracle'; target: Target }
   /** Discard all cards of an oracle (the target is its top card). */
@@ -477,7 +496,7 @@ export type Effect =
   | { type: 'reorderOracle'; target: Target; order?: string[] }
   // ---- control and copy ----
   /** Take control of a card. */
-  | { type: 'takeControl'; target: Target; until: 'permanent' | 'nextMove' | 'confrontation' }
+  | { type: 'takeControl'; target: Target; until: 'permanent' | 'nextMove' | 'confrontation'; noDestroy?: boolean }
   /** Equip one of your characters with an enemy's equipment (you control it). */
   | { type: 'stealEquipment'; equipment: Target; to: Target }
   /** The receiving card gains an ability of the chosen card until end of turn. */
@@ -487,7 +506,7 @@ export type Effect =
   /** Use an ability of another player's card as if it were yours; that card pays its cost. */
   | { type: 'borrowAbility'; from: Target; timing?: AbilityTiming; ownUse?: boolean }
   /** One of a character's INFLUENCE abilities becomes a CONFRONTATION ability this turn. */
-  | { type: 'swapTiming'; target: Target }
+  | { type: 'swapTiming'; target: Target; permanent?: boolean }
   /** Look at the opponent's hand. */
   | { type: 'lookAtHand' }
   /** Put a card from an oracle into its owner's discard (an event that resolved mid-ability). */
@@ -545,8 +564,8 @@ export type Effect =
 export type Condition =
   /** The first card of the target matches the filter. */
   | { card: Target; filter: CardFilter }
-  /** An amount is at least n. */
-  | { amount: Amount; atLeast: number }
+  /** An amount is at least / at most n. */
+  | { amount: Amount; atLeast?: number; atMost?: number }
   /** This ability's player won the last confrontation (Brigid: "if you win the confrontation"). */
   | { wonBattle: true };
 
@@ -589,4 +608,6 @@ export interface AbilityDef {
   afterReveal?: boolean;
   /** Not playable (no effect in a 1-vs-1 game). */
   unplayable?: boolean;
+  /** Can only be used or played while this holds (Vanaras, Pandora's Box). */
+  requires?: Condition;
 }

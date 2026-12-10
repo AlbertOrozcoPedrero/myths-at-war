@@ -257,4 +257,7 @@ export const CTHULHU: Record<string, CardAbilities> = {
 
   // THE WHITE SHIP — Gain 1 POWER per resource in your pantheon (maximum 3).
   CA024: [influence([], [gain({ count: { who: 'you', kinds: ['resource'], zones: ['pantheon'] }, max: 3 })])],
+
+  // CUNNING FORTUNE (binder batch of 2026-12-10) — CONFRONTATION: Discard a card; draw two cards.
+  CA025: [confrontation([{ type: 'discard', target: choose('Discard a card', {}) }], [{ type: 'draw', amount: 2 }])],
 };
