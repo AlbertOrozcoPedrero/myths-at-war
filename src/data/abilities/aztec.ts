@@ -36,7 +36,7 @@ export const AZTEC: Record<string, CardAbilities> = {
   // CHALCHIUHTLICUE — Remove 2 POWER from her: an enemy character can't be assigned this turn.
   AC003: [influence([pay(2, self)], [{ type: 'preventAssign', target: choose("Choose an enemy that can't be assigned", { who: 'enemy', zones: ['pantheon'] }) }])],
 
-  // TLAZOLTEOTL — Remove 1 POWER from her: give -1 ATTACK to each character on the battlefield.
+  // TLAZOLTEOTL — Remove 1 POWER from her: give -1 STRENGTH to each character on the battlefield.
   AC004: [confrontation([pay(1, self)], [{ type: 'modify', attack: -1, target: all({ zones: ['battlefield'] }) }])],
 
   // CHICOMECOATL — Tire: your opponent loses 1 POWER for each action they play this confrontation.
@@ -106,7 +106,7 @@ export const AZTEC: Record<string, CardAbilities> = {
   // PALACE OF MOCTEZUMA — Copy the ability of an opponent's resource.
   AR004: [influence([], [{ type: 'copyAbility', from: choose("Choose an opponent's resource", { who: 'enemy', kinds: ['resource'], zones: ['pantheon'], hasAbility: true }), to: self }])],
 
-  // SACRIFICIAL ALTAR — Tire: give -1 ATTACK to an enemy character.
+  // SACRIFICIAL ALTAR — Tire: give -1 STRENGTH to an enemy character.
   AR005: [influence([tire(self)], [{ type: 'modify', attack: -1, target: choose('Choose an enemy character', { who: 'enemy' }) }])],
 
   // TONALPOHUALLI — Remove 1 POWER from your characters in play: gain as much POWER as you removed.
@@ -158,7 +158,7 @@ export const AZTEC: Record<string, CardAbilities> = {
   // ACTIVE SACRIFICE — Destroy your mortal: gain as much POWER as its MAX POWER.
   AA001: [confrontation([destroyCost(choose('Choose your mortal to destroy', { who: 'you', mortal: true, zones: IN_PLAY }, 'm'))], [gain({ stat: 'maxPower', of: it('m') })])],
 
-  // THE THEFT OF FIRE — Remove all ATTACK bonuses from the characters on the battlefield.
+  // THE THEFT OF FIRE — Remove all STRENGTH bonuses from the characters on the battlefield.
   AA002: [confrontation([], [{ type: 'clearAttackChanges', which: 'bonuses', target: all({ zones: ['battlefield'] }) }])],
 
   // OBSIDIAN HAWK — Destroy your mortal: destroy an enemy mortal.
@@ -187,7 +187,7 @@ export const AZTEC: Record<string, CardAbilities> = {
   // FIVE MAIDENS — Remove 1 POWER from an enemy character.
   AA007: [confrontation([], [removePower(1, choose('Choose an enemy character', { who: 'enemy' }))])],
 
-  // HUICHOLES — Drain and destroy your mortal: your character gains ATTACK equal to the POWER removed.
+  // HUICHOLES — Drain and destroy your mortal: your character gains STRENGTH equal to the POWER removed.
   AA008: [
     confrontation(
       [drainCost(choose('Choose your mortal to drain and destroy', { who: 'you', mortal: true, zones: IN_PLAY }, 'm')), destroyCost(it('m'))],
@@ -213,6 +213,6 @@ export const AZTEC: Record<string, CardAbilities> = {
   // THE WARRIOR'S OFFERING (binder batch of 2026-12-10) — CONFRONTATION: Tire an enemy character.
   AA016: [confrontation([], [{ type: 'tire', target: choose('Choose an enemy character to tire', { who: 'enemy', tired: false }) }])],
 
-  // TONATIUH (binder photo p6 of 2026-12-10) — INFLUENCE: Give +1 ATTACK to your Aztec WARRIORS.
+  // TONATIUH (binder photo p6 of 2026-12-10) — INFLUENCE: Give +1 STRENGTH to your Aztec WARRIORS.
   AC024: [influence([], [{ type: 'modify', attack: 1, target: all({ who: 'you', zones: IN_PLAY, traits: ['WARRIOR'], mythology: 'aztec' }) }])],
 };

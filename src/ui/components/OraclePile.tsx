@@ -30,7 +30,7 @@ interface Props {
 const native = Platform.OS !== 'web';
 
 /**
- * One oracle: the face-up top card, drawn like every other card (ATTACK top
+ * One oracle: the face-up top card, drawn like every other card (STRENGTH top
  * left, POWER on it top right, COST bottom left), or a face-down back; plus a
  * depth edge and how many cards are left.
  */

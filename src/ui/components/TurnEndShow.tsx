@@ -19,7 +19,7 @@ const GATHER = 128;
 /** The army totals' badge size (px). */
 const BIG = 68;
 
-/** A character's ATTACK flying from its card into its army's total (positions in the layer, px). */
+/** A character's STRENGTH flying from its card into its army's total (positions in the layer, px). */
 /** The margin flying from the winner's total to a reserve on a bar (layer px). */
 interface Chip {
   player: PlayerId;
@@ -32,7 +32,7 @@ interface Flyer {
   key: string;
   player: PlayerId;
   value: number;
-  /** The card's ATTACK badge, copied: its top left in the layer, size, color and icon. */
+  /** The card's STRENGTH badge, copied: its top left in the layer, size, color and icon. */
   from: { x: number; y: number };
   size: number;
   color: string;
@@ -42,7 +42,7 @@ interface Flyer {
 
 /**
  * The resolution, played over the battlefield after the phase banner (under a dark veil): each army's total badge pops up at 0 near
- * the line, then a copy of each character's ATTACK badge flies off its card and sinks into it like a drop into a bubble, left to right, both armies at once,
+ * the line, then a copy of each character's STRENGTH badge flies off its card and sinks into it like a drop into a bubble, left to right, both armies at once,
  * the total counting up as each lands. Then the two totals crash together on the line with sparks, the
  * loser's half shakes, a changed reserve shows how much on its bar, the winner's total grows, the loser's
  * fades, and the result appears. The store times the step (`showStepMs`); this only animates it.
@@ -120,7 +120,7 @@ export function TurnEndShow() {
               });
             army.forEach((id, i) => {
               const r = boxes.get(id)!;
-              // The ATTACK badge, where the card face draws it (`CornerChips`): the card's top left corner; the card sits at the bottom of its slot.
+              // The STRENGTH badge, where the card face draws it (`CornerChips`): the card's top left corner; the card sits at the bottom of its slot.
               const cardW = Math.min(r.width, r.height / u.cardAspect);
               const left = r.x + (r.width - cardW) / 2;
               const top = r.y + r.height - cardW * u.cardAspect;
@@ -173,7 +173,7 @@ export function TurnEndShow() {
             return;
           }
           // The winner runs over the loser without slowing down: the loser's total is blown apart on the spot, and
-          // the winner's plows on through, counting down by the loser's ATTACK, carrying the margin into the loser's half.
+          // the winner's plows on through, counting down by the loser's STRENGTH, carrying the margin into the loser's half.
           const loser = other(winner);
           const side = loser === me ? 1 : -1;
           const into = side * GATHER;
@@ -373,7 +373,7 @@ function FlyingChip({ chip, onLand }: { chip: Chip; onLand: () => void }) {
 }
 
 /**
- * A copy of a card's ATTACK badge flying into its army's total (`to` = the total's center in the layer):
+ * A copy of a card's STRENGTH badge flying into its army's total (`to` = the total's center in the layer):
  * it pops off the card, then shrinks as it sinks into the big badge.
  */
 function FlyingBadge({ flyer, to, onLand }: { flyer: Flyer; to: { x: number; y: number }; onLand: () => void }) {

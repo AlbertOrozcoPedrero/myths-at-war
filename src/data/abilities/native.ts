@@ -39,10 +39,10 @@ const noReadyInPlay: Effect = {
 
 /** ERA II abilities, aligned with each card's printed abilities. null = not playable yet. */
 export const NATIVE: Record<string, CardAbilities> = {
-  // ADLIVUN — CONFRONTATION: Choose your character: its ATTACK counts even if it is drained.
+  // ADLIVUN — CONFRONTATION: Choose your character: its STRENGTH counts even if it is drained.
   TT001: [confrontation([], [{ type: 'mark', as: 'drainedFighter', target: choose('Choose your character', { who: 'you' }) }])],
 
-  // THE CELESTIAL ISLAND — CONFRONTATION: Create a character (Spirit 2 ATTACK / 0 cost / 2 MAX POWER / 1 POWER). Destroy it at the end of CONFRONTATION.
+  // THE CELESTIAL ISLAND — CONFRONTATION: Create a character (Spirit 2 STRENGTH / 0 cost / 2 MAX POWER / 1 POWER). Destroy it at the end of CONFRONTATION.
   TT002: [confrontation([], [{ type: 'createCharacter', token: spirit('celestial-island-spirit', 2, 2, 1), onBattlefield: true, destroyAfterBattle: true }])],
 
   // SEDNA — CONFRONTATION: Drain your character with at least 1 POWER: drain an enemy character.
@@ -53,10 +53,10 @@ export const NATIVE: Record<string, CardAbilities> = {
     ),
   ],
 
-  // ATAENSIC — CONFRONTATION: Give -2 ATTACK to an enemy character.
+  // ATAENSIC — CONFRONTATION: Give -2 STRENGTH to an enemy character.
   TC002: [confrontation([], [{ type: 'modify', attack: -2, target: choose('Choose an enemy character', { who: 'enemy' }) }])],
 
-  // TAWISKARON — CONFRONTATION: Destroy your mortal: create a character (Spirit 3 ATTACK / 0 cost / 0 MAX POWER / 1 POWER) on the battlefield.
+  // TAWISKARON — CONFRONTATION: Destroy your mortal: create a character (Spirit 3 STRENGTH / 0 cost / 0 MAX POWER / 1 POWER) on the battlefield.
   TC003: [
     confrontation(
       [destroyCost(choose('Choose your mortal to destroy', { who: 'you', mortal: true }))],
@@ -64,7 +64,7 @@ export const NATIVE: Record<string, CardAbilities> = {
     ),
   ],
 
-  // HAHGWEHDIYU — CONFRONTATION: Give +1 ATTACK to your SPIRIT characters.
+  // HAHGWEHDIYU — CONFRONTATION: Give +1 STRENGTH to your SPIRIT characters.
   TC004: [confrontation([], [{ type: 'modify', attack: 1, target: all({ who: 'you', traits: ['SPIRIT'] }) }])],
 
   // THE CREATOR — CONFRONTATION: Destroy X of your characters with the trait SPIRIT: gain 2 POWER for each character destroyed this way.
@@ -102,7 +102,7 @@ export const NATIVE: Record<string, CardAbilities> = {
     ),
   ],
 
-  // JOGAOH — INFLUENCE: Create a character (Spirit 0 ATTACK / 0 cost / 2 MAX POWER / 0 POWER).
+  // JOGAOH — INFLUENCE: Create a character (Spirit 0 STRENGTH / 0 cost / 2 MAX POWER / 0 POWER).
   TC011: [influence([], [{ type: 'createCharacter', token: spirit('jogaoh-spirit', 0, 2, 0) }])],
 
   // MANITOU — INFLUENCE: Move your SPIRIT character to the battlefield.
@@ -111,7 +111,7 @@ export const NATIVE: Record<string, CardAbilities> = {
   // GA-GAAH, THE CROW — INFLUENCE: A resource in your oracle gains 1 POWER.
   TC013: [influence([], [addPower(1, choose('Choose a resource in your oracle', { who: 'you', zones: ['oracle'], kinds: ['resource'] }))])],
 
-  // GENDEWITHA — INFLUENCE: Tire your WARRIOR: give -2 ATTACK to an enemy character.
+  // GENDEWITHA — INFLUENCE: Tire your WARRIOR: give -2 STRENGTH to an enemy character.
   TC014: [
     influence(
       [tire(choose('Choose your WARRIOR to tire', { who: 'you', traits: ['WARRIOR'], tired: false }))],
@@ -122,10 +122,10 @@ export const NATIVE: Record<string, CardAbilities> = {
   // NEOGA, THE DEER — INFLUENCE: Gain 2 POWER on your SPIRIT character.
   TC015: [influence([], [addPower(2, choose('Choose your SPIRIT character', { who: 'you', traits: ['SPIRIT'] }))])],
 
-  // OSKEHA, THE FERRET — CONFRONTATION: Give -1 ATTACK to an enemy character.
+  // OSKEHA, THE FERRET — CONFRONTATION: Give -1 STRENGTH to an enemy character.
   TC016: [confrontation([], [{ type: 'modify', attack: -1, target: choose('Choose an enemy character', { who: 'enemy' }) }])],
 
-  // WALKING BEAR — INFLUENCE: Choose your WARRIOR: its ATTACK counts even if it is drained.
+  // WALKING BEAR — INFLUENCE: Choose your WARRIOR: its STRENGTH counts even if it is drained.
   TC017: [influence([], [{ type: 'mark', as: 'drainedFighter', target: choose('Choose your WARRIOR', { who: 'you', traits: ['WARRIOR'] }) }])],
 
   // HIAWATHA — CONFRONTATION: Gain 1 POWER on your god in an oracle.
@@ -134,14 +134,14 @@ export const NATIVE: Record<string, CardAbilities> = {
   // SOSONDOWAH — INFLUENCE: Move this character to the battlefield.
   TC020: [influence([], [{ type: 'moveToBattlefield', target: self }])],
 
-  // WENDIGO — INFLUENCE: Copy the ATTACK of your SPIRIT character.
+  // WENDIGO — INFLUENCE: Copy the STRENGTH of your SPIRIT character.
   TC021: [influence([], [{ type: 'copyAttack', from: choose('Choose your SPIRIT character', { who: 'you', traits: ['SPIRIT'], not: ['self'] }), to: self }])],
 
-  // KWAKWAKA'WAKW — CONFRONTATION: Create a character (Spirit 2 ATTACK / 0 cost / 2 MAX POWER / 2 POWER). (No tire: once per turn.)
+  // KWAKWAKA'WAKW — CONFRONTATION: Create a character (Spirit 2 STRENGTH / 0 cost / 2 MAX POWER / 2 POWER). (No tire: once per turn.)
   TR001: [confrontation([], [{ type: 'createCharacter', token: spirit('kwakwakawakw-spirit', 2, 2, 2) }])],
 
-  // LONGHOUSE — INFLUENCE: Destroy your SPIRIT character: gain POWER equal to its ATTACK.
-  // (ATTACK is read before the destroy: a destroyed token vanishes.)
+  // LONGHOUSE — INFLUENCE: Destroy your SPIRIT character: gain POWER equal to its STRENGTH.
+  // (STRENGTH is read before the destroy: a destroyed token vanishes.)
   TR002: [
     influence(
       [{ type: 'select', target: choose('Choose your SPIRIT character to destroy', { who: 'you', traits: ['SPIRIT'] }, 'c') }],
@@ -193,7 +193,7 @@ export const NATIVE: Record<string, CardAbilities> = {
   // VOTIVE AXE — CONFRONTATION: Choose a character: it can't gain POWER this turn.
   TQ004: [confrontation([], [{ type: 'rule', rule: { kind: 'noGain' }, target: choose('Choose a character', {}), duration: 'turn' }])],
 
-  // AGRIMONY — CONFRONTATION: Remove all ATTACK bonuses and penalties from a character.
+  // AGRIMONY — CONFRONTATION: Remove all STRENGTH bonuses and penalties from a character.
   TS001: [confrontation([], [{ type: 'clearAttackChanges', which: 'all', target: choose('Choose a character', {}) }])],
 
   // ALGONQUIN TAILORING — INFLUENCE: Move one of your equipments between two of your characters, ignoring its cost.
@@ -230,7 +230,7 @@ export const NATIVE: Record<string, CardAbilities> = {
   // GHOST DANCE — CONFRONTATION: Tire all characters in the opposing pantheon.
   TA002: [confrontation([], [{ type: 'tire', target: all({ who: 'enemy', zones: ['pantheon'] }) }])],
 
-  // HIAWATHA AND DEGANAWIDAH — CONFRONTATION: Give +1 ATTACK to your character for each different mythology your opponent has in play.
+  // HIAWATHA AND DEGANAWIDAH — CONFRONTATION: Give +1 STRENGTH to your character for each different mythology your opponent has in play.
   TA003: [
     confrontation(
       [],
@@ -284,7 +284,7 @@ export const NATIVE: Record<string, CardAbilities> = {
     ]),
   ],
 
-  // THE TWELVE YEARS — INFLUENCE: Remove 1 POWER from your character: permanently give +1 ATTACK and the trait WARRIOR to that character.
+  // THE TWELVE YEARS — INFLUENCE: Remove 1 POWER from your character: permanently give +1 STRENGTH and the trait WARRIOR to that character.
   TA007: [
     influence(
       [pay(1, choose('Choose your character to pay 1 POWER', { who: 'you' }, 'c'))],

@@ -234,7 +234,7 @@ describe('effect language: lasting rules, oracles and hands', () => {
     let s = influence();
     const harald = put(s, 1, 'NC011', 1);
     put(s, 1, 'NC011', 1);
-    const raid = onOracle(s, 1, 'NE002', false); // Up Helly Aa: your warriors +1 ATTACK
+    const raid = onOracle(s, 1, 'NE002', false); // Up Helly Aa: your warriors +1 STRENGTH
     const src = source(s, { costs: [], effects: [{ type: 'revealOracle', target: { choose: { zones: ['oracleHidden'] }, prompt: 'Reveal' } }] });
     s = use(s, src);
     s = pick(s, [raid]);

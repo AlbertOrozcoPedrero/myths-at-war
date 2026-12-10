@@ -32,7 +32,7 @@ export const STATICS: Record<string, StaticAbility[]> = {
   GQ001: [{ type: 'grantTraits', traits: ['WARRIOR', 'HERO'] }],
   // AMBROSIA — This character has the trait GOD.
   GQ002: [{ type: 'grantTraits', traits: ['GOD'] }],
-  // ARVAD — If it is the only character in its army, it has 0 ATTACK.
+  // ARVAD — If it is the only character in its army, it has 0 STRENGTH.
   AC014: [{ type: 'aloneZeroAttack' }],
   // CHIMALLI — This character has the trait SUMMONER.
   AQ003: [{ type: 'grantTraits', traits: ['SUMMONER'] }],

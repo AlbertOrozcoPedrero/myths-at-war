@@ -74,8 +74,8 @@ export const JAPANESE: Record<string, CardAbilities> = {
     influence([], [{ type: 'ready', resetUses: true, target: choose('Choose your tired resource (cost 2 or less)', { who: 'you', kinds: ['resource'], maxCost: 2, tired: true }) }]),
   ],
 
-  // EARTH TALISMAN — static cost reduction (later); INFLUENCE: Give -1 ATTACK to an enemy character.
-  JQ007: [null, influence([], [{ type: 'modify', attack: -1, target: choose('Choose an enemy character to get -1 ATTACK', { who: 'enemy' }) }])],
+  // EARTH TALISMAN — static cost reduction (later); INFLUENCE: Give -1 STRENGTH to an enemy character.
+  JQ007: [null, influence([], [{ type: 'modify', attack: -1, target: choose('Choose an enemy character to get -1 STRENGTH', { who: 'enemy' }) }])],
 
   // FIRE TALISMAN — static cost reduction (later); INFLUENCE: Choose an enemy character; remove 1 POWER from it.
   JQ008: [null, influence([], [{ type: 'removePower', amount: 1, target: choose('Choose an enemy character to lose 1 POWER', { who: 'enemy' }) }])],
@@ -88,7 +88,7 @@ export const JAPANESE: Record<string, CardAbilities> = {
     ),
   ],
 
-  // AOSAGINOBI — INFLUENCE: Remove 1 POWER from your summoner: create a character with 2 ATTACK and 2 POWER. Destroy it at the end of the turn.
+  // AOSAGINOBI — INFLUENCE: Remove 1 POWER from your summoner: create a character with 2 STRENGTH and 2 POWER. Destroy it at the end of the turn.
   JS004: [
     influence(
       [pay(1, carrier)],
@@ -109,7 +109,7 @@ export const JAPANESE: Record<string, CardAbilities> = {
     ]),
   ],
 
-  // WEAKENING MIST — ENVIRONMENT, CONFRONTATION: Give -2 ATTACK to each character on the battlefield.
+  // WEAKENING MIST — ENVIRONMENT, CONFRONTATION: Give -2 STRENGTH to each character on the battlefield.
   JA004: [confrontation([], [{ type: 'modify', attack: -2, target: all({ who: 'any' }) }])],
 
   // ENFORCED PEACE — INFLUENCE: Remove 1 POWER from an enemy character.
@@ -152,7 +152,7 @@ export const JAPANESE: Record<string, CardAbilities> = {
     ),
   ],
 
-  // BUTTERFLY AND WARRIOR — BATTLE, INFLUENCE: the player with more ATTACK gains POWER equal to the margin (no reserve loss).
+  // BUTTERFLY AND WARRIOR — BATTLE, INFLUENCE: the player with more STRENGTH gains POWER equal to the margin (no reserve loss).
   JA015: [influence([], [{ type: 'battleMode', mode: 'winnerGainsMargin' }])],
 
   // ---- Events (resolve when revealed) ----
@@ -184,10 +184,10 @@ export const JAPANESE: Record<string, CardAbilities> = {
   // AME-NO-MI-KURAMI — Remove 1 POWER from Ame-no-mi-Kurami: move an enemy back to its pantheon.
   JC004: [confrontation([pay(1, self)], [{ type: 'moveToPantheon', target: choose('Choose an enemy to send back', { who: 'enemy' }) }])],
 
-  // AME-NO-OSHIDO-MIMI — Give -2 ATTACK to an enemy character.
+  // AME-NO-OSHIDO-MIMI — Give -2 STRENGTH to an enemy character.
   JC005: [confrontation([], [{ type: 'modify', attack: -2, target: choose('Choose an enemy character', { who: 'enemy' }) }])],
 
-  // SUSANOO — Remove 1 POWER from Susanoo: gain +1 ATTACK. (Twice per turn.)
+  // SUSANOO — Remove 1 POWER from Susanoo: gain +1 STRENGTH. (Twice per turn.)
   JC014: [confrontation([pay(1, self)], [{ type: 'modify', attack: 1, target: self }], { usesPerTurn: 2 })],
 
   // YASUTAKI — Remove 2 POWER from Yasutaki: gain 2 POWER on your Japanese character in an oracle.
@@ -230,7 +230,7 @@ export const JAPANESE: Record<string, CardAbilities> = {
     ),
   ],
 
-  // INARI — (static aura); Remove 1 POWER from Inari: create a "Kitsune Spirit" (1 ATTACK, 2 MAX POWER, 1 POWER).
+  // INARI — (static aura); Remove 1 POWER from Inari: create a "Kitsune Spirit" (1 STRENGTH, 2 MAX POWER, 1 POWER).
   JC015: [null, influence([pay(1, self)], [{ type: 'createCharacter', token: { key: 'kitsune', name: 'KITSUNE SPIRIT', attack: 1, power: 1, maxPower: 2 } }])],
 
   // HOUOU — (static); Remove 1 POWER from an enemy character.

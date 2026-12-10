@@ -21,19 +21,19 @@ This document is the rules spec the engine (pure TypeScript `applyAction` reduce
 ### Card kinds
 
 **Gods deck** (20 cards, dealt into the oracles):
-- **Characters**: have ATTACK, MAX POWER and COST. Traits include GOD, MORTAL, WARRIOR, SUMMONER, DEMON…
+- **Characters**: have STRENGTH, MAX POWER and COST. Traits include GOD, MORTAL, WARRIOR, SUMMONER, DEMON…
 - **Resources**: permanents with abilities.
 - **Events**: resolve when revealed in an oracle.
 
 **Design deck** (30 cards; your hand is drawn from it):
 - **Design cards** (played from the hand): INFLUENCE design cards are played in the influence phase, CONFRONTATION design cards in battle, and BATTLE design cards change the battle resolution. (The code calls this card kind `action`.)
 - **Action:** anything a player does on their turn: play a design card, use an ability, meditate, equip, assign. **Passing is not an action.**
-- **Equipment**: attached to a character. Weapons and armor change ATTACK and MAX POWER.
+- **Equipment**: attached to a character. Weapons and armor change STRENGTH and MAX POWER.
 - **Summons**: equipment that only SUMMONER characters can carry.
 
 ### Character stats
 
-- **ATTACK**: the strength it adds to its army in battle. It can't go below 0.
+- **STRENGTH**: what it adds to its army in battle. It can't go below 0. The printed Spanish cards call it F (Fuerza); it was called ATTACK here until 2026-12-11 (the user renamed it), and the code still calls it `attack`.
 - **POWER / MAX POWER**: the POWER the character carries, and its cap. POWER above MAX is trimmed at the end of the turn. A character with 0 POWER adds nothing in battle.
 - **COST**: the POWER a card needs on it, in its oracle, to enter the pantheon.
 
@@ -129,9 +129,9 @@ Possible actions (passing ends nothing by itself and is not an action):
 
 ### Phase 3c — Resolution (end of Confrontation)
 
-1. **Army ATTACK** is the sum of the ATTACK of each fighter, except:
+1. **Army STRENGTH** is the sum of the STRENGTH of each fighter, except:
    - A fighter with **0 POWER adds nothing**.
-   - A **tired** fighter adds **half** its ATTACK (rounded down).
+   - A **tired** fighter adds **half** its STRENGTH (rounded down).
 2. The higher total wins. The **loser's central reserve loses the difference** (margin of victory), stopping at 0. A reserve can never go below 0. On a tie, nothing happens. Effects that change the margin (Apkallu, Tristan, Scroll of the Titans) stop at 0, which counts as a tie: the winner never flips (the user, 2026-12-10).
 3. Some cards change the resolution (battle modes), e.g.:
    - destroy an enemy character with MAX POWER ≤ the margin (The Fall of Baldr);
@@ -168,8 +168,8 @@ Possible actions (passing ends nothing by itself and is not an action):
 - **Uses:** each ability can be used **once per turn** unless it says otherwise.
 - **Tired cards:** they can't use abilities unless the ability says so.
 - **CONFRONTATION abilities of characters** work only while the character is fighting (on the battlefield); an equipment or summon follows its carrier. Resources and the pantheon card use theirs from the pantheon.
-  - **Resources shown on the Battlefield are still in the pantheon.** The board also draws a player's resources with a CONFRONTATION ability on the Battlefield scene (while that player has characters there), only so they can be used where the battle is. That's display only: for every rule they stay in the pantheon. They aren't fighters, add no ATTACK, aren't assigned or sent back in Reorganization, effects that touch "the battlefield" or "fighters" don't affect them, and effects that touch the pantheon do. When writing rules or card text, always say they're in the pantheon.
-- **Equipment and summons:** their abilities work even if the carrier is tired; only the equipment itself being tired stops them. A tired equipment doesn't halve its carrier's ATTACK (only a tired carrier fights at half).
+  - **Resources shown on the Battlefield are still in the pantheon.** The board also draws a player's resources with a CONFRONTATION ability on the Battlefield scene (while that player has characters there), only so they can be used where the battle is. That's display only: for every rule they stay in the pantheon. They aren't fighters, add no STRENGTH, aren't assigned or sent back in Reorganization, effects that touch "the battlefield" or "fighters" don't affect them, and effects that touch the pantheon do. When writing rules or card text, always say they're in the pantheon.
+- **Equipment and summons:** their abilities work even if the carrier is tired; only the equipment itself being tired stops them. A tired equipment doesn't halve its carrier's STRENGTH (only a tired carrier fights at half).
 - **Where:** abilities work from the pantheon and the battlefield. A few work from other zones (e.g. Bennu from the discard pile).
 - **No interruptions:** an ability or card resolves completely before anything else happens.
 - **Default zone:** a target with no zone given is in the ability's own zone. INFLUENCE abilities target the pantheon; CONFRONTATION abilities target the battlefield.
@@ -191,7 +191,7 @@ Possible actions (passing ends nothing by itself and is not an action):
 - **Mortal:** any character that is not a GOD or GODDESS (demons, creatures and Great Old Ones included). No card prints a MORTAL trait.
 - **Removing POWER:** an *effect* that removes more POWER than a card or reserve has removes whatever is there (Mitsudomoe on an enemy with 1 POWER removes 1). A *cost* (the part before ":") must be paid in full: Heimdall with 1 POWER can't use "Remove 2 POWER from Heimdall: …".
 - **POWER on oracle cards:** an effect that adds POWER to a card waiting in an oracle (Asgard, Yasutaki) never brings it into play by itself. The card enters at its owner's next Confirm, if it has enough POWER then.
-- **Duration:** a change to ATTACK, MAX POWER or traits lasts **until the end of the turn**, unless the card says "permanently" / "(permanent)".
+- **Duration:** a change to STRENGTH, MAX POWER or traits lasts **until the end of the turn**, unless the card says "permanently" / "(permanent)".
 - **Timing keywords:** INFLUENCE and CONFRONTATION.
 - **Event traits:** FESTIVAL and PLAGUE.
 - **Search (e.g. Thor finds Mjolnir):** the found card is equipped normally, so the character pays its cost (with any discount: Thor pays 2 for Mjolnir). The deck is shuffled afterwards. The ability can't be used if the card isn't in the deck or can't be equipped.
@@ -209,7 +209,7 @@ Possible actions (passing ends nothing by itself and is not an action):
 - **Remove X POWER with no card named** ("All players remove 1 POWER", Shemu, Chicomecoatl, Plague of Locusts): from the central reserve, like "Gain X".
 - **Cancel a character's ability** (Plague of Frogs, Wicker Man, Gridr, Inanna): **one** ability, until end of turn. If the character has two, the player picks which. Always-on abilities (e.g. Enkidu's "cannot meditate") can't be cancelled this way. *(Confirmed.)* **Cancel a pantheon's ability** (Mictlan, Descent into the Underworld): the pantheon card's ability, until end of turn. "Permanently remove an ability" (Cthulhu, Shub-Niggurath, Yig, Yog-Sothoth) lasts all game.
 - **"…removing as much POWER as its cost"** (Book of the Dead, Shining Trapezohedron, Architect's Plans): paid from your central reserve.
-- **ATTACK bonuses and penalties** (Theseus, The Theft of Fire, Scorpion King's Mace): only changes from abilities, design cards and events. Equipment keeps its ATTACK.
+- **STRENGTH bonuses and penalties** (Theseus, The Theft of Fire, Scorpion King's Mace): only changes from abilities, design cards and events. Equipment keeps its STRENGTH.
 - **Back from the discard to the pantheon** (Hela, Charon, Bennu…): with 0 POWER, like Sleipnir.
 - **Flip (Mist of the Smoking Mirror):** reveal the face-down top card of one or two of your oracles.
 - **The Cats of Ulthar:** until end of turn, no card or ability can choose that character.
@@ -240,9 +240,9 @@ Possible actions (passing ends nothing by itself and is not an action):
 - **Nue, Thebes:** the moved equipment ignores its cost but follows the equipping rules (summons only on SUMMONERs, gods-only equipment only on gods…). *(Confirmed.)*
 - **Copying a card with two abilities:** you pick which one. *(Confirmed.)*
 - **Rivers of Power:** four picks, each removing 1 POWER from one of your characters; the same character can be picked again. *(Confirmed.)*
-- **Pain and Life:** X is at most 3 and at most the summoner's MAX POWER (it can't go below 0); it gets -X MAX POWER and +X ATTACK. *(Confirmed.)*
-- **Flesh-Eater:** its creatures are destroyed right after the battle. **Ra:** the ATTACK lasts until end of turn. *(Confirmed.)*
-- **Hephaestus:** the created weapon is a token named "Forged Weapon" (+1 ATTACK / +1 MAX POWER), for any of your characters without a weapon. *(Confirmed.)*
+- **Pain and Life:** X is at most 3 and at most the summoner's MAX POWER (it can't go below 0); it gets -X MAX POWER and +X STRENGTH. *(Confirmed.)*
+- **Flesh-Eater:** its creatures are destroyed right after the battle. **Ra:** the STRENGTH lasts until end of turn. *(Confirmed.)*
+- **Hephaestus:** the created weapon is a token named "Forged Weapon" (+1 STRENGTH / +1 MAX POWER), for any of your characters without a weapon. *(Confirmed.)*
 - **Equipment slots:** a character carries at most 1 weapon and 1 armor, plus any number of other equipment.
 - **Loki, Sasuke, Charioteer, Pegasus:** their CONFRONTATION ability works from the pantheon. *(Confirmed.)*
 - **Loki (move rule):** in the pantheon he can only move himself to the battlefield; on the battlefield he can move any of your characters from the pantheon.
@@ -262,7 +262,7 @@ Possible actions (passing ends nothing by itself and is not an action):
 #### ERA II rules *(confirmed)*
 
 - **Exile:** a separate zone per player. A card exiled by an effect is controlled by whoever exiled it (it counts as theirs for effects that look at exile). Exiled cards don't come back unless a card says so.
-- **Voodoo counters:** an equipment token (cost 0, -1 ATTACK, +0 MAX POWER) put on an enemy character. It reads "destroy this card if you win a confrontation": when the carrier's army wins a battle, every voodoo counter on that side goes away. Otherwise they stay between turns. If the character leaves play, its counters go with it.
+- **Voodoo counters:** an equipment token (cost 0, -1 STRENGTH, +0 MAX POWER) put on an enemy character. It reads "destroy this card if you win a confrontation": when the carrier's army wins a battle, every voodoo counter on that side goes away. Otherwise they stay between turns. If the character leaves play, its counters go with it.
 - **PORTAL** cards put a card into play directly; **NEWS** cards sit face-up on an oracle (any oracle, yours or the opponent's) and are discarded when that oracle empties. Both are cards in play: their statics work and they can be destroyed.
 - **Phase order:** see section 4 (the turn's phases). Next turn's order, if a card changed it, is in `nextTurnOrder`.
 - **World Renewal:** the extra moves count for assignment moves too.
@@ -298,14 +298,14 @@ These waited for new pieces of the effect language. How each one reads:
 - **Laughter of the Woods:** use a CONFRONTATION ability of one of your pantheon characters as if it were fighting. It counts as that card's use for the turn (the user, 2026-12-10), so it needs a use left and the card pays the ability's costs.
 - **Loka:** your characters can meditate in CONFRONTATION too (as a CONFRONTATION action, from the pantheon). Its INFLUENCE trait GOD lasts until your next INFLUENCE phase.
 - **Red Fort of Agra:** look at the top two cards of your design deck, draw one; the other goes back on top (the user, 2026-12-10).
-- **Tower of Babel:** DEMON and +3 ATTACK until end of turn; if the character goes back from the battlefield to the pantheon this turn (Reorganization or an effect), it is destroyed. A character that never fights is safe.
+- **Tower of Babel:** DEMON and +3 STRENGTH until end of turn; if the character goes back from the battlefield to the pantheon this turn (Reorganization or an effect), it is destroyed. A character that never fights is safe.
 - **Cloak of Light:** its carrier can't be destroyed.
 - **Etana and the Eagle, Votive Axe:** only the chosen character can't meditate / can't gain POWER this turn (POWER from any source: effects, meditation, moved POWER).
 - **The Turtle's Back:** name Action or Equipment, then pick a player; you look at the top card of their design deck and discard it if it is of that type.
 - **Papa Legba's House:** an enemy fighter with at least 4 voodoo counters loses all of them and fights on your side (the user, 2026-12-10); right after the battle it goes back to its owner.
-- **Sale of the Soul:** your character gets +2 ATTACK and 2 POWER; if it goes to the battlefield this turn, it is destroyed at the end of the turn.
+- **Sale of the Soul:** your character gets +2 STRENGTH and 2 POWER; if it goes to the battlefield this turn, it is destroyed at the end of the turn.
 - **Ritual Dagger:** the POWER costs of your next INFLUENCE action (a reserve cost, an equip cost, POWER removed from a card) come from the dagger's character instead. Any action uses it up, even one that costs nothing (the user, 2026-12-10).
-- **Bodily Weakness:** -1 ATTACK per voodoo counter on the character.
+- **Bodily Weakness:** -1 STRENGTH per voodoo counter on the character.
 - **Ecstasy:** 2 POWER on your character; it is destroyed at the end of the turn.
 - **Maneki Neko:** search your design deck for a PORTAL into your hand, then shuffle the deck.
 
@@ -313,7 +313,7 @@ These waited for new pieces of the effect language. How each one reads:
 
 39 cards from `scripts/cards/cards.batch-2026-12-10.json` (32 from five photos, 7 more from a sixth: Indra, Narada, Agastya, Durvasas, Apsara, Tonatiuh, Apop), playable since 2026-12-10 (brief: `scripts/cards/HANDOFF-2026-12-10.md`; tests: `src/data/abilities/binder2026.test.ts`). How they read:
 
-- **Vánaras ("your unopposed character"):** works only when the opponent has no characters on the battlefield; then one of your fighters gets +2 ATTACK.
+- **Vánaras ("your unopposed character"):** works only when the opponent has no characters on the battlefield; then one of your fighters gets +2 STRENGTH.
 - **Lahamu and Lahmu:** a cap. After it, each player may take at most 2 more actions in this phase. Passing is not an action and doesn't count; play goes on as usual (play, pass, play…) and the phase still ends on two passes in a row. A player who has used both can only pass.
 - **Marduk's Bow:** its INFLUENCE ability moves the character to the battlefield right away, with no assignment cost; it fights this turn.
 - **The Creation of Man:** each time you play a CONFRONTATION action, you choose whether to pay it from your fighter as usual or from your reserve.
@@ -326,7 +326,7 @@ These waited for new pieces of the effect language. How each one reads:
 - **Cunning Fortune (Ladina Fortuna):** Cthulhu (printed PA018, the Cthulhu set's P prefix). The discard is a cost.
 - **Indra:** the GOD trait lasts until end of turn.
 - **Narada and Agastya ("a design deck"):** either player's; you choose which each time. Agastya looks at the top 3 and puts them back in any order (`reorderDesignTop`; `peekDesignTop` can now look at the opponent's deck).
-- **Apop (EP019)** is a separate card from Apophis (EC020); both stay. **Ahmose (EC023)** has ATTACK 1, as printed (the catalog had 2).
+- **Apop (EP019)** is a separate card from Apophis (EC020); both stay. **Ahmose (EC023)** has STRENGTH 1, as printed (the catalog had 2).
 - **How the new pieces work in the engine:**
   - `requires` on an ability: it can't be used or played unless the condition holds (Vánaras, Pandora's Box, Bhutas). A condition's amount can now have `atMost`.
   - Rule `winnerGets` (Rudra's Attack, Fomorian Tyranny): applied after the battle when there is a winner. Rule `actionCap` (Lahamu): counts down on every action, blocks actions at 0, passes are free. Rule `cardAssignCost` (Sword of the Moon): one card's assignment cost.

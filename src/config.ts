@@ -49,7 +49,7 @@ export const CONFIG = {
   /** POWER a character pays to move to the battlefield (§4 phase 3). */
   assignmentCost: 1,
 
-  /** A tired fighter's ATTACK is divided by this, rounded down (§4 phase 5). */
+  /** A tired fighter's STRENGTH is divided by this, rounded down (§4 phase 5). */
   tiredAttackDivisor: 2,
 
   /** Design cards each player draws during reorganization. */
@@ -66,7 +66,7 @@ export const CONFIG = {
    * Values are in "reserve POWER" units: 1 POWER in your reserve is worth 1.
    */
   bot: {
-    /** A character's ATTACK, per point. Tired characters can't fight this turn: they count less until it ends. */
+    /** A character's STRENGTH, per point. Tired characters can't fight this turn: they count less until it ends. */
     attack: 1,
     tiredAttack: 0.5,
     /** A character's POWER up to its MAX POWER, per point. */
@@ -356,10 +356,10 @@ export const CONFIG = {
     playCardShare: 0.3,
     playCardMax: 130,
     /**
-     * The battle (`TurnEndShow`): each army's total pops up at 0 (`clashInMs`), then each character's ATTACK flies
+     * The battle (`TurnEndShow`): each army's total pops up at 0 (`clashInMs`), then each character's STRENGTH flies
      * off its card into it, row by row from the top, left to right, both armies at once (one every `clashStepMs`,
      * each flight `clashFlyMs`); after a pause the totals clash on the line.
-     * The winner's total runs over the loser's (`clashRunMs`), counting down by the loser's ATTACK, and carries the
+     * The winner's total runs over the loser's (`clashRunMs`), counting down by the loser's STRENGTH, and carries the
      * margin into the loser's half, where it explodes (after `clashBoomDelayMs`, over `clashBoomMs`): that half shakes
      * (`clashShakeMs`, `clashShakePx`) and the margin flies to the changed reserve on its bar (`reserveFlyMs`; the bar
      * shows it for `reserveHitMs`). On a tie

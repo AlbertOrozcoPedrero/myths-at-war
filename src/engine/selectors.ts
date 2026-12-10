@@ -108,7 +108,7 @@ export function isGod(state: GameState, id: string): boolean {
   return hasTrait(state, id, 'GOD') || hasTrait(state, id, 'GODDESS');
 }
 
-/** Change from effects and auras to a card's ATTACK or MAX POWER. */
+/** Change from effects and auras to a card's STRENGTH or MAX POWER. */
 function modifierBonus(state: GameState, id: string, stat: 'attack' | 'maxPower'): number {
   const fromEffects = state.modifiers.reduce((sum, m) => (m.card === id ? sum + (m[stat] ?? 0) : sum), 0);
   return fromEffects + auraBonus(state, id, stat);
@@ -172,14 +172,14 @@ function attachmentBonus(state: GameState, id: string, stat: 'attack' | 'maxPowe
   return total;
 }
 
-/** An equipment's ATTACK or MAX POWER, with changes made to it (Atlantis, Achilles' Heel). */
+/** An equipment's STRENGTH or MAX POWER, with changes made to it (Atlantis, Achilles' Heel). */
 export function equipmentStat(state: GameState, id: string, stat: 'attack' | 'maxPower'): number {
   const d = defOf(state, id);
   if (d.kind !== 'equipment') return 0;
   return d[stat] + state.modifiers.reduce((sum, m) => (m.card === id ? sum + (m[stat] ?? 0) : sum), 0);
 }
 
-/** Current ATTACK, never below 0. */
+/** Current STRENGTH, never below 0. */
 export function attackOf(state: GameState, id: string): number {
   const d = characterDef(state, id);
   if (!d) return 0;

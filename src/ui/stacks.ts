@@ -2,7 +2,7 @@ import { attackOf, maxPowerOf, type GameState } from '../engine';
 
 /**
  * Identical characters shown as one card with a ×N count, so a crowded pantheon stays readable. Two cards stack only
- * when everything you'd see on them matches: the same card, tired or not, POWER, ATTACK, max POWER and the same
+ * when everything you'd see on them matches: the same card, tired or not, POWER, STRENGTH, max POWER and the same
  * equipment (by card, and whether each piece is tired), plus anything `extra` says about them (e.g. glowing or not).
  */
 export function stackKey(state: GameState, id: string, extra = ''): string {

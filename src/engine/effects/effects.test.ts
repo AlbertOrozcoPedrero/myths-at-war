@@ -130,10 +130,10 @@ describe('abilities', () => {
     expect(maxPowerOf(s, midori)).toBe(before + 1);
   });
 
-  it('until end of turn: Earth Talisman -1 ATTACK and Fehu trait end at reorganization', () => {
+  it('until end of turn: Earth Talisman -1 STRENGTH and Fehu trait end at reorganization', () => {
     let s = influence();
     s.priority = 1;
-    const target = put(s, 0, 'NC006', 3); // Baldr ATK 3
+    const target = put(s, 0, 'NC006', 3); // Baldr STR 3
     const carrierCard = put(s, 1, 'JC005', 2);
     const talisman = attach(s, carrierCard, 'JQ007');
     s = use(s, talisman, 1, 1);
@@ -151,7 +151,7 @@ describe('abilities', () => {
     expect(attackOf(s, target)).toBe(3);
   });
 
-  it('Smithy creates a +1 ATTACK weapon token on a character without a weapon', () => {
+  it('Smithy creates a +1 STRENGTH weapon token on a character without a weapon', () => {
     let s = influence();
     const smithy = put(s, 0, 'NR003');
     const armed = put(s, 0, 'NC011', 1);
@@ -377,7 +377,7 @@ describe('action cards', () => {
     expect(s.cards[groa].power).toBe(1);
   });
 
-  it('Last Breath: +3 ATTACK, destroyed after the battle', () => {
+  it('Last Breath: +3 STRENGTH, destroyed after the battle', () => {
     let s = confront();
     const harald = put(s, 0, 'NC011', 2, 'battlefield');
     const card = put(s, 0, 'NA010', 0, 'hand');
@@ -453,7 +453,7 @@ describe('events', () => {
     expect(s.phase).toBe('oracle');
   });
 
-  it('Up Helly Aa: +1 ATTACK to your warriors until end of turn', () => {
+  it('Up Helly Aa: +1 STRENGTH to your warriors until end of turn', () => {
     let warrior = '';
     const { s } = aboutToReveal('NE002', (g) => {
       warrior = `w${n++}`;
@@ -583,7 +583,7 @@ describe('CONFRONTATION abilities', () => {
 });
 
 describe('BATTLE actions', () => {
-  /** Influence with fighters ready to go: P0 strong (Thor 4 ATK), P1 weak. */
+  /** Influence with fighters ready to go: P0 strong (Thor 4 STR), P1 weak. */
   function battle(mode: string, player: PlayerId) {
     let s = influence();
     const strong = put(s, 0, 'NC002', 5);
@@ -708,7 +708,7 @@ describe('static abilities', () => {
     expect(s.players[0].battlefield).toContain(dverger);
   });
 
-  it('Arvad has 0 ATTACK when fighting alone', () => {
+  it('Arvad has 0 STRENGTH when fighting alone', () => {
     const s = influence();
     const arvad = put(s, 0, 'AC014', 1, 'battlefield');
     expect(attackOf(s, arvad)).toBe(0);

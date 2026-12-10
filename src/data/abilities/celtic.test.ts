@@ -42,7 +42,7 @@ function run(s: GameState, card: string, answers: string[][], ability = 0): Game
 }
 
 describe('celtic abilities', () => {
-  it("Nuada doubles his weapon's ATTACK", () => {
+  it("Nuada doubles his weapon's STRENGTH", () => {
     let s = game('confrontation');
     const nuada = put(s, 0, 'KC008', 'battlefield');
     attach(s, nuada, WEAPON);
@@ -51,7 +51,7 @@ describe('celtic abilities', () => {
     expect(attackOf(s, nuada)).toBe(before + 2);
   });
 
-  it('Mistletoe Rite: the summoner loses 1 MAX POWER for good, a god gains 1 ATTACK for good', () => {
+  it('Mistletoe Rite: the summoner loses 1 MAX POWER for good, a god gains 1 STRENGTH for good', () => {
     let s = game('influence');
     const summoner = put(s, 0, 'KC006', 'pantheon'); // Cernunnos, GOD and SUMMONER
     const rite = attach(s, summoner, 'KS004');

@@ -43,7 +43,7 @@ const SORTS: { id: SortKey; label: string }[] = [
   { id: 'catalog', label: 'Catalog' },
   { id: 'name', label: 'Name' },
   { id: 'cost', label: 'Cost' },
-  { id: 'attack', label: 'Attack' },
+  { id: 'attack', label: 'Strength' },
   { id: 'maxPower', label: 'Max power' },
 ];
 

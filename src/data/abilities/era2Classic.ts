@@ -36,7 +36,7 @@ export const ERA2_CLASSIC: Record<string, CardAbilities> = {
   // GRIDR — CONFRONTATION: Cancel a character's ability.
   NC018: [confrontation([], [{ type: 'silence', duration: 'turn', oneAbility: true, target: choose("Choose a character to cancel", { hasAbility: true }) }])],
 
-  // ALVISS — INFLUENCE: Give +1 ATTACK permanently to an Armour.
+  // ALVISS — INFLUENCE: Give +1 STRENGTH permanently to an Armour.
   NC019: [
     influence([], [{ type: 'modify', attack: 1, permanent: true, target: choose('Choose an armour', { kinds: ['equipment'], slot: 'armor', zones: IN_PLAY }) }]),
   ],
@@ -44,8 +44,8 @@ export const ERA2_CLASSIC: Record<string, CardAbilities> = {
   // BERGELMIR — INFLUENCE: Tire a weapon.
   NC020: [influence([], [{ type: 'tire', target: choose('Choose a weapon to tire', { kinds: ['equipment'], slot: 'weapon', zones: IN_PLAY, tired: false }) }])],
 
-  // HREIDMAR — CONFRONTATION: Move to its pantheon a character with less ATTACK than Hreidmar.
-  NC021: [confrontation([], [{ type: 'moveToPantheon', target: choose('Choose a character with less ATTACK than Hreidmar', { attackVs: { ref: 'self', cmp: 'lt' } }) }])],
+  // HREIDMAR — CONFRONTATION: Move to its pantheon a character with less STRENGTH than Hreidmar.
+  NC021: [confrontation([], [{ type: 'moveToPantheon', target: choose('Choose a character with less STRENGTH than Hreidmar', { attackVs: { ref: 'self', cmp: 'lt' } }) }])],
 
   // BRENNA — INFLUENCE: Give the trait WARRIOR to your character; if it is Norse, permanently.
   NC022: [
@@ -62,7 +62,7 @@ export const ERA2_CLASSIC: Record<string, CardAbilities> = {
     ),
   ],
 
-  // SIGTUNA — INFLUENCE: Create an armour (+1 ATTACK / 0 cost / -1 MAX POWER) and equip it to one of your characters.
+  // SIGTUNA — INFLUENCE: Create an armour (+1 STRENGTH / 0 cost / -1 MAX POWER) and equip it to one of your characters.
   // No "Tire" printed: once per turn, no tire cost.
   NR006: [
     influence(
@@ -88,7 +88,7 @@ export const ERA2_CLASSIC: Record<string, CardAbilities> = {
     influence([], [{ type: 'modify', maxPower: 1, permanent: true, target: choose('Choose an armour', { kinds: ['equipment'], slot: 'armor', zones: IN_PLAY }) }]),
   ],
 
-  // BROKKR'S FORGE — CONFRONTATION: Swap the MAX POWER and ATTACK of an armour.
+  // BROKKR'S FORGE — CONFRONTATION: Swap the MAX POWER and STRENGTH of an armour.
   NA012: [confrontation([], [{ type: 'swapStats', stats: ['attack', 'maxPower'], target: choose('Choose an armour', { kinds: ['equipment'], slot: 'armor' }) }])],
 
   // JORMUNGANDR — INFLUENCE: Destroy your mortal: destroy a resource.
@@ -126,7 +126,7 @@ export const ERA2_CLASSIC: Record<string, CardAbilities> = {
   // ROKUROKUBI — CONFRONTATION: Remove 1 POWER from the opponent's reserve.
   JC024: [confrontation([], [{ type: 'loseReserve', player: 'opponent', amount: 1 }])],
 
-  // TAKEYAMA — INFLUENCE: Create an ASHIGARU character (1 ATTACK / 0 cost / 2 MAX POWER).
+  // TAKEYAMA — INFLUENCE: Create an ASHIGARU character (1 STRENGTH / 0 cost / 2 MAX POWER).
   // No "Tire" printed: once per turn, no tire cost.
   JR006: [influence([], [{ type: 'createCharacter', token: { key: 'ashigaru', name: 'ASHIGARU', attack: 1, power: 0, maxPower: 2, traits: ['ASHIGARU'] } }])],
 
@@ -153,7 +153,7 @@ export const ERA2_CLASSIC: Record<string, CardAbilities> = {
   // PALLANTEUM — CONFRONTATION: Ready your character with the trait HERO.
   GT003: [confrontation([], [{ type: 'ready', target: choose('Choose your tired HERO', { who: 'you', traits: ['HERO'], tired: true }) }])],
 
-  // ACHILLES — CONFRONTATION: Double the ATTACK of the weapon equipped on Achilles.
+  // ACHILLES — CONFRONTATION: Double the STRENGTH of the weapon equipped on Achilles.
   GC019: [
     confrontation(
       [],
@@ -173,10 +173,10 @@ export const ERA2_CLASSIC: Record<string, CardAbilities> = {
   // APHRODITE — INFLUENCE: Give +1 MAX POWER permanently to your character.
   GC021: [influence([], [{ type: 'modify', maxPower: 1, permanent: true, target: choose('Choose your character', { who: 'you' }) }])],
 
-  // LEONIDAS — CONFRONTATION: Tire Leonidas: give +1 ATTACK to your HEROES.
+  // LEONIDAS — CONFRONTATION: Tire Leonidas: give +1 STRENGTH to your HEROES.
   GC022: [confrontation([tire(self)], [{ type: 'modify', attack: 1, target: all({ who: 'you', traits: ['HERO'] }) }])],
 
-  // JASON — INFLUENCE: Give +1 ATTACK to a weapon.
+  // JASON — INFLUENCE: Give +1 STRENGTH to a weapon.
   GC023: [influence([], [{ type: 'modify', attack: 1, target: choose('Choose a weapon', { kinds: ['equipment'], slot: 'weapon', zones: IN_PLAY }) }])],
 
   // GALATEA — CONFRONTATION: Tire Galatea: ready up to two Greek characters.
@@ -233,8 +233,8 @@ export const ERA2_CLASSIC: Record<string, CardAbilities> = {
     ),
   ],
 
-  // THE HUNTER — INFLUENCE: Swap a character's ATTACK and its cost.
-  AA014: [influence([], [{ type: 'swapStats', stats: ['attack', 'cost'], target: choose("Choose a character to swap its ATTACK and cost", {}) }])],
+  // THE HUNTER — INFLUENCE: Swap a character's STRENGTH and its cost.
+  AA014: [influence([], [{ type: 'swapStats', stats: ['attack', 'cost'], target: choose("Choose a character to swap its STRENGTH and cost", {}) }])],
 
   // TLAHTOCOLLI SACRIFICE — CONFRONTATION: Destroy your mortal: gain half its cost in POWER in your oracle.
   // Read as: on one of your characters in an oracle (like Stygian Lagoon); half rounds down.
@@ -268,7 +268,7 @@ export const ERA2_CLASSIC: Record<string, CardAbilities> = {
   //   INFLUENCE: Take a card from the bottom of your oracle and put it on top of that oracle.
   EC023: [null, influence([], [{ type: 'bottomToTop', target: choose('Choose one of your oracles', { who: 'you', zones: ORACLE_TOP, kinds: ANY_KIND }) }])],
 
-  // PILLAR OF EDFU — CONFRONTATION: Tire another of your resources: give +2 ATTACK to your character.
+  // PILLAR OF EDFU — CONFRONTATION: Tire another of your resources: give +2 STRENGTH to your character.
   ER007: [
     confrontation(
       [tire(choose('Choose another of your resources to tire', { who: 'you', kinds: ['resource'], zones: ['pantheon'], tired: false, not: ['self'] }))],
@@ -309,7 +309,7 @@ export const ERA2_CLASSIC: Record<string, CardAbilities> = {
     ),
   ],
 
-  // SHOGGOTH — INFLUENCE: Give -1 MAX POWER permanently to this character (minimum 0): give +1 ATTACK permanently to this character.
+  // SHOGGOTH — INFLUENCE: Give -1 MAX POWER permanently to this character (minimum 0): give +1 STRENGTH permanently to this character.
   // The "cost" can only be paid while Shoggoth has MAX POWER to lose.
   CC022: [
     influence(
@@ -353,7 +353,7 @@ export const ERA2_CLASSIC: Record<string, CardAbilities> = {
   // VLADIMIR — CONFRONTATION: Remove 1 POWER from an enemy character: gain 1 POWER on Vladimir.
   XC011: [confrontation([pay(1, choose('Choose an enemy character to lose 1 POWER', { who: 'enemy', minPower: 1 }))], [addPower(1, self)])],
 
-  // GAROU — static: Garou has +1 ATTACK if the starting player does not control it.
+  // GAROU — static: Garou has +1 STRENGTH if the starting player does not control it.
   XC012: [null],
 
   // M — INFLUENCE: Ready your character with the trait DEMON.
@@ -385,7 +385,7 @@ export const ERA2_CLASSIC: Record<string, CardAbilities> = {
   //   INFLUENCE: Put this card into play permanently on an oracle.
   XA001: [null, influence([], [{ type: 'putOnOracle', oracle: choose('Choose an oracle', { who: 'any', zones: ORACLE_TOP, kinds: ANY_KIND }) }])],
 
-  // CREATION — CONFRONTATION: Create a character (0 ATTACK / 0 cost / 1 MAX POWER) with the trait MONSTER in the pantheon.
+  // CREATION — CONFRONTATION: Create a character (0 STRENGTH / 0 cost / 1 MAX POWER) with the trait MONSTER in the pantheon.
   XA002: [confrontation([], [{ type: 'createCharacter', token: { key: 'creation-monster', name: 'MONSTER', attack: 0, power: 0, maxPower: 1, traits: ['MONSTER'] } }])],
 
   // ECSTASY — INFLUENCE: Gain 2 POWER on your character; destroy it at the end of the turn.
@@ -400,7 +400,7 @@ export const ERA2_CLASSIC: Record<string, CardAbilities> = {
   //   INFLUENCE: Put this card into play permanently on an oracle.
   XA004: [null, influence([], [{ type: 'putOnOracle', oracle: choose('Choose an oracle', { who: 'any', zones: ORACLE_TOP, kinds: ANY_KIND }) }])],
 
-  // KING OF DEATH — CONFRONTATION: Permanently remove all ATTACK bonuses from a character.
+  // KING OF DEATH — CONFRONTATION: Permanently remove all STRENGTH bonuses from a character.
   XA005: [confrontation([], [{ type: 'clearAttackChanges', which: 'bonuses', target: choose('Choose a character', {}) }])],
 
   // MANEKI NEKO — INFLUENCE: Search your design deck for a PORTAL and put it into your hand. Shuffle the rest of the design deck.
@@ -423,7 +423,7 @@ export const ERA2_CLASSIC_STATICS: Record<string, StaticAbility[]> = {
   XC009: [{ type: 'entersTired' }],
   // MUMMY — Cannot be destroyed.
   XC010: [{ type: 'indestructible' }],
-  // GAROU — +1 ATTACK if the starting player does not control it.
+  // GAROU — +1 STRENGTH if the starting player does not control it.
   XC012: [{ type: 'attackUnlessActive', amount: 1 }],
   // CERBERUS'S WATCH — Resources and characters in this oracle cost 1 POWER more.
   XA001: [{ type: 'oracleCost', amount: 1 }],

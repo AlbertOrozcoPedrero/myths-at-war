@@ -47,7 +47,7 @@ export const EGYPTIAN: Record<string, CardAbilities> = {
     ),
   ],
 
-  // RA — Tire and drain your mortal: give Ra as much POWER and ATTACK as the POWER removed.
+  // RA — Tire and drain your mortal: give Ra as much POWER and STRENGTH as the POWER removed.
   EC001: [
     influence(
       [tire(choose('Choose your mortal to tire and drain', { who: 'you', mortal: true, tired: false }, 'm')), drainCost(it('m'))],
@@ -85,13 +85,13 @@ export const EGYPTIAN: Record<string, CardAbilities> = {
   // RAMESSES II — Remove 1 POWER from every character with less MAX POWER than Ramesses II.
   EC010: [confrontation([], [removePower(1, all({ zones: IN_PLAY, maxPowerVs: { ref: 'self', cmp: 'lt' } }))])],
 
-  // SCORPION KING — +1 ATTACK for each resource in your pantheon, maximum 3.
+  // SCORPION KING — +1 STRENGTH for each resource in your pantheon, maximum 3.
   EC011: [confrontation([], [{ type: 'modify', attack: { count: RESOURCES_IN_PANTHEON, max: 3 }, target: self }])],
 
   // IMHOTEP — Gain 1 POWER on Imhotep for each resource in your pantheon, maximum 3.
   EC012: [influence([], [{ type: 'addPower', amount: { count: RESOURCES_IN_PANTHEON, max: 3 }, target: self }])],
 
-  // FLESH-EATER — Drain it: create that many "Creature" characters (1 ATTACK, 0 MAX POWER, 1 POWER), destroyed after the battle.
+  // FLESH-EATER — Drain it: create that many "Creature" characters (1 STRENGTH, 0 MAX POWER, 1 POWER), destroyed after the battle.
   EC014: [
     confrontation(
       [drainCost(self)],
@@ -159,7 +159,7 @@ export const EGYPTIAN: Record<string, CardAbilities> = {
   // CLEOPATRA'S BATH — Tire a god and give it +2 POWER.
   EE004: [reveal([{ type: 'tire', target: choose('Choose a god', { god: true, tired: false, zones: IN_PLAY }, 'g') }, addPower(2, it('g'))])],
 
-  // SCORPION KING'S MACE — Remove the ATTACK penalties from this character.
+  // SCORPION KING'S MACE — Remove the STRENGTH penalties from this character.
   EQ001: [confrontation([], [{ type: 'clearAttackChanges', which: 'penalties', target: carrier }])],
 
   // DUAMUTEF — Draw a card.
@@ -168,7 +168,7 @@ export const EGYPTIAN: Record<string, CardAbilities> = {
   // QEBEHSENUEF — Gain 2 POWER on this character.
   EQ005: [confrontation([], [addPower(2, carrier)])],
 
-  // EYE OF RA — (gods only); Remove 2 POWER from your mortal: give +2 ATTACK to this character.
+  // EYE OF RA — (gods only); Remove 2 POWER from your mortal: give +2 STRENGTH to this character.
   EQ006: [null, influence([pay(2, choose('Choose your mortal to pay 2 POWER', { who: 'you', mortal: true }))], [{ type: 'modify', attack: 2, target: carrier }])],
 
   // BOOK OF THE DEAD — Move your character from your discard pile to your pantheon, paying its cost from your reserve.
@@ -196,7 +196,7 @@ export const EGYPTIAN: Record<string, CardAbilities> = {
     ),
   ],
 
-  // THREE DAYS OF DARKNESS — Give -2 ATTACK to an enemy character.
+  // THREE DAYS OF DARKNESS — Give -2 STRENGTH to an enemy character.
   ES005: [confrontation([], [{ type: 'modify', attack: -2, target: choose('Choose an enemy character', { who: 'enemy' }) }])],
 
   // CATTLE PESTILENCE — Destroy your mortal: remove 1 POWER from the opponent's reserve.
@@ -248,7 +248,7 @@ export const EGYPTIAN: Record<string, CardAbilities> = {
   // DEATH BLOW — Remove 2 POWER from a mortal.
   EA011: [influence([], [removePower(2, choose('Choose a mortal', { mortal: true }))])],
 
-  // DEIFICATION — Give the trait GOD and +1 ATTACK to your mortal.
+  // DEIFICATION — Give the trait GOD and +1 STRENGTH to your mortal.
   EA012: [confrontation([], [{ type: 'modify', attack: 1, addTraits: ['GOD'], target: choose('Choose your mortal', { who: 'you', mortal: true }) }])],
 
   // DESERT MIRAGES — Remove 1 POWER from your oracle: gain 2 POWER on your character.
@@ -300,7 +300,7 @@ export const EGYPTIAN: Record<string, CardAbilities> = {
   // THE JUDGMENT OF OSIRIS — The battle winner takes an enemy with MAX POWER ≤ half the margin, permanently.
   EA019: [influence([], [{ type: 'battleMode', mode: 'controlEnemy' }])],
 
-  // THE RISE OF AMUN — Your characters assigned this turn get +1 ATTACK and are destroyed after the battle.
+  // THE RISE OF AMUN — Your characters assigned this turn get +1 STRENGTH and are destroyed after the battle.
   EA020: [influence([], [{ type: 'rule', rule: { kind: 'assignedBonus', attack: 1, destroyAfterBattle: true }, duration: 'turn' }])],
 
   // (was GQ006)

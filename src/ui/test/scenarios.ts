@@ -37,7 +37,7 @@ function showPlay(after: GameState, player: PlayerId, source: string, targets: s
   stageShow([{ kind: 'play', turn: before.turn, play, ms: playTimeline(playSpeed(play, me)).ms }]);
 }
 
-/** A battle with these ATTACK numbers: the opponent has passed; the run passes too and the battle is fought. */
+/** A battle with these STRENGTH numbers: the opponent has passed; the run passes too and the battle is fought. */
 const battle = (id: string, name: string, mine: number[], theirs: number[], about: string): Scenario => ({
   id,
   group: 'Battle',

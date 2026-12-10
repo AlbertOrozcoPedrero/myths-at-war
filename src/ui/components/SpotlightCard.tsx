@@ -39,7 +39,7 @@ function effectPalette(def: CardDef, color: string) {
 
 /**
  * One card shown big: art on top, a slim name band in the middle, and the effect box (traits, a line, abilities, flavor) below.
- * The myth-colored frame is thin; numbers sit in ringed badges a few pixels in from the corners, ATTACK top left with the
+ * The myth-colored frame is thin; numbers sit in ringed badges a few pixels in from the corners, STRENGTH top left with the
  * mythology's icon, POWER top right, COST bottom left.
  */
 /**

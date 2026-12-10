@@ -104,7 +104,7 @@ export const VOODOO: Record<string, CardAbilities> = {
     ),
   ],
 
-  // FILOMEZ — CONFRONTATION: Give -1 ATTACK to an enemy character.
+  // FILOMEZ — CONFRONTATION: Give -1 STRENGTH to an enemy character.
   VC013: [confrontation([], [{ type: 'modify', attack: -1, target: choose('Choose an enemy character', { who: 'enemy' }) }])],
 
   // LENGLENSOU — CONFRONTATION: Tire a character with at least one voodoo counter.
@@ -113,10 +113,10 @@ export const VOODOO: Record<string, CardAbilities> = {
   // MAMBO — INFLUENCE: Gain 1 POWER for each resource in your exile.
   VC015: [influence([], [gain({ count: { who: 'you', zones: ['exile'], kinds: ['resource'] } })])],
 
-  // OGOUN — INFLUENCE: Remove a voodoo counter: give +2 ATTACK and 1 POWER to Ogoun.
+  // OGOUN — INFLUENCE: Remove a voodoo counter: give +2 STRENGTH and 1 POWER to Ogoun.
   VC016: [influence([removeCounter()], [{ type: 'modify', attack: 2, target: self }, { type: 'addPower', amount: 1, target: self }])],
 
-  // BELIE BELCAN — CONFRONTATION: Give +1 ATTACK to Belie Belcan for each Demon in the enemy army.
+  // BELIE BELCAN — CONFRONTATION: Give +1 STRENGTH to Belie Belcan for each Demon in the enemy army.
   VC017: [confrontation([], [{ type: 'modify', attack: { count: { who: 'enemy', zones: ['battlefield'], traits: ['DEMON'] } }, target: self }])],
 
   // INVOCANTE — INFLUENCE: Destroy Invocante: move a mortal from your exile to your pantheon.
@@ -140,7 +140,7 @@ export const VOODOO: Record<string, CardAbilities> = {
   // THE CEMETERY — INFLUENCE: Put a voodoo counter on a character. (No tire: once per turn.)
   VR003: [influence([], [{ type: 'voodoo', amount: 1, target: choose('Choose a character', {}) }])],
 
-  // SALE OF THE SOUL — Give +2 ATTACK and 2 POWER to your character; if it is assigned, destroy it at the end of this turn.
+  // SALE OF THE SOUL — Give +2 STRENGTH and 2 POWER to your character; if it is assigned, destroy it at the end of this turn.
   VE001: [
     reveal([
       { type: 'modify', attack: 2, target: choose('Choose your character', { who: 'you' }, 'x') },
@@ -191,7 +191,7 @@ export const VOODOO: Record<string, CardAbilities> = {
 
   // ---- Design cards (played from the hand) ----
 
-  // BODILY WEAKNESS — CONFRONTATION: Give -1 ATTACK to a character for each voodoo counter it has equipped.
+  // BODILY WEAKNESS — CONFRONTATION: Give -1 STRENGTH to a character for each voodoo counter it has equipped.
   VA001: [
     confrontation([], [{ type: 'modify', attack: { counters: it('x'), negate: true }, target: choose('Choose a character with voodoo counters', { minCounters: 1 }, 'x') }]),
   ],
@@ -218,7 +218,7 @@ export const VOODOO: Record<string, CardAbilities> = {
   // GROS-BON-ANGE — INFLUENCE: The player who wins the next CONFRONTATION permanently increases their transfers by 1.
   VA005: [influence([], [{ type: 'rule', rule: { kind: 'winnerGainsMoves', amount: 1 }, duration: 'turn' }])],
 
-  // KALFU'S SMILE — CONFRONTATION: Give +1 ATTACK to your character for each character in play with at least 1 voodoo counter.
+  // KALFU'S SMILE — CONFRONTATION: Give +1 STRENGTH to your character for each character in play with at least 1 voodoo counter.
   VA006: [confrontation([], [{ type: 'modify', attack: { count: { zones: IN_PLAY, minCounters: 1 } }, target: payer }])],
 
   // SOGBO AND BADE — INFLUENCE: Tire your character: put 2 voodoo counters on a character.

@@ -7,11 +7,11 @@ import { chipFont } from './CardFace';
 const native = Platform.OS !== 'web';
 let nextId = 0;
 
-/** Which number it watches: POWER (the default), ATTACK or MAX POWER. */
+/** Which number it watches: POWER (the default), STRENGTH or MAX POWER. */
 export type FloatStat = 'power' | 'attack' | 'maxPower';
 
 /** The short name after the number, and the badge it floats up from. */
-const STAT_LABEL: Record<FloatStat, string> = { power: 'P', attack: 'ATK', maxPower: 'PM' };
+const STAT_LABEL: Record<FloatStat, string> = { power: 'P', attack: 'STR', maxPower: 'PM' };
 
 interface Props {
   stat?: FloatStat;
@@ -26,8 +26,8 @@ interface Props {
 }
 
 /**
- * Shows each change of a card's POWER as "+2P" (green) or "−1P" (red) floating up from its POWER badge; ATTACK
- * ("+1ATK", from the ATTACK badge, top left) and MAX POWER ("+1PM", from the POWER badge, a line lower so it
+ * Shows each change of a card's POWER as "+2P" (green) or "−1P" (red) floating up from its POWER badge; STRENGTH
+ * ("+1STR", from the STRENGTH badge, top left) and MAX POWER ("+1PM", from the POWER badge, a line lower so it
  * doesn't cover a POWER float) the same way. It watches the number itself, so any effect, move or reset shows without the engine knowing about it.
  */
 export function PowerFloats({ stat = 'power', cardId, power, from, width, height }: Props) {

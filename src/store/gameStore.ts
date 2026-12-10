@@ -17,7 +17,7 @@ type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K>
 
 /**
  * The end of a turn, played out on screen before the next turn starts (the engine does it in one go):
- * the resolution (both armies, their ATTACK clashing, the result), then the reorganization. The oracle
+ * the resolution (both armies, their STRENGTH clashing, the result), then the reorganization. The oracle
  * reveal plays out the same way: one oracle at a time, events resolving in place.
  */
 export type ShowStep =
@@ -54,7 +54,7 @@ export function heldNumbers(s: Pick<GameStore, 'show' | 'landed'>, id: string): 
   return null;
 }
 
-/** How long the ATTACK numbers take to fly into the totals: one after another per army, both armies at once. */
+/** How long the STRENGTH numbers take to fly into the totals: one after another per army, both armies at once. */
 export function clashGatherMs(before: GameState): number {
   const n = Math.max(before.players[0].battlefield.length, before.players[1].battlefield.length);
   return n > 0 ? (n - 1) * CONFIG.ui.clashStepMs + CONFIG.ui.clashFlyMs : 0;
@@ -402,7 +402,7 @@ if (__DEV__) {
     dispatch(chooseBotAction(game, me, botRng).action);
     return true;
   };
-  // A battle with these ATTACK numbers (yours, then the opponent's), fought right away: plain characters of each
+  // A battle with these STRENGTH numbers (yours, then the opponent's), fought right away: plain characters of each
   // side's mythology on the battlefields, and both players pass the confrontation.
   g.__mythsBattle = (mine, theirs) => {
     const { game, me } = useGame.getState();

@@ -23,7 +23,7 @@ import {
  * null = a static ability (see statics.ts) or one handled by card data (discounts, gods only).
  */
 export const GREEK: Record<string, CardAbilities> = {
-  // OLYMPUS — Gain 1 POWER on one of your Greek characters and give it +1 ATTACK.
+  // OLYMPUS — Gain 1 POWER on one of your Greek characters and give it +1 STRENGTH.
   GT001: [
     confrontation(
       [],
@@ -34,7 +34,7 @@ export const GREEK: Record<string, CardAbilities> = {
     ),
   ],
 
-  // ATLANTIS — (static); Give +1 ATTACK to your equipped weapons.
+  // ATLANTIS — (static); Give +1 STRENGTH to your equipped weapons.
   GT002: [null, influence([], [{ type: 'modify', attack: 1, target: all({ who: 'you', kinds: ['equipment'], slot: 'weapon', zones: IN_PLAY }) }])],
 
   // ZEUS — Tire an enemy character.
@@ -46,7 +46,7 @@ export const GREEK: Record<string, CardAbilities> = {
     confrontation([], [removePower(1, choose('Choose an enemy character', { who: 'enemy' }))]),
   ],
 
-  // HEPHAESTUS — Create a +1 ATTACK / +1 MAX POWER weapon for your character. / Gain 1 POWER on a Smithy in your oracle.
+  // HEPHAESTUS — Create a +1 STRENGTH / +1 MAX POWER weapon for your character. / Gain 1 POWER on a Smithy in your oracle.
   // Any of your characters without a weapon (a character carries 1 weapon, 1 armor and any number of other equipment).
   GC003: [
     influence(
@@ -62,10 +62,10 @@ export const GREEK: Record<string, CardAbilities> = {
     influence([], [addPower(1, choose('Choose a Smithy in your oracle', { who: 'you', zones: ['oracle'], kinds: ['resource'], name: 'SMITHY' }))]),
   ],
 
-  // HADES — Remove 1 POWER from Hades: create a spirit (1 ATTACK / 2 MAX POWER) with 1 POWER on it.
+  // HADES — Remove 1 POWER from Hades: create a spirit (1 STRENGTH / 2 MAX POWER) with 1 POWER on it.
   GC004: [influence([pay(1, self)], [{ type: 'createCharacter', token: { key: 'spirit', name: 'SPIRIT', attack: 1, power: 1, maxPower: 2 } }])],
 
-  // APOLLO — Give +1 ATTACK to all your warriors.
+  // APOLLO — Give +1 STRENGTH to all your warriors.
   GC005: [confrontation([], [{ type: 'modify', attack: 1, target: all({ who: 'you', traits: ['WARRIOR'] }) }])],
 
   // ARES — Give WARRIOR or HERO to one of your characters; permanent if it is Greek.
@@ -90,19 +90,19 @@ export const GREEK: Record<string, CardAbilities> = {
     ),
   ],
 
-  // MINOTAUR — Give -1 ATTACK to two enemy characters.
+  // MINOTAUR — Give -1 STRENGTH to two enemy characters.
   GC007: [confrontation([], [{ type: 'modify', attack: -1, target: { choose: { who: 'enemy' }, prompt: 'Choose two enemy characters', min: 2, max: 2 } }])],
 
   // EROS — Remove 1 POWER from an enemy character.
   GC008: [influence([], [removePower(1, choose('Choose an enemy character', { who: 'enemy' }))])],
 
-  // ATHENA — Give +1 ATTACK permanently to your Greek character.
+  // ATHENA — Give +1 STRENGTH permanently to your Greek character.
   GC009: [influence([], [{ type: 'modify', attack: 1, permanent: true, target: choose('Choose your Greek character', { who: 'you', mythology: 'greek' }) }])],
 
   // HERA — Remove 1 POWER from Hera: gain 2 POWER on a god in your oracle.
   GC010: [influence([pay(1, self)], [addPower(2, choose('Choose a god in your oracle', { who: 'you', zones: ['oracle'], god: true }))])],
 
-  // THESEUS — Remove all ATTACK bonuses and penalties from a character.
+  // THESEUS — Remove all STRENGTH bonuses and penalties from a character.
   GC012: [confrontation([], [{ type: 'clearAttackChanges', which: 'all', target: choose('Choose a character', {}) }])],
 
   // PERSEUS — Remove 1 POWER from an enemy character.
@@ -117,7 +117,7 @@ export const GREEK: Record<string, CardAbilities> = {
   // ULYSSES — Tire Ulysses: move your character from the pantheon to the battlefield.
   GC017: [confrontation([tire(self)], [{ type: 'moveToBattlefield', target: choose('Choose your character in the pantheon', { who: 'you', zones: ['pantheon'] }) }])],
 
-  // CHIRON — Give +1 ATTACK to your characters with the trait HERO.
+  // CHIRON — Give +1 STRENGTH to your characters with the trait HERO.
   GC018: [influence([], [{ type: 'modify', attack: 1, target: all({ who: 'you', traits: ['HERO'] }) }])],
 
   // ORACLE OF DELPHI — Tire: gain 1 POWER on each of your characters on the battlefield.
@@ -140,7 +140,7 @@ export const GREEK: Record<string, CardAbilities> = {
   // THE PLAGUE OF ATHENS — Tire all resources in play.
   GE001: [reveal([{ type: 'tire', target: all({ kinds: ['resource'], zones: ['pantheon'] }) }])],
 
-  // DEUCALION'S CATACLYSM — Give -1 ATTACK to all characters in play until end of turn.
+  // DEUCALION'S CATACLYSM — Give -1 STRENGTH to all characters in play until end of turn.
   GE002: [reveal([{ type: 'modify', attack: -1, target: all({ zones: IN_PLAY }) }])],
 
   // PANATHENAEA — Tire two characters that belong to different mythologies.
@@ -173,7 +173,7 @@ export const GREEK: Record<string, CardAbilities> = {
     confrontation([], [{ type: 'tire', target: choose('Choose a weaker enemy to tire', { who: 'enemy', tired: false, maxPowerVs: { ref: 'carrier', cmp: 'lt' } }) }]),
   ],
 
-  // CALLIOPE — Remove 1 POWER from your summoner: give +2 ATTACK to your character.
+  // CALLIOPE — Remove 1 POWER from your summoner: give +2 STRENGTH to your character.
   GS001: [influence([pay(1, carrier)], [{ type: 'modify', attack: 2, target: choose('Choose your character', { who: 'you' }) }])],
 
   // MELPOMENE — Remove 1 POWER from your summoner: ready your character.
@@ -185,7 +185,7 @@ export const GREEK: Record<string, CardAbilities> = {
   // THALIA — Move your character to the battlefield.
   GS004: [confrontation([], [{ type: 'moveToBattlefield', target: choose('Choose your character in the pantheon', { who: 'you', zones: ['pantheon'] }) }])],
 
-  // EUTERPE — Give +1 ATTACK and +1 POWER to a character with the trait HERO.
+  // EUTERPE — Give +1 STRENGTH and +1 POWER to a character with the trait HERO.
   GS005: [
     influence(
       [],
@@ -217,7 +217,7 @@ export const GREEK: Record<string, CardAbilities> = {
   // JASON'S SHIPS — Each action played this confrontation costs 1 POWER from one of your characters more.
   GA008: [confrontation([], [{ type: 'rule', rule: { kind: 'actionTax', phase: 'confrontation', who: 'all', pay: 'character' }, duration: 'turn' }])],
 
-  // ACHILLES' HEEL — Double the ATTACK of one of your weapons; destroy it after the battle.
+  // ACHILLES' HEEL — Double the STRENGTH of one of your weapons; destroy it after the battle.
   GA009: [
     confrontation(
       [],
@@ -247,10 +247,10 @@ export const GREEK: Record<string, CardAbilities> = {
     ),
   ],
 
-  // HEROIC BREATH — Give +1 ATTACK to all your characters on the battlefield.
+  // HEROIC BREATH — Give +1 STRENGTH to all your characters on the battlefield.
   GA013: [confrontation([], [{ type: 'modify', attack: 1, target: all({ who: 'you', zones: ['battlefield'] }) }])],
 
-  // PHAETHON AND THE CHARIOT — Your summoner gains +1 ATTACK for each summon on it.
+  // PHAETHON AND THE CHARIOT — Your summoner gains +1 STRENGTH for each summon on it.
   GA014: [
     confrontation(
       [],

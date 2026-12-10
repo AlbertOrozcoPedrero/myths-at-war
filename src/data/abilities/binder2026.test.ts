@@ -247,7 +247,7 @@ describe('binder batch of 2026-12-10', () => {
     expect(s.players[1].pantheon).not.toContain(holi);
   });
 
-  it('Tonatiuh gives +1 ATTACK to your Aztec WARRIORS only', () => {
+  it('Tonatiuh gives +1 STRENGTH to your Aztec WARRIORS only', () => {
     let s = game('influence');
     const tonatiuh = put(s, 0, 'AC024', 'pantheon');
     const huitzi = put(s, 0, 'AC001', 'pantheon'); // Aztec GOD, WARRIOR

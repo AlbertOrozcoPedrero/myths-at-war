@@ -569,7 +569,7 @@ function moveToBattlefield(s: GameState) {
     owner.pantheon = owner.pantheon.filter((x) => x !== id);
     owner.battlefield.push(id);
     if (!s.fought.includes(id)) s.fought.push(id);
-    // The Rise of Amun: +ATTACK, destroyed after the battle.
+    // The Rise of Amun: +STRENGTH, destroyed after the battle.
     for (const r of rulesOf(s, 'assignedBonus')) {
       if (r.owner !== holder) continue;
       s.modifiers.push({ card: id, attack: r.rule.attack });

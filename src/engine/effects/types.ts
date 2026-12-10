@@ -82,11 +82,11 @@ export interface CardFilter {
   hasAbility?: boolean;
   /** Carries at least this many voodoo counters. */
   minCounters?: number;
-  /** Compare ATTACK with another card (Hreidmar: less ATTACK than him). */
+  /** Compare STRENGTH with another card (Hreidmar: less STRENGTH than him). */
   attackVs?: { ref: 'self' | 'carrier' | 'payer'; cmp: 'lt' | 'le' | 'eq' };
   /** Carries fewer equipment than this card (Ninurta). */
   fewerEquipmentThan?: 'self';
-  /** ATTACK higher than MAX POWER (Flight of Adapa). */
+  /** STRENGTH higher than MAX POWER (Flight of Adapa). */
   attackAboveMaxPower?: boolean;
   /** Oracle tops of the player who owns the card chosen earlier under this name (Ghoul). */
   ownerOf?: string;
@@ -217,7 +217,7 @@ export type StaticAbility =
   | { type: 'noWeapons' }
   /** Effects can't move it off the battlefield. */
   | { type: 'immovableFromBattlefield' }
-  /** 0 ATTACK while it is the only fighter in its army. */
+  /** 0 STRENGTH while it is the only fighter in its army. */
   | { type: 'aloneZeroAttack' }
   /** Distribution moves change: `you` = its owner, `all` = both players. */
   | { type: 'moves'; who: 'you' | 'all'; amount: number }
@@ -265,7 +265,7 @@ export type StaticAbility =
   | { type: 'oracleCancelsEvents' }
   /** NEWS: characters entering play from this oracle get a voodoo counter (Yoruba Tradition). */
   | { type: 'oracleVoodoo' }
-  /** Garou: +ATTACK while the starting player doesn't control it. */
+  /** Garou: +STRENGTH while the starting player doesn't control it. */
   | { type: 'attackUnlessActive'; amount: number }
   /** Equipment: only characters like this can carry it (Linga: mortals; Tomahawk: WARRIORs). */
   | { type: 'equipRestriction'; traits?: string[]; mortal?: boolean }
@@ -322,7 +322,7 @@ export type RuleSpec =
   | { kind: 'nextEquipDiscount'; amount: number }
   /** Couger: other players can't take control of your characters. */
   | { kind: 'uncontrollable' }
-  /** Rise of Amun: your characters assigned this turn get +1 ATTACK and are destroyed after the battle. */
+  /** Rise of Amun: your characters assigned this turn get +1 STRENGTH and are destroyed after the battle. */
   | { kind: 'assignedBonus'; attack: number; destroyAfterBattle: boolean }
   /** Assigning matching characters costs more (or less). `foreign`: only characters of another mythology than their controller's pantheon. */
   | { kind: 'assignCost'; amount: number; filter?: CardFilter; foreign?: boolean }
@@ -395,7 +395,7 @@ export type Effect =
   | { type: 'discard'; target: Target }
   /** Discard your whole hand, then draw that many minus `less`. */
   | { type: 'rehand'; less: number }
-  /** Change ATTACK / MAX POWER / traits; until end of turn unless permanent. */
+  /** Change STRENGTH / MAX POWER / traits; until end of turn unless permanent. */
   | {
       type: 'modify';
       target: Target;
@@ -411,7 +411,7 @@ export type Effect =
       untilYourNextInfluence?: boolean;
       /** Until the start of the next turn: same as end of turn here (POWER is trimmed first). */
     }
-  /** Remove ATTACK changes made by effects this turn: bonuses, penalties or both. */
+  /** Remove STRENGTH changes made by effects this turn: bonuses, penalties or both. */
   | { type: 'clearAttackChanges'; target: Target; which: 'bonuses' | 'penalties' | 'all' }
   /** Give one trait of a chosen card to the target, permanently (Gladiatorial Sacrifice). */
   | { type: 'copyTrait'; from: Target; target: Target }
@@ -528,7 +528,7 @@ export type Effect =
   | { type: 'discardChosen'; player: PlayerRef; amount: Amount }
   /** Swap two numbers of a card (Brokkr's Forge, The Hunter). Until end of turn. */
   | { type: 'swapStats'; target: Target; stats: ['attack', 'maxPower' | 'cost']; permanent?: boolean }
-  /** Copy another card's ATTACK until end of turn (Wendigo). */
+  /** Copy another card's STRENGTH until end of turn (Wendigo). */
   | { type: 'copyAttack'; from: Target; to: Target }
   /** Take one trait away from a card (you pick which). */
   | { type: 'removeTrait'; target: Target; permanent?: boolean }
@@ -551,7 +551,7 @@ export type Effect =
    * CONFRONTATION means Assignment + Confrontation together.
    */
   | { type: 'phaseOrder'; move: TurnPhase; before?: TurnPhase; after?: TurnPhase; when: 'thisTurn' | 'nextTurn' }
-  /** Lists of cards for this turn: ATTACK counts while drained, ATTACK doesn't count, won't ready, can't be readied, stays fighting. */
+  /** Lists of cards for this turn: STRENGTH counts while drained, STRENGTH doesn't count, won't ready, can't be readied, stays fighting. */
   | { type: 'mark'; target: Target; as: 'drainedFighter' | 'noAttack' | 'noReady' | 'cantReady' | 'stayOnBattlefield' }
   /* cantReady: can't be readied until next turn's Reorganization (Call of the Zombie). */
   /** Turn an oracle's top card face down (Brahma). */

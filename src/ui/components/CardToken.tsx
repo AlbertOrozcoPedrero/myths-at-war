@@ -47,7 +47,7 @@ interface Props {
 }
 
 /**
- * A card on the board: full art with live ATTACK and POWER in the corners, always full size.
+ * A card on the board: full art with live STRENGTH and POWER in the corners, always full size.
  * A character's equipment shows as up to two chips on its right edge: one for its equipment, one for its summons,
  * each with how many when more than one. Tap the card to fan its unit out (`UnitFan`), long-press to read it.
  */
@@ -136,7 +136,7 @@ export function CardToken({ state, id, width, height, highlight, uses, ready, pi
             <Text style={[styles.countText, { fontSize: Math.max(9, font * 0.95) }]}>×{count}</Text>
           </View>
         )}
-        {/* POWER, ATTACK and MAX POWER gained or lost float up from their badges (outside the tilt, so they rise straight). */}
+        {/* POWER, STRENGTH and MAX POWER gained or lost float up from their badges (outside the tilt, so they rise straight). */}
         <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, width: cardW, height: cardH, zIndex: 30 }}>
           <PowerFloats cardId={id} power={power} from={lastSeen(id)?.power} width={cardW} height={cardH} />
           {live && (

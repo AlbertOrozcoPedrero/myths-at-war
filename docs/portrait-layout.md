@@ -66,9 +66,9 @@ Oracles and pantheons can hold any number of cards (4 oracles is only the start)
 
 - Given the area, the card count and the card shape, try every column count and keep the layout with the **largest card** that fits, capped at a max size.
 - Cards show less detail as they shrink:
-  - large: art, name, ATTACK and POWER, equipment badges;
-  - medium: art, ATTACK and POWER;
-  - small: ATTACK only (POWER as a pip).
+  - large: art, name, STRENGTH and POWER, equipment badges;
+  - medium: art, STRENGTH and POWER;
+  - small: STRENGTH only (POWER as a pip).
 - **Tired** cards are dimmed (and turned sideways when large enough).
 - **Oracle piles** show the top card (or face-down back), a stacked edge for depth and the number of cards left.
 - **Card text never shows on the board.** Tapping a card opens the full card view with its text, stats and attachments.

@@ -254,7 +254,7 @@ describe('assignment and battle', () => {
     expect(s.cards[a].power).toBe(1);
   });
 
-  it('army ATTACK skips 0-POWER fighters and halves tired ones', () => {
+  it('army STRENGTH skips 0-POWER fighters and halves tired ones', () => {
     const s = at('confrontation');
     put(s, 0, 't-god', 2, 'battlefield'); // 5
     put(s, 0, 't-warrior', 0, 'battlefield'); // 0 POWER: adds nothing

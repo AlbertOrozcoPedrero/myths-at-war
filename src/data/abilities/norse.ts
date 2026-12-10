@@ -43,7 +43,7 @@ export const NORSE: Record<string, CardAbilities> = {
   // NORN — INFLUENCE: Tire Norn: draw a card.
   NR002: [influence([tire(self)], [{ type: 'draw', amount: 1 }])],
 
-  // SMITHY — INFLUENCE: Tire Smithy: create a +1 ATTACK weapon and equip it to one of your characters.
+  // SMITHY — INFLUENCE: Tire Smithy: create a +1 STRENGTH weapon and equip it to one of your characters.
   NR003: [
     influence(
       [tire(self)],
@@ -80,7 +80,7 @@ export const NORSE: Record<string, CardAbilities> = {
   // RUNIC POWER — CONFRONTATION: Gain 2 POWER on your God.
   NA004: [confrontation([], [{ type: 'addPower', amount: 2, target: payer }], { payer: { god: true } })],
 
-  // ADRENALINE — CONFRONTATION: Give +2 ATTACK to your character in the confrontation.
+  // ADRENALINE — CONFRONTATION: Give +2 STRENGTH to your character in the confrontation.
   NA009: [confrontation([], [{ type: 'modify', attack: 2, target: payer }])],
 
   // REINFORCE THE LINES — CONFRONTATION: Move your character to the battlefield. (Paid by the character that moves.)
@@ -97,10 +97,10 @@ export const NORSE: Record<string, CardAbilities> = {
     ),
   ],
 
-  // FIRESTORM — ENVIRONMENT, CONFRONTATION: Tire your god: give -1 ATTACK to each enemy character.
+  // FIRESTORM — ENVIRONMENT, CONFRONTATION: Tire your god: give -1 STRENGTH to each enemy character.
   NA007: [confrontation([tire(choose('Choose your god to tire', { who: 'you', god: true }))], [{ type: 'modify', attack: -1, target: all({ who: 'enemy' }) }])],
 
-  // LAST BREATH — CONFRONTATION: Give +3 ATTACK to your character; destroy it after the confrontation resolves.
+  // LAST BREATH — CONFRONTATION: Give +3 STRENGTH to your character; destroy it after the confrontation resolves.
   NA010: [confrontation([], [{ type: 'modify', attack: 3, target: payer }, { type: 'destroyAfterBattle', target: payer }])],
 
   // TIME LEAP — INFLUENCE: You become the starting player.
@@ -114,12 +114,12 @@ export const NORSE: Record<string, CardAbilities> = {
   // NORTHERN LIGHTS — After revealing your oracles, gain 2 POWER on your character in an oracle.
   NE001: [reveal([{ type: 'addPower', amount: 2, target: choose('Choose your character in an oracle', { who: 'you', zones: ['oracle'] }) }], { afterReveal: true })],
 
-  // UP HELLY AA — Give +1 ATTACK to all your warriors until end of turn.
+  // UP HELLY AA — Give +1 STRENGTH to all your warriors until end of turn.
   NE002: [reveal([{ type: 'modify', attack: 1, target: all({ who: 'you', traits: ['WARRIOR'] }) }])],
 
   // ---- CONFRONTATION abilities (characters use them while fighting) ----
 
-  // TYR — Give +1 ATTACK to each of your warriors.
+  // TYR — Give +1 STRENGTH to each of your warriors.
   NC004: [confrontation([], [{ type: 'modify', attack: 1, target: all({ who: 'you', traits: ['WARRIOR'] }) }])],
 
   // HEIMDALL — Remove 2 POWER from Heimdall: gain 3 POWER in your central reserve.
@@ -134,7 +134,7 @@ export const NORSE: Record<string, CardAbilities> = {
   // YMIR — Tire an enemy.
   NC007: [confrontation([], [{ type: 'tire', target: choose('Choose an enemy to tire', { who: 'enemy' }) }])],
 
-  // MONUMENT — Tire Monument: give +1 ATTACK to one of your characters.
+  // MONUMENT — Tire Monument: give +1 STRENGTH to one of your characters.
   NR004: [confrontation([tire(self)], [{ type: 'modify', attack: 1, target: choose('Choose your character', { who: 'you' }) }])],
 
   // TORCH — Remove 1 POWER from an enemy character if it does not have the trait FIRE.
@@ -159,7 +159,7 @@ export const NORSE: Record<string, CardAbilities> = {
 
   // ---- More Norse cards ----
 
-  // NIFLHEIM — Give +1 ATTACK to your Norse warriors.
+  // NIFLHEIM — Give +1 STRENGTH to your Norse warriors.
   NT002: [influence([], [{ type: 'modify', attack: 1, target: all({ who: 'you', mythology: 'norse', traits: ['WARRIOR'] }) }])],
 
   // LOKI — If Loki is in your pantheon, move him to the battlefield.
@@ -197,7 +197,7 @@ export const NORSE: Record<string, CardAbilities> = {
   // THE BOND — This turn, mortal characters cannot be destroyed.
   NE004: [reveal([{ type: 'rule', rule: { kind: 'indestructible', filter: { mortal: true } }, duration: 'turn' }])],
 
-  // ODIN'S RING — Give +2 ATTACK to another player's character.
+  // ODIN'S RING — Give +2 STRENGTH to another player's character.
   NA008: [influence([], [{ type: 'modify', attack: 2, target: choose("Choose another player's character", { who: 'enemy' }) }])],
 
   // LOKI'S APPLES — Use an ability of an enemy character as if it were yours (that character pays its cost).
@@ -214,19 +214,19 @@ export const NORSE: Record<string, CardAbilities> = {
 
 
   // (was XC006)
-  // THOREY — +1 ATTACK to your VALKYRIEs.
+  // THOREY — +1 STRENGTH to your VALKYRIEs.
   NC024: [influence([], [{ type: 'modify', attack: 1, target: all({ who: 'you', traits: ['VALKYRIE'] }) }])],
 
 
   // ---- Binder batch of 2026-12-10 ----
 
-  // MUSPELHEIM — ENVIRONMENT. CONFRONTATION: Give -1 ATTACK to two of your characters; give -3 ATTACK to two enemy characters.
+  // MUSPELHEIM — ENVIRONMENT. CONFRONTATION: Give -1 STRENGTH to two of your characters; give -3 STRENGTH to two enemy characters.
   NA016: [
     confrontation(
       [],
       [
-        { type: 'modify', attack: -1, target: { choose: { who: 'you' }, prompt: 'Choose two of your fighters (-1 ATTACK)', min: 2, max: 2 } },
-        { type: 'modify', attack: -3, target: { choose: { who: 'enemy' }, prompt: 'Choose two enemy fighters (-3 ATTACK)', min: 2, max: 2 } },
+        { type: 'modify', attack: -1, target: { choose: { who: 'you' }, prompt: 'Choose two of your fighters (-1 STRENGTH)', min: 2, max: 2 } },
+        { type: 'modify', attack: -3, target: { choose: { who: 'enemy' }, prompt: 'Choose two enemy fighters (-3 STRENGTH)', min: 2, max: 2 } },
       ],
     ),
   ],

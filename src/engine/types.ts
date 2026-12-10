@@ -112,7 +112,7 @@ export interface EquipmentDef extends DefBase {
   summon?: boolean;
   /** Only GOD characters can carry it. */
   godsOnly?: boolean;
-  /** Change to the carrier's ATTACK. */
+  /** Change to the carrier's STRENGTH. */
   attack: number;
   /** Change to the carrier's MAX POWER. */
   maxPower: number;
@@ -340,7 +340,7 @@ export interface GameState {
   silenced: { card?: string; name?: string; index?: number; permanent: boolean }[];
   /** Characters no card or ability can choose this turn. */
   untargetable: string[];
-  /** Tired fighters whose ATTACK counts as if ready this turn. */
+  /** Tired fighters whose STRENGTH counts as if ready this turn. */
   readyFighters: string[];
   /** Abilities copied this turn: the card can use ability index 100+i, which is `from`'s ability `index`. */
   gained: { card: string; from: string; index: number }[];
@@ -380,9 +380,9 @@ export interface GameState {
   turnStep?: TurnPhase;
   /** What each assigned character pays to move to the battlefield, decided when it was assigned. */
   assignCosts?: Record<string, number>;
-  /** Fighters whose ATTACK counts even with 0 POWER this turn (Adlivun, Walking Bear). */
+  /** Fighters whose STRENGTH counts even with 0 POWER this turn (Adlivun, Walking Bear). */
   drainedFighters?: string[];
-  /** Fighters whose ATTACK doesn't count in this battle (Oisin's Curse). */
+  /** Fighters whose STRENGTH doesn't count in this battle (Oisin's Curse). */
   noAttack?: string[];
   /** Cards that don't ready at the next reorganization (Knight of Cornwall, Shaman's Visions). */
   noReady?: string[];

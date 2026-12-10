@@ -24,7 +24,7 @@ export const OTHERS: Record<string, CardAbilities> = {
     ),
   ],
 
-  // TIR NA NOG — +1 ATTACK to your DRUIDs.
+  // TIR NA NOG — +1 STRENGTH to your DRUIDs.
   KT002: [influence([], [{ type: 'modify', attack: 1, target: all({ who: 'you', traits: ['DRUID'] }) }])],
 
   // CAMELOT — (static); Drain two of your Celtic characters: gain the POWER removed, split among your characters.
@@ -66,7 +66,7 @@ export const OTHERS: Record<string, CardAbilities> = {
   // COUGER — Your characters can't be controlled by other players this turn.
   XC002: [influence([], [{ type: 'rule', rule: { kind: 'uncontrollable' }, duration: 'turn' }])],
 
-  // GRIM'AGOR — +1 ATTACK to your CREATUREs.
+  // GRIM'AGOR — +1 STRENGTH to your CREATUREs.
   XC003: [influence([], [{ type: 'modify', attack: 1, target: all({ who: 'you', traits: ['CREATURE'] }) }])],
 
   // DROBBIT — Look at a card in an opposing oracle; an event resolves as if it were yours, anything else stays face-down.
@@ -79,7 +79,7 @@ export const OTHERS: Record<string, CardAbilities> = {
   // MUORK — Copy the ability of a resource with cost 2 or less.
   XC007: [influence([], [{ type: 'copyAbility', from: choose('Choose a resource with cost 2 or less', { kinds: ['resource'], zones: ['pantheon'], maxCost: 2, hasAbility: true }), to: self }])],
 
-  // COLOSSEUM — Tire: +1 ATTACK to one or two HEROes.
+  // COLOSSEUM — Tire: +1 STRENGTH to one or two HEROes.
   XR001: [influence([tire(self)], [{ type: 'modify', attack: 1, target: { choose: { traits: ['HERO'] }, prompt: 'Choose one or two HEROes', min: 1, max: 2 } }])],
 
   // WESTMINSTER — Tire: remove 1 POWER from a character in a pantheon or an oracle.
@@ -98,8 +98,8 @@ export const OTHERS: Record<string, CardAbilities> = {
       { type: 'draw', amount: { stat: 'maxPower', of: it('c') } },
     ]),
   ],
-  // PAIN AND LIFE — -X MAX POWER (max 3, not below 0) permanently to your summoner; it gains +X ATTACK.
-  // X is at most 3 and at most the summoner's MAX POWER (it can't go below 0), so the ATTACK is always +X.
+  // PAIN AND LIFE — -X MAX POWER (max 3, not below 0) permanently to your summoner; it gains +X STRENGTH.
+  // X is at most 3 and at most the summoner's MAX POWER (it can't go below 0), so the STRENGTH is always +X.
   UA003: [
     confrontation(
       [{ type: 'select', target: choose('Choose your summoner', { who: 'you', traits: ['SUMMONER'], zones: IN_PLAY }, 's') }],

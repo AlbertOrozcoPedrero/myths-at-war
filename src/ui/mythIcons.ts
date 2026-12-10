@@ -2,8 +2,8 @@ import type { Mythology } from '../engine';
 
 /**
  * One pixel-art icon per mythology (16 x 16, `X` = filled). Drawn as a dark
- * silhouette, like the symbols behind the ATTACK number on the printed cards
- * (Norse hammer, Japanese torii). Used in the spotlight's ATTACK badge; meant
+ * silhouette, like the symbols behind the STRENGTH number on the printed cards
+ * (Norse hammer, Japanese torii). Used in the spotlight's STRENGTH badge; meant
  * for pantheons and other mythology marks too. Gray (neutral) cards have none.
  */
 export const MYTH_ICONS: Partial<Record<Mythology, readonly string[]>> = {

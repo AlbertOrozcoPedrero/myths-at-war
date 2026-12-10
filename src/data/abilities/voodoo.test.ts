@@ -73,7 +73,7 @@ describe('voodoo abilities', () => {
     expect(countersOn(s, b)).toBe(1);
   });
 
-  it('Ogoun: remove any voodoo counter for +2 ATTACK and 1 POWER', () => {
+  it('Ogoun: remove any voodoo counter for +2 STRENGTH and 1 POWER', () => {
     let s = game('influence');
     const ogoun = put(s, 0, 'VC016', 'pantheon', 1);
     const enemy = put(s, 1, MORTAL, 'pantheon');
@@ -120,7 +120,7 @@ describe('voodoo abilities', () => {
     const other = s.players[1].battlefield[1];
     s = run(s, card, [[payer], [filomez], counters(s, filomez), [other]]);
     expect(countersOn(s, filomez)).toBe(0);
-    // Filomez's ability (-1 ATTACK to an enemy) was used on P1's side.
+    // Filomez's ability (-1 STRENGTH to an enemy) was used on P1's side.
     expect(s.log.some((l) => l.includes("uses FILOMEZ's ability"))).toBe(true);
   });
 

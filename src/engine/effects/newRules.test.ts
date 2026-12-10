@@ -219,7 +219,7 @@ describe('cards made playable: destroying, control and the battle', () => {
     expect(s.players[0].godsDiscard).toContain(thor);
   });
 
-  it('Sale of the Soul: +2 ATTACK and 2 POWER; destroyed at the end of the turn only if assigned', () => {
+  it('Sale of the Soul: +2 STRENGTH and 2 POWER; destroyed at the end of the turn only if assigned', () => {
     let s = game();
     const thor = put(s, 0, 'NC002', 3);
     const harald = put(s, 0, 'NC011', 1);
@@ -247,7 +247,7 @@ describe('cards made playable: destroying, control and the battle', () => {
     expect(s.players[0].pantheon).toContain(harald);
   });
 
-  it('Tower of Babel: +3 ATTACK and DEMON; destroyed when it returns to the pantheon', () => {
+  it('Tower of Babel: +3 STRENGTH and DEMON; destroyed when it returns to the pantheon', () => {
     let s = game();
     const tower = put(s, 0, 'MR005');
     const thor = put(s, 0, 'NC002', 5);
@@ -267,7 +267,7 @@ describe('cards made playable: destroying, control and the battle', () => {
     expect(s.players[0].godsDiscard).toContain(thor);
   });
 
-  it('Bodily Weakness: -1 ATTACK per voodoo counter', () => {
+  it('Bodily Weakness: -1 STRENGTH per voodoo counter', () => {
     let s = game('confrontation');
     put(s, 0, 'NC002', 3, 'battlefield');
     const enemy = put(s, 1, 'NC002', 3, 'battlefield');

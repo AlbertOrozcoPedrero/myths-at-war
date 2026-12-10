@@ -30,7 +30,7 @@ function assignedAttack(state: GameState, id: string): number {
   return attackOf(state, id);
 }
 
-/** The army ATTACK a player would have if the battle happened now, counting assigned characters. */
+/** The army STRENGTH a player would have if the battle happened now, counting assigned characters. */
 export function projectedArmy(state: GameState, player: PlayerId): number {
   const pl = state.players[player];
   let total = pl.battlefield.reduce((sum, id) => sum + fighterAttack(state, id), 0);
@@ -151,7 +151,7 @@ function oracleWorth(state: GameState, id: string): number {
   return ch ? ch.attack * CONFIG.bot.attack + ch.maxPower * CONFIG.bot.power : 0;
 }
 
-/** ATTACK a player's characters in play could bring to the next battle. */
+/** STRENGTH a player's characters in play could bring to the next battle. */
 function threat(state: GameState, player: PlayerId): number {
   const pl = state.players[player];
   return [...pl.pantheon, ...pl.battlefield].reduce(

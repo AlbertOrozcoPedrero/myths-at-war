@@ -68,7 +68,7 @@ export function atPhase(game: GameState, phase: Phase, me: PlayerId): GameState 
   return s;
 }
 
-/** The battlefields filled with plain characters of these ATTACK numbers, at the confrontation, the opponent already passed. */
+/** The battlefields filled with plain characters of these STRENGTH numbers, at the confrontation, the opponent already passed. */
 export function battleState(game: GameState, me: PlayerId, mine: number[], theirs: number[]): GameState {
   const s = atPhase(game, 'confrontation', me);
   s.players[0].battlefield = [];

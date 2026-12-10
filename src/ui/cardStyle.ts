@@ -23,7 +23,7 @@ export function mix(color: string, toward: string, amount: number): string {
   return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * amount).toString(16).padStart(2, '0')).join('');
 }
 
-/** The mythology icon a card shows in its ATTACK corner: behind a character's ATTACK, or alone on a pantheon (which has no ATTACK). */
+/** The mythology icon a card shows in its STRENGTH corner: behind a character's STRENGTH, or alone on a pantheon (which has no STRENGTH). */
 export function mythIconOf(def: CardDef): CardDef['mythology'] | undefined {
   return def.kind === 'character' || def.kind === 'pantheon' ? def.mythology : undefined;
 }
@@ -37,7 +37,7 @@ export interface LiveNumbers {
   cost?: number;
 }
 
-/** What goes in each corner: ATTACK top left, POWER top right, COST bottom left. */
+/** What goes in each corner: STRENGTH top left, POWER top right, COST bottom left. */
 export interface Corners {
   attack?: string;
   power?: string;

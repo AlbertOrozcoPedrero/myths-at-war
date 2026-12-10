@@ -48,10 +48,10 @@ export const HINDU: Record<string, CardAbilities> = {
   // LAKSHMI — CONFRONTATION: All characters on the battlefield gain 1 POWER.
   HC003: [confrontation([], [addPower(1, all({ zones: ['battlefield'] }))])],
 
-  // BHUDEVI — CONFRONTATION: Give -2 ATTACK to your character that is not drained: gain 2 POWER on your character in your oracle.
+  // BHUDEVI — CONFRONTATION: Give -2 STRENGTH to your character that is not drained: gain 2 POWER on your character in your oracle.
   HC004: [
     confrontation(
-      [{ type: 'select', target: choose('Choose your character (not drained) to get -2 ATTACK', { who: 'you', drained: false }, 'c') }],
+      [{ type: 'select', target: choose('Choose your character (not drained) to get -2 STRENGTH', { who: 'you', drained: false }, 'c') }],
       [
         { type: 'modify', attack: -2, target: it('c') },
         addPower(2, choose('Choose your character in your oracle', { who: 'you', zones: ['oracle'] })),
@@ -59,7 +59,7 @@ export const HINDU: Record<string, CardAbilities> = {
     ),
   ],
 
-  // HANUMAN — INFLUENCE: Remove 1 POWER from Hanuman: create a spirit (character 1 ATTACK / 2 MAX POWER) and gain 1 POWER on it.
+  // HANUMAN — INFLUENCE: Remove 1 POWER from Hanuman: create a spirit (character 1 STRENGTH / 2 MAX POWER) and gain 1 POWER on it.
   HC005: [
     influence(
       [pay(1, self)],
@@ -264,7 +264,7 @@ export const HINDU: Record<string, CardAbilities> = {
   // RUDRA'S ATTACK — INFLUENCE: The player who wins the next confrontation draws two cards.
   HA010: [influence([], [{ type: 'rule', rule: { kind: 'winnerGets', draw: 2 }, duration: 'turn' }])],
 
-  // VANARAS — CONFRONTATION: +2 ATTACK to your unopposed character (only while the opponent has no fighters).
+  // VANARAS — CONFRONTATION: +2 STRENGTH to your unopposed character (only while the opponent has no fighters).
   HA011: [
     confrontation([], [{ type: 'modify', attack: 2, target: choose('Choose your fighter', { who: 'you' }) }], {
       requires: { amount: { count: { who: 'enemy', zones: ['battlefield'] } }, atMost: 0 },

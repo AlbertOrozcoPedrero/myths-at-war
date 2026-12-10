@@ -1,6 +1,6 @@
 /**
  * The last numbers drawn for each card, including copies hidden in a ×N stack. A card that leaves its stack because
- * it changed mounts fresh; it starts from these, so its change still plays (a POWER, ATTACK or MAX POWER float, the
+ * it changed mounts fresh; it starts from these, so its change still plays (a POWER, STRENGTH or MAX POWER float, the
  * meditate swirl).
  */
 export interface SeenNumbers {

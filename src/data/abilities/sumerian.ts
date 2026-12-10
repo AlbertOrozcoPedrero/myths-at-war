@@ -99,7 +99,7 @@ export const SUMERIAN: Record<string, CardAbilities> = {
   //          CONFRONTATION: Remove 2 POWER from a character in a pantheon.
   MC012: [null, confrontation([], [removePower(2, choose('Choose a character in a pantheon', { zones: ['pantheon'] }))])],
 
-  // MARDUK — CONFRONTATION: Marduk gains +1 ATTACK permanently.
+  // MARDUK — CONFRONTATION: Marduk gains +1 STRENGTH permanently.
   MC013: [confrontation([], [{ type: 'modify', attack: 1, permanent: true, target: self }])],
 
   // SHAMASH — INFLUENCE: Gain 1 POWER on a God in your oracle.
@@ -109,10 +109,10 @@ export const SUMERIAN: Record<string, CardAbilities> = {
   MC015: [confrontation([], [{ type: 'rule', rule: { kind: 'marginDelta', amount: 1 }, duration: 'turn' }])],
 
   // KINGU — static: Costs 2 POWER more for Underworld. (read from the text)
-  //         CONFRONTATION: Give +1 ATTACK to your characters with the trait MONSTER.
+  //         CONFRONTATION: Give +1 STRENGTH to your characters with the trait MONSTER.
   MC016: [null, confrontation([], [{ type: 'modify', attack: 1, target: all({ who: 'you', traits: ['MONSTER'] }) }])],
 
-  // SARGON — INFLUENCE: Give +1 ATTACK to characters with the trait KING/QUEEN.
+  // SARGON — INFLUENCE: Give +1 STRENGTH to characters with the trait KING/QUEEN.
   MC017: [influence([], [{ type: 'modify', attack: 1, target: all({ traits: ['KING', 'QUEEN'] }) }])],
 
   // NABU — CONFRONTATION: Tire a resource.
@@ -146,7 +146,7 @@ export const SUMERIAN: Record<string, CardAbilities> = {
     ),
   ],
 
-  // TOWER OF BABEL — INFLUENCE: Tire Tower of Babel: give the trait DEMON and +3 ATTACK to your character, and destroy it if it returns to the pantheon this turn.
+  // TOWER OF BABEL — INFLUENCE: Tire Tower of Babel: give the trait DEMON and +3 STRENGTH to your character, and destroy it if it returns to the pantheon this turn.
   MR005: [
     influence(
       [tire(self)],
@@ -196,7 +196,7 @@ export const SUMERIAN: Record<string, CardAbilities> = {
 
   // ---- Summons ----
 
-  // ANZU — INFLUENCE: Give +1 ATTACK and +1 POWER to your MONSTER character.
+  // ANZU — INFLUENCE: Give +1 STRENGTH and +1 POWER to your MONSTER character.
   MS001: [
     influence(
       [],
@@ -218,8 +218,8 @@ export const SUMERIAN: Record<string, CardAbilities> = {
 
   // ---- Design cards ----
 
-  // FLIGHT OF ADAPA — INFLUENCE: Tire a character with more ATTACK than MAX POWER.
-  MA001: [influence([], [{ type: 'tire', target: choose('Choose a character with more ATTACK than MAX POWER', { attackAboveMaxPower: true, tired: false }) }])],
+  // FLIGHT OF ADAPA — INFLUENCE: Tire a character with more STRENGTH than MAX POWER.
+  MA001: [influence([], [{ type: 'tire', target: choose('Choose a character with more STRENGTH than MAX POWER', { attackAboveMaxPower: true, tired: false }) }])],
 
   // ISHTAR'S GAZE — INFLUENCE: Reduce by 1 POWER the assignment cost of the next two characters assigned.
   MA002: [influence([], [{ type: 'rule', rule: { kind: 'nextAssignCost', amount: -1, count: 2 }, duration: 'turn' }])],
@@ -273,7 +273,7 @@ export const SUMERIAN: Record<string, CardAbilities> = {
   // MARDUK'S BOW — INFLUENCE: Move this character to the battlefield (no assignment cost; it fights this turn).
   MQ004: [influence([], [{ type: 'moveToBattlefield', target: { ref: 'carrier' } }], { movesFighters: true })],
 
-  // MARDUK'S SERRATED DAGGER — CONFRONTATION: Give this character +1 ATTACK permanently.
+  // MARDUK'S SERRATED DAGGER — CONFRONTATION: Give this character +1 STRENGTH permanently.
   MQ005: [confrontation([], [{ type: 'modify', attack: 1, permanent: true, target: { ref: 'carrier' } }])],
 
   // THE CREATION OF MAN — PORTAL. static: Your CONFRONTATION actions can be paid from your reserve.

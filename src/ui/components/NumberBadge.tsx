@@ -6,7 +6,7 @@ import { MythIcon } from './MythIcon';
 
 /**
  * A round number badge like the printed cards': white ring, a light-to-dark shine in the card's color, and (for a character's
- * ATTACK) the mythology's icon behind the number. The same badge on every card, big (spotlight) or small (hand, board, collection).
+ * STRENGTH) the mythology's icon behind the number. The same badge on every card, big (spotlight) or small (hand, board, collection).
  */
 export function NumberBadge({ value, size, color, icon, style }: { value: string; size: number; color: string; icon?: Mythology; style?: StyleProp<ViewStyle> }) {
   const dark = mix(color, '#000000', 0.6);

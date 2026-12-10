@@ -199,7 +199,7 @@ export function actionLabel(action: Action, state?: GameState): string {
 /**
  * A player's resources with a CONFRONTATION ability, shown on the Battlefield too so they can be used where the battle
  * is; only while that player has characters there (no presence, no part in the confrontation). Display only: for
- * every rule they're still in the pantheon (not fighters, no ATTACK); see game-mechanics.md, section 6.
+ * every rule they're still in the pantheon (not fighters, no STRENGTH); see game-mechanics.md, section 6.
  */
 export function battleResources(state: GameState, p: PlayerId): string[] {
   if (state.players[p].battlefield.length === 0) return [];

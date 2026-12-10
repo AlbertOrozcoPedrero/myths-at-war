@@ -64,7 +64,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Give +1 ATTACK to your Norse warriors.",
+     "text": "Give +1 STRENGTH to your Norse warriors.",
      "original": "INFLUENCIA: Da +1F a tus guerreros nórdicos."
     }
    ],
@@ -207,7 +207,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Give +1 ATTACK to each of your warriors.",
+     "text": "Give +1 STRENGTH to each of your warriors.",
      "original": "ENFRENTAMIENTO: Da +1F a cada uno de tus guerreros."
     }
    ],
@@ -697,7 +697,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Give +1 ATTACK permanently to an Armour.",
+     "text": "Give +1 STRENGTH permanently to an Armour.",
      "original": "INFLUENCIA: Da +1F permanentemente a una Armadura."
     }
    ],
@@ -756,7 +756,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Move to its pantheon a character with less ATTACK than Hreidmar.",
+     "text": "Move to its pantheon a character with less STRENGTH than Hreidmar.",
      "original": "ENFRENTAMIENTO: Mueve al panteón un personaje con menos fuerza que Hreidmar."
     }
    ],
@@ -888,7 +888,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Tire Smithy: create a +1 ATTACK weapon and equip it to one of your characters.",
+     "text": "Tire Smithy: create a +1 STRENGTH weapon and equip it to one of your characters.",
      "original": "INFLUENCIA: Cansa Herrería; crea un arma de +1F y equípasela a uno de tus personajes."
     }
    ],
@@ -912,7 +912,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Tire Monument: give +1 ATTACK to one of your characters.",
+     "text": "Tire Monument: give +1 STRENGTH to one of your characters.",
      "original": "ENFRENTAMIENTO: Cansa Monumento; da +1F a uno de tus personajes."
     }
    ],
@@ -963,7 +963,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Create an armour (+1 ATTACK / 0 cost / -1 MAX POWER) and equip it to one of your characters.",
+     "text": "Create an armour (+1 STRENGTH / 0 cost / -1 MAX POWER) and equip it to one of your characters.",
      "original": "INFLUENCIA: Crea una armadura +1F/0C/-1PM y equípala a uno de tus personajes."
     }
    ],
@@ -1017,7 +1017,7 @@
    "effects": [
     {
      "timing": "reveal",
-     "text": "Give +1 ATTACK to all your warriors until end of turn.",
+     "text": "Give +1 STRENGTH to all your warriors until end of turn.",
      "original": "Da +1F a todos tus guerreros hasta el final de turno."
     }
    ],
@@ -1681,7 +1681,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Tire your god: give -1 ATTACK to each enemy character.",
+     "text": "Tire your god: give -1 STRENGTH to each enemy character.",
      "original": "ENFRENTAMIENTO: Cansa a tu dios; da -1F a cada uno de los personajes enemigos."
     }
    ],
@@ -1706,7 +1706,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Give +2 ATTACK to another player's character.",
+     "text": "Give +2 STRENGTH to another player's character.",
      "original": "INFLUENCIA: Da +2F a un personaje de otro jugador."
     }
    ],
@@ -1731,7 +1731,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Give +2 ATTACK to your character in the confrontation.",
+     "text": "Give +2 STRENGTH to your character in the confrontation.",
      "original": "ENFRENTAMIENTO: Da +2F a tu personaje enfrentado."
     }
    ],
@@ -1757,7 +1757,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Give +3 ATTACK to your character; destroy it after the confrontation resolves.",
+     "text": "Give +3 STRENGTH to your character; destroy it after the confrontation resolves.",
      "original": "ENFRENTAMIENTO: Da +3F a tu personaje, destrúyelo después de la resolución del enfrentamiento."
     }
    ],
@@ -1808,7 +1808,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Swap the MAX POWER and ATTACK of an armour.",
+     "text": "Swap the MAX POWER and STRENGTH of an armour.",
      "original": "ENFRENTAMIENTO: Intercambia el PM por la F de una armadura."
     }
    ],
@@ -2054,7 +2054,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Give -2 ATTACK to an enemy character.",
+     "text": "Give -2 STRENGTH to an enemy character.",
      "original": "ENFRENTAMIENTO: Da -2F a un personaje enemigo."
     }
    ],
@@ -2335,7 +2335,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Remove 1 POWER from Susanoo: gain +1 ATTACK. (You can use this ability twice per turn.)",
+     "text": "Remove 1 POWER from Susanoo: gain +1 STRENGTH. (You can use this ability twice per turn.)",
      "original": "ENFRENTAMIENTO: Elimina 1P de Susanoo; gana 1F. (Puedes usar esta habilidad dos veces por turno)"
     }
    ],
@@ -2369,7 +2369,7 @@
     },
     {
      "timing": "influence",
-     "text": "Remove 1 POWER from Inari: create a character \"Kitsune Spirit\" (1 ATTACK, 2 MAX POWER, 1 POWER).",
+     "text": "Remove 1 POWER from Inari: create a character \"Kitsune Spirit\" (1 STRENGTH, 2 MAX POWER, 1 POWER).",
      "original": "INFLUENCIA: Elimina 1P de Inari; crea un personaje (\"Espíritu Kitsune\" 1F 2PM 1P)."
     }
    ],
@@ -2790,7 +2790,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Create an ASHIGARU character (1 ATTACK / 0 cost / 2 MAX POWER).",
+     "text": "Create an ASHIGARU character (1 STRENGTH / 0 cost / 2 MAX POWER).",
      "original": "INFLUENCIA: Crea un personaje Ashigaru 1F/0C/2PM."
     }
    ],
@@ -3081,7 +3081,7 @@
     },
     {
      "timing": "influence",
-     "text": "Give -1 ATTACK to an enemy character.",
+     "text": "Give -1 STRENGTH to an enemy character.",
      "original": "INFLUENCIA: Da -1F a un personaje enemigo."
     }
    ],
@@ -3297,7 +3297,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Remove 1 POWER from your summoner: create a character with 2 ATTACK and 2 POWER. Destroy it at the end of the turn.",
+     "text": "Remove 1 POWER from your summoner: create a character with 2 STRENGTH and 2 POWER. Destroy it at the end of the turn.",
      "original": "INFLUENCIA: Elimina 1P de tu invocador; crea un personaje 2F y 2P. Destrúyelo al final del turno."
     }
    ],
@@ -3487,7 +3487,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Give -2 ATTACK to each character on the battlefield.",
+     "text": "Give -2 STRENGTH to each character on the battlefield.",
      "original": "ENFRENTAMIENTO: Da -2F a cada uno de los personajes en el campo de batalla."
     }
    ],
@@ -3769,7 +3769,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Change this turn's confrontation resolution to: \"The player with more ATTACK gains POWER equal to the margin of victory.\"",
+     "text": "Change this turn's confrontation resolution to: \"The player with more STRENGTH gains POWER equal to the margin of victory.\"",
      "original": "INFLUENCIA: Cambia la resolución del enfrentamiento de este turno por: \"El jugador con más fuerza gana P igual al difencial de victoria\""
     }
    ],
@@ -3929,7 +3929,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Gain 1 POWER on one of your Greek characters and give it +1 ATTACK.",
+     "text": "Gain 1 POWER on one of your Greek characters and give it +1 STRENGTH.",
      "original": "ENFRENTAMIENTO: Gana 1P en uno de tus personajes griegos y dale +1F."
     }
    ],
@@ -3958,7 +3958,7 @@
     },
     {
      "timing": "influence",
-     "text": "Give +1 ATTACK to your equipped weapons.",
+     "text": "Give +1 STRENGTH to your equipped weapons.",
      "original": "INFLUENCIA: Da + 1F a tus armas equipadas."
     }
    ],
@@ -4075,7 +4075,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Create a +1 ATTACK / +1 MAX POWER weapon and equip it to your Greek character.",
+     "text": "Create a +1 STRENGTH / +1 MAX POWER weapon and equip it to your Greek character.",
      "original": "INFLUENCIA: Crea un arma +1F/+1PM y equípasela a tu personaje griego."
     },
     {
@@ -4110,7 +4110,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Remove 1 POWER from Hades: create a spirit (character 1 ATTACK / 2 MAX POWER) and gain 1 POWER on it.",
+     "text": "Remove 1 POWER from Hades: create a spirit (character 1 STRENGTH / 2 MAX POWER) and gain 1 POWER on it.",
      "original": "INFLUENCIA: Elimina 1P de Hades; crea un espíritu (personaje 1F /2PM) y gana 1P en él."
     }
    ],
@@ -4140,7 +4140,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Give +1 ATTACK to all your warriors.",
+     "text": "Give +1 STRENGTH to all your warriors.",
      "original": "ENFRENTAMIENTO: Da +1F a todos tus guerreros."
     }
    ],
@@ -4199,7 +4199,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Give -1 ATTACK to two enemy characters.",
+     "text": "Give -1 STRENGTH to two enemy characters.",
      "original": "ENFRENTAMIENTO: Da -1F a dos personajes enemigos."
     }
    ],
@@ -4257,7 +4257,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Give +1 ATTACK permanently to your Greek character.",
+     "text": "Give +1 STRENGTH permanently to your Greek character.",
      "original": "INFLUENCIA: Da +1F permanente a tu personaje griego."
     }
    ],
@@ -4337,7 +4337,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Remove all ATTACK bonuses and penalties from a character.",
+     "text": "Remove all STRENGTH bonuses and penalties from a character.",
      "original": "ENFRENTAMIENTO: Elimina bonos y penalizadores de fuerza de un personaje."
     }
    ],
@@ -4503,7 +4503,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Give +1 ATTACK to your characters with the trait HERO.",
+     "text": "Give +1 STRENGTH to your characters with the trait HERO.",
      "original": "INFLUENCIA: Da +1F a tus personajes con la clave Héroe."
     }
    ],
@@ -4531,7 +4531,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Double the ATTACK of the weapon equipped on Achilles.",
+     "text": "Double the STRENGTH of the weapon equipped on Achilles.",
      "original": "ENFRENTAMIENTO: Dobla la fuerza del arma equipada en Aquiles."
     }
    ],
@@ -4623,7 +4623,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Tire Leonidas: give +1 ATTACK to your HEROES.",
+     "text": "Tire Leonidas: give +1 STRENGTH to your HEROES.",
      "original": "ENFRENTAMIENTO: Cansa a Leónidas; da +1F a tus Héroes."
     }
    ],
@@ -4652,7 +4652,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Give +1 ATTACK to a weapon.",
+     "text": "Give +1 STRENGTH to a weapon.",
      "original": "INFLUENCIA: Da +1F a un arma."
     }
    ],
@@ -4885,7 +4885,7 @@
    "effects": [
     {
      "timing": "reveal",
-     "text": "Give -1 ATTACK to all characters in play until end of turn.",
+     "text": "Give -1 STRENGTH to all characters in play until end of turn.",
      "original": "Da -1F a todos los personajes en juego hasta final de turno."
     }
    ],
@@ -5268,7 +5268,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Remove 1 POWER from your summoner: give +2 ATTACK to your character.",
+     "text": "Remove 1 POWER from your summoner: give +2 STRENGTH to your character.",
      "original": "INFLUENCIA: Elimina 1P de tu invocador; da +2F a tu personaje."
     }
    ],
@@ -5381,7 +5381,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Give +1 ATTACK and +1 POWER to a character with the trait HERO.",
+     "text": "Give +1 STRENGTH and +1 POWER to a character with the trait HERO.",
      "original": "INFLUENCIA: Da +1F y + 1P a un personaje con la clave \"Héroe\"."
     }
    ],
@@ -5612,7 +5612,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Double the ATTACK of one of your weapons; destroy it after the confrontation.",
+     "text": "Double the STRENGTH of one of your weapons; destroy it after the confrontation.",
      "original": "ENFRENTAMIENTO: Dobla la fuerza de una de tus armas; destrúyela después del enfrentamiento."
     }
    ],
@@ -5718,7 +5718,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Give +1 ATTACK to all your characters on the battlefield.",
+     "text": "Give +1 STRENGTH to all your characters on the battlefield.",
      "original": "ENFRENTAMIENTO: Da +1F a todos tus personajes en el campo de batalla."
     }
    ],
@@ -5744,7 +5744,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Your summoner gains +1 ATTACK for each summon equipped on it.",
+     "text": "Your summoner gains +1 STRENGTH for each summon equipped on it.",
      "original": "ENFRENTAMIENTO: Tu invocador gana +1F por cada invocación equipada en él."
     }
    ],
@@ -6069,7 +6069,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Remove 1 POWER from Tlazolteotl: give -1 ATTACK to each character on the battlefield.",
+     "text": "Remove 1 POWER from Tlazolteotl: give -1 STRENGTH to each character on the battlefield.",
      "original": "ENFRENTAMIENTO: Elimina 1P de Tlazolteotl, da a cada una de las personalidades en el campo de batalla -1F"
     }
    ],
@@ -6353,7 +6353,7 @@
    "effects": [
     {
      "timing": "static",
-     "text": "If it is the only character in its army, it has 0 ATTACK.",
+     "text": "If it is the only character in its army, it has 0 STRENGTH.",
      "original": "Si es el único personaje en su ejército, tiene fuerza 0."
     }
    ],
@@ -6741,7 +6741,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Tire Sacrificial Altar: give -1 ATTACK to an enemy character.",
+     "text": "Tire Sacrificial Altar: give -1 STRENGTH to an enemy character.",
      "original": "INFLUENCIA: Cansa Altar de Sacrificio; da -1F a un personaje enemigo."
     }
    ],
@@ -7239,7 +7239,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Remove all ATTACK bonuses from the characters on the battlefield.",
+     "text": "Remove all STRENGTH bonuses from the characters on the battlefield.",
      "original": "ENFRENTAMIENTO: Elimina todos los bonos de fuerza de los personajes en el campo de batalla."
     }
    ],
@@ -7391,7 +7391,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Drain and destroy your mortal: your character gains an ATTACK bonus equal to the POWER removed.",
+     "text": "Drain and destroy your mortal: your character gains an STRENGTH bonus equal to the POWER removed.",
      "original": "ENFRENTAMIENTO: Agota y destruye tu mortal; gana un bono de fuerza en tu personaje igual al poder eliminado."
     }
    ],
@@ -7473,7 +7473,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Change this turn's confrontation resolution to: \"The player with more ATTACK takes control of a resource with cost equal to or less than the margin of victory.\"",
+     "text": "Change this turn's confrontation resolution to: \"The player with more STRENGTH takes control of a resource with cost equal to or less than the margin of victory.\"",
      "original": "INFLUENCIA: Cambia la resolución del enfrentamiento de este turno por: \"El jugador con más fuerza toma el control de un recurso de coste igual o menos al diferencial de victoria\""
     }
    ],
@@ -7550,7 +7550,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Swap a character's ATTACK and its cost.",
+     "text": "Swap a character's STRENGTH and its cost.",
      "original": "INFLUENCIA: Intercambia la F de un personaje por su Coste."
     }
    ],
@@ -7681,7 +7681,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Tire and drain your mortal: give Ra as much POWER and ATTACK as the POWER removed from your mortal.",
+     "text": "Tire and drain your mortal: give Ra as much POWER and STRENGTH as the POWER removed from your mortal.",
      "original": "INFLUENCIA: Cansa y agota a tu mortal: da a Ra tanto P y F como poder has eliminado de tu mortal."
     }
    ],
@@ -7973,7 +7973,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Give him +1 ATTACK for each resource in your pantheon, maximum 3.",
+     "text": "Give him +1 STRENGTH for each resource in your pantheon, maximum 3.",
      "original": "ENFRENTAMIENTO: Dale +1F por cada recurso en tu panteón, máximo 3."
     }
    ],
@@ -8053,7 +8053,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Drain Flesh-Eater: create as many characters (\"Creature\" 1 ATTACK, 0 MAX POWER, 1 POWER) as the POWER you removed. Destroy them at the end of the confrontation.",
+     "text": "Drain Flesh-Eater: create as many characters (\"Creature\" 1 STRENGTH, 0 MAX POWER, 1 POWER) as the POWER you removed. Destroy them at the end of the confrontation.",
      "original": "ENFRENTAMIENTO: Agota Carnofago; crea tantos personajes (\"Criatura\" 1F 0PM 1P) como poder eliminaste. Destrúyelos al final del enfrentamiento."
     }
    ],
@@ -8325,7 +8325,7 @@
    "copies": null,
    "photo": "IMG_3035",
    "playable": false,
-   "verify": "Binder photo 2026-12-10: printed EP020, ATTACK 1 (was 2 here; the user confirmed as printed)."
+   "verify": "Binder photo 2026-12-10: printed EP020, STRENGTH 1 (was 2 here; the user confirmed as printed)."
   },
   {
    "id": "ER001",
@@ -8499,7 +8499,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Tire another of your resources: give +2 ATTACK to your character.",
+     "text": "Tire another of your resources: give +2 STRENGTH to your character.",
      "original": "ENFRENTAMIENTO: Cansa otro de tus recursos; da +2F a tu personaje."
     }
    ],
@@ -8633,7 +8633,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Remove the ATTACK penalties from this character.",
+     "text": "Remove the STRENGTH penalties from this character.",
      "original": "ENFRENTAMIENTO: Elimina los penalizadores de fuerza de este personaje."
     }
    ],
@@ -8782,7 +8782,7 @@
     },
     {
      "timing": "influence",
-     "text": "Remove 2 POWER from your mortal: give +2 ATTACK to this character.",
+     "text": "Remove 2 POWER from your mortal: give +2 STRENGTH to this character.",
      "original": "INFLUENCIA: Elimina 2P de tu mortal; da +2F a este personaje."
     }
    ],
@@ -8954,7 +8954,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Give -2 ATTACK to an enemy character.",
+     "text": "Give -2 STRENGTH to an enemy character.",
      "original": "ENFRENTAMIENTO: Da -2F a un personaje enemigo."
     }
    ],
@@ -9341,7 +9341,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Give the trait GOD and +1 ATTACK to your mortal.",
+     "text": "Give the trait GOD and +1 STRENGTH to your mortal.",
      "original": "ENFRENTAMIENTO: Da la clave dios y +1F a tu mortal."
     }
    ],
@@ -9527,7 +9527,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Change this turn's confrontation resolution to: \"The player with more ATTACK takes control of an enemy (permanently) with MAX POWER equal to or less than half the margin of victory.\"",
+     "text": "Change this turn's confrontation resolution to: \"The player with more STRENGTH takes control of an enemy (permanently) with MAX POWER equal to or less than half the margin of victory.\"",
      "original": "INFLUENCIA: Cambia la resolución del enfrentamiento por: \"El jugador con más fuerza toma el control de un enemigo (permanentemente) con PM igual o menor a la mitad del diferencial de victoria\""
     }
    ],
@@ -9553,7 +9553,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Give +1 ATTACK to all your characters assigned this turn; destroy them after the confrontation.",
+     "text": "Give +1 STRENGTH to all your characters assigned this turn; destroy them after the confrontation.",
      "original": "INFLUENCIA: Da +1F a todos tus personajes que se asignen este turno; destrúyelos después del enfrentamiento."
     }
    ],
@@ -9603,7 +9603,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Create a \"Mad Cultist\" (0 ATTACK / 0 POWER / 1 MAX POWER).",
+     "text": "Create a \"Mad Cultist\" (0 STRENGTH / 0 POWER / 1 MAX POWER).",
      "original": "INFLUENCIA: Crea un Sectario-Loco 0F/0P/1PM."
     }
    ],
@@ -9803,7 +9803,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Destroy a drained mortal; Dunwich Horror gains +1 ATTACK.",
+     "text": "Destroy a drained mortal; Dunwich Horror gains +1 STRENGTH.",
      "original": "ENFRENTAMIENTO: Destruye un mortal agotado; gana +1F en Horror de Dunwich."
     }
    ],
@@ -9884,7 +9884,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Give +1 ATTACK to all your characters with the trait MADMAN.",
+     "text": "Give +1 STRENGTH to all your characters with the trait MADMAN.",
      "original": "ENFRENTAMIENTO: Da +1F a todos tus personajes con las clave Loco."
     }
    ],
@@ -9912,7 +9912,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Give -1 ATTACK to a character with the trait GOD.",
+     "text": "Give -1 STRENGTH to a character with the trait GOD.",
      "original": "INFLUENCIA: Da -1F a un personaje con la clave Dios."
     }
    ],
@@ -10108,7 +10108,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Remove 1 POWER from Keziah: create a Cultist token (COST 0, 0 ATTACK, 1 MAX POWER, 0 POWER).",
+     "text": "Remove 1 POWER from Keziah: create a Cultist token (COST 0, 0 STRENGTH, 1 MAX POWER, 0 POWER).",
      "original": "INFLUENCIA: Elimina 1P de Keziah; crea un sectario 0F0C/1PM/1P."
     }
    ],
@@ -10117,7 +10117,7 @@
    "artist": null,
    "copies": null,
    "photo": "IMG_2987",
-   "verify": "confirmed: token COST 0, ATTACK 0, MAX POWER 1, POWER 0code number unreadable"
+   "verify": "confirmed: token COST 0, STRENGTH 0, MAX POWER 1, POWER 0code number unreadable"
   },
   {
    "id": "CC018",
@@ -10246,7 +10246,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Give -1 MAX POWER permanently to this character (minimum 0): give +1 ATTACK permanently to this character.",
+     "text": "Give -1 MAX POWER permanently to this character (minimum 0): give +1 STRENGTH permanently to this character.",
      "original": "INFLUENCIA: Da -1PM permanente a este personaje (mínimo 0); da +1F permanente a este personaje."
     }
    ],
@@ -10359,7 +10359,7 @@
     },
     {
      "timing": "influence",
-     "text": "Tire Asylum: give +1 ATTACK to your character with the trait MADMAN.",
+     "text": "Tire Asylum: give +1 STRENGTH to your character with the trait MADMAN.",
      "original": "INFLUENCIA: Cansa Manicomio; da +1F a tu personaje con la clave Loco."
     }
    ],
@@ -11031,7 +11031,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Give -1 ATTACK to all characters with the trait GOD.",
+     "text": "Give -1 STRENGTH to all characters with the trait GOD.",
      "original": "ENFRENTAMIENTO: Da -1F a todos los personajes con la clave Dios."
     }
    ],
@@ -11056,7 +11056,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Create two \"Cultist\" characters (0 ATTACK / 0 POWER / 1 MAX POWER).",
+     "text": "Create two \"Cultist\" characters (0 STRENGTH / 0 POWER / 1 MAX POWER).",
      "original": "INFLUENCIA: Crea dos personajes Sectario 0F/0P/1PM."
     }
    ],
@@ -11211,7 +11211,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Give +1 ATTACK to this character for each resource in your opponent's pantheon in this confrontation (maximum 3).",
+     "text": "Give +1 STRENGTH to this character for each resource in your opponent's pantheon in this confrontation (maximum 3).",
      "original": "ENFRENTAMIENTO: Da +1F a este personaje por cada recurso en el panteón de tu oponente de este enfrentamiento (Máximo 3)."
     }
    ],
@@ -11499,7 +11499,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Give +1 ATTACK to your character for each event in an opponent's discard pile (maximum 3).",
+     "text": "Give +1 STRENGTH to your character for each event in an opponent's discard pile (maximum 3).",
      "original": "ENFRENTAMIENTO: Da +1F a tu personaje por cada evento en el descarte de un contrario (máximo 3)."
     }
    ],
@@ -11550,7 +11550,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Move a tired Celtic character to the battlefield; its ATTACK counts as if it were ready.",
+     "text": "Move a tired Celtic character to the battlefield; its STRENGTH counts as if it were ready.",
      "original": "ENFRENTAMIENTO: Mueve al campo de batalla un personaje celta cansado y cuenta su fuerza como si estuviera preparado."
     }
    ],
@@ -11575,7 +11575,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Give +1 ATTACK to your characters with the trait DRUID.",
+     "text": "Give +1 STRENGTH to your characters with the trait DRUID.",
      "original": "INFLUENCIA: Da +1F a tus personajes con la clave Druida."
     }
    ],
@@ -11723,7 +11723,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Give +1 ATTACK to all your characters with the trait HERO in your army.",
+     "text": "Give +1 STRENGTH to all your characters with the trait HERO in your army.",
      "original": "ENFRENTAMIENTO: Da +1F a todos tus personajes con la clave Héroe en tu ejército."
     }
    ],
@@ -11842,7 +11842,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Double the ATTACK of a weapon equipped on Nuada.",
+     "text": "Double the STRENGTH of a weapon equipped on Nuada.",
      "original": "ENFRENTAMIENTO: Dobla la fuerza de un arma equipada en Nuada."
     }
    ],
@@ -11960,7 +11960,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Give +1 ATTACK to Cú Chulainn for each tired character on the battlefield.",
+     "text": "Give +1 STRENGTH to Cú Chulainn for each tired character on the battlefield.",
      "original": "ENFRENTAMIENTO: Da +1F a Cuchulainn por cada personaje cansado en el campo de batalla."
     }
    ],
@@ -12019,7 +12019,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Remove all ATTACK bonuses from a character.",
+     "text": "Remove all STRENGTH bonuses from a character.",
      "original": "ENFRENTAMIENTO: Elimina todos los bonos de fuerza de un Personaje."
     }
    ],
@@ -12047,7 +12047,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Destroy your mortal: give +3 ATTACK to Guttuatr.",
+     "text": "Destroy your mortal: give +3 STRENGTH to Guttuatr.",
      "original": "INFLUENCIA: Destruye a tu mortal; da +3F a Guttuatr."
     }
    ],
@@ -12222,7 +12222,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Give -1 ATTACK to an enemy character.",
+     "text": "Give -1 STRENGTH to an enemy character.",
      "original": "ENFRENTAMIENTO: Da -1F a un personaje enemigo."
     }
    ],
@@ -12280,7 +12280,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Tire Cathbad: give +1 ATTACK to your druids.",
+     "text": "Tire Cathbad: give +1 STRENGTH to your druids.",
      "original": "ENFRENTAMIENTO: Cansa a Cathab; da +1F a tus druidas."
     }
    ],
@@ -12477,7 +12477,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Tire Lia Fail: give +2 ATTACK and 1 POWER to your character.",
+     "text": "Tire Lia Fail: give +2 STRENGTH and 1 POWER to your character.",
      "original": "INFLUENCIA: Cansa Lia-Fail; da +2F y gana 1P en tu personaje."
     }
    ],
@@ -12503,7 +12503,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Create a character with the traits DRUID and SUMMONER (0 ATTACK / 0 cost / 2 MAX POWER).",
+     "text": "Create a character with the traits DRUID and SUMMONER (0 STRENGTH / 0 cost / 2 MAX POWER).",
      "original": "INFLUENCIA: Crea un personaje con las claves Druida e Invocador 0F/0C/2PM."
     }
    ],
@@ -12721,7 +12721,7 @@
     },
     {
      "timing": "influence",
-     "text": "Tire this character: give +2 ATTACK to your character.",
+     "text": "Tire this character: give +2 STRENGTH to your character.",
      "original": "INFLUENCIA: Cansa este personaje; da +2F a tu personaje."
     }
    ],
@@ -12868,7 +12868,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Give +1 ATTACK to a weapon.",
+     "text": "Give +1 STRENGTH to a weapon.",
      "original": "INFLUENCIA: Da +1F a un arma."
     }
    ],
@@ -12896,7 +12896,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Give -1 MAX POWER permanently to this summoner (minimum 0): give +1 ATTACK permanently to a god.",
+     "text": "Give -1 MAX POWER permanently to this summoner (minimum 0): give +1 STRENGTH permanently to a god.",
      "original": "INFLUENCIA: Da -1PM permanente a este invocador (mínimo 0); da +1F permanente a un dios."
     }
    ],
@@ -13000,7 +13000,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Give +1 ATTACK permanently and the trait KNIGHT to your character.",
+     "text": "Give +1 STRENGTH permanently and the trait KNIGHT to your character.",
      "original": "INFLUENCIA: Da +1F permanente y la clave Caballero a tu personaje."
     }
    ],
@@ -13075,7 +13075,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Give +3 ATTACK to your tired character.",
+     "text": "Give +3 STRENGTH to your tired character.",
      "original": "ENFRENTAMIENTO: Da +3F a tu personaje cansado."
     }
    ],
@@ -13228,7 +13228,7 @@
    "effects": [
     {
      "timing": "static",
-     "text": "Your summoners with at least one summon equipped gain +1 ATTACK.",
+     "text": "Your summoners with at least one summon equipped gain +1 STRENGTH.",
      "original": "Tus invocadores con al menos una invocación equipada ganan +1F."
     },
     {
@@ -13334,7 +13334,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Create a weapon (+1 ATTACK / +0 MAX POWER / 0 cost) and equip it to a friendly character of your mythology.",
+     "text": "Create a weapon (+1 STRENGTH / +0 MAX POWER / 0 cost) and equip it to a friendly character of your mythology.",
      "original": "ENFRENTAMIENTO: Crea un arma de +1F/+0PM/0C y equípasela a un personaje de tu Mitología."
     }
    ],
@@ -13435,7 +13435,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Choose a character with 0 MAX POWER: its ATTACK doesn't count in this resolution.",
+     "text": "Choose a character with 0 MAX POWER: its STRENGTH doesn't count in this resolution.",
      "original": "ENFRENTAMIENTO: Elige un personaje con PM0 que no cuenta fuerza en esta resolución."
     }
    ],
@@ -13755,7 +13755,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Give -2 ATTACK to your character that is not drained: gain 2 POWER on your character in your oracle.",
+     "text": "Give -2 STRENGTH to your character that is not drained: gain 2 POWER on your character in your oracle.",
      "original": "ENFRENTAMIENTO: Da -2F a tu personaje no agotado; gana 2P en tu personaje en tu oráculo."
     }
    ],
@@ -13785,7 +13785,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Remove 1 POWER from Hanuman: create a spirit (character 1 ATTACK / 2 MAX POWER) and gain 1 POWER on it.",
+     "text": "Remove 1 POWER from Hanuman: create a spirit (character 1 STRENGTH / 2 MAX POWER) and gain 1 POWER on it.",
      "original": "INFLUENCIA: Elimina 1P de Hanuman; crea un espíritu (personaje 1F/2PM) y gana 1P en él."
     }
    ],
@@ -15158,7 +15158,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Marduk gains +1 ATTACK permanently.",
+     "text": "Marduk gains +1 STRENGTH permanently.",
      "original": "ENFRENTAMIENTO: Marduk gana +1F permanente."
     }
    ],
@@ -15249,7 +15249,7 @@
     },
     {
      "timing": "confrontation",
-     "text": "Give +1 ATTACK to your characters with the trait MONSTER.",
+     "text": "Give +1 STRENGTH to your characters with the trait MONSTER.",
      "original": "ENFRENTAMIENTO: Da +1F a tus personajes con la clave Monstruo."
     }
    ],
@@ -15279,7 +15279,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Give +1 ATTACK to characters with the trait KING/QUEEN.",
+     "text": "Give +1 STRENGTH to characters with the trait KING/QUEEN.",
      "original": "INFLUENCIA: Da + 1F a los personajes con la clave Rey/Reina."
     }
    ],
@@ -15515,7 +15515,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Tire Tower of Babel: give the trait DEMON and +3 ATTACK to your character, and destroy it if it returns to the pantheon this turn.",
+     "text": "Tire Tower of Babel: give the trait DEMON and +3 STRENGTH to your character, and destroy it if it returns to the pantheon this turn.",
      "original": "INFLUENCIA: Cansa Torre de Babel; da la clave Demonio y +3F a tu personaje y destrúyelo si vuelve al panteón este turno."
     }
    ],
@@ -15759,7 +15759,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Give +1 ATTACK and +1 POWER to your MONSTER character.",
+     "text": "Give +1 STRENGTH and +1 POWER to your MONSTER character.",
      "original": "INFLUENCIA: Da +1F y +1P a tu personaje con la clave Monstruo."
     }
    ],
@@ -15868,7 +15868,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Tire a character with more ATTACK than MAX POWER.",
+     "text": "Tire a character with more STRENGTH than MAX POWER.",
      "original": "INFLUENCIA: Cansa un personaje con más F que PM."
     }
    ],
@@ -16132,7 +16132,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Choose your character: its ATTACK counts even if it is drained.",
+     "text": "Choose your character: its STRENGTH counts even if it is drained.",
      "original": "ENFRENTAMIENTO: Elige tu personaje; cuenta su F aunque esté agotado."
     }
    ],
@@ -16156,7 +16156,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Create a character (Spirit 2 ATTACK / 0 cost / 2 MAX POWER / 1 POWER). Destroy it at the end of CONFRONTATION.",
+     "text": "Create a character (Spirit 2 STRENGTH / 0 cost / 2 MAX POWER / 1 POWER). Destroy it at the end of CONFRONTATION.",
      "original": "ENFRENTAMIENTO: Crea un personaje (Espíritu 2F/0C/2PM/1P). Destrúyelo al final del ENFRENTAMIENTO."
     }
    ],
@@ -16215,7 +16215,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Give -2 ATTACK to an enemy character.",
+     "text": "Give -2 STRENGTH to an enemy character.",
      "original": "ENFRENTAMIENTO: Da -2F a un personaje enemigo."
     }
    ],
@@ -16245,7 +16245,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Destroy your mortal: create a character (Spirit 3 ATTACK / 0 cost / 0 MAX POWER / 1 POWER) on the battlefield.",
+     "text": "Destroy your mortal: create a character (Spirit 3 STRENGTH / 0 cost / 0 MAX POWER / 1 POWER) on the battlefield.",
      "original": "ENFRENTAMIENTO: Destruye tu mortal; crea un personaje (Espíritu 3F/0C/0PM/1P) en el campo de batalla."
     }
    ],
@@ -16275,7 +16275,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Give +1 ATTACK to your SPIRIT characters.",
+     "text": "Give +1 STRENGTH to your SPIRIT characters.",
      "original": "ENFRENTAMIENTO: Da +1F a tus personajes Espíritu."
     }
    ],
@@ -16479,7 +16479,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Create a character (Spirit 0 ATTACK / 0 cost / 2 MAX POWER / 0 POWER).",
+     "text": "Create a character (Spirit 0 STRENGTH / 0 cost / 2 MAX POWER / 0 POWER).",
      "original": "INFLUENCIA: Crea un personaje (Espíritu 0F/0C/2PM/0P)."
     }
    ],
@@ -16563,7 +16563,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Tire your WARRIOR: give -2 ATTACK to an enemy character.",
+     "text": "Tire your WARRIOR: give -2 STRENGTH to an enemy character.",
      "original": "INFLUENCIA: Cansa tu Guerrero; da -2F a un personaje enemigo."
     }
    ],
@@ -16620,7 +16620,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Give -1 ATTACK to an enemy character.",
+     "text": "Give -1 STRENGTH to an enemy character.",
      "original": "ENFRENTAMIENTO: Da -1F a un personaje enemigo."
     }
    ],
@@ -16651,7 +16651,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Choose your WARRIOR: its ATTACK counts even if it is drained.",
+     "text": "Choose your WARRIOR: its STRENGTH counts even if it is drained.",
      "original": "INFLUENCIA: Elige tu Guerrero; cuenta su F aunque esté agotado."
     }
    ],
@@ -16762,7 +16762,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Copy the ATTACK of your SPIRIT character.",
+     "text": "Copy the STRENGTH of your SPIRIT character.",
      "original": "INFLUENCIA: Copia la fuerza de tu personaje Espíritu."
     }
    ],
@@ -16789,7 +16789,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Create a character (Spirit 2 ATTACK / 0 cost / 2 MAX POWER / 2 POWER).",
+     "text": "Create a character (Spirit 2 STRENGTH / 0 cost / 2 MAX POWER / 2 POWER).",
      "original": "ENFRENTAMIENTO: Crea un personaje (Espíritu 2F/0C/2PM/2P)."
     }
    ],
@@ -16814,7 +16814,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Destroy your SPIRIT character: gain POWER equal to its ATTACK.",
+     "text": "Destroy your SPIRIT character: gain POWER equal to its STRENGTH.",
      "original": "INFLUENCIA: Destruye tu personaje Espíritu; gana P igual a su F."
     }
    ],
@@ -17076,7 +17076,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Remove all ATTACK bonuses and penalties from a character.",
+     "text": "Remove all STRENGTH bonuses and penalties from a character.",
      "original": "ENFRENTAMIENTO: Elimina todos los bonos y penalizadores de F en un personaje."
     }
    ],
@@ -17232,7 +17232,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Give +1 ATTACK to your character for each different mythology among your opponent's characters in play.",
+     "text": "Give +1 STRENGTH to your character for each different mythology among your opponent's characters in play.",
      "original": "ENFRENTAMIENTO: Da +1F a tu personaje por cada mitología distinta que tu oponente tenga en juego."
     }
    ],
@@ -17332,7 +17332,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Remove 1 POWER from your character: permanently give +1 ATTACK and the trait WARRIOR to that character.",
+     "text": "Remove 1 POWER from your character: permanently give +1 STRENGTH and the trait WARRIOR to that character.",
      "original": "INFLUENCIA: Elimina 1P de tu personaje; da permanentemente +1F y Guerrero a ese personaje."
     }
    ],
@@ -17781,7 +17781,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Give -1 ATTACK to an enemy character.",
+     "text": "Give -1 STRENGTH to an enemy character.",
      "original": "ENFRENTAMIENTO: Da -1F a un personaje enemigo."
     }
    ],
@@ -17866,7 +17866,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Remove a voodoo counter: give +2 ATTACK and 1 POWER to Ogoun.",
+     "text": "Remove a voodoo counter: give +2 STRENGTH and 1 POWER to Ogoun.",
      "original": "INFLUENCIA: Elimina un contador voodoo; da +2F y gana 1P en Ogoun."
     }
    ],
@@ -17894,7 +17894,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Give +1 ATTACK to Belie Belcan for each Demon in the enemy army.",
+     "text": "Give +1 STRENGTH to Belie Belcan for each Demon in the enemy army.",
      "original": "ENFRENTAMIENTO: Da +1F a Belie Belcán por cada Demonio en el ejército contrario."
     }
    ],
@@ -18065,7 +18065,7 @@
    "effects": [
     {
      "timing": "reveal",
-     "text": "Give +2 ATTACK and 2 POWER to your character; if it is assigned, destroy it at the end of this turn.",
+     "text": "Give +2 STRENGTH and 2 POWER to your character; if it is assigned, destroy it at the end of this turn.",
      "original": "Da +2F y gana 2P en tu personaje; si es asignado, destrúyelo a final de este turno."
     }
    ],
@@ -18333,7 +18333,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Give -1 ATTACK to a character for each voodoo counter it has equipped.",
+     "text": "Give -1 STRENGTH to a character for each voodoo counter it has equipped.",
      "original": "ENFRENTAMIENTO: Da -1F a un personaje por cada contador voodoo que tenga equipado."
     }
    ],
@@ -18458,7 +18458,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Give +1 ATTACK to your character for each character in play with at least 1 voodoo counter.",
+     "text": "Give +1 STRENGTH to your character for each character in play with at least 1 voodoo counter.",
      "original": "ENFRENTAMIENTO: Da +1F a tu personaje por cada personaje en juego con al menos 1 contador voodoo."
     }
    ],
@@ -18710,7 +18710,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Give +1 ATTACK to all your characters with the trait CREATURE.",
+     "text": "Give +1 STRENGTH to all your characters with the trait CREATURE.",
      "original": "INFLUENCIA: Da +1F a todos tus personajes con la clave \"Criatura\""
     }
    ],
@@ -18797,7 +18797,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Give +1 ATTACK to all your characters with the trait VALKYRIE.",
+     "text": "Give +1 STRENGTH to all your characters with the trait VALKYRIE.",
      "original": "INFLUENCIA: Da +1F a todos tus personajes con la clave \"Valkiria\""
     }
    ],
@@ -18968,7 +18968,7 @@
    "effects": [
     {
      "timing": "static",
-     "text": "Garou has +1 ATTACK if the starting player does not control it.",
+     "text": "Garou has +1 STRENGTH if the starting player does not control it.",
      "original": "Garou tiene +1F si no lo controla el jugador inicial."
     }
    ],
@@ -19083,7 +19083,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Tire Colosseum: give +1 ATTACK to one or two characters with the trait HERO.",
+     "text": "Tire Colosseum: give +1 STRENGTH to one or two characters with the trait HERO.",
      "original": "INFLUENCIA: Cansa Coliseo; da +1F a uno o dos personajes con la clave \"Héroe\"."
     }
    ],
@@ -19372,7 +19372,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Create a character (0 ATTACK / 0 cost / 1 MAX POWER) with the trait MONSTER in the pantheon.",
+     "text": "Create a character (0 STRENGTH / 0 cost / 1 MAX POWER) with the trait MONSTER in the pantheon.",
      "original": "ENFRENTAMIENTO: Crea un personaje 0F/0C/1PM con la clave Monstruo en el panteón."
     }
    ],
@@ -19454,7 +19454,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Permanently remove all ATTACK bonuses from a character.",
+     "text": "Permanently remove all STRENGTH bonuses from a character.",
      "original": "ENFRENTAMIENTO: Elimina permanentemente todos los bonos de F de un personaje."
     }
    ],
@@ -19533,7 +19533,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Give -X MAX POWER (max 3, cannot go below 0) permanently to your summoner; give it +X ATTACK.",
+     "text": "Give -X MAX POWER (max 3, cannot go below 0) permanently to your summoner; give it +X STRENGTH.",
      "original": "ENFRENTAMIENTO: Da -XPM (máximo 3 y no puede bajar de 0) permanente a tu invocador; dale +XF."
     }
    ],
@@ -19636,7 +19636,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Give +2 ATTACK to your unopposed character.",
+     "text": "Give +2 STRENGTH to your unopposed character.",
      "original": "ENFRENTAMIENTO: Da +2F a tu personaje no enfrentado."
     }
    ],
@@ -19773,7 +19773,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Give this character +1 ATTACK permanently.",
+     "text": "Give this character +1 STRENGTH permanently.",
      "original": "ENFRENTAMIENTO: Da +1F permanente a este personaje."
     }
    ],
@@ -20380,7 +20380,7 @@
    "effects": [
     {
      "timing": "confrontation",
-     "text": "Give -1 ATTACK to two of your characters; give -3 ATTACK to two enemy characters.",
+     "text": "Give -1 STRENGTH to two of your characters; give -3 STRENGTH to two enemy characters.",
      "original": "ENFRENTAMIENTO: Da -1F a dos de tus personajes; da -3F a dos personajes enemigos."
     }
    ],
@@ -20568,7 +20568,7 @@
    "effects": [
     {
      "timing": "influence",
-     "text": "Give +1 ATTACK to your Aztec WARRIORS.",
+     "text": "Give +1 STRENGTH to your Aztec WARRIORS.",
      "original": "INFLUENCIA: Da +1 F a tus Guerreros aztecas."
     }
    ],

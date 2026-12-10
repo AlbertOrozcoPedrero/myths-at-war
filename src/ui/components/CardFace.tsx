@@ -13,7 +13,7 @@ import { UsableMark } from './UsableMark';
 export const chipFont = (width: number) => Math.max(8, Math.min(16, Math.round(width * 0.12)));
 
 /**
- * The numbers in a card's corners: ATTACK top left (with the mythology's icon, for a character; a pantheon has the icon alone there), POWER top right, COST bottom
+ * The numbers in a card's corners: STRENGTH top left (with the mythology's icon, for a character; a pantheon has the icon alone there), POWER top right, COST bottom
  * left, in the same ringed badges as the spotlight, tucked right into the corners.
  */
 export function CornerChips({ corners, width, color, icon, bottomInset = 0, margin }: { corners: Corners; width: number; color: string; icon?: Mythology; bottomInset?: number; margin?: number }) {
@@ -47,7 +47,7 @@ export function Art({ def, size }: { def: CardDef; size: number }) {
 interface Props {
   def: CardDef;
   width: number;
-  /** In-game numbers (current ATTACK and POWER). */
+  /** In-game numbers (current STRENGTH and POWER). */
   live?: LiveNumbers;
   /** Show the name strip (collection and deck lists). In hand and on the board cards are art and numbers only. */
   named?: boolean;

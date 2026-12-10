@@ -25,7 +25,7 @@ const yourMortal = (prompt: string) => destroyCost(choose(prompt, { who: 'you', 
 
 /** Cthulhu abilities, aligned with each card's printed abilities. */
 export const CTHULHU: Record<string, CardAbilities> = {
-  // R'LYEH — Create a "Mad Cultist" (0 ATTACK / 0 POWER / 1 MAX POWER).
+  // R'LYEH — Create a "Mad Cultist" (0 STRENGTH / 0 POWER / 1 MAX POWER).
   CT001: [influence([], [{ type: 'createCharacter', token: CULTIST }])],
 
   // K'N-YAN — Tire an opposing resource.
@@ -53,7 +53,7 @@ export const CTHULHU: Record<string, CardAbilities> = {
   // YOG-SOTHOTH — Destroy your mortal: permanently remove an ability of a character.
   CC005: [influence([yourMortal('Choose your mortal to destroy')], [{ type: 'silence', duration: 'permanent', target: choose('Choose a character', { zones: IN_PLAY, hasAbility: true }) }])],
 
-  // DUNWICH HORROR — Destroy a drained mortal; Dunwich Horror gains +1 ATTACK.
+  // DUNWICH HORROR — Destroy a drained mortal; Dunwich Horror gains +1 STRENGTH.
   CC006: [
     confrontation(
       [],
@@ -67,10 +67,10 @@ export const CTHULHU: Record<string, CardAbilities> = {
   // WILBUR — Ready a CREATURE.
   CC007: [influence([], [{ type: 'ready', target: choose('Choose a tired CREATURE', { traits: ['CREATURE'], tired: true }) }])],
 
-  // NIGHTGAUNT — Give +1 ATTACK to all your MADMEN.
+  // NIGHTGAUNT — Give +1 STRENGTH to all your MADMEN.
   CC009: [confrontation([], [{ type: 'modify', attack: 1, target: all({ who: 'you', traits: ['MADMAN'] }) }])],
 
-  // BYAKHEE — Give -1 ATTACK to a GOD.
+  // BYAKHEE — Give -1 STRENGTH to a GOD.
   CC010: [influence([], [{ type: 'modify', attack: -1, target: choose('Choose a god', { traits: ['GOD'] }) }])],
 
   // HASTUR — Tire a DEMON or GREAT OLD ONE.
@@ -94,7 +94,7 @@ export const CTHULHU: Record<string, CardAbilities> = {
   // CELAENO — Tire: +1 MAX POWER permanently to your SUMMONER.
   CR002: [influence([tire(self)], [{ type: 'modify', maxPower: 1, permanent: true, target: choose('Choose your SUMMONER', { who: 'you', traits: ['SUMMONER'] }) }])],
 
-  // ASYLUM — Tire: give MADMAN to your character. / Tire: +1 ATTACK to your MADMAN.
+  // ASYLUM — Tire: give MADMAN to your character. / Tire: +1 STRENGTH to your MADMAN.
   CR003: [
     influence([tire(self)], [{ type: 'modify', addTraits: ['MADMAN'], target: choose('Choose your character', { who: 'you' }) }]),
     influence([tire(self)], [{ type: 'modify', attack: 1, target: choose('Choose your MADMAN', { who: 'you', traits: ['MADMAN'] }) }]),
@@ -178,7 +178,7 @@ export const CTHULHU: Record<string, CardAbilities> = {
   // POLARIS — Gain 1 POWER for each ORICHALCUM card you control.
   CA004: [influence([], [gain({ count: { who: 'you', traits: ['ORICHALCUM'], kinds: ANY_KIND, zones: IN_PLAY } })])],
 
-  // DESTRUCTION — -1 ATTACK to all GODs.
+  // DESTRUCTION — -1 STRENGTH to all GODs.
   CA005: [confrontation([], [{ type: 'modify', attack: -1, target: all({ traits: ['GOD'], zones: IN_PLAY }) }])],
 
   // LEGIONS OF THE TOMB — Create two Cultists.
@@ -199,7 +199,7 @@ export const CTHULHU: Record<string, CardAbilities> = {
   // INFERNAL POSSESSION — Permanently give DEMON to a character in a pantheon or an oracle.
   CA011: [influence([], [{ type: 'modify', addTraits: ['DEMON'], permanent: true, target: choose('Choose a character', { zones: ['pantheon', 'oracle'] }) }])],
 
-  // MI-GO — +1 ATTACK to this character per resource in the opponent's pantheon (maximum 3).
+  // MI-GO — +1 STRENGTH to this character per resource in the opponent's pantheon (maximum 3).
   CA012: [confrontation([], [{ type: 'modify', attack: { count: { who: 'enemy', kinds: ['resource'], zones: ['pantheon'] }, max: 3 }, target: payer }])],
 
   // NEW DRUG — Look at an opponent's hand.
@@ -252,7 +252,7 @@ export const CTHULHU: Record<string, CardAbilities> = {
   // THE HAUNTER OF THE DARK — Return an equipment to its owner's hand.
   CA022: [influence([], [{ type: 'returnToHand', target: choose('Choose an equipment', { kinds: ['equipment'], zones: IN_PLAY }) }])],
 
-  // THE HOUND — +1 ATTACK to your character per event in the opponent's discard (maximum 3).
+  // THE HOUND — +1 STRENGTH to your character per event in the opponent's discard (maximum 3).
   CA023: [confrontation([], [{ type: 'modify', attack: { count: { who: 'enemy', zones: ['discard'], kinds: ['event'] }, max: 3 }, target: payer }])],
 
   // THE WHITE SHIP — Gain 1 POWER per resource in your pantheon (maximum 3).

@@ -36,7 +36,7 @@ const NORSE_MORTAL = Object.values(CATALOG).find((d) => d.kind === 'character' &
 const GREEK_MORTAL = Object.values(CATALOG).find((d) => d.kind === 'character' && d.mythology === 'greek' && !d.traits.includes('WARRIOR'))!.id;
 
 describe('ERA II classic abilities', () => {
-  it('Achilles doubles the ATTACK of his weapon', () => {
+  it('Achilles doubles the STRENGTH of his weapon', () => {
     let s = game('confrontation');
     const achilles = put(s, 0, 'GC019', 3, 'battlefield');
     attach(s, achilles, WEAPON);
@@ -71,7 +71,7 @@ describe('ERA II classic abilities', () => {
     expect(s.cards[enemy].power).toBe(0);
   });
 
-  it('Shoggoth trades 1 MAX POWER for 1 ATTACK, for good', () => {
+  it('Shoggoth trades 1 MAX POWER for 1 STRENGTH, for good', () => {
     let s = game();
     const shoggoth = put(s, 0, 'CC022', 1);
     const [mp, atk] = [maxPowerOf(s, shoggoth), attackOf(s, shoggoth)];
