@@ -1,7 +1,7 @@
 import { leaveGame } from '../leaveGame';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Animated, Easing, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Image, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { CONFIG } from '../../config';
 import { other, type GameState, type PlayerId } from '../../engine';
 import { typeColor } from '../cardStyle';
@@ -31,6 +31,21 @@ function PantheonThumb({ state, player }: { state: GameState; player: PlayerId }
 
 const native = Platform.OS !== 'web';
 
+/** Who goes first this turn (the active player), once the game has started. */
+const goesFirst = (state: GameState, p: PlayerId) => state.phase !== 'offer' && state.phase !== 'chooseFirst' && state.active === p;
+
+const LAUREL = require('../../../assets/ui/laurel.png');
+
+/**
+ * The laurel wreath of the player who goes first this turn (the user, 2026-12-11; it replaced a crown): gold branches
+ * with a thick black outline around their reserve badge, open at the top. The picture is drawn by
+ * `scripts/ui-art/laurel.mjs`; it sits behind the badge, centered on it. `size` is the badge's size.
+ */
+function Laurel({ size }: { size: number }) {
+  const s = Math.round(size * CONFIG.ui.laurelScale);
+  return <Image source={LAUREL} pointerEvents="none" style={{ position: 'absolute', left: (size - s) / 2, top: (size - s) / 2, width: s, height: s }} />;
+}
+
 interface Hit {
   id: number;
   delta: number;
@@ -42,7 +57,7 @@ let hitId = 0;
  * A reserve number; when the battle changes it, the change (-3, +2) floats off it (up, or `down` on the top bar) and
  * fades, and the number shows the new reserve right away (the board catches up when the battle step ends).
  */
-function Reserve({ player, value, down, me, mythology }: { player: PlayerId; value: number; down?: boolean; me: PlayerId; mythology: GameState['players'][number]['mythology'] }) {
+function Reserve({ player, value, down, me, mythology, first }: { player: PlayerId; value: number; down?: boolean; me: PlayerId; mythology: GameState['players'][number]['mythology']; first?: boolean }) {
   const [hits, setHits] = useState<Hit[]>([]);
   // The change already shown, until the board's state reaches it.
   const [shift, setShift] = useState({ base: value, by: 0 });
@@ -62,6 +77,7 @@ function Reserve({ player, value, down, me, mythology }: { player: PlayerId; val
   );
   return (
     <View ref={(v) => registerReserve(player, v)} collapsable={false}>
+      {first && <Laurel size={CONFIG.ui.barBadgeSize} />}
       <NumberBadge style={styles.inBar} value={String(shown)} size={CONFIG.ui.barBadgeSize} color={player === me ? COLORS.me : COLORS.opponent} icon={mythology} />
       {hits.map((h) => (
         <Animated.Text
@@ -93,7 +109,7 @@ export function TopBar({ state, me }: { state: GameState; me: PlayerId }) {
       {/* Their pantheon, reserve and name: tap any of it to read their pantheon card. */}
       <Pressable onPress={() => inspect(pl.pantheonId)} hitSlop={6} style={styles.group} accessibilityLabel={pantheonName(state, opp)}>
         <PantheonThumb state={state} player={opp} />
-        <Reserve player={opp} value={pl.reserve} down me={me} mythology={pl.mythology} />
+        <Reserve player={opp} value={pl.reserve} down me={me} mythology={pl.mythology} first={goesFirst(state, opp)} />
         <Text style={[styles.side, { color: COLORS.opponent }]} numberOfLines={1}>
           {pantheonName(state, opp)}
         </Text>
@@ -149,7 +165,7 @@ export function BottomBar({ state, me, pantheon, status }: BottomProps) {
     <View style={styles.bar}>
       <Pressable onPress={pantheon.onPress} hitSlop={6} style={[styles.group, styles.grow]} accessibilityLabel={pantheonName(state, me)}>
         <PantheonThumb state={state} player={me} />
-        <Reserve player={me} value={state.players[me].reserve} me={me} mythology={state.players[me].mythology} />
+        <Reserve player={me} value={state.players[me].reserve} me={me} mythology={state.players[me].mythology} first={goesFirst(state, me)} />
         <View style={styles.who}>
           <Text style={[styles.name, { color: COLORS.me }]} numberOfLines={1}>
             {pantheonName(state, me)}

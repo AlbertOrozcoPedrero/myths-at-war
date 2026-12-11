@@ -297,6 +297,17 @@ export const CONFIG = {
     /** Equipment behind a character: each card sticks out this fraction of the card's height above it; at most this many show. */
     /** The gold gem at a usable card's top (`UsableMark`): share of the card's width, at least this many px. */
     /** The crosshair on a card you may pick as a target: size (share of the card's width, at least `targetMarkMin` px), how much of it hangs below the card's bottom edge, its color. */
+    /** The half of the board of the player who has to act glows white inside its edges: blur, spread (px), strength and fade (ms). */
+    /** The first player's laurel wreath (assets/ui/laurel.png) behind their reserve badge: its size, as a multiple of the badge's. */
+    laurelScale: 1.9,
+    /** A favorite's star (collection, deck builder), as a multiple of the gold gem's size. */
+    favoriteStarScale: 1.5,
+    /** The deck builder's copy gems (filled = in the deck), as a share of the grid card's width. */
+    deckPipShare: 0.075,
+    actingGlowBlur: 22,
+    actingGlowSpread: 2,
+    actingGlowAlpha: 0.32,
+    actingGlowMs: 260,
     targetMarkShare: 0.26,
     targetMarkMin: 14,
     targetMarkOver: 0.5,

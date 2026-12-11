@@ -3,7 +3,7 @@ import { typeColor } from '../cardStyle';
 import { useFanHole } from '../fanHole';
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View, type HostInstance } from 'react-native';
 import { CONFIG } from '../../config';
-import { armyAttack, other, type GameState, type Oracle, type PlayerId } from '../../engine';
+import { actingPlayers, armyAttack, other, type GameState, type Oracle, type PlayerId } from '../../engine';
 import { useGame, type ShowStep } from '../../store/gameStore';
 import { measureTargets, registerDropTarget, type Rect } from '../dropTargets';
 import { moveTo, nearestSpot, orderedHand } from '../handLayout';
@@ -97,6 +97,8 @@ export function Scene({ scene }: { scene: SceneId }) {
   // With its fan open (the card shows through the dim), a character counts only its own: the pieces show theirs.
   const usesOf = (id: string) => (id === menuCard ? left?.own.get(id) : left?.unit.get(id));
   const options = showing ? new Set<string>() : choiceOptions(state, me);
+  // Who has to act now (both, in Fast assign): their half glows. Not during a show.
+  const toAct = showing || state.phase === 'gameOver' ? [] : actingPlayers(state);
   // While you pick a target (a choice, or equipping), everything that isn't one fades back.
   const targeting = (!!state.pending && options.size > 0) || !!selectedHand;
   const pick = (id: string) => (isMultiPick(state) ? togglePick(id) : dispatch({ type: 'choose', player: me, cards: [id] }));
@@ -443,13 +445,13 @@ export function Scene({ scene }: { scene: SceneId }) {
         root.current?.measureInWindow((x, y, w, h) => useFanHole.setState({ scene: { x, y, w, h } }));
       }}
     >
-      <ZoneStrip name="top" order={OPP_ORDER} current={scene} render={(z) => zone(z, opp)} above={fanSide === opp} />
+      <ZoneStrip name="top" order={OPP_ORDER} current={scene} render={(z) => zone(z, opp)} above={fanSide === opp} acting={toAct.includes(opp)} />
       {/* The middle line, with the PASSED chip on the passer's side of it. */}
       <View style={styles.middle}>
         {middle}
         <PassedChip />
       </View>
-      <ZoneStrip name="bottom" order={MY_ORDER} current={scene} render={(z) => zone(z, me)} above={fanSide === me} />
+      <ZoneStrip name="bottom" order={MY_ORDER} current={scene} render={(z) => zone(z, me)} above={fanSide === me} acting={toAct.includes(me)} />
       {/* A unit fan is open: the board dims itself, and the half with the character rises over this dim, dimming all
           but the character in it (so the real card stays bright: no copy, no hole; the fan dims around the board). */}
       {fanOn && <Pressable style={styles.fanDim} onPress={() => openMenu(null)} accessibilityLabel="Close" />}
@@ -567,7 +569,7 @@ const MY_ORDER: SceneId[] = ['battle', 'pantheon', 'oracles'];
  * scrolls there (up or down, whichever way the zone lies). Zones out of view stay mounted, so their cards
  * keep their pictures and animations, and can't be tapped.
  */
-function ZoneStrip({ name, order, current, render, above }: { name: 'top' | 'bottom'; order: SceneId[]; current: SceneId; render: (z: SceneId) => ReactNode; above?: boolean }) {
+function ZoneStrip({ name, order, current, render, above, acting }: { name: 'top' | 'bottom'; order: SceneId[]; current: SceneId; render: (z: SceneId) => ReactNode; above?: boolean; acting?: boolean }) {
   const [height, setHeight] = useState(0);
   const at = order.indexOf(current);
   const [pos] = useState(() => new Animated.Value(at));
@@ -598,7 +600,26 @@ function ZoneStrip({ name, order, current, render, above }: { name: 'top' | 'bot
         </Animated.View>
       )}
       </ClipContext.Provider>
+      {/* Whose move it is: a soft white glow around the inside of their half (the user's idea, 2026-12-11). */}
+      <ActingGlow on={!!acting} />
     </View>
+  );
+}
+
+/** The soft white glow inside the half of the player who has to act now; fades in and out. */
+function ActingGlow({ on }: { on: boolean }) {
+  const [fade] = useState(() => new Animated.Value(on ? 1 : 0));
+  useEffect(() => {
+    const anim = Animated.timing(fade, { toValue: on ? 1 : 0, duration: CONFIG.ui.actingGlowMs, useNativeDriver: native });
+    anim.start();
+    return () => anim.stop();
+  }, [on, fade]);
+  const { actingGlowBlur: blur, actingGlowSpread: spread, actingGlowAlpha: alpha } = CONFIG.ui;
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[StyleSheet.absoluteFill, { opacity: fade, boxShadow: `inset 0px 0px ${blur}px ${spread}px rgba(255,255,255,${alpha})` }]}
+    />
   );
 }
 
