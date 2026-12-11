@@ -60,7 +60,7 @@ describe('abilities', () => {
     let s = influence();
     const thor = onOracle(s, 0, 'NC002', 3);
     s = use(s, s.players[0].pantheonId);
-    expect(s.pending).toMatchObject({ player: 0, options: [thor], cancellable: false });
+    expect(s.pending).toMatchObject({ player: 0, options: [thor], cancellable: true }); // it can be taken back
     expect(validate(s, { type: 'pass', player: 0 })).toBe('Finish the current choice first');
     s = choose(s, thor);
     expect(s.cards[thor].power).toBe(5);
@@ -344,6 +344,21 @@ describe('action cards', () => {
     s = applyAction(s, { type: 'cancel', player: 0 });
     expect(s.players[0].hand).toContain(adrenaline);
     expect(s.priority).toBe(0);
+  });
+
+  it('a played card can be cancelled while choosing its targets, after paying (Mitsudomoe)', () => {
+    let s = confront();
+    const mine = put(s, 0, 'NC011', 2, 'battlefield');
+    const enemy = put(s, 1, 'JC009', 3, 'battlefield');
+    const mitsudomoe = put(s, 0, 'JA002', 0, 'hand');
+    const before = JSON.parse(JSON.stringify({ ...s, defs: undefined }));
+    s = play(s, mitsudomoe);
+    s = choose(s, mine); // pays 1 POWER, gains 2
+    expect(s.pending).toMatchObject({ options: [enemy], cancellable: true });
+    expect(s.cards[mine].power).toBe(3);
+    s = applyAction(s, { type: 'cancel', player: 0 });
+    expect(JSON.parse(JSON.stringify({ ...s, defs: undefined }))).toEqual(before); // exactly as before playing it
+    expect(s.players[0].hand).toContain(mitsudomoe);
   });
 
   it('ENVIRONMENT costs can be split among fighters (Weakening Mist, cost 1; Namazu, cost 2)', () => {

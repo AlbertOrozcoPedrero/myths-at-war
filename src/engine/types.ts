@@ -264,6 +264,15 @@ export interface Resolving {
   then: 'alternate' | 'reveal' | 'battle' | 'handLimit';
   /** Gajendra: this action's character targets must include this card. */
   mustTarget?: string;
+  /**
+   * The game as it was before this move (JSON, without `defs`), so the player can still cancel it while choosing its
+   * targets, after its costs are paid. Only for a player's own move (an action or a played card).
+   */
+  undo?: string;
+  /** Hand, decks, oracles and the random seed at the start: once any of these change, something hidden came out. */
+  hidden?: string;
+  /** Set once the move can't be taken back (something hidden came out, or the opponent made a choice). */
+  locked?: boolean;
 }
 
 /** A choice the engine is waiting for. */

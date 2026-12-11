@@ -61,7 +61,9 @@ export function viewFor(state: GameState, viewer: PlayerId, catalog: CardCatalog
   const assigned =
     state.fastAssign && state.phase === 'assignment' ? state.assigned.filter((id) => state.players[viewer].pantheon.includes(id)) : state.assigned;
 
-  const sent: Partial<GameState> = { ...state, cards, offers, pending, assigned, rng: 0 };
+  // The take-back copy of the game holds both hands: it stays on the host (which checks every cancel).
+  const resolving = state.resolving ? { ...state.resolving, undo: undefined, hidden: undefined } : state.resolving;
+  const sent: Partial<GameState> = { ...state, cards, offers, pending, assigned, resolving, rng: 0 };
   delete sent.defs;
   return { state: sent as Omit<GameState, 'defs'>, extraDefs };
 }

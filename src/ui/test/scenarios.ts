@@ -406,6 +406,26 @@ export const SCENARIOS: Scenario[] = [
     run: (me) => dispatch({ type: 'playCard', player: me, card: 'test-tire-gear' }),
   },
   {
+    id: 'cancel-after-paying',
+    group: 'Targeting',
+    name: 'Cancel after paying (Mitsudomoe)',
+    about:
+      'CONFRONTATION, your move. You play Mitsudomoe: pick your character (it pays 1 and gains 2), then press Cancel instead of picking the enemy. Everything goes back as it was.',
+    build: (g, me) => {
+      const s = atPhase(g, 'confrontation', me);
+      addCharacter(s, me, 'battlefield', { power: 3 });
+      addCharacter(s, me, 'battlefield', { power: 2 });
+      addCharacter(s, other(me), 'battlefield', { power: 4 });
+      addCharacter(s, other(me), 'battlefield', { power: 2 });
+      s.defs.JA002 ??= CATALOG.JA002;
+      const card = 'test-mitsudomoe';
+      s.cards[card] = { id: card, defId: 'JA002', owner: me, power: 0, tired: false, attachments: [] };
+      s.players[me].hand.push(card);
+      return s;
+    },
+    run: (me) => dispatch({ type: 'playCard', player: me, card: 'test-mitsudomoe' }),
+  },
+  {
     id: 'crowd-battle',
     group: 'Crowded board',
     name: '12 vs 12 on the battlefield',

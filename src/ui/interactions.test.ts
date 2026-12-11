@@ -97,7 +97,7 @@ describe('abilities on the board', () => {
     s = applyAction(s, { type: 'useAbility', player: 0, card: s.players[0].pantheonId, ability: 0 });
     expect(choiceScenes(s, 0)).toEqual(['oracles']);
     expect([...activeCards(s, 0, null)]).toEqual(['thor']);
-    expect(mainButton(s, 0)).toMatchObject({ label: 'Choose', waiting: true });
+    expect(mainButton(s, 0)).toMatchObject({ label: 'Cancel' }); // the move can still be taken back
     expect(mainButton(s, 1)).toMatchObject({ label: 'Opponent…', waiting: true });
   });
 

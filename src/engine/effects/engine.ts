@@ -605,7 +605,35 @@ function actionTax(state: GameState, player: PlayerId): Cost[] {
   return out;
 }
 
-function begin(s: GameState, player: PlayerId, card: string, index: number, then: Resolving['then'], extra: Cost[] = []): 'done' | 'waiting' {
+/** The game before a move, to take it back (the card definitions never shrink, so they aren't copied). */
+function snapshot(s: GameState): string {
+  return JSON.stringify({ ...s, defs: undefined, resolving: null, pending: null });
+}
+
+/** What the players can't all see: hands, decks, oracles and the random seed. */
+const hiddenPrint = (s: GameState) => JSON.stringify([s.rng, s.players.map((p) => [p.hand, p.designDeck, p.oracles])]);
+
+/**
+ * Whether the move being resolved can still be taken back (the user, 2026-12-11: cancel a played card while
+ * choosing its targets, even after paying its costs). Not once a hidden card came out (a draw, a discard, a
+ * reveal, a shuffle) or the opponent chose something: then it goes on.
+ */
+function canTakeBack(s: GameState): boolean {
+  const r = s.resolving;
+  if (!r?.undo || r.locked) return false;
+  if (hiddenPrint(s) !== r.hidden) r.locked = true;
+  return !r.locked;
+}
+
+/** Puts the game back as it was before the move (cancel). */
+function takeBack(s: GameState, undo: string) {
+  const before = JSON.parse(undo) as GameState;
+  const defs = s.defs;
+  for (const k of Object.keys(s)) delete (s as unknown as Record<string, unknown>)[k];
+  Object.assign(s, before, { defs });
+}
+
+function begin(s: GameState, player: PlayerId, card: string, index: number, then: Resolving['then'], extra: Cost[] = [], undo?: string): 'done' | 'waiting' {
   const ability = abilityAt(s, card, index)!;
   s.resolving = {
     controller: player,
@@ -619,6 +647,7 @@ function begin(s: GameState, player: PlayerId, card: string, index: number, then
     vars: {},
     nums: {},
     then,
+    ...(undo ? { undo, hidden: hiddenPrint(s) } : {}),
   };
   const must = then === 'alternate' ? mustTargetFor(s, player) : null;
   if (must && targetsCharacters(ability)) s.resolving.mustTarget = must;
@@ -627,16 +656,18 @@ function begin(s: GameState, player: PlayerId, card: string, index: number, then
 
 /** Uses an ability of a card in play. */
 export function startAbility(s: GameState, player: PlayerId, card: string, index: number): 'done' | 'waiting' {
+  const undo = snapshot(s);
   const key = usageKey(card, index);
   s.used[key] = (s.used[key] ?? 0) + 1;
   note(s, `P${player} uses ${defOf(s, card).name}`, card);
-  return begin(s, player, card, index, 'alternate', abilityTax(s, player, card));
+  return begin(s, player, card, index, 'alternate', abilityTax(s, player, card), undo);
 }
 
 /** Plays a design card from the hand. It stays in the hand until it resolves (so cancelling keeps it). */
 export function startPlayCard(s: GameState, player: PlayerId, card: string): 'done' | 'waiting' {
+  const undo = snapshot(s);
   note(s, `P${player} plays ${defOf(s, card).name}`, card);
-  return begin(s, player, card, playIndex(s, card), 'alternate', actionTax(s, player));
+  return begin(s, player, card, playIndex(s, card), 'alternate', actionTax(s, player), undo);
 }
 
 /** The ability a design card runs when played: the first one written (a PORTAL's slot 0 is its static). */
@@ -687,16 +718,18 @@ const ctxOf = (s: GameState): Ctx => {
  * Asks a player to pick cards for one target field of a step, then rewrites the
  * target to point at the answer. "Up to" targets can be answered with none.
  */
-function ask(s: GameState, ctx: Ctx, step: object, key: string, options: string[], cancellable: boolean) {
+function ask(s: GameState, ctx: Ctx, step: object, key: string, options: string[], isCost: boolean) {
   const holder = step as Record<string, Target>;
   const t = holder[key] as Extract<Target, { choose: CardFilter }>;
   const into = t.as ?? `_choice${s.nextId++}`;
   const must = s.resolving?.mustTarget;
-  if (must && options.includes(must) && (t.choose.kinds ?? ['character']).includes('character') && !cancellable) options = [must];
+  if (must && options.includes(must) && (t.choose.kinds ?? ['character']).includes('character') && !isCost) options = [must];
   const max = Math.min(t.max ?? 1, options.length);
   const min = Math.min(t.min ?? 1, max);
   const player = t.by === 'opponent' ? otherPlayer(ctx.controller) : ctx.controller;
-  s.pending = { player, source: ctx.source, prompt: t.prompt, options, min, max, cancellable: cancellable && player === ctx.controller, into };
+  if (player !== ctx.controller && s.resolving) s.resolving.locked = true; // the opponent chooses: no taking it back
+  const cancellable = player === ctx.controller && (isCost || canTakeBack(s));
+  s.pending = { player, source: ctx.source, prompt: t.prompt, options, min, max, cancellable, into };
   holder[key] = { var: into };
 }
 
@@ -876,7 +909,7 @@ export function advance(s: GameState): 'done' | 'waiting' {
           continue steps;
         }
         const prompt = 'choose' in t ? t.prompt : effect.remove ? 'Remove 1 POWER' : 'Give 1 POWER';
-        s.pending = { player, source, prompt: `${prompt} (${effect.left} left)`, options, min: 1, max: 1, cancellable: false, into: DISTRIBUTE };
+        s.pending = { player, source, prompt: `${prompt} (${effect.left} left)`, options, min: 1, max: 1, cancellable: player === r.controller && canTakeBack(s), into: DISTRIBUTE };
         return 'waiting';
       }
       case 'choice':
@@ -897,7 +930,7 @@ export function advance(s: GameState): 'done' | 'waiting' {
           continue steps;
         }
         const labels = Array.from({ length: max - effect.min + 1 }, (_, i) => String(effect.min + i));
-        s.pending = { player, source, prompt: effect.prompt, labels, cancellable: false, into: NUMBER };
+        s.pending = { player, source, prompt: effect.prompt, labels, cancellable: player === r.controller && canTakeBack(s), into: NUMBER };
         return 'waiting';
       }
       case 'if': {
@@ -1415,6 +1448,11 @@ export function answerOption(s: GameState, option: number): 'done' | 'waiting' {
 /** Cancels an ability (or a card being played) while its cost targets are being chosen (nothing was paid). */
 export function cancelAbility(s: GameState) {
   const r = s.resolving!;
+  if (r.undo) {
+    takeBack(s, r.undo);
+    s.moveCount = Math.max(0, (s.moveCount ?? 0) - 1); // counted just before the copy was made
+    return;
+  }
   const key = usageKey(r.source, r.ability);
   s.moveCount = Math.max(0, (s.moveCount ?? 0) - 1); // a cancelled move isn't a move
   if (s.used[key]) s.used[key] = Math.max(0, s.used[key] - 1);
