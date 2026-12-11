@@ -81,8 +81,8 @@ describe('abilities on the board', () => {
 
   it('a carrier offers the abilities of its equipment, labelled with the printed text', () => {
     const s = real();
-    put(s, 'eir', 'NC005', 2);
-    put(s, 'armor', 'NQ006', 0, 'eir');
+    put(s, 'eir', 'eir', 2);
+    put(s, 'armor', 'norse_armor', 0, 'eir');
     const ability = cardActions(s, 0, 'eir').find((a) => a.type === 'useAbility' && a.card === 'armor');
     expect(ability).toBeDefined();
     expect(actionLabel(ability!, s)).toMatch(/^Norse Armor/i);
@@ -92,7 +92,7 @@ describe('abilities on the board', () => {
 
   it('a choice travels to its options and only they are active', () => {
     let s = real();
-    s.cards.thor = { id: 'thor', defId: 'NC002', owner: 0, power: 3, tired: false, attachments: [] };
+    s.cards.thor = { id: 'thor', defId: 'thor', owner: 0, power: 3, tired: false, attachments: [] };
     s.players[0].oracles[0] = { cards: ['thor', ...s.players[0].oracles[0].cards], revealed: true };
     s = applyAction(s, { type: 'useAbility', player: 0, card: s.players[0].pantheonId, ability: 0 });
     expect(choiceScenes(s, 0)).toEqual(['oracles']);
@@ -103,9 +103,9 @@ describe('abilities on the board', () => {
 
   it('an action card in hand offers Play with its printed text', () => {
     const s = real();
-    s.cards.peace = { id: 'peace', defId: 'JA016', owner: 0, power: 0, tired: false, attachments: [] };
+    s.cards.peace = { id: 'peace', defId: 'enforced_peace', owner: 0, power: 0, tired: false, attachments: [] };
     s.players[0].hand.push('peace');
-    s.cards.enemy = { id: 'enemy', defId: 'JC009', owner: 1, power: 2, tired: false, attachments: [] };
+    s.cards.enemy = { id: 'enemy', defId: 'karasu_tengu', owner: 1, power: 2, tired: false, attachments: [] };
     s.players[1].pantheon.push('enemy');
     expect(canPlay(s, 0, 'peace')).toBe(true);
     const [play] = cardActions(s, 0, 'peace');

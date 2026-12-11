@@ -39,12 +39,13 @@ export default function Collection() {
         setFilter={setF}
         types={TYPES}
         emptyText="No cards match. Try removing a filter."
-        renderCard={(def, width) => <CardFace named def={def} width={width} />}
+        renderCard={(def, width) => <CardFace named era def={def} width={width} />}
         onPress={setOpen}
         onLongPress={setOpen}
       />
       {open && (
         <Spotlight
+          era
           def={open}
           onClose={() => setOpen(null)}
           note={open.unplayable ? NOT_PLAYABLE_NOTE : undefined}

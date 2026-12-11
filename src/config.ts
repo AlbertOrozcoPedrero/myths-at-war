@@ -142,6 +142,8 @@ export const CONFIG = {
     spotlightNameBand: 0.075,
     spotlightBadge: 0.133,
     spotlightBadgeInset: 0.013,
+    /** The ERA chip under a card's top-left badge (collection, deck builder and their spotlights), as a fraction of that badge's size. */
+    eraChipHeight: 0.48,
     /** Share of the spotlight card's height (inside the frame, without the name band) given to the art; the effect box gets the rest. */
     spotlightArtShare: 0.65,
     /** Smallest size (fraction of normal) ability text shrinks to when a card's abilities don't fit its effect box. */

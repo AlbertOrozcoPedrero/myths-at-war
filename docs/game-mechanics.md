@@ -50,6 +50,18 @@ This document is the rules spec the engine (pure TypeScript `applyAction` reduce
   - **Gray** cards (no mythology) are foreign everywhere.
   - On a gray pantheon, every character is foreign.
 
+### Card ids and catalog order (the user, 2026-12-11)
+
+Every card has two ids (rules and code in `src/data/catalogOrder.ts`):
+
+- **Internal id** (`id` in `src/data/cards.json`, e.g. `odin`, `freyas_spell`): permanent; abilities (`src/data/abilities/`), prebuilt decks, saved decks, favorites, deck codes and art files (`assets/cards/<id>.jpg`) all use it. A new card takes its name in snake_case (with `_2` if that is taken) and keeps it forever, even if the name is later corrected. An older printing replaced by a newer one stays in the JSON as `<id>_first_print` with `supersededBy` and is not in the game.
+- **Catalog code** (`code`, e.g. **NC0001**): mythology letter + type letter + 4 digits, counted from 0001 within each mythology + type, in catalog order. Codes are regenerated with `npm run renumber` (`scripts/cards/renumber.mjs`) every time cards are added; it also re-sorts `cards.json` and writes `scripts/cards/card-index.md`. A test fails while they are stale. Never store a code.
+- **Catalog order:** era (I, II…), then mythology (Norse, Japanese, Greek, Egyptian, Aztec, Cthulhu, Celtic, Hindu, Sumerian, Native, Voodoo, gray, neutral), then:
+  1. pantheons, in the order they already had (new ones after them, by name);
+  2. gods deck: characters (gods, i.e. GOD or GODDESS, before mortals; then higher cost, higher STRENGTH, name), resources (lower cost, then name), events (name);
+  3. design deck: actions (lower cost, then name), equipment (higher cost, STRENGTH, MAX POWER, then name), summons (higher MAX POWER first, so -1 before -2, then name).
+- Decks, favorites and deck codes saved before 2026-12-11 used the old catalog codes (NC001…) and were dropped; deck codes now start with `MAW2` (a `MAW1` code says it is from an older version).
+
 ---
 
 ## 3. Setup
@@ -254,11 +266,11 @@ Possible actions (passing ends nothing by itself and is not an action):
 
 - **325 ERA II cards** were added from `scripts/cards/cards.new.json` (brief: `scripts/cards/HANDOFF-new-cards.md`). They carry `"playable": false` in `src/data/cards.json`: they show in the collection but can't go in a deck until their abilities are written as data. When you encode a card, remove its `playable` flag; the coverage test then checks it.
 - **Duplicates:** checked by id, printed code, English and Spanish name (accent- and punctuation-blind, fuzzy too) and ability text against the existing catalog. None. A test now fails if two cards share a name.
-- **Sitting Bull (TC019) and Sosondowah (TC020)** are two different cards; Sitting Bull's Spanish name is misprinted as SESONDOWAH. *(Confirmed.)*
-- **Abode of Apsu** is Sumerian (was UA001, now **MA010**) and **Yoni** is Hindu (was UA005, now **HA008**). *(Confirmed.)* Old deck codes and saved decks are read through `RENAMED_IDS` in `src/data/catalog.ts`.
-- **Belenus (KC002)** no longer has a printed code: CP002 was a guess, and CP002 is printed on Danu (KC003).
+- **Sitting Bull (TC0019) and Sosondowah (TC0020)** are two different cards; Sitting Bull's Spanish name is misprinted as SESONDOWAH. *(Confirmed.)*
+- **Abode of Apsu** is Sumerian (`abode_of_apsu`) and **Yoni** is Hindu (`yoni`). *(Confirmed.)*
+- **Belenus (`belenus`)** no longer has a printed code: CP002 was a guess, and CP002 is printed on Danu (`danu`).
 - **Mythology traits:** HINDU, SUMERIAN, NATIVE and VOODOO lock a card to that pantheon, like NORSE.
-- **Answered `verify` notes** *(confirmed)*: Ankou costs 4; Judgment of Ammit is Aztec (now **AS006**); Nammu is Sumerian (now **MR007**); Winged Helm is Norse (now **NQ009**); Ganesha's bonus covers the whole Distribution; Peace Pipe's choice is made by the character's controller; an ability with no "Tire" in its cost is used once a turn without tiring.
+- **Answered `verify` notes** *(confirmed)*: Ankou costs 4; Judgment of Ammit is Aztec; Nammu is Sumerian; Winged Helm is Norse; Ganesha's bonus covers the whole Distribution; Peace Pipe's choice is made by the character's controller; an ability with no "Tire" in its cost is used once a turn without tiring.
 - **Gajendra** *(confirmed, text changed)*: "Your opponent's next action that targets one or more characters must target Gajendra." Actions that target nothing are still allowed.
 
 #### ERA II rules *(confirmed)*
@@ -321,14 +333,14 @@ These waited for new pieces of the effect language. How each one reads:
 - **The Creation of Man:** each time you play a CONFRONTATION action, you choose whether to pay it from your fighter as usual or from your reserve.
 - **Rishis (cancel an ability of a card):** any card, until end of turn. Like the other cancel effects, it can't stop an always-on (continuous) ability, such as Belenus's "nothing the opponent does can remove his POWER".
 - **Jack:** Celtic, ERA I. It copies a trait from any card in play onto one of your characters, or removes a trait from a character in play; both are permanent.
-- **Pandora's Box:** can't be played while any card in your oracles has POWER on it. The same limit applies to **Bhutas** (JA014, splitting an oracle) and follows the oracle-discard rule (only a card with no POWER on it can leave an oracle).
+- **Pandora's Box:** can't be played while any card in your oracles has POWER on it. The same limit applies to **Bhutas** (splitting an oracle) and follows the oracle-discard rule (only a card with no POWER on it can leave an oracle).
 - **Return to the Origin:** a mortal on the battlefield; it keeps its POWER in the new oracle. An opponent with no mortal there does nothing.
 - **Scroll of the Titans:** reducing the margin stops at 0 (a tie); it never flips the winner.
 - **Yata no Kagami:** up to 3 POWER in total, split as you like among your ready characters.
 - **Cunning Fortune (Ladina Fortuna):** Cthulhu (printed PA018, the Cthulhu set's P prefix). The discard is a cost.
 - **Indra:** the GOD trait lasts until end of turn.
 - **Narada and Agastya ("a design deck"):** either player's; you choose which each time. Agastya looks at the top 3 and puts them back in any order (`reorderDesignTop`; `peekDesignTop` can now look at the opponent's deck).
-- **Apop (EP019)** is a separate card from Apophis (EC020); both stay. **Ahmose (EC023)** has STRENGTH 1, as printed (the catalog had 2).
+- **Apop (printed EP019)** is a separate card from Apophis; both stay. **Ahmose** has STRENGTH 1, as printed (the catalog had 2).
 - **How the new pieces work in the engine:**
   - `requires` on an ability: it can't be used or played unless the condition holds (Vánaras, Pandora's Box, Bhutas). A condition's amount can now have `atMost`.
   - Rule `winnerGets` (Rudra's Attack, Fomorian Tyranny): applied after the battle when there is a winner. Rule `actionCap` (Lahamu): counts down on every action, blocks actions at 0, passes are free. Rule `cardAssignCost` (Sword of the Moon): one card's assignment cost.
@@ -338,7 +350,7 @@ These waited for new pieces of the effect language. How each one reads:
   - `swapTiming` with `permanent` (Lilith's Deception) survives the end of turn. `takeControl` with `noDestroy` (Freya's Spell): the card can't be destroyed while borrowed.
   - "Can only be equipped to a GOD or a KING" is not gods-only; it is an `equipRestriction` (GOD, GODDESS, KING, QUEEN).
 - **Defaults used, not asked:** Addanc's POWER goes on the face-up top card of an oracle you choose; Lilith's Deception can target either player's resource; Odyssey makes each player tire one of their own fighters; Keiko counts the armor on all your characters in play.
-- **Mythology fixes:** Auriga is Egyptian (printed EX001), Annihilation and Wildfire are Norse (NA002, NA005), Thorey is Norse (NP017). Done 2026-12-10: Charioteer EQ008 (was GQ006), Annihilation NA014 (was UA002), Wildfire NA015 (was UA004), Thorey NC024 (was XC006); the old IDs are in `RENAMED_IDS`.
+- **Mythology fixes:** Auriga is Egyptian (printed EX001), Annihilation and Wildfire are Norse (printed NA002, NA005), Thorey is Norse (printed NP017). Done 2026-12-10, along with Charioteer (Greek → Egyptian).
 
 #### Still open
 

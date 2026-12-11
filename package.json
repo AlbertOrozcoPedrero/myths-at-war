@@ -40,7 +40,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
     "deploy": "npm run skia:web && rm -rf relay/public && expo export --platform web --output-dir relay/public && cd relay && npx wrangler deploy",
-    "skia:web": "setup-skia-web public"
+    "skia:web": "setup-skia-web public",
+    "renumber": "node --no-warnings scripts/cards/renumber.mjs"
   },
   "private": true,
   "jest": {

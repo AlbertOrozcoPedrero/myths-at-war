@@ -32,7 +32,7 @@ describe('owner rulings', () => {
   it('Wicker Man cancels one ability: with two, the player picks which', () => {
     let s = game();
     const target = put(s, 1, TWO.id, 'pantheon');
-    s = play(s, put(s, 0, 'KA026', 'hand', 0));
+    s = play(s, put(s, 0, 'wicker_man', 'hand', 0));
     s = applyAction(s, { type: 'choose', player: 0, cards: [target] });
     expect(s.pending?.labels).toHaveLength(2);
     s = applyAction(s, { type: 'chooseOption', player: 0, option: 1 });
@@ -46,7 +46,7 @@ describe('owner rulings', () => {
     let s = game();
     const enemy = put(s, 1, MORTAL, 'pantheon');
     s.cards[enemy].tired = true;
-    s = play(s, put(s, 0, 'VA003', 'hand', 0));
+    s = play(s, put(s, 0, 'call_of_the_zombie', 'hand', 0));
     if (s.pending) s = applyAction(s, { type: 'choose', player: 0, cards: [enemy] });
     expect(s.cantReadyUntil?.[enemy]).toBe(s.turn + 1);
   });
@@ -57,7 +57,7 @@ describe('owner rulings', () => {
     const other = put(s, 1, TWO.id, 'pantheon');
     s.rules.push({ owner: 1, rule: { kind: 'targetTax', amount: 1, card: carrier }, turn: s.turn, until: 'turn' });
     s.players[0].reserve = 0;
-    s = play(s, put(s, 0, 'KA026', 'hand', 0));
+    s = play(s, put(s, 0, 'wicker_man', 'hand', 0));
     expect(s.pending?.options).toContain(other);
     expect(s.pending?.options).not.toContain(carrier);
   });

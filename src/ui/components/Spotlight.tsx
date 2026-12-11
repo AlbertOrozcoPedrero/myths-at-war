@@ -43,6 +43,8 @@ interface Props {
   startPage?: number;
   /** Extra controls under the card (the deck editor's − / +). */
   children?: React.ReactNode;
+  /** Show each card's ERA under its top-left badge (collection and deck builder, never in a game). */
+  era?: boolean;
   onClose: () => void;
 }
 
@@ -52,7 +54,7 @@ const native = Platform.OS !== 'web';
  * A card in the spotlight: it fades in, big, in the middle of the screen. A unit (character + equipment) shows as a carousel. Buttons sit
  * under the card, never on it. Tap outside to close.
  */
-export function Spotlight({ def, live, note, actions = [], mark, uses, more = [], startPage = 0, children, onClose }: Props) {
+export function Spotlight({ def, live, note, actions = [], mark, uses, more = [], startPage = 0, children, era, onClose }: Props) {
   const { width, height: screenHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   // Stay clear of the notch and the home bar.
@@ -133,14 +135,14 @@ export function Spotlight({ def, live, note, actions = [], mark, uses, more = []
             {pages.map((p, i) => (
               <View key={i} style={{ width: pageW, alignItems: 'center' }}>
                 <Pressable onPress={() => {}}>
-                  <SpotlightCard def={p.def} width={cardWidth} live={p.live} uses={p.uses} />
+                  <SpotlightCard def={p.def} width={cardWidth} live={p.live} uses={p.uses} era={era} />
                 </Pressable>
               </View>
             ))}
           </Animated.ScrollView>
         ) : (
           <Pressable onPress={() => {}}>
-            <SpotlightCard def={def} width={cardWidth} live={live} uses={uses} />
+            <SpotlightCard def={def} width={cardWidth} live={live} uses={uses} era={era} />
           </Pressable>
         )}
       </Animated.View>

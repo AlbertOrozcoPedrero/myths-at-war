@@ -1,6 +1,17 @@
 // usage: node split.js <out dir> <src.png> <ID|-> [<ID> <ID> <ID>]   one id = single image; four ids = 2x2 grid (TL TR BL BR)
+// Each ID is a card's internal id (odin) or its catalog code (NC0001, from scripts/cards/card-index.md); files are
+// always saved under the internal id, since codes change when cards are added.
 const Jimp = require("jimp-compact");
-const [out, src, ...ids] = process.argv.slice(2);
+const path = require("path");
+const CARDS = require(path.join(__dirname, "../../src/data/cards.json")).cards;
+const toId = (x) => {
+  if (x === "-") return x;
+  const c = CARDS.find((c) => c.id === x || c.code === x);
+  if (!c) throw new Error(`Unknown card ${x}`);
+  return c.id;
+};
+const [out, src, ...given] = process.argv.slice(2);
+const ids = given.map((g) => g.split("+").map(toId).join("+"));
 const lum = (im, x, y) => { const c = Jimp.intToRGBA(im.getPixelColor(x, y)); return c.r + c.g + c.b; };
 (async () => {
   const im = await Jimp.read(src);

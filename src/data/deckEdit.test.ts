@@ -11,42 +11,42 @@ describe('deck codes', () => {
   });
 
   it('keeps names with separators and accents', () => {
-    const deck = { ...emptyDeck('x', 'GT001'), name: 'Zeus~100% ñ, *wow*' };
+    const deck = { ...emptyDeck('x', 'olympus'), name: 'Zeus~100% ñ, *wow*' };
     expect(decodeDeck(encodeDeck(deck), 'x', CATALOG)).toMatchObject({ name: deck.name });
   });
 
   it('rejects codes that are not decks', () => {
     expect(decodeDeck('hello', 'x', CATALOG)).toHaveProperty('error');
-    expect(decodeDeck('MAW1~A~NT001~ZZ999~', 'x', CATALOG)).toEqual({ error: 'Unknown card ZZ999' });
-    expect(decodeDeck('MAW1~A~NC001~~', 'x', CATALOG)).toHaveProperty('error');
+    expect(decodeDeck('MAW2~A~asgard~ZZ999~', 'x', CATALOG)).toEqual({ error: 'Unknown card ZZ999' });
+    expect(decodeDeck('MAW2~A~odin~~', 'x', CATALOG)).toHaveProperty('error');
   });
 
-  it('reads old codes with cards that changed id', () => {
-    expect(decodeDeck('MAW1~A~NT001~~UA001,UA005*2', 'x', CATALOG)).toMatchObject({ design: { MA010: 1, HA008: 2 } });
+  it('turns down MAW1 codes (catalog codes, before the permanent ids)', () => {
+    expect(decodeDeck('MAW1~A~NT001~~NQ001', 'x', CATALOG)).toEqual({ error: 'That deck code is from an older version of the game' });
   });
 });
 
 describe('editing a deck', () => {
-  const greek = emptyDeck('g', 'GT001');
+  const greek = emptyDeck('g', 'olympus');
 
   it('adds and removes copies within the limits', () => {
-    let d = changeCount(greek, CATALOG.GC007, 1, CATALOG); // MINOTAUR
-    d = changeCount(d, CATALOG.GC007, 1, CATALOG);
-    expect(addProblem(d, CATALOG.GC007, CATALOG)).toMatch(/At most 2/);
-    expect(changeCount(d, CATALOG.GC007, 1, CATALOG).gods.GC007).toBe(2);
-    d = changeCount(changeCount(d, CATALOG.GC007, -1, CATALOG), CATALOG.GC007, -1, CATALOG);
+    let d = changeCount(greek, CATALOG.minotaur, 1, CATALOG); // MINOTAUR
+    d = changeCount(d, CATALOG.minotaur, 1, CATALOG);
+    expect(addProblem(d, CATALOG.minotaur, CATALOG)).toMatch(/At most 2/);
+    expect(changeCount(d, CATALOG.minotaur, 1, CATALOG).gods.minotaur).toBe(2);
+    d = changeCount(changeCount(d, CATALOG.minotaur, -1, CATALOG), CATALOG.minotaur, -1, CATALOG);
     expect(d.gods).toEqual({});
   });
 
   it('allows one copy of a unique card and puts design cards in the design deck', () => {
-    const d = changeCount(greek, CATALOG.GQ009, 1, CATALOG);
-    expect(d.design).toEqual({ GQ009: 1 });
-    expect(addProblem(d, CATALOG.GQ009, CATALOG)).toMatch(/At most 1/);
+    const d = changeCount(greek, CATALOG.trident, 1, CATALOG);
+    expect(d.design).toEqual({ trident: 1 });
+    expect(addProblem(d, CATALOG.trident, CATALOG)).toMatch(/At most 1/);
   });
 
   it('GODs and GODDESSes are limited to one copy, like UNIQUE cards', () => {
-    const d = changeCount(greek, CATALOG.GC006, 1, CATALOG); // ARES, a GOD
-    expect(addProblem(d, CATALOG.GC006, CATALOG)).toMatch(/At most 1/);
+    const d = changeCount(greek, CATALOG.ares, 1, CATALOG); // ARES, a GOD
+    expect(addProblem(d, CATALOG.ares, CATALOG)).toMatch(/At most 1/);
   });
 
   it('holds at most 2 BATTLE cards in total, whatever their names', () => {
@@ -67,9 +67,9 @@ describe('editing a deck', () => {
   });
 
   it('drops cards locked to another mythology when the pantheon changes', () => {
-    const d = changeCount(changeCount(greek, CATALOG.GQ009, 1, CATALOG), CATALOG.GQ001, 1, CATALOG);
-    expect(setPantheon(d, 'NT001', CATALOG).design).toEqual({ GQ001: 1 });
-    expect(addProblem(setPantheon(greek, 'NT001', CATALOG), CATALOG.GQ009, CATALOG)).toMatch(/greek pantheon/);
+    const d = changeCount(changeCount(greek, CATALOG.trident, 1, CATALOG), CATALOG.pegasus, 1, CATALOG);
+    expect(setPantheon(d, 'asgard', CATALOG).design).toEqual({ pegasus: 1 });
+    expect(addProblem(setPantheon(greek, 'asgard', CATALOG), CATALOG.trident, CATALOG)).toMatch(/greek pantheon/);
   });
 
   it('reports why an unfinished deck cannot be played', () => {
@@ -81,9 +81,9 @@ describe('editing a deck', () => {
 describe('saved decks', () => {
   it('saves, replaces and deletes decks', () => {
     const { save, remove } = useDecks.getState();
-    save(emptyDeck('a', 'GT001', 'One'));
-    save(emptyDeck('b', 'NT001', 'Two'));
-    save({ ...emptyDeck('a', 'GT001'), name: 'One again' });
+    save(emptyDeck('a', 'olympus', 'One'));
+    save(emptyDeck('b', 'asgard', 'Two'));
+    save({ ...emptyDeck('a', 'olympus'), name: 'One again' });
     expect(useDecks.getState().decks.map((d) => d.name)).toEqual(['Two', 'One again']);
     remove('b');
     expect(useDecks.getState().decks.map((d) => d.id)).toEqual(['a']);

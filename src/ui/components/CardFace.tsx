@@ -6,6 +6,7 @@ import type { CardDef, Mythology } from '../../engine';
 import { CARD_ART } from '../cardArt';
 import { cornersOf, mythIconOf, typeColor, type Corners, type LiveNumbers } from '../cardStyle';
 import { COLORS, MYTHOLOGY_COLORS } from '../theme';
+import { EraChip } from './EraChip';
 import { NumberBadge } from './NumberBadge';
 import { TargetMark } from './TargetMark';
 import { UsableMark } from './UsableMark';
@@ -17,7 +18,7 @@ export const chipFont = (width: number) => Math.max(8, Math.min(16, Math.round(w
  * The numbers in a card's corners: STRENGTH top left (with the mythology's icon, for a character; a pantheon has the icon alone there), POWER top right, COST bottom
  * left, in the same ringed badges as the spotlight, tucked right into the corners.
  */
-export function CornerChips({ corners, width, color, icon, bottomInset = 0, margin, scale = 1 }: { corners: Corners; width: number; color: string; icon?: Mythology; bottomInset?: number; margin?: number; scale?: number }) {
+export function CornerChips({ corners, width, color, icon, era, bottomInset = 0, margin, scale = 1 }: { corners: Corners; width: number; color: string; icon?: Mythology; era?: number; bottomInset?: number; margin?: number; scale?: number }) {
   const normal = Math.round(chipFont(width) * 1.9);
   // Bigger numbers on the board (a setting), but never so big the two top badges touch.
   const size = scale === 1 ? normal : Math.round(Math.max(normal, Math.min(normal * scale, width * CONFIG.ui.boardNumberMaxShare)));
@@ -27,6 +28,7 @@ export function CornerChips({ corners, width, color, icon, bottomInset = 0, marg
       {(corners.attack !== undefined || icon) && <NumberBadge value={corners.attack ?? ''} size={size} color={color} icon={icon} style={{ top: m, left: m }} />}
       {corners.power !== undefined && <NumberBadge value={corners.power} size={size} color={color} style={{ top: m, right: m }} />}
       {corners.cost !== undefined && <NumberBadge value={corners.cost} size={size} color={color} style={{ bottom: bottomInset + m, left: m }} />}
+      {era !== undefined && <EraChip era={era} badge={size} inset={m} hasBadge={corners.attack !== undefined || !!icon} />}
     </>
   );
 }
@@ -66,6 +68,8 @@ interface Props {
   targetable?: boolean;
   /** The corner numbers' size, as a multiple of the normal one (board cards, by the Settings choice). */
   numberScale?: number;
+  /** Show the card's ERA under the top-left badge (collection and deck builder, never in a game). */
+  era?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -76,7 +80,7 @@ interface Props {
  */
 export const CardFace = memo(CardFaceView, sameCard);
 
-function CardFaceView({ def, width, live, named, outline, glow, targetable, uses, shade, numberScale, style }: Props) {
+function CardFaceView({ def, width, live, named, outline, glow, targetable, uses, shade, numberScale, era, style }: Props) {
   const frame = frameWidth(width);
   const color = typeColor(def);
   const font = chipFont(width);
@@ -96,7 +100,7 @@ function CardFaceView({ def, width, live, named, outline, glow, targetable, uses
       {glow && <UsableMark width={width} count={uses} />}
       {targetable && <TargetMark width={width} height={height} />}
       {/* Drawn over the frame, not inside it, so the badges sit right in the corners (like the spotlight). */}
-      <CornerChips corners={cornersOf(def, live)} width={width} color={color} icon={mythIconOf(def)} scale={numberScale} />
+      <CornerChips corners={cornersOf(def, live)} width={width} color={color} icon={mythIconOf(def)} era={era ? def.era : undefined} scale={numberScale} />
       {!!shade && <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.shade, { backgroundColor: `rgba(0,0,0,${shade})` }]} />}
     </View>
   );
@@ -118,6 +122,7 @@ function sameCard(a: Props, b: Props): boolean {
     a.uses === b.uses &&
     a.shade === b.shade &&
     a.numberScale === b.numberScale &&
+    a.era === b.era &&
     sameLive &&
     shallowEqual(StyleSheet.flatten(a.style) ?? {}, StyleSheet.flatten(b.style) ?? {})
   );

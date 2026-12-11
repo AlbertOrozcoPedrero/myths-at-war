@@ -110,7 +110,7 @@ export default function Decks() {
               setCode(t);
               setImportError(null);
             }}
-            placeholder="MAW1~…"
+            placeholder="MAW2~…"
             placeholderTextColor={COLORS.muted}
             style={styles.codeBox}
             multiline

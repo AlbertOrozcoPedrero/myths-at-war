@@ -396,9 +396,9 @@ export const SCENARIOS: Scenario[] = [
       addCharacter(s, me, 'pantheon', { power: 2 });
       addCharacter(s, other(me), 'pantheon', { power: 2, gear: eq.slice(1, 4) });
       addCharacter(s, other(me), 'pantheon', { power: 4 });
-      s.defs.EA010 ??= CATALOG.EA010;
+      s.defs.crocodile_pens ??= CATALOG.crocodile_pens;
       const card = 'test-tire-gear';
-      s.cards[card] = { id: card, defId: 'EA010', owner: me, power: 0, tired: false, attachments: [] };
+      s.cards[card] = { id: card, defId: 'crocodile_pens', owner: me, power: 0, tired: false, attachments: [] };
       s.players[me].hand.push(card);
       s.players[me].reserve = 10;
       return s;
@@ -417,9 +417,9 @@ export const SCENARIOS: Scenario[] = [
       addCharacter(s, me, 'battlefield', { power: 2 });
       addCharacter(s, other(me), 'battlefield', { power: 4 });
       addCharacter(s, other(me), 'battlefield', { power: 2 });
-      s.defs.JA002 ??= CATALOG.JA002;
+      s.defs.mitsudomoe ??= CATALOG.mitsudomoe;
       const card = 'test-mitsudomoe';
-      s.cards[card] = { id: card, defId: 'JA002', owner: me, power: 0, tired: false, attachments: [] };
+      s.cards[card] = { id: card, defId: 'mitsudomoe', owner: me, power: 0, tired: false, attachments: [] };
       s.players[me].hand.push(card);
       return s;
     },
@@ -463,7 +463,7 @@ export const SCENARIOS: Scenario[] = [
     group: 'Equipment',
     name: 'Characters with 0 to 10 equipment',
     about:
-      'Your turn, 11 characters in your pantheon carrying 0, 1, 2 … 10 pieces each: weapons, armor, amulets, chariots, books, poison, cauldrons, other equipment and summons mixed (yours first, the rest from any mythology so every icon shows). The even ones (2, 4, 6, 8, 10) carry only equipment with an INFLUENCE ability, so several can be used at once. The characters have INFLUENCE abilities too: the even ones two (Greek GC003), the odd ones one; every third is tired (Meditate greyed). A Smithy sits face-up on each of your oracles (for the second ability of Hephaestus). Usable ones have the gold gem.',
+      'Your turn, 11 characters in your pantheon carrying 0, 1, 2 … 10 pieces each: weapons, armor, amulets, chariots, books, poison, cauldrons, other equipment and summons mixed (yours first, the rest from any mythology so every icon shows). The even ones (2, 4, 6, 8, 10) carry only equipment with an INFLUENCE ability, so several can be used at once. The characters have INFLUENCE abilities too: the even ones two (Greek hephaestus), the odd ones one; every third is tired (Meditate greyed). A Smithy sits face-up on each of your oracles (for the second ability of Hephaestus). Usable ones have the gold gem.',
     build: (g, me) => {
       const s = atPhase(g, 'influence', me);
       const myth = s.players[me].mythology;
@@ -479,7 +479,7 @@ export const SCENARIOS: Scenario[] = [
       const mixed = listsOf(all);
       // Only equipment with an INFLUENCE ability (usable now, when its condition is met), to see several on one card.
       const influence = listsOf(all.filter((d) => d.effects?.some((e) => e?.timing === 'influence')));
-      // Characters with INFLUENCE abilities: two (only GC003 has two) or one (the player's mythology first).
+      // Characters with INFLUENCE abilities: two (only hephaestus has two) or one (the player's mythology first).
       const chars = Object.values(CATALOG).filter((d) => d.kind === 'character' && !d.token);
       const inf = (d: (typeof chars)[number]) => (d.effects ?? []).filter((e) => e?.timing === 'influence').length;
       const two = chars.filter((d) => inf(d) === 2);
@@ -497,7 +497,7 @@ export const SCENARIOS: Scenario[] = [
         addCharacter(s, me, 'pantheon', { def: who.id, power: 1 + (n % 3), attack: 1 + (n % 4), gear, tired: n % 3 === 2 });
       }
       // A Smithy face-up on every one of your oracles, for Hephaestus's second ability (gain 1 POWER on a Smithy).
-      const smithy = CATALOG.NR003;
+      const smithy = CATALOG.smithy;
       s.defs[smithy.id] = smithy;
       s.players[me].oracles.forEach((o, k) => {
         const sid = `test-smithy-${k}`;

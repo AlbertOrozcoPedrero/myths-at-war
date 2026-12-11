@@ -24,355 +24,355 @@ export const DEFAULT_DECKS: DeckList[] = [
     id: 'norse-asgard',
     name: 'Asgard',
     blurb: 'Norse warriors with runes and heavy weapons.',
-    pantheon: 'NT001', // ASGARD
+    pantheon: 'asgard', // ASGARD
     gods: {
-      NC001: 1, // ODIN
-      NC002: 1, // THOR
-      NC004: 1, // TYR
-      NC015: 1, // HEIMDALL
-      NC006: 1, // BALDR
-      NC016B: 1, // DVERGER
-      NC005: 1, // EIR
-      NC008: 1, // FRIGG
-      NC009: 2, // SIGRUN
-      NC011: 2, // HARALD
-      NC012: 1, // GROA
-      NC007: 1, // YMIR
-      NR002: 1, // NORN
-      NR005: 1, // ROKSTENEN
-      NR003: 1, // SMITHY
-      NR004: 1, // MONUMENT
-      NE001: 1, // NORTHERN LIGHTS
-      NE002: 1, // UP HELLY AA
+      odin: 1, // ODIN
+      thor: 1, // THOR
+      tyr: 1, // TYR
+      heimdall: 1, // HEIMDALL
+      baldr: 1, // BALDR
+      dverger: 1, // DVERGER
+      eir: 1, // EIR
+      frigg: 1, // FRIGG
+      sigrun: 2, // SIGRUN
+      harald: 2, // HARALD
+      groa: 1, // GROA
+      ymir: 1, // YMIR
+      norn: 1, // NORN
+      rokstenen: 1, // ROKSTENEN
+      smithy: 1, // SMITHY
+      monument: 1, // MONUMENT
+      northern_lights: 1, // NORTHERN LIGHTS
+      up_helly_aa: 1, // UP HELLY AA
     },
     design: {
-      NQ001: 2, // AXE
-      NQ002: 2, // TORCH
-      NQ005: 1, // MJOLNIR
-      NQ003: 1, // GUNGNIR
-      NQ006: 2, // NORSE ARMOR
-      NQ004: 1, // KINNEVY AMULET
-      NQ007: 1, // SLEIPNIR
-      NS001: 1, // LAGUZ
-      NS002: 1, // EIS
-      NS003: 1, // MANNAZ
-      NS004: 1, // BERKANA
-      NS005: 1, // FEHU
-      NA004: 2, // RUNIC POWER
-      NA009: 2, // ADRENALINE
-      NA005: 2, // REINFORCE THE LINES
-      NA003: 1, // LOST LUGGAGE
-      NA001: 1, // THE FALL OF BALDR
-      NA002: 2, // PREPARATION
-      NA007: 2, // FIRESTORM
-      NA010: 2, // LAST BREATH
-      NA006: 1, // TIME LEAP
+      axe: 2, // AXE
+      torch: 2, // TORCH
+      mjolnir: 1, // MJOLNIR
+      gungnir: 1, // GUNGNIR
+      norse_armor: 2, // NORSE ARMOR
+      kinnevy_amulet: 1, // KINNEVY AMULET
+      sleipnir: 1, // SLEIPNIR
+      laguz: 1, // LAGUZ
+      eis: 1, // EIS
+      mannaz: 1, // MANNAZ
+      berkana: 1, // BERKANA
+      fehu: 1, // FEHU
+      runic_power: 2, // RUNIC POWER
+      adrenaline: 2, // ADRENALINE
+      reinforce_the_lines: 2, // REINFORCE THE LINES
+      lost_luggage: 1, // LOST LUGGAGE
+      the_fall_of_baldr: 1, // THE FALL OF BALDR
+      preparation: 2, // PREPARATION
+      firestorm: 2, // FIRESTORM
+      last_breath: 2, // LAST BREATH
+      time_leap: 1, // TIME LEAP
     },
   },
   {
     id: 'japanese-takamagahara',
     name: 'Takamagahara',
     blurb: 'Japanese kami and samurai with talismans.',
-    pantheon: 'JT001', // TAKAMAGAHARA
+    pantheon: 'takamagahara', // TAKAMAGAHARA
     gods: {
-      JC001: 1, // AMATERASU
-      JC002: 1, // HACHIMAN
-      JC003: 1, // AJI-SUKI-TAKA-HI-KONE
-      JC004: 1, // AME-NO-MI-KURAMI
-      JC005: 1, // AME-NO-OSHIDO-MIMI
-      JC006: 1, // TAKAMI-MUSUBI
-      JC014: 1, // SUSANOO
-      JC016: 1, // HOUOU
-      JC009: 2, // KARASU TENGU
-      JC012: 2, // NOBUNAKA
-      JC017: 2, // MASAKADO
-      JC013: 1, // MIDORI
-      JC011: 1, // YASUTAKI
-      JC018: 1, // KOITASHI
-      JR002: 1, // SHITENNOJI TEMPLE
-      JR004: 1, // TEA HOUSE
-      JE003: 1, // HINAMATSURI
+      amaterasu: 1, // AMATERASU
+      hachiman: 1, // HACHIMAN
+      aji_suki_taka_hi_kone: 1, // AJI-SUKI-TAKA-HI-KONE
+      ame_no_mi_kurami: 1, // AME-NO-MI-KURAMI
+      ame_no_oshido_mimi: 1, // AME-NO-OSHIDO-MIMI
+      takami_musubi: 1, // TAKAMI-MUSUBI
+      susanoo: 1, // SUSANOO
+      houou: 1, // HOUOU
+      karasu_tengu: 2, // KARASU TENGU
+      nobunaka: 2, // NOBUNAKA
+      masakado: 2, // MASAKADO
+      midori: 1, // MIDORI
+      yasutaki: 1, // YASUTAKI
+      koitashi: 1, // KOITASHI
+      shitennoji_temple: 1, // SHITENNOJI TEMPLE
+      tea_house: 1, // TEA HOUSE
+      hinamatsuri: 1, // HINAMATSURI
     },
     design: {
-      JQ002: 2, // YOROI
-      JQ003: 2, // SILVER SPEAR
-      JQ004: 1, // YARI
-      JQ005: 1, // TANABATA CLOAK
-      JQ009: 1, // HACHIMAN'S KATANA
-      JQ006: 1, // AIR TALISMAN
-      JQ007: 1, // EARTH TALISMAN
-      JQ008: 1, // FIRE TALISMAN
-      JQ010: 1, // WATER TALISMAN
-      JS001: 1, // KIRIN
-      JS002: 1, // BAKE-KUJIRA
-      JS004: 1, // AOSAGINOBI
-      JA001: 2, // MIRACULOUS HEALING
-      JA002: 2, // MITSUDOMOE
-      JA004: 1, // WEAKENING MIST
-      JA016: 2, // ENFORCED PEACE
-      JA010: 2, // YARIJUTSU
-      JA017: 2, // INSPIRATION
-      JA012: 1, // SONG OF THE HEAVENS
-      JA015: 1, // BUTTERFLY AND WARRIOR
-      JA013: 1, // SUSANOO'S BLESSING
-      JA005: 1, // OBSTACLES
-      JA003: 1, // NAMAZU
+      yoroi: 2, // YOROI
+      silver_spear: 2, // SILVER SPEAR
+      yari: 1, // YARI
+      tanabata_cloak: 1, // TANABATA CLOAK
+      hachimans_katana: 1, // HACHIMAN'S KATANA
+      air_talisman: 1, // AIR TALISMAN
+      earth_talisman: 1, // EARTH TALISMAN
+      fire_talisman: 1, // FIRE TALISMAN
+      water_talisman: 1, // WATER TALISMAN
+      kirin: 1, // KIRIN
+      bake_kujira: 1, // BAKE-KUJIRA
+      aosaginobi: 1, // AOSAGINOBI
+      miraculous_healing: 2, // MIRACULOUS HEALING
+      mitsudomoe: 2, // MITSUDOMOE
+      weakening_mist: 1, // WEAKENING MIST
+      enforced_peace: 2, // ENFORCED PEACE
+      yarijutsu: 2, // YARIJUTSU
+      inspiration: 2, // INSPIRATION
+      song_of_the_heavens: 1, // SONG OF THE HEAVENS
+      butterfly_and_warrior: 1, // BUTTERFLY AND WARRIOR
+      susanoos_blessing: 1, // SUSANOO'S BLESSING
+      obstacles: 1, // OBSTACLES
+      namazu: 1, // NAMAZU
     },
   },
   {
     id: 'greek-olympus',
     name: 'Olympus',
     blurb: 'Greek gods and heroes; Olympus powers up Greek characters.',
-    pantheon: 'GT001', // OLYMPUS
+    pantheon: 'olympus', // OLYMPUS
     gods: {
-      GC001: 1, // ZEUS
-      GC002: 1, // POSEIDON
-      GC005: 1, // APOLLO
-      GC004: 1, // HADES
-      GC006: 1, // ARES
-      GC017: 1, // ULYSSES
-      GC009: 1, // ATHENA
-      GC010: 1, // HERA
-      GC011: 2, // HERACLES
-      GC012: 2, // THESEUS
-      GC013: 1, // PYTHIA
-      GC014: 1, // PERSEUS
-      GR001: 1, // ORACLE OF DELPHI
-      GR005: 1, // THE PARTHENON
-      GR004: 1, // LABYRINTH OF CRETE
-      GR002: 1, // MARKET OF THEBES
-      GE003: 1, // PANATHENAEA
-      GE001: 1, // THE PLAGUE OF ATHENS
+      zeus: 1, // ZEUS
+      poseidon: 1, // POSEIDON
+      apollo: 1, // APOLLO
+      hades: 1, // HADES
+      ares: 1, // ARES
+      ulysses: 1, // ULYSSES
+      athena: 1, // ATHENA
+      hera: 1, // HERA
+      heracles: 2, // HERACLES
+      theseus: 2, // THESEUS
+      pythia: 1, // PYTHIA
+      perseus: 1, // PERSEUS
+      oracle_of_delphi: 1, // ORACLE OF DELPHI
+      the_parthenon: 1, // THE PARTHENON
+      labyrinth_of_crete: 1, // LABYRINTH OF CRETE
+      market_of_thebes: 1, // MARKET OF THEBES
+      panathenaea: 1, // PANATHENAEA
+      the_plague_of_athens: 1, // THE PLAGUE OF ATHENS
     },
     design: {
-      GQ001: 2, // PEGASUS
-      GQ002: 2, // AMBROSIA
-      GQ004: 2, // BOW OF ITHACA
-      GQ008: 1, // THUNDERBOLT
-      GQ009: 1, // TRIDENT
-      GQ007: 1, // STAFF OF HERMES
-      EQ008: 1, // CHARIOTEER
-      GS001: 1, // CALLIOPE
-      GS002: 1, // MELPOMENE
-      GS003: 1, // CLIO
-      GS004: 1, // THALIA
-      GS005: 1, // EUTERPE
-      GA004: 2, // THE TROJAN HORSE
-      GA009: 2, // ACHILLES' HEEL
-      GA010: 2, // ANDROMEDA'S RESCUE
-      GA018: 2, // WAR TACTICS
-      GA001: 1, // MEDUSA'S HEAD
-      GA005: 1, // WALL OF ATHENS
-      GA013: 1, // HEROIC BREATH
-      GA016: 1, // THE MUSIC OF ORPHEUS
-      GA011: 1, // CHARON
-      GA006: 1, // MOLY ANTIDOTE
-      GA003: 1, // THE SPHINX'S RIDDLE
+      pegasus: 2, // PEGASUS
+      ambrosia: 2, // AMBROSIA
+      bow_of_ithaca: 2, // BOW OF ITHACA
+      thunderbolt: 1, // THUNDERBOLT
+      trident: 1, // TRIDENT
+      staff_of_hermes: 1, // STAFF OF HERMES
+      charioteer: 1, // CHARIOTEER
+      calliope: 1, // CALLIOPE
+      melpomene: 1, // MELPOMENE
+      clio: 1, // CLIO
+      thalia: 1, // THALIA
+      euterpe: 1, // EUTERPE
+      the_trojan_horse: 2, // THE TROJAN HORSE
+      achilles_heel: 2, // ACHILLES' HEEL
+      andromedas_rescue: 2, // ANDROMEDA'S RESCUE
+      war_tactics: 2, // WAR TACTICS
+      medusas_head: 1, // MEDUSA'S HEAD
+      wall_of_athens: 1, // WALL OF ATHENS
+      heroic_breath: 1, // HEROIC BREATH
+      the_music_of_orpheus: 1, // THE MUSIC OF ORPHEUS
+      charon: 1, // CHARON
+      moly_antidote: 1, // MOLY ANTIDOTE
+      the_sphinxs_riddle: 1, // THE SPHINX'S RIDDLE
     },
   },
   {
     id: 'aztec-tlalocan',
     name: 'Tlalocan',
     blurb: 'Aztec warriors and sacrifices; trade POWER for reserve.',
-    pantheon: 'AT001', // TLALOCAN
+    pantheon: 'tlalocan', // TLALOCAN
     gods: {
-      AC001: 1, // HUITZILOPOCHTLI
-      AC002: 1, // COATLICUE
-      AC003: 1, // CHALCHIUHTLICUE
-      AC006: 1, // MICTLANTECUHTLI
-      AC007: 1, // QUETZALCOATL
-      AC008: 1, // TEZCATLIPOCA
-      AC009: 2, // TLALOC
-      AC010: 2, // OCELOTL
-      AC012: 2, // UEMAN
-      AC011: 1, // OLLIN
-      AC005: 1, // CHICOMECOATL
-      AR001: 1, // HUEY TEOCALLI
-      AR002: 1, // PYRAMID OF THE MOON
-      AR005: 1, // SACRIFICIAL ALTAR
-      AR004: 1, // PALACE OF MOCTEZUMA
-      AE001: 1, // TONALPOHUALLI
-      AE002: 1, // TOZOZTONTLI
+      huitzilopochtli: 1, // HUITZILOPOCHTLI
+      coatlicue: 1, // COATLICUE
+      chalchiuhtlicue: 1, // CHALCHIUHTLICUE
+      mictlantecuhtli: 1, // MICTLANTECUHTLI
+      quetzalcoatl: 1, // QUETZALCOATL
+      tezcatlipoca: 1, // TEZCATLIPOCA
+      tlaloc: 2, // TLALOC
+      ocelotl: 2, // OCELOTL
+      ueman: 2, // UEMAN
+      ollin: 1, // OLLIN
+      chicomecoatl: 1, // CHICOMECOATL
+      huey_teocalli: 1, // HUEY TEOCALLI
+      pyramid_of_the_moon: 1, // PYRAMID OF THE MOON
+      sacrificial_altar: 1, // SACRIFICIAL ALTAR
+      palace_of_moctezuma: 1, // PALACE OF MOCTEZUMA
+      tonalpohualli: 1, // TONALPOHUALLI
+      tozoztontli: 1, // TOZOZTONTLI
     },
     design: {
-      AQ001: 2, // ATLATL
-      AQ003: 2, // CHIMALLI
-      AQ002: 1, // SACRIFICIAL DAGGER
-      AQ004: 1, // HUITZAUHQUI
-      AQ006: 1, // MACUAHUITL
-      AQ005: 1, // CUATEPOZTLI
-      AQ007: 1, // PULQUE
-      AS001: 1, // GLADIATORIAL SACRIFICE
-      AS002: 1, // TZOMPANTLIS
-      AS003: 1, // HUITZILOPOCHTLI'S 100,000
-      AS004: 1, // XIPE TOTEC DISGUISES
-      AS005: 1, // PATHS OF TEHULI
-      AA011: 2, // THE BLACK ANT
-      AA006: 2, // DART
-      AA004: 2, // WAR CHANTS
-      AA013: 2, // WARRIOR'S RITUAL
-      AA001: 2, // ACTIVE SACRIFICE
-      AA003: 1, // OBSIDIAN HAWK
-      AA005: 1, // TRIBUTES OF CONQUEST
-      AA012: 1, // THE EAGLE AND THE CACTUS
-      AA010: 1, // OCTLI TOAST
-      AA002: 1, // THE THEFT OF FIRE
-      AA009: 1, // MIST OF THE SMOKING MIRROR
+      atlatl: 2, // ATLATL
+      chimalli: 2, // CHIMALLI
+      sacrificial_dagger: 1, // SACRIFICIAL DAGGER
+      huitzauhqui: 1, // HUITZAUHQUI
+      macuahuitl: 1, // MACUAHUITL
+      cuatepoztli: 1, // CUATEPOZTLI
+      pulque: 1, // PULQUE
+      gladiatorial_sacrifice: 1, // GLADIATORIAL SACRIFICE
+      tzompantlis: 1, // TZOMPANTLIS
+      huitzilopochtlis_100_000: 1, // HUITZILOPOCHTLI'S 100,000
+      xipe_totec_disguises: 1, // XIPE TOTEC DISGUISES
+      paths_of_tehuli: 1, // PATHS OF TEHULI
+      the_black_ant: 2, // THE BLACK ANT
+      dart: 2, // DART
+      war_chants: 2, // WAR CHANTS
+      warriors_ritual: 2, // WARRIOR'S RITUAL
+      active_sacrifice: 2, // ACTIVE SACRIFICE
+      obsidian_hawk: 1, // OBSIDIAN HAWK
+      tributes_of_conquest: 1, // TRIBUTES OF CONQUEST
+      the_eagle_and_the_cactus: 1, // THE EAGLE AND THE CACTUS
+      octli_toast: 1, // OCTLI TOAST
+      the_theft_of_fire: 1, // THE THEFT OF FIRE
+      mist_of_the_smoking_mirror: 1, // MIST OF THE SMOKING MIRROR
     },
   },
   {
     id: 'egyptian-nut',
     name: 'Nut',
     blurb: 'Egyptian gods, plagues and pharaohs; reuse your rival\'s events.',
-    pantheon: 'ET001', // NUT
+    pantheon: 'nut', // NUT
     gods: {
-      EC001: 1, // RA
-      EC002: 1, // ISIS
-      EC003: 1, // OSIRIS
-      EC004: 1, // ANUBIS
-      EC008: 1, // HORUS
-      EC006: 1, // BASTET
-      EC005: 1, // HATHOR
-      EC011: 1, // SCORPION KING
-      EC012: 1, // IMHOTEP
-      EC015: 1, // CLEOPATRA
-      EC016: 1, // TUTANKHAMUN
-      EC017: 1, // NITOCRIS
-      EC018: 1, // WEPWAWET
-      EC013: 1, // MILO
-      ER002: 1, // GIZA
-      ER001: 1, // KOM OMBO
-      ER004: 1, // KARNAK
-      ER005: 1, // THEBES
-      EE001: 1, // AKHET
-      EE003: 1, // SHEMU
+      ra: 1, // RA
+      isis: 1, // ISIS
+      osiris: 1, // OSIRIS
+      anubis: 1, // ANUBIS
+      horus: 1, // HORUS
+      bastet: 1, // BASTET
+      hathor: 1, // HATHOR
+      scorpion_king: 1, // SCORPION KING
+      imhotep: 1, // IMHOTEP
+      cleopatra: 1, // CLEOPATRA
+      tutankhamun: 1, // TUTANKHAMUN
+      nitocris: 1, // NITOCRIS
+      wepwawet: 1, // WEPWAWET
+      milo: 1, // MILO
+      giza: 1, // GIZA
+      kom_ombo: 1, // KOM OMBO
+      karnak: 1, // KARNAK
+      thebes: 1, // THEBES
+      akhet: 1, // AKHET
+      shemu: 1, // SHEMU
     },
     design: {
-      EQ001: 2, // SCORPION KING'S MACE
-      EQ006: 1, // EYE OF RA
-      EQ007: 1, // BOOK OF THE DEAD
-      EQ002: 1, // IMSETY
-      EQ003: 1, // DUAMUTEF
-      EQ004: 1, // HAPY
-      EQ005: 1, // QEBEHSENUEF
-      ES001: 1, // PLAGUE OF FROGS
-      ES002: 1, // BLOOD IN THE NILE
-      ES003: 1, // PLAGUE OF LOCUSTS
-      ES005: 1, // THREE DAYS OF DARKNESS
-      ES007: 1, // HAIL AND FIRE
-      EA019: 2, // THE JUDGMENT OF OSIRIS
-      EA011: 2, // DEATH BLOW
-      EA008: 2, // ANKH
-      EA001: 2, // MUMMIFICATION
-      EA004: 1, // GAZE OF KHAFRE
-      EA005: 1, // EYE OF THE SUN
-      EA006: 1, // THE SEVEN SCORPIONS
-      EA012: 1, // DEIFICATION
-      EA014: 1, // FLOODING OF THE NILE
-      EA020: 1, // THE RISE OF AMUN
-      EA009: 1, // THE MUMMY'S CURSE
-      EA003: 1, // BEGINNINGS OF MEDICINE
-      EA007: 1, // DATES FOR THE GODS
+      scorpion_kings_mace: 2, // SCORPION KING'S MACE
+      eye_of_ra: 1, // EYE OF RA
+      book_of_the_dead: 1, // BOOK OF THE DEAD
+      imsety: 1, // IMSETY
+      duamutef: 1, // DUAMUTEF
+      hapy: 1, // HAPY
+      qebehsenuef: 1, // QEBEHSENUEF
+      plague_of_frogs: 1, // PLAGUE OF FROGS
+      blood_in_the_nile: 1, // BLOOD IN THE NILE
+      plague_of_locusts: 1, // PLAGUE OF LOCUSTS
+      three_days_of_darkness: 1, // THREE DAYS OF DARKNESS
+      hail_and_fire: 1, // HAIL AND FIRE
+      the_judgment_of_osiris: 2, // THE JUDGMENT OF OSIRIS
+      death_blow: 2, // DEATH BLOW
+      ankh: 2, // ANKH
+      mummification: 2, // MUMMIFICATION
+      gaze_of_khafre: 1, // GAZE OF KHAFRE
+      eye_of_the_sun: 1, // EYE OF THE SUN
+      the_seven_scorpions: 1, // THE SEVEN SCORPIONS
+      deification: 1, // DEIFICATION
+      flooding_of_the_nile: 1, // FLOODING OF THE NILE
+      the_rise_of_amun: 1, // THE RISE OF AMUN
+      the_mummys_curse: 1, // THE MUMMY'S CURSE
+      beginnings_of_medicine: 1, // BEGINNINGS OF MEDICINE
+      dates_for_the_gods: 1, // DATES FOR THE GODS
     },
   },
   {
     id: 'cthulhu-rlyeh',
     name: 'R\'lyeh',
     blurb: 'Great Old Ones and Mad Cultists from the deep.',
-    pantheon: 'CT001', // R'LYEH
+    pantheon: 'rlyeh', // R'LYEH
     gods: {
-      CC001: 1, // CTHULHU
-      CC009: 1, // NIGHTGAUNT
-      CC005: 1, // YOG-SOTHOTH
-      CC011: 1, // HASTUR
-      CC012: 1, // ITHAQUA
-      CC006: 1, // DUNWICH HORROR
-      CC007: 1, // WILBUR
-      CC008: 2, // DAGON
-      CC010: 2, // BYAKHEE
-      CC014: 1, // OLAUS WORMIUS
-      CC013: 1, // CHTHONIAN
-      CC017: 1, // KEZIAH MASON
-      CR001: 1, // CARCOSA
-      CR002: 1, // CELAENO
-      CR005: 1, // MISKATONIC
-      CR004: 1, // PLATEAU OF LENG
-      CE003: 1, // THE TRAIL
-      CE004: 1, // GREAT OLD ONE INVASION
+      cthulhu: 1, // CTHULHU
+      nightgaunt: 1, // NIGHTGAUNT
+      yog_sothoth: 1, // YOG-SOTHOTH
+      hastur: 1, // HASTUR
+      ithaqua: 1, // ITHAQUA
+      dunwich_horror: 1, // DUNWICH HORROR
+      wilbur: 1, // WILBUR
+      dagon: 2, // DAGON
+      byakhee: 2, // BYAKHEE
+      olaus_wormius: 1, // OLAUS WORMIUS
+      chthonian: 1, // CHTHONIAN
+      keziah_mason: 1, // KEZIAH MASON
+      carcosa: 1, // CARCOSA
+      celaeno: 1, // CELAENO
+      miskatonic: 1, // MISKATONIC
+      plateau_of_leng: 1, // PLATEAU OF LENG
+      the_trail: 1, // THE TRAIL
+      great_old_one_invasion: 1, // GREAT OLD ONE INVASION
     },
     design: {
-      CQ001: 1, // NECRONOMICON
-      CQ002: 2, // BOOK OF EIBON
-      CQ003: 1, // CULTES DES GOULES
-      CQ004: 1, // CHARIOT OF NODENS
-      CQ006: 2, // MASK
-      CS001: 1, // ELDER SIGN
-      CS002: 1, // YELLOW SIGN
-      CS003: 1, // CRYSTAL OF LENG
-      CS005: 1, // SHINING TRAPEZOHEDRON
-      CS006: 1, // ALHAZRED'S LAMP
-      CA014: 2, // NYAR KNOCKS AT YOUR DOOR
-      CA005: 2, // DESTRUCTION
-      CA006: 2, // LEGIONS OF THE TOMB
-      CA017: 2, // TENTACLES IN THE SHADOW
-      CA015: 2, // RATS
-      CA009: 1, // GATHERED SHADOWS
-      CA018: 1, // THE AWAKENING
-      CA020: 1, // THE CATS OF ULTHAR
-      CA022: 1, // THE HAUNTER OF THE DARK
-      CA023: 1, // THE HOUND
-      CA002: 1, // AT THE MOUNTAINS OF MADNESS
-      CA004: 1, // POLARIS
-      CA012: 1, // MI-GO
+      necronomicon: 1, // NECRONOMICON
+      book_of_eibon: 2, // BOOK OF EIBON
+      cultes_des_goules: 1, // CULTES DES GOULES
+      chariot_of_nodens: 1, // CHARIOT OF NODENS
+      mask: 2, // MASK
+      elder_sign: 1, // ELDER SIGN
+      yellow_sign: 1, // YELLOW SIGN
+      crystal_of_leng: 1, // CRYSTAL OF LENG
+      shining_trapezohedron: 1, // SHINING TRAPEZOHEDRON
+      alhazreds_lamp: 1, // ALHAZRED'S LAMP
+      nyar_knocks_at_your_door: 2, // NYAR KNOCKS AT YOUR DOOR
+      destruction: 2, // DESTRUCTION
+      legions_of_the_tomb: 2, // LEGIONS OF THE TOMB
+      tentacles_in_the_shadow: 2, // TENTACLES IN THE SHADOW
+      rats: 2, // RATS
+      gathered_shadows: 1, // GATHERED SHADOWS
+      the_awakening: 1, // THE AWAKENING
+      the_cats_of_ulthar: 1, // THE CATS OF ULTHAR
+      the_haunter_of_the_dark: 1, // THE HAUNTER OF THE DARK
+      the_hound: 1, // THE HOUND
+      at_the_mountains_of_madness: 1, // AT THE MOUNTAINS OF MADNESS
+      polaris: 1, // POLARIS
+      mi_go: 1, // MI-GO
     },
   },
   {
     id: 'demons-underworld',
     name: 'Underworld',
     blurb: 'Demons from every mythology, each 2 POWER cheaper.',
-    pantheon: 'XT002', // UNDERWORLD
+    pantheon: 'underworld', // UNDERWORLD
     gods: {
-      NC007: 1, // YMIR
-      NC017: 1, // HELA
-      NC013B: 1, // SURTUR
-      JC007B: 1, // O-TENGU
-      JC008: 1, // YAMA-UBA
-      JC009: 2, // KARASU TENGU
-      GC004: 1, // HADES
-      GC005: 1, // APOLLO
-      AC006: 1, // MICTLANTECUHTLI
-      AC008: 1, // TEZCATLIPOCA
-      AC009: 2, // TLALOC
-      EC004: 1, // ANUBIS
-      EC003: 1, // OSIRIS
-      EC009: 1, // SETH
-      XR001: 1, // COLOSSEUM
-      XR002: 1, // WESTMINSTER
-      AR005: 1, // SACRIFICIAL ALTAR
-      GR003: 1, // PHLEGETHON
+      ymir: 1, // YMIR
+      hela: 1, // HELA
+      surtur: 1, // SURTUR
+      o_tengu: 1, // O-TENGU
+      yama_uba: 1, // YAMA-UBA
+      karasu_tengu: 2, // KARASU TENGU
+      hades: 1, // HADES
+      apollo: 1, // APOLLO
+      mictlantecuhtli: 1, // MICTLANTECUHTLI
+      tezcatlipoca: 1, // TEZCATLIPOCA
+      tlaloc: 2, // TLALOC
+      anubis: 1, // ANUBIS
+      osiris: 1, // OSIRIS
+      seth: 1, // SETH
+      colosseum: 1, // COLOSSEUM
+      westminster: 1, // WESTMINSTER
+      sacrificial_altar: 1, // SACRIFICIAL ALTAR
+      phlegethon: 1, // PHLEGETHON
     },
     design: {
-      NQ001: 2, // AXE
-      AQ002: 2, // SACRIFICIAL DAGGER
-      EQ001: 1, // SCORPION KING'S MACE
-      JQ003: 1, // SILVER SPEAR
-      GQ002: 1, // AMBROSIA
-      AQ003: 1, // CHIMALLI
-      NQ006: 1, // NORSE ARMOR
-      NA014: 2, // ANNIHILATION
-      UA003: 2, // PAIN AND LIFE
-      NA015: 2, // WILDFIRE
-      HA008: 1, // YONI
-      MA010: 1, // ABODE OF APSU
-      GA011: 2, // CHARON
-      EA001: 1, // MUMMIFICATION
-      EA009: 1, // THE MUMMY'S CURSE
-      AA001: 2, // ACTIVE SACRIFICE
-      AA011: 1, // THE BLACK ANT
-      CA011: 2, // INFERNAL POSSESSION
-      CA021: 1, // THE CRYPT
-      NA010: 2, // LAST BREATH
-      NA007: 1, // FIRESTORM
+      axe: 2, // AXE
+      sacrificial_dagger: 2, // SACRIFICIAL DAGGER
+      scorpion_kings_mace: 1, // SCORPION KING'S MACE
+      silver_spear: 1, // SILVER SPEAR
+      ambrosia: 1, // AMBROSIA
+      chimalli: 1, // CHIMALLI
+      norse_armor: 1, // NORSE ARMOR
+      annihilation: 2, // ANNIHILATION
+      pain_and_life: 2, // PAIN AND LIFE
+      wildfire: 2, // WILDFIRE
+      yoni: 1, // YONI
+      abode_of_apsu: 1, // ABODE OF APSU
+      charon: 2, // CHARON
+      mummification: 1, // MUMMIFICATION
+      the_mummys_curse: 1, // THE MUMMY'S CURSE
+      active_sacrifice: 2, // ACTIVE SACRIFICE
+      the_black_ant: 1, // THE BLACK ANT
+      infernal_possession: 2, // INFERNAL POSSESSION
+      the_crypt: 1, // THE CRYPT
+      last_breath: 2, // LAST BREATH
+      firestorm: 1, // FIRESTORM
     },
   },
 ];

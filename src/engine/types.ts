@@ -46,7 +46,10 @@ export interface CardInfo {
 }
 
 interface DefBase {
+  /** Permanent internal id (e.g. `odin`): what decks, abilities and art use. Never changes. */
   id: string;
+  /** Catalog code (e.g. NC0001): renumbered when cards are added, so only for showing. Test cards have none. */
+  code?: string;
   name: string;
   era: number;
   mythology: Mythology;

@@ -25,8 +25,8 @@ const pick = (s: GameState, card: string, player: PlayerId = 0) => applyAction(s
 describe('Sumerian abilities', () => {
   it('Nammu: the opponent gets Nammu, you take one of their resources', () => {
     let s = influence();
-    const nammu = put(s, 0, 'MR007');
-    const theirs = put(s, 1, 'MR003');
+    const nammu = put(s, 0, 'nammu');
+    const theirs = put(s, 1, 'etemenanki');
     s = use(s, nammu);
     if (s.pending) s = pick(s, theirs);
     expect(s.players[0].pantheon).toContain(theirs);
@@ -36,8 +36,8 @@ describe('Sumerian abilities', () => {
 
   it('Hanging Gardens: tires your character and gives it 4 POWER', () => {
     let s = influence();
-    const gardens = put(s, 0, 'MR004');
-    const c = put(s, 0, 'MC013', 1);
+    const gardens = put(s, 0, 'hanging_gardens_of_babylon');
+    const c = put(s, 0, 'marduk', 1);
     s = use(s, gardens);
     if (s.pending) s = pick(s, c);
     expect(s.cards[c].tired).toBe(true);

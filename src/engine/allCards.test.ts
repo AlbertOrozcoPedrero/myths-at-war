@@ -12,8 +12,8 @@ const defs = Object.values(CATALOG).filter((d) => !d.unplayable);
 const GODS = ['character', 'resource', 'event'];
 
 function deckFor(letters: string[], pantheonIndex: number): Deck {
-  const mine = defs.filter((d) => letters.includes(d.id[0]) || d.id[0] === 'X' || d.id[0] === 'U');
-  const pantheons = mine.filter((d) => d.kind === 'pantheon' && letters.includes(d.id[0]));
+  const mine = defs.filter((d) => letters.includes(d.code![0]) || d.code![0] === 'X' || d.code![0] === 'U');
+  const pantheons = mine.filter((d) => d.kind === 'pantheon' && letters.includes(d.code![0]));
   // A different slice of the mythology's cards each game, so every card gets played.
   const fill = (ids: string[], size: number) => Array.from({ length: size }, (_, i) => ids[(i + pantheonIndex * size) % ids.length]);
   return {
@@ -41,7 +41,7 @@ function check(s: GameState) {
 
 // A mythology joins once it has a playable pantheon (ERA II cards are encoded bit by bit).
 const MYTHS = [['N'], ['J'], ['G'], ['A'], ['E'], ['C'], ['K', 'N'], ['H'], ['M'], ['T'], ['V']].filter((l) =>
-  defs.some((d) => d.kind === 'pantheon' && l.includes(d.id[0])),
+  defs.some((d) => d.kind === 'pantheon' && l.includes(d.code![0])),
 );
 
 describe('bot-vs-bot with every card', () => {

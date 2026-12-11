@@ -5,6 +5,7 @@ import type { CardDef } from '../../engine';
 import { cornersOf, mix, mythIconOf, typeColor, type LiveNumbers } from '../cardStyle';
 import { COLORS } from '../theme';
 import { Art } from './CardFace';
+import { EraChip } from './EraChip';
 import { NumberBadge } from './NumberBadge';
 
 const TIMING_LABEL: Record<string, string> = {
@@ -50,7 +51,8 @@ export interface AbilityUse {
   onPress?: () => void;
 }
 
-export function SpotlightCard({ def, width, live, uses }: { def: CardDef; width: number; live?: LiveNumbers; uses?: (AbilityUse | undefined)[] }) {
+/** `era`: show the card's ERA under the top-left badge (collection and deck builder, never in a game). */
+export function SpotlightCard({ def, width, live, uses, era }: { def: CardDef; width: number; live?: LiveNumbers; uses?: (AbilityUse | undefined)[]; era?: boolean }) {
   const { spotlightNameBand, spotlightBadge, spotlightBadgeInset, spotlightArtShare } = CONFIG.ui;
   const color = typeColor(def);
   const dark = mix(color, '#000000', 0.55);
@@ -159,6 +161,7 @@ export function SpotlightCard({ def, width, live, uses }: { def: CardDef; width:
       )}
       {corners.power !== undefined && <NumberBadge value={corners.power} size={badge} color={color} style={{ top: inset, right: inset }} />}
       {corners.cost !== undefined && <NumberBadge value={corners.cost} size={badge} color={color} style={{ bottom: inset, left: inset }} />}
+      {era && <EraChip era={def.era} badge={badge} inset={inset} hasBadge={corners.attack !== undefined || !!mythIconOf(def)} />}
     </View>
   );
 }

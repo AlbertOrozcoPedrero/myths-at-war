@@ -56,10 +56,10 @@ function toNextInfluence(s: GameState): GameState {
 describe('cards made playable: costs, POWER and meditation', () => {
   it('Nidavellir: every weapon and armour costs 1 less this turn, not just the first', () => {
     let s = game();
-    const nid = pantheon(s, 0, 'NT003');
-    const thor = put(s, 0, 'NC002', 9);
-    const w1 = put(s, 0, 'JQ004', 0, 'hand'); // Yari
-    const armour = put(s, 0, 'JQ002', 0, 'hand'); // Yoroi
+    const nid = pantheon(s, 0, 'nidavellir');
+    const thor = put(s, 0, 'thor', 9);
+    const w1 = put(s, 0, 'yari', 0, 'hand'); // Yari
+    const armour = put(s, 0, 'yoroi', 0, 'hand'); // Yoroi
     const before = [costOf(s, w1, thor), costOf(s, armour, thor)];
     s = use(s, nid);
     expect([costOf(s, w1, thor), costOf(s, armour, thor)]).toEqual([before[0] - 1, before[1] - 1]);
@@ -71,13 +71,13 @@ describe('cards made playable: costs, POWER and meditation', () => {
 
   it('Ritual Dagger: the next INFLUENCE action is paid from the character; then it is used up', () => {
     let s = game();
-    const thor = put(s, 0, 'NC002', 6);
-    const dagger = attach(s, thor, 'VQ003');
-    const nid = pantheon(s, 0, 'NT003'); // costs nothing: an action that uses the dagger up
+    const thor = put(s, 0, 'thor', 6);
+    const dagger = attach(s, thor, 'ritual_dagger');
+    const nid = pantheon(s, 0, 'nidavellir'); // costs nothing: an action that uses the dagger up
     s = use(s, dagger);
     const reserve = s.players[0].reserve;
-    const weapon = put(s, 0, 'JQ004', 0, 'hand');
-    const harald = put(s, 0, 'NC011', 1);
+    const weapon = put(s, 0, 'yari', 0, 'hand');
+    const harald = put(s, 0, 'harald', 1);
     const cost = costOf(s, weapon, harald);
     s.priority = 0;
     s = applyAction(s, { type: 'equip', player: 0, card: weapon, target: harald });
@@ -92,7 +92,7 @@ describe('cards made playable: costs, POWER and meditation', () => {
     s.priority = 0;
     s = use(s, nid);
     expect(s.rules.some((r) => r.rule.kind === 'payNextFromCard')).toBe(true); // spent, gone at the next action
-    const harald2 = put(s, 0, 'NC011', 1);
+    const harald2 = put(s, 0, 'harald', 1);
     s.priority = 0;
     s = applyAction(s, { type: 'meditate', player: 0, card: harald2 });
     expect(s.rules.some((r) => r.rule.kind === 'payNextFromCard')).toBe(false);
@@ -100,9 +100,9 @@ describe('cards made playable: costs, POWER and meditation', () => {
 
   it('Votive Axe: the chosen character can’t gain POWER this turn', () => {
     let s = game('confrontation');
-    const thor = put(s, 0, 'NC002', 3, 'battlefield');
-    const axe = attach(s, thor, 'TQ004');
-    const enemy = put(s, 1, 'JC009', 1, 'battlefield');
+    const thor = put(s, 0, 'thor', 3, 'battlefield');
+    const axe = attach(s, thor, 'votive_axe');
+    const enemy = put(s, 1, 'karasu_tengu', 1, 'battlefield');
     s = use(s, axe);
     s = pick(s, [enemy]);
     expect(s.rules).toContainEqual(expect.objectContaining({ rule: { kind: 'noGain', card: enemy } }));
@@ -116,10 +116,10 @@ describe('cards made playable: costs, POWER and meditation', () => {
 
   it('Etana and the Eagle: only the chosen character can’t meditate', () => {
     let s = game();
-    const harald = put(s, 0, 'NC011', 1);
-    const etana = attach(s, harald, 'MS003');
-    const tengu = put(s, 1, 'JC009', 1);
-    const other = put(s, 1, 'JC009', 1);
+    const harald = put(s, 0, 'harald', 1);
+    const etana = attach(s, harald, 'etana_and_the_eagle');
+    const tengu = put(s, 1, 'karasu_tengu', 1);
+    const other = put(s, 1, 'karasu_tengu', 1);
     s = use(s, etana);
     s = pick(s, [tengu]);
     expect(() => applyAction(s, { type: 'meditate', player: 1, card: tengu })).toThrow("can't meditate");
@@ -129,10 +129,10 @@ describe('cards made playable: costs, POWER and meditation', () => {
 
   it('Loka: meditate in CONFRONTATION; GOD lasts until your next INFLUENCE phase', () => {
     let s = game('confrontation');
-    const harald = put(s, 0, 'NC011', 1);
-    const fighter = put(s, 0, 'NC002', 3, 'battlefield');
+    const harald = put(s, 0, 'harald', 1);
+    const fighter = put(s, 0, 'thor', 3, 'battlefield');
     expect(legalActions(s, 0).some((a) => a.type === 'meditate')).toBe(false);
-    pantheon(s, 0, 'HT001');
+    pantheon(s, 0, 'loka');
     expect(legalActions(s, 0)).toContainEqual({ type: 'meditate', player: 0, card: harald });
     // Characters on the battlefield meditate too.
     expect(legalActions(s, 0)).toContainEqual({ type: 'meditate', player: 0, card: fighter });
@@ -140,8 +140,8 @@ describe('cards made playable: costs, POWER and meditation', () => {
     expect(after.cards[fighter]).toMatchObject({ tired: true, power: 5 });
 
     s = game();
-    const loka = pantheon(s, 0, 'HT001');
-    const mortal = put(s, 0, 'NC011', 1);
+    const loka = pantheon(s, 0, 'loka');
+    const mortal = put(s, 0, 'harald', 1);
     s = use(s, loka, 1);
     s = pick(s, [mortal]);
     expect(traitsOf(s, mortal)).toContain('GOD');
@@ -153,18 +153,18 @@ describe('cards made playable: costs, POWER and meditation', () => {
 
   it("Removing a pantheon's ability keeps its always-on ones (Loka, Underworld)", () => {
     let s = game();
-    const loka = pantheon(s, 1, 'HT001');
-    const cthulhu = put(s, 0, 'CC001', 9);
-    const mortal = put(s, 0, 'NC011', 1);
+    const loka = pantheon(s, 1, 'loka');
+    const cthulhu = put(s, 0, 'cthulhu', 9);
+    const mortal = put(s, 0, 'harald', 1);
     s = use(s, cthulhu);
     if (s.pending) s = pick(s, [mortal]);
     expect(hasStatic(s, loka, 'meditateInConfrontation')).toBe(true);
     expect(abilitySilenced(s, loka, 1)).toBe(true);
 
     s = game();
-    const under = pantheon(s, 1, 'XT002');
-    const cthulhu2 = put(s, 0, 'CC001', 9);
-    const mortal2 = put(s, 0, 'NC011', 1);
+    const under = pantheon(s, 1, 'underworld');
+    const cthulhu2 = put(s, 0, 'cthulhu', 9);
+    const mortal2 = put(s, 0, 'harald', 1);
     s = use(s, cthulhu2);
     if (s.pending) s = pick(s, [mortal2]);
     expect(hasStatic(s, under, 'costDiscount')).toBe(true);
@@ -172,9 +172,9 @@ describe('cards made playable: costs, POWER and meditation', () => {
 
   it("Removing a character's abilities keeps its always-on ones (Houou stays indestructible)", () => {
     let s = game();
-    const houou = put(s, 1, 'JC016', 3);
-    const remover = put(s, 0, 'CC005', 9);
-    const mortal = put(s, 0, 'NC011', 1);
+    const houou = put(s, 1, 'houou', 3);
+    const remover = put(s, 0, 'yog_sothoth', 9);
+    const mortal = put(s, 0, 'harald', 1);
     s = use(s, remover);
     while (s.pending) s = pick(s, [s.pending.options!.includes(mortal) ? mortal : houou]);
     expect(abilitySilenced(s, houou, 1)).toBe(true);
@@ -185,9 +185,9 @@ describe('cards made playable: costs, POWER and meditation', () => {
 describe('cards made playable: the design deck', () => {
   it('Red Fort of Agra: draw one of the top two; the other stays on top', () => {
     let s = game();
-    const fort = put(s, 0, 'HR005');
-    const second = put(s, 0, 'XA003', 0, 'designDeck');
-    const first = put(s, 0, 'XA005', 0, 'designDeck');
+    const fort = put(s, 0, 'red_fort_of_agra');
+    const second = put(s, 0, 'ecstasy', 0, 'designDeck');
+    const first = put(s, 0, 'king_of_death', 0, 'designDeck');
     s = use(s, fort);
     expect(s.pending?.options).toEqual([first, second]);
     s = pick(s, [second]);
@@ -198,7 +198,7 @@ describe('cards made playable: the design deck', () => {
 
   it('Maneki Neko: a PORTAL from the design deck into the hand', () => {
     let s = game();
-    const cat = put(s, 0, 'XA006', 0, 'hand');
+    const cat = put(s, 0, 'maneki_neko', 0, 'hand');
     const portal = Object.values(CATALOG).find((d) => d.kind === 'action' && d.traits.includes('PORTAL'))!.id;
     const card = put(s, 0, portal, 0, 'designDeck');
     s.players[0].designDeck.push(s.players[0].designDeck.shift()!); // at the bottom
@@ -211,8 +211,8 @@ describe('cards made playable: the design deck', () => {
 
   it('The Turtle’s Back: discards the top card only if it is of the named type', () => {
     let s = game();
-    const turtle = put(s, 0, 'TA006', 0, 'hand');
-    const action = put(s, 1, 'XA005', 0, 'designDeck');
+    const turtle = put(s, 0, 'the_turtles_back', 0, 'hand');
+    const action = put(s, 1, 'king_of_death', 0, 'designDeck');
     s = play(s, turtle);
     s = option(s, 1); // Equipment
     s = option(s, 1); // the opponent's deck
@@ -220,7 +220,7 @@ describe('cards made playable: the design deck', () => {
     expect(s.players[1].designDeck[0]).toBe(action);
 
     s.priority = 0;
-    const again = put(s, 0, 'TA006', 0, 'hand');
+    const again = put(s, 0, 'the_turtles_back', 0, 'hand');
     s = play(s, again);
     s = option(s, 0); // Action
     s = option(s, 1);
@@ -232,9 +232,9 @@ describe('cards made playable: the design deck', () => {
 describe('cards made playable: destroying, control and the battle', () => {
   it('Cloak of Light: its character can’t be destroyed', () => {
     let s = game();
-    const thor = put(s, 0, 'NC002', 3);
-    attach(s, thor, 'MQ001');
-    const ecstasy = put(s, 0, 'XA003', 0, 'hand');
+    const thor = put(s, 0, 'thor', 3);
+    attach(s, thor, 'cloak_of_light');
+    const ecstasy = put(s, 0, 'ecstasy', 0, 'hand');
     s = play(s, ecstasy);
     s = pick(s, [thor]);
     expect(s.cards[thor].power).toBe(5);
@@ -244,8 +244,8 @@ describe('cards made playable: destroying, control and the battle', () => {
 
   it('Ecstasy: 2 POWER now, destroyed at the end of the turn', () => {
     let s = game();
-    const thor = put(s, 0, 'NC002', 3);
-    const ecstasy = put(s, 0, 'XA003', 0, 'hand');
+    const thor = put(s, 0, 'thor', 3);
+    const ecstasy = put(s, 0, 'ecstasy', 0, 'hand');
     s = play(s, ecstasy);
     s = pick(s, [thor]);
     expect(s.cards[thor].power).toBe(5);
@@ -255,18 +255,18 @@ describe('cards made playable: destroying, control and the battle', () => {
 
   it('Sale of the Soul: +2 STRENGTH and 2 POWER; destroyed at the end of the turn only if assigned', () => {
     let s = game();
-    const thor = put(s, 0, 'NC002', 3);
-    const harald = put(s, 0, 'NC011', 1);
+    const thor = put(s, 0, 'thor', 3);
+    const harald = put(s, 0, 'harald', 1);
     const attack = attackOf(s, thor);
     for (const [who, fights] of [
       [thor, true],
       [harald, false],
     ] as const) {
-      const sale = put(s, 0, 'VE001');
+      const sale = put(s, 0, 'sale_of_the_soul');
       s.players[0].pantheon.pop();
       s.players[0].oracles[0] = { cards: [sale, ...s.players[0].oracles[0].cards], revealed: false };
-      const reveal = put(s, 0, 'NR002');
-      s.defs.revealer = { ...CATALOG['NR002'], id: 'revealer', effects: [{ timing: 'influence', costs: [], effects: [{ type: 'revealOracle', target: { choose: { zones: ['oracleHidden'], kinds: ['event'] }, prompt: 'Reveal' } }] }] };
+      const reveal = put(s, 0, 'norn');
+      s.defs.revealer = { ...CATALOG['norn'], id: 'revealer', effects: [{ timing: 'influence', costs: [], effects: [{ type: 'revealOracle', target: { choose: { zones: ['oracleHidden'], kinds: ['event'] }, prompt: 'Reveal' } }] }] };
       s.cards[reveal].defId = 'revealer';
       s.priority = 0;
       s = use(s, reveal);
@@ -283,8 +283,8 @@ describe('cards made playable: destroying, control and the battle', () => {
 
   it('Tower of Babel: +3 STRENGTH and DEMON; destroyed when it returns to the pantheon', () => {
     let s = game();
-    const tower = put(s, 0, 'MR005');
-    const thor = put(s, 0, 'NC002', 5);
+    const tower = put(s, 0, 'tower_of_babel');
+    const thor = put(s, 0, 'thor', 5);
     const attack = attackOf(s, thor);
     s = use(s, tower);
     s = pick(s, [thor]);
@@ -303,11 +303,11 @@ describe('cards made playable: destroying, control and the battle', () => {
 
   it('Bodily Weakness: -1 STRENGTH per voodoo counter', () => {
     let s = game('confrontation');
-    put(s, 0, 'NC002', 3, 'battlefield');
-    const enemy = put(s, 1, 'NC002', 3, 'battlefield');
+    put(s, 0, 'thor', 3, 'battlefield');
+    const enemy = put(s, 1, 'thor', 3, 'battlefield');
     putCounters(s, enemy, 2, 0);
     const attack = attackOf(s, enemy);
-    const card = put(s, 0, 'VA001', 0, 'hand');
+    const card = put(s, 0, 'bodily_weakness', 0, 'hand');
     s = play(s, card);
     while (s.pending?.options?.includes(enemy) === false) s = pick(s, [s.pending.options[0]]);
     s = pick(s, [enemy]);
@@ -316,9 +316,9 @@ describe('cards made playable: destroying, control and the battle', () => {
 
   it('Papa Legba’s House: takes a character with 4 counters for the confrontation, then gives it back', () => {
     let s = game('confrontation');
-    const house = put(s, 0, 'VR001');
-    put(s, 0, 'NC011', 1, 'battlefield');
-    const enemy = put(s, 1, 'NC002', 3, 'battlefield');
+    const house = put(s, 0, 'papa_legbas_house');
+    put(s, 0, 'harald', 1, 'battlefield');
+    const enemy = put(s, 1, 'thor', 3, 'battlefield');
     putCounters(s, enemy, 4, 0);
     s = use(s, house);
     s = pick(s, [enemy]);
@@ -332,9 +332,9 @@ describe('cards made playable: destroying, control and the battle', () => {
 
   it('Brigid: winning the confrontation gains half the margin', () => {
     let s = game('confrontation');
-    const brigid = put(s, 0, 'KC011', 4, 'battlefield');
-    put(s, 0, 'NC002', 5, 'battlefield');
-    put(s, 1, 'NC011', 1, 'battlefield');
+    const brigid = put(s, 0, 'brigid', 4, 'battlefield');
+    put(s, 0, 'thor', 5, 'battlefield');
+    put(s, 1, 'harald', 1, 'battlefield');
     s = use(s, brigid);
     s = applyAction(s, { type: 'pass', player: 1 });
     s = applyAction(s, { type: 'pass', player: 0 });
@@ -345,12 +345,12 @@ describe('cards made playable: destroying, control and the battle', () => {
 
   it('Laughter of the Woods: a pantheon character’s CONFRONTATION ability, as its own use', () => {
     let s = game('confrontation');
-    s.defs.helper = { ...CATALOG['NC011'], id: 'helper', effects: [{ timing: 'confrontation', costs: [], effects: [{ type: 'gainReserve', player: 'you', amount: 2 }] }] };
-    const helper = put(s, 0, 'NC011', 1);
+    s.defs.helper = { ...CATALOG['harald'], id: 'helper', effects: [{ timing: 'confrontation', costs: [], effects: [{ type: 'gainReserve', player: 'you', amount: 2 }] }] };
+    const helper = put(s, 0, 'harald', 1);
     s.cards[helper].defId = 'helper';
-    put(s, 0, 'NC002', 3, 'battlefield');
+    put(s, 0, 'thor', 3, 'battlefield');
     const reserve = s.players[0].reserve;
-    const laugh = put(s, 0, 'KA017', 0, 'hand');
+    const laugh = put(s, 0, 'laughter_of_the_woods', 0, 'hand');
     s = play(s, laugh);
     while (s.pending?.options && !s.pending.options.includes(helper)) s = pick(s, [s.pending.options[0]]);
     s = pick(s, [helper]);
@@ -358,7 +358,7 @@ describe('cards made playable: destroying, control and the battle', () => {
     expect(s.used[`${helper}:0`]).toBe(1);
     // Its use is spent: a second Laughter finds nothing to borrow.
     s.priority = 0;
-    const again = put(s, 0, 'KA017', 0, 'hand');
+    const again = put(s, 0, 'laughter_of_the_woods', 0, 'hand');
     s = play(s, again);
     while (s.pending?.options) s = pick(s, [s.pending.options[0]]);
     expect(s.players[0].reserve).toBe(reserve + 2);

@@ -1,10 +1,10 @@
 // Builds the style reference image attached to the first message of every new art chat:
 // a 2x2 of finished cards (default: the Japanese gods Amaterasu, Ame-no-Mi-Kurami, Takami-Musubi, Inari).
-// usage: node scripts/card-art/style-ref.js <out.jpg> [ID ID ID ID]
+// usage: node scripts/card-art/style-ref.js <out.jpg> [ID ID ID ID]   (internal card ids, the art file names)
 const Jimp = require('jimp-compact');
 const path = require('path');
 const [out, ...given] = process.argv.slice(2);
-const ids = given.length === 4 ? given : ['JC001', 'JC004', 'JC006', 'JC015'];
+const ids = given.length === 4 ? given : ['amaterasu', 'ame_no_mi_kurami', 'takami_musubi', 'inari'];
 (async () => {
   const W = 576, H = 384, G = 8;
   const sheet = new Jimp(W * 2 + G, H * 2 + G, 0x000000ff);

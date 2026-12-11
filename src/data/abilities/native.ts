@@ -40,13 +40,13 @@ const noReadyInPlay: Effect = {
 /** ERA II abilities, aligned with each card's printed abilities. null = not playable yet. */
 export const NATIVE: Record<string, CardAbilities> = {
   // ADLIVUN — CONFRONTATION: Choose your character: its STRENGTH counts even if it is drained.
-  TT001: [confrontation([], [{ type: 'mark', as: 'drainedFighter', target: choose('Choose your character', { who: 'you' }) }])],
+  adlivun: [confrontation([], [{ type: 'mark', as: 'drainedFighter', target: choose('Choose your character', { who: 'you' }) }])],
 
   // THE CELESTIAL ISLAND — CONFRONTATION: Create a character (Spirit 2 STRENGTH / 0 cost / 2 MAX POWER / 1 POWER). Destroy it at the end of CONFRONTATION.
-  TT002: [confrontation([], [{ type: 'createCharacter', token: spirit('celestial-island-spirit', 2, 2, 1), onBattlefield: true, destroyAfterBattle: true }])],
+  the_celestial_island: [confrontation([], [{ type: 'createCharacter', token: spirit('celestial-island-spirit', 2, 2, 1), onBattlefield: true, destroyAfterBattle: true }])],
 
   // SEDNA — CONFRONTATION: Drain your character with at least 1 POWER: drain an enemy character.
-  TC001: [
+  sedna: [
     confrontation(
       [drainCost(choose('Choose your character to drain (at least 1 POWER)', { who: 'you', minPower: 1 }))],
       [{ type: 'drain', target: choose('Choose an enemy character to drain', { who: 'enemy' }) }],
@@ -54,10 +54,10 @@ export const NATIVE: Record<string, CardAbilities> = {
   ],
 
   // ATAENSIC — CONFRONTATION: Give -2 STRENGTH to an enemy character.
-  TC002: [confrontation([], [{ type: 'modify', attack: -2, target: choose('Choose an enemy character', { who: 'enemy' }) }])],
+  ataensic: [confrontation([], [{ type: 'modify', attack: -2, target: choose('Choose an enemy character', { who: 'enemy' }) }])],
 
   // TAWISKARON — CONFRONTATION: Destroy your mortal: create a character (Spirit 3 STRENGTH / 0 cost / 0 MAX POWER / 1 POWER) on the battlefield.
-  TC003: [
+  tawiskaron: [
     confrontation(
       [destroyCost(choose('Choose your mortal to destroy', { who: 'you', mortal: true }))],
       [{ type: 'createCharacter', token: spirit('tawiskaron-spirit', 3, 0, 1), onBattlefield: true }],
@@ -65,10 +65,10 @@ export const NATIVE: Record<string, CardAbilities> = {
   ],
 
   // HAHGWEHDIYU — CONFRONTATION: Give +1 STRENGTH to your SPIRIT characters.
-  TC004: [confrontation([], [{ type: 'modify', attack: 1, target: all({ who: 'you', traits: ['SPIRIT'] }) }])],
+  hahgwehdiyu: [confrontation([], [{ type: 'modify', attack: 1, target: all({ who: 'you', traits: ['SPIRIT'] }) }])],
 
   // THE CREATOR — CONFRONTATION: Destroy X of your characters with the trait SPIRIT: gain 2 POWER for each character destroyed this way.
-  TC005: [
+  the_creator: [
     confrontation(
       [destroyCost({ choose: { who: 'you', traits: ['SPIRIT'] }, prompt: 'Choose your SPIRIT characters to destroy', as: 'x', min: 1, max: 9 })],
       [gain({ countVar: 'x' }), gain({ countVar: 'x' })],
@@ -76,19 +76,19 @@ export const NATIVE: Record<string, CardAbilities> = {
   ],
 
   // HENO — CONFRONTATION: Tire an enemy character.
-  TC006: [confrontation([], [{ type: 'tire', target: choose('Choose an enemy to tire', { who: 'enemy' }) }])],
+  heno: [confrontation([], [{ type: 'tire', target: choose('Choose an enemy to tire', { who: 'enemy' }) }])],
 
   // YA-O-GAH, THE BEAR — CONFRONTATION: Drain an enemy mortal.
-  TC007: [confrontation([], [{ type: 'drain', target: choose('Choose an enemy mortal to drain', { who: 'enemy', mortal: true }) }])],
+  ya_o_gah_the_bear: [confrontation([], [{ type: 'drain', target: choose('Choose an enemy mortal to drain', { who: 'enemy', mortal: true }) }])],
 
   // CRAZY HORSE — INFLUENCE: Move your WARRIOR to the battlefield.
-  TC008: [influence([], [{ type: 'moveToBattlefield', target: choose('Choose your WARRIOR', { who: 'you', traits: ['WARRIOR'], zones: ['pantheon'] }) }])],
+  crazy_horse: [influence([], [{ type: 'moveToBattlefield', target: choose('Choose your WARRIOR', { who: 'you', traits: ['WARRIOR'], zones: ['pantheon'] }) }])],
 
   // DA-JO-JI, THE PANTHER — CONFRONTATION: Choose a card in play: it doesn't ready during the next REORGANIZATION.
-  TC009: [confrontation([], [noReadyInPlay])],
+  da_jo_ji_the_panther: [confrontation([], [noReadyInPlay])],
 
   // GAOH — INFLUENCE: Your character gains the trait SPIRIT; if it is Native, permanently.
-  TC010: [
+  gaoh: [
     influence(
       [{ type: 'select', target: choose('Choose your character to become a SPIRIT', { who: 'you' }, 'c') }],
       [
@@ -103,16 +103,16 @@ export const NATIVE: Record<string, CardAbilities> = {
   ],
 
   // JOGAOH — INFLUENCE: Create a character (Spirit 0 STRENGTH / 0 cost / 2 MAX POWER / 0 POWER).
-  TC011: [influence([], [{ type: 'createCharacter', token: spirit('jogaoh-spirit', 0, 2, 0) }])],
+  jogaoh: [influence([], [{ type: 'createCharacter', token: spirit('jogaoh-spirit', 0, 2, 0) }])],
 
   // MANITOU — INFLUENCE: Move your SPIRIT character to the battlefield.
-  TC012: [influence([], [{ type: 'moveToBattlefield', target: choose('Choose your SPIRIT character', { who: 'you', traits: ['SPIRIT'], zones: ['pantheon'] }) }])],
+  manitou: [influence([], [{ type: 'moveToBattlefield', target: choose('Choose your SPIRIT character', { who: 'you', traits: ['SPIRIT'], zones: ['pantheon'] }) }])],
 
   // GA-GAAH, THE CROW — INFLUENCE: A resource in your oracle gains 1 POWER.
-  TC013: [influence([], [addPower(1, choose('Choose a resource in your oracle', { who: 'you', zones: ['oracle'], kinds: ['resource'] }))])],
+  ga_gaah_the_crow: [influence([], [addPower(1, choose('Choose a resource in your oracle', { who: 'you', zones: ['oracle'], kinds: ['resource'] }))])],
 
   // GENDEWITHA — INFLUENCE: Tire your WARRIOR: give -2 STRENGTH to an enemy character.
-  TC014: [
+  gendewitha: [
     influence(
       [tire(choose('Choose your WARRIOR to tire', { who: 'you', traits: ['WARRIOR'] }))],
       [{ type: 'modify', attack: -2, target: choose('Choose an enemy character', { who: 'enemy' }) }],
@@ -120,29 +120,29 @@ export const NATIVE: Record<string, CardAbilities> = {
   ],
 
   // NEOGA, THE DEER — INFLUENCE: Gain 2 POWER on your SPIRIT character.
-  TC015: [influence([], [addPower(2, choose('Choose your SPIRIT character', { who: 'you', traits: ['SPIRIT'] }))])],
+  neoga_the_deer: [influence([], [addPower(2, choose('Choose your SPIRIT character', { who: 'you', traits: ['SPIRIT'] }))])],
 
   // OSKEHA, THE FERRET — CONFRONTATION: Give -1 STRENGTH to an enemy character.
-  TC016: [confrontation([], [{ type: 'modify', attack: -1, target: choose('Choose an enemy character', { who: 'enemy' }) }])],
+  oskeha_the_ferret: [confrontation([], [{ type: 'modify', attack: -1, target: choose('Choose an enemy character', { who: 'enemy' }) }])],
 
   // WALKING BEAR — INFLUENCE: Choose your WARRIOR: its STRENGTH counts even if it is drained.
-  TC017: [influence([], [{ type: 'mark', as: 'drainedFighter', target: choose('Choose your WARRIOR', { who: 'you', traits: ['WARRIOR'] }) }])],
+  walking_bear: [influence([], [{ type: 'mark', as: 'drainedFighter', target: choose('Choose your WARRIOR', { who: 'you', traits: ['WARRIOR'] }) }])],
 
   // HIAWATHA — CONFRONTATION: Gain 1 POWER on your god in an oracle.
-  TC018: [confrontation([], [addPower(1, choose('Choose your god in an oracle', { who: 'you', zones: ['oracle'], god: true }))])],
+  hiawatha: [confrontation([], [addPower(1, choose('Choose your god in an oracle', { who: 'you', zones: ['oracle'], god: true }))])],
 
   // SOSONDOWAH — INFLUENCE: Move this character to the battlefield.
-  TC020: [influence([], [{ type: 'moveToBattlefield', target: self }])],
+  sosondowah: [influence([], [{ type: 'moveToBattlefield', target: self }])],
 
   // WENDIGO — INFLUENCE: Copy the STRENGTH of your SPIRIT character.
-  TC021: [influence([], [{ type: 'copyAttack', from: choose('Choose your SPIRIT character', { who: 'you', traits: ['SPIRIT'], not: ['self'] }), to: self }])],
+  wendigo: [influence([], [{ type: 'copyAttack', from: choose('Choose your SPIRIT character', { who: 'you', traits: ['SPIRIT'], not: ['self'] }), to: self }])],
 
   // KWAKWAKA'WAKW — CONFRONTATION: Create a character (Spirit 2 STRENGTH / 0 cost / 2 MAX POWER / 2 POWER). (No tire: once per turn.)
-  TR001: [confrontation([], [{ type: 'createCharacter', token: spirit('kwakwakawakw-spirit', 2, 2, 2) }])],
+  kwakwakawakw: [confrontation([], [{ type: 'createCharacter', token: spirit('kwakwakawakw-spirit', 2, 2, 2) }])],
 
   // LONGHOUSE — INFLUENCE: Destroy your SPIRIT character: gain POWER equal to its STRENGTH.
   // (STRENGTH is read before the destroy: a destroyed token vanishes.)
-  TR002: [
+  longhouse: [
     influence(
       [{ type: 'select', target: choose('Choose your SPIRIT character to destroy', { who: 'you', traits: ['SPIRIT'] }, 'c') }],
       [gain({ stat: 'attack', of: it('c') }), { type: 'destroy', target: it('c') }],
@@ -150,19 +150,19 @@ export const NATIVE: Record<string, CardAbilities> = {
   ],
 
   // THE GREAT APPLE TREE — INFLUENCE: Tire The Great Apple Tree: your character of your mythology gains 1 POWER.
-  TR003: [influence([tire(self)], [addPower(1, choose('Choose your character of your mythology', { who: 'you', yourMythology: true }))])],
+  the_great_apple_tree: [influence([tire(self)], [addPower(1, choose('Choose your character of your mythology', { who: 'you', yourMythology: true }))])],
 
   // TIPI — INFLUENCE: Your characters on the battlefield gain 1 POWER. (No tire: once per turn.)
-  TR004: [influence([], [addPower(1, all({ who: 'you', zones: ['battlefield'] }))])],
+  tipi: [influence([], [addPower(1, all({ who: 'you', zones: ['battlefield'] }))])],
 
   // PEACE PIPE RITE — This turn, characters cannot be assigned if their controller has less than 2 POWER in their reserve.
-  TE001: [reveal([{ type: 'rule', rule: { kind: 'assignNeedsReserve', amount: 2 }, duration: 'turn' }])],
+  peace_pipe_rite: [reveal([{ type: 'rule', rule: { kind: 'assignNeedsReserve', amount: 2 }, duration: 'turn' }])],
 
   // SCALPING RITE — Move a character to the battlefield.
-  TE002: [reveal([{ type: 'moveToBattlefield', target: choose('Choose a character to move to the battlefield', { zones: ['pantheon'] }) }])],
+  scalping_rite: [reveal([{ type: 'moveToBattlefield', target: choose('Choose a character to move to the battlefield', { zones: ['pantheon'] }) }])],
 
   // TRIBAL DANCE — You become the starting player, or your transfer increases by 1.
-  TE003: [
+  tribal_dance: [
     reveal([
       {
         type: 'choice',
@@ -174,7 +174,7 @@ export const NATIVE: Record<string, CardAbilities> = {
   ],
 
   // PEACE PIPE — INFLUENCE: Choose a ready character of each player: they can't be assigned this turn.
-  TQ001: [
+  peace_pipe: [
     influence(
       [],
       [
@@ -185,19 +185,19 @@ export const NATIVE: Record<string, CardAbilities> = {
   ],
 
   // SCALPING KNIFE — CONFRONTATION: Give -1 MAX POWER permanently to an enemy character.
-  TQ002: [confrontation([], [{ type: 'modify', maxPower: -1, permanent: true, target: choose('Choose an enemy character', { who: 'enemy' }) }])],
+  scalping_knife: [confrontation([], [{ type: 'modify', maxPower: -1, permanent: true, target: choose('Choose an enemy character', { who: 'enemy' }) }])],
 
   // TOMAHAWK — static: Can only be equipped to a WARRIOR.
-  TQ003: [null],
+  tomahawk: [null],
 
   // VOTIVE AXE — CONFRONTATION: Choose a character: it can't gain POWER this turn.
-  TQ004: [confrontation([], [{ type: 'rule', rule: { kind: 'noGain' }, target: choose('Choose a character', {}), duration: 'turn' }])],
+  votive_axe: [confrontation([], [{ type: 'rule', rule: { kind: 'noGain' }, target: choose('Choose a character', {}), duration: 'turn' }])],
 
   // AGRIMONY — CONFRONTATION: Remove all STRENGTH bonuses and penalties from a character.
-  TS001: [confrontation([], [{ type: 'clearAttackChanges', which: 'all', target: choose('Choose a character', {}) }])],
+  agrimony: [confrontation([], [{ type: 'clearAttackChanges', which: 'all', target: choose('Choose a character', {}) }])],
 
   // ALGONQUIN TAILORING — INFLUENCE: Move one of your equipments between two of your characters, ignoring its cost.
-  TS002: [
+  algonquin_tailoring: [
     influence(
       [],
       [
@@ -211,15 +211,15 @@ export const NATIVE: Record<string, CardAbilities> = {
   ],
 
   // BONE ORNAMENTS — INFLUENCE: Your SPIRIT character gains 1 POWER.
-  TS003: [influence([], [addPower(1, choose('Choose your SPIRIT character', { who: 'you', traits: ['SPIRIT'] }))])],
+  bone_ornaments: [influence([], [addPower(1, choose('Choose your SPIRIT character', { who: 'you', traits: ['SPIRIT'] }))])],
 
   // OYANDONE — INFLUENCE: Your character permanently gains the trait SPIRIT.
-  TS004: [influence([], [{ type: 'modify', addTraits: ['SPIRIT'], permanent: true, target: choose('Choose your character', { who: 'you' }) }])],
+  oyandone: [influence([], [{ type: 'modify', addTraits: ['SPIRIT'], permanent: true, target: choose('Choose your character', { who: 'you' }) }])],
 
   // ---- Design cards (played from the hand) ----
 
   // FLIGHT OF THE EAGLE — INFLUENCE: Each player must move a character to the battlefield.
-  TA001: [
+  flight_of_the_eagle: [
     influence(
       [],
       [{ type: 'eachPlayer', effects: [{ type: 'moveToBattlefield', target: choose('Choose your character to move to the battlefield', { who: 'you', zones: ['pantheon'] }) }] }],
@@ -228,10 +228,10 @@ export const NATIVE: Record<string, CardAbilities> = {
   ],
 
   // GHOST DANCE — CONFRONTATION: Tire all characters in the opposing pantheon.
-  TA002: [confrontation([], [{ type: 'tire', target: all({ who: 'enemy', zones: ['pantheon'] }) }])],
+  ghost_dance: [confrontation([], [{ type: 'tire', target: all({ who: 'enemy', zones: ['pantheon'] }) }])],
 
   // HIAWATHA AND DEGANAWIDAH — CONFRONTATION: Give +1 STRENGTH to your character for each different mythology your opponent has in play.
-  TA003: [
+  hiawatha_and_deganawidah: [
     confrontation(
       [],
       [{ type: 'modify', attack: { distinctMythologies: { who: 'enemy', zones: IN_PLAY, kinds: ['character'] } }, target: payer }],
@@ -239,7 +239,7 @@ export const NATIVE: Record<string, CardAbilities> = {
   ],
 
   // RITE OF PASSAGE — INFLUENCE: Destroy your SPIRIT character: move a mortal WARRIOR from your discard pile to your pantheon.
-  TA004: [
+  rite_of_passage: [
     influence(
       [destroyCost(choose('Choose your SPIRIT character to destroy', { who: 'you', traits: ['SPIRIT'] }))],
       [{ type: 'moveToPantheon', target: choose('Choose a mortal WARRIOR in your discard', { who: 'you', zones: ['discard'], mortal: true, traits: ['WARRIOR'] }) }],
@@ -247,10 +247,10 @@ export const NATIVE: Record<string, CardAbilities> = {
   ],
 
   // SHAMAN'S VISIONS — CONFRONTATION: Choose a card in play: it doesn't ready during the next REORGANIZATION.
-  TA005: [confrontation([], [noReadyInPlay])],
+  shamans_visions: [confrontation([], [noReadyInPlay])],
 
   // THE TURTLE'S BACK — INFLUENCE: Name Action or Equipment: look at the top card of a player's design deck; if it is of the named type, discard it.
-  TA006: [
+  the_turtles_back: [
     influence([], [
       {
         type: 'choice',
@@ -285,7 +285,7 @@ export const NATIVE: Record<string, CardAbilities> = {
   ],
 
   // THE TWELVE YEARS — INFLUENCE: Remove 1 POWER from your character: permanently give +1 STRENGTH and the trait WARRIOR to that character.
-  TA007: [
+  the_twelve_years: [
     influence(
       [pay(1, choose('Choose your character to pay 1 POWER', { who: 'you' }, 'c'))],
       [{ type: 'modify', attack: 1, addTraits: ['WARRIOR'], permanent: true, target: it('c') }],
@@ -293,7 +293,7 @@ export const NATIVE: Record<string, CardAbilities> = {
   ],
 
   // THE UNDERWORLD — INFLUENCE: Each player must discard the top card of one of their oracles.
-  TA008: [
+  the_underworld: [
     influence(
       [],
       [{ type: 'eachPlayer', effects: [{ type: 'discardOracleTop', target: choose('Choose one of your oracles to discard its top card', { who: 'you', zones: ORACLE_TOP, kinds: ANY_KIND }) }] }],
@@ -304,5 +304,5 @@ export const NATIVE: Record<string, CardAbilities> = {
 /** Always-on abilities of these cards. */
 export const NATIVE_STATICS: Record<string, StaticAbility[]> = {
   // TOMAHAWK — Can only be equipped to a WARRIOR.
-  TQ003: [{ type: 'equipRestriction', traits: ['WARRIOR'] }],
+  tomahawk: [{ type: 'equipRestriction', traits: ['WARRIOR'] }],
 };

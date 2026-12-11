@@ -9,7 +9,7 @@ Claude makes the art itself by driving ChatGPT (the user's free plan) in Chrome 
 **Setup (once per mythology)**
 
 1. Write the mythology's palette under "Mythology palettes" below if it is missing.
-2. List its cards and what each one is: `node -e` over `src/data/cards.json` (`cards[]` has `id`, `name`, `kind`, `traits`, `effects[].text`, `flavor`). Plan batches of four in deck order; a card id whose art already exists in `assets/cards/` is done.
+2. List its cards and what each one is: `node -e` over `src/data/cards.json` (`cards[]` has `id`, `code`, `name`, `kind`, `traits`, `effects[].text`, `flavor`), or read `scripts/cards/card-index.md`. Plan batches of four in deck order; a card whose `assets/cards/<id>.jpg` exists is done. Art files are always named by the card's permanent internal `id` (`odin.jpg`), never by its catalog code (NC0001), which changes when cards are added.
 3. Build the style reference: `node scripts/card-art/style-ref.js <scratchpad>/style-ref.jpg` (four Japanese gods).
 4. In Chrome, open `https://chatgpt.com/` (a new chat). Upload the reference with `file_upload` on the "Adjuntar fotos" file input, then type the first message: the style guide below with the mythology's palette line filled in, plus one sentence: "The attached image shows four finished cards from the game: it is the STYLE REFERENCE for rendering, lighting and detail level; match that rendering, do not copy its subjects." Composer: the textbox "Pregunta a ChatGPT" (the UI is in Spanish); Enter sends, so the message must be one paragraph without line breaks.
 5. Wait for "Ready", then paste `scripts/card-art/chatgpt-helpers.js` into the javascript tool on that tab and run `await window.__dlNew('x', true)`.
@@ -18,7 +18,7 @@ Claude makes the art itself by driving ChatGPT (the user's free plan) in Chrome 
 
 1. Type "BATCH <n> (<mythology>, ...). TOP-LEFT (<kind>): NAME, scene... TOP-RIGHT: ... BOTTOM-LEFT: ... BOTTOM-RIGHT: ..." and press Enter. Say each card's role (god, mortal, creature, place, object, event, action) and its pose; vary facing direction and camera angle across a batch.
 2. `await new Promise(r=>setTimeout(r,5000)); await window.__poll('<prefix><nn>', <n>)`; repeat on WAIT. DONE means the PNG is in the Windows Downloads folder (`/mnt/c/Users/orozc/Downloads`).
-3. `scripts/card-art/take.sh <prefix><nn> TL TR BL BR` (card ids), then look at the preview it prints (Read the jpg). Redo a cell if it has text, gore or is off-style. Send the next batch while reviewing to save time.
+3. `scripts/card-art/take.sh <prefix><nn> TL TR BL BR` (internal ids like `odin`, or catalog codes like NC0001: `split.js` turns codes into ids), then look at the preview it prints (Read the jpg). Redo a cell if it has text, gore or is off-style. Send the next batch while reviewing to save time.
 4. ChatGPT sometimes shows two options ("¿Qué opción prefieres?"): pick the better one with "Prefiero esta opción", then poll again.
 5. STOP or a message about "cuota" means the daily quota is gone (it says when it comes back, about 24 hours later). Wrap up with what you have.
 

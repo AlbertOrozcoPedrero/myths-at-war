@@ -10,8 +10,8 @@ function setup(): { s: GameState; mine: string[]; theirs: string[] } {
   const add = (p: PlayerId, n: number) =>
     Array.from({ length: n }, (_, i) => {
       const id = `fa-${p}-${i}`;
-      s.cards[id] = { id, defId: 'NC002', owner: p, power: 3, tired: false, attachments: [] };
-      s.defs.NC002 ??= CATALOG.NC002;
+      s.cards[id] = { id, defId: 'thor', owner: p, power: 3, tired: false, attachments: [] };
+      s.defs.thor ??= CATALOG.thor;
       s.players[p].pantheon.push(id);
       return id;
     });

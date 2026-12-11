@@ -44,7 +44,7 @@ function run(s: GameState, card: string, answers: string[][], ability = 0): Game
 describe('celtic abilities', () => {
   it("Nuada doubles his weapon's STRENGTH", () => {
     let s = game('confrontation');
-    const nuada = put(s, 0, 'KC008', 'battlefield');
+    const nuada = put(s, 0, 'nuada', 'battlefield');
     attach(s, nuada, WEAPON);
     const before = attackOf(s, nuada);
     s = run(s, nuada, []);
@@ -53,8 +53,8 @@ describe('celtic abilities', () => {
 
   it('Mistletoe Rite: the summoner loses 1 MAX POWER for good, a god gains 1 STRENGTH for good', () => {
     let s = game('influence');
-    const summoner = put(s, 0, 'KC006', 'pantheon'); // Cernunnos, GOD and SUMMONER
-    const rite = attach(s, summoner, 'KS004');
+    const summoner = put(s, 0, 'cernunnos', 'pantheon'); // Cernunnos, GOD and SUMMONER
+    const rite = attach(s, summoner, 'mistletoe_rite');
     const [max, atk] = [maxPowerOf(s, summoner), attackOf(s, summoner)];
     s = run(s, rite, [[summoner]]);
     expect(maxPowerOf(s, summoner)).toBe(max - 1);
@@ -63,9 +63,9 @@ describe('celtic abilities', () => {
 
   it('Druidic Counsel drains a summoner and gives the POWER back', () => {
     let s = game('confrontation');
-    const summoner = put(s, 0, 'KC007', 'battlefield', 4); // Morrigan
-    const other = put(s, 0, 'KC017', 'battlefield', 1); // Lancelot
-    const card = put(s, 0, 'KA013', 'hand', 0);
+    const summoner = put(s, 0, 'morrigan', 'battlefield', 4); // Morrigan
+    const other = put(s, 0, 'lancelot', 'battlefield', 1); // Lancelot
+    const card = put(s, 0, 'druidic_counsel', 'hand', 0);
     s = run(s, card, [[summoner], [summoner], [other], [other], [other], [other]]);
     expect(s.cards[summoner].power).toBe(0);
     expect(s.cards[other].power).toBe(5);

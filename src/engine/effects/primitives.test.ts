@@ -24,7 +24,7 @@ function put(s: GameState, p: PlayerId, defId: string, power = 0, zone: 'pantheo
 /** A resource (Norn) with a custom INFLUENCE ability. */
 function source(s: GameState, ability: Omit<AbilityDef, 'timing'>) {
   const defId = `test${n++}`;
-  s.defs[defId] = { ...CATALOG['NR002'], id: defId, effects: [{ timing: 'influence', ...ability }] };
+  s.defs[defId] = { ...CATALOG['norn'], id: defId, effects: [{ timing: 'influence', ...ability }] };
   return put(s, 0, defId);
 }
 const use = (s: GameState, card: string) => applyAction(s, { type: 'useAbility', player: 0, card, ability: 0 });
@@ -34,7 +34,7 @@ const option = (s: GameState, i: number, player: PlayerId = 0) => applyAction(s,
 describe('effect language: amounts, choices and conditions', () => {
   it('counted amounts with a maximum: gain 1 POWER per your character, max 3', () => {
     let s = influence();
-    for (let i = 0; i < 4; i++) put(s, 0, 'NC011', 1);
+    for (let i = 0; i < 4; i++) put(s, 0, 'harald', 1);
     const src = source(s, { costs: [], effects: [{ type: 'gainReserve', player: 'you', amount: { count: { who: 'you' }, max: 3 } }] });
     const before = s.players[0].reserve;
     s = use(s, src);
@@ -43,9 +43,9 @@ describe('effect language: amounts, choices and conditions', () => {
 
   it('each player counts for themselves', () => {
     let s = influence();
-    put(s, 0, 'NC011', 1);
-    put(s, 1, 'JC009', 1);
-    put(s, 1, 'JC009', 1);
+    put(s, 0, 'harald', 1);
+    put(s, 1, 'karasu_tengu', 1);
+    put(s, 1, 'karasu_tengu', 1);
     const src = source(s, { costs: [], effects: [{ type: 'gainReserve', player: 'each', amount: { count: { who: 'you' } } }] });
     const [r0, r1] = [s.players[0].reserve, s.players[1].reserve];
     s = use(s, src);
@@ -54,8 +54,8 @@ describe('effect language: amounts, choices and conditions', () => {
 
   it('drain, then use the POWER removed', () => {
     let s = influence();
-    const enemy = put(s, 1, 'JC009', 3);
-    const mine = put(s, 0, 'NC011', 0);
+    const enemy = put(s, 1, 'karasu_tengu', 3);
+    const mine = put(s, 0, 'harald', 0);
     const src = source(s, {
       costs: [],
       effects: [
@@ -72,9 +72,9 @@ describe('effect language: amounts, choices and conditions', () => {
 
   it('picking several cards ("up to 2"), including none', () => {
     let s = influence();
-    const a = put(s, 1, 'JC009', 2);
-    const b = put(s, 1, 'JC009', 2);
-    put(s, 1, 'JC009', 2);
+    const a = put(s, 1, 'karasu_tengu', 2);
+    const b = put(s, 1, 'karasu_tengu', 2);
+    put(s, 1, 'karasu_tengu', 2);
     const src = source(s, {
       costs: [],
       effects: [{ type: 'removePower', target: { choose: { who: 'enemy' }, prompt: 'Up to 2', min: 0, max: 2 }, amount: 1 }],
@@ -110,7 +110,7 @@ describe('effect language: amounts, choices and conditions', () => {
 
   it('choose a number, then use it', () => {
     let s = influence();
-    const mine = put(s, 0, 'NC011', 0);
+    const mine = put(s, 0, 'harald', 0);
     const src = source(s, {
       costs: [],
       effects: [
@@ -128,7 +128,7 @@ describe('effect language: amounts, choices and conditions', () => {
 
   it('conditions pick a branch', () => {
     let s = influence();
-    put(s, 0, 'NC011', 1);
+    put(s, 0, 'harald', 1);
     const src = source(s, {
       costs: [],
       effects: [
@@ -147,8 +147,8 @@ describe('effect language: amounts, choices and conditions', () => {
 
   it('distribute POWER one at a time', () => {
     let s = influence();
-    const a = put(s, 0, 'NC011', 0);
-    const b = put(s, 0, 'NC011', 0);
+    const a = put(s, 0, 'harald', 0);
+    const b = put(s, 0, 'harald', 0);
     const src = source(s, { costs: [], effects: [{ type: 'distribute', amount: 3, target: { choose: { who: 'you' }, prompt: 'Give 1 POWER' } }] });
     s = use(s, src);
     s = pick(s, [a]);
@@ -161,7 +161,7 @@ describe('effect language: amounts, choices and conditions', () => {
 
   it('discard a card from your hand as a cost', () => {
     let s = influence();
-    const card = put(s, 0, 'NA001', 0, 'hand');
+    const card = put(s, 0, 'the_fall_of_baldr', 0, 'hand');
     const src = source(s, {
       costs: [{ type: 'discard', target: { choose: { kinds: ['action', 'equipment'] }, prompt: 'Discard' } }],
       effects: [{ type: 'draw', amount: 2 }],
@@ -187,7 +187,7 @@ function onOracle(s: GameState, p: PlayerId, defId: string, revealed: boolean) {
 describe('effect language: lasting rules, oracles and hands', () => {
   it('no one can meditate this turn', () => {
     let s = influence();
-    const thor = put(s, 0, 'NC011', 1);
+    const thor = put(s, 0, 'harald', 1);
     const src = source(s, { costs: [], effects: [{ type: 'rule', rule: { kind: 'noMeditate' }, duration: 'turn' }] });
     s = use(s, src);
     s.priority = 0;
@@ -196,7 +196,7 @@ describe('effect language: lasting rules, oracles and hands', () => {
 
   it('a cancelled card can’t use its abilities until end of turn', () => {
     let s = influence();
-    const norn = put(s, 1, 'NR002');
+    const norn = put(s, 1, 'norn');
     const src = source(s, { costs: [], effects: [{ type: 'silence', target: { choose: { who: 'enemy', kinds: ['resource'] }, prompt: 'Cancel' }, duration: 'turn' }] });
     s = use(s, src);
     s = pick(s, [norn]);
@@ -205,7 +205,7 @@ describe('effect language: lasting rules, oracles and hands', () => {
 
   it('mortals can’t be destroyed this turn', () => {
     let s = influence();
-    const harald = put(s, 1, 'NC011', 1);
+    const harald = put(s, 1, 'harald', 1);
     const src = source(s, {
       costs: [],
       effects: [
@@ -221,7 +221,7 @@ describe('effect language: lasting rules, oracles and hands', () => {
     let s = influence();
     const src = source(s, { costs: [], effects: [{ type: 'rule', rule: { kind: 'festivalsCancelled' }, duration: 'untilYourNextInfluence' }] });
     s = use(s, src);
-    const lights = onOracle(s, 1, 'NE001', false);
+    const lights = onOracle(s, 1, 'northern_lights', false);
     const src2 = source(s, { costs: [], effects: [{ type: 'revealOracle', target: { choose: { zones: ['oracleHidden'] }, prompt: 'Reveal' } }] });
     s.priority = 0;
     s = use(s, src2);
@@ -232,9 +232,9 @@ describe('effect language: lasting rules, oracles and hands', () => {
 
   it('revealing an event mid-ability resolves it for its holder', () => {
     let s = influence();
-    const harald = put(s, 1, 'NC011', 1);
-    put(s, 1, 'NC011', 1);
-    const raid = onOracle(s, 1, 'NE002', false); // Up Helly Aa: your warriors +1 STRENGTH
+    const harald = put(s, 1, 'harald', 1);
+    put(s, 1, 'harald', 1);
+    const raid = onOracle(s, 1, 'up_helly_aa', false); // Up Helly Aa: your warriors +1 STRENGTH
     const src = source(s, { costs: [], effects: [{ type: 'revealOracle', target: { choose: { zones: ['oracleHidden'] }, prompt: 'Reveal' } }] });
     s = use(s, src);
     s = pick(s, [raid]);
@@ -244,7 +244,7 @@ describe('effect language: lasting rules, oracles and hands', () => {
 
   it('peek at an oracle and discard an event (Lady of Darkness)', () => {
     let s = influence();
-    const ev = onOracle(s, 1, 'NE003', false);
+    const ev = onOracle(s, 1, 'ragnarok', false);
     const src = source(s, { costs: [], effects: [{ type: 'peekOracle', target: { choose: { zones: ['oracleHidden', 'oracle'] }, prompt: 'Look' }, discardEvent: 'may' }] });
     s = use(s, src);
     s = pick(s, [ev]);
@@ -255,8 +255,8 @@ describe('effect language: lasting rules, oracles and hands', () => {
 
   it('a new oracle from your discarded cards', () => {
     let s = influence();
-    const a = put(s, 0, 'NC011');
-    const b = put(s, 0, 'NC012');
+    const a = put(s, 0, 'harald');
+    const b = put(s, 0, 'groa');
     s.players[0].pantheon = s.players[0].pantheon.filter((x) => x !== a && x !== b);
     s.players[0].godsDiscard.push(a, b);
     const oracles = s.players[0].oracles.length;
@@ -268,8 +268,8 @@ describe('effect language: lasting rules, oracles and hands', () => {
 
   it('copy one trait of another character, permanently', () => {
     let s = influence();
-    const tengu = put(s, 1, 'JC009', 1);
-    const harald = put(s, 0, 'NC011', 1);
+    const tengu = put(s, 1, 'karasu_tengu', 1);
+    const harald = put(s, 0, 'harald', 1);
     const src = source(s, {
       costs: [],
       effects: [{ type: 'copyTrait', from: { choose: { who: 'enemy' }, prompt: 'From' }, target: { choose: { who: 'you' }, prompt: 'To' } }],
@@ -287,8 +287,8 @@ describe('effect language: lasting rules, oracles and hands', () => {
     const src = source(s, { costs: [], effects: [{ type: 'rule', rule: { kind: 'actionTax', phase: 'influence', who: 'all', pay: 'reserve' }, duration: 'turn' }] });
     s = use(s, src);
     s.priority = 0;
-    const card = put(s, 0, 'NA001', 0, 'hand');
-    s.defs['NA001'] = { ...CATALOG['NA001'], timing: 'influence', cost: 0, effects: [{ timing: 'influence', costs: [], effects: [] }] } as never;
+    const card = put(s, 0, 'the_fall_of_baldr', 0, 'hand');
+    s.defs['the_fall_of_baldr'] = { ...CATALOG['the_fall_of_baldr'], timing: 'influence', cost: 0, effects: [{ timing: 'influence', costs: [], effects: [] }] } as never;
     const r0 = s.players[0].reserve;
     s = applyAction(s, { type: 'playCard', player: 0, card });
     expect(s.players[0].reserve).toBe(r0 - 1);
@@ -298,15 +298,15 @@ describe('effect language: lasting rules, oracles and hands', () => {
 describe('tiring and readying', () => {
   it('tiring only chooses ready cards, readying only tired ones, without the card saying so', () => {
     let s = influence();
-    const ready = put(s, 1, 'JC009', 1);
-    const tired = put(s, 1, 'JC009', 1);
+    const ready = put(s, 1, 'karasu_tengu', 1);
+    const tired = put(s, 1, 'karasu_tengu', 1);
     s.cards[tired].tired = true;
     const tire = source(s, { costs: [], effects: [{ type: 'tire', target: { choose: { who: 'enemy' }, prompt: 'Tire' } }] });
     s = use(s, tire);
     expect(s.pending?.options).toEqual([ready]);
     s = pick(s, [ready], 0);
     const wake = source(s, { costs: [], effects: [{ type: 'ready', target: { choose: { who: 'enemy' }, prompt: 'Ready' } }] });
-    const fresh = put(s, 1, 'JC009', 1);
+    const fresh = put(s, 1, 'karasu_tengu', 1);
     s.priority = 0;
     s = use(s, wake);
     expect(s.pending?.options).toEqual([ready, tired]);
@@ -317,7 +317,7 @@ describe('tiring and readying', () => {
 describe('effect language: control and battle resolutions', () => {
   it('taking control is permanent; destroyed, the card goes to its owner’s discard', () => {
     let s = influence();
-    const tengu = put(s, 1, 'JC009', 1);
+    const tengu = put(s, 1, 'karasu_tengu', 1);
     const src = source(s, { costs: [], effects: [{ type: 'takeControl', until: 'permanent', target: { choose: { who: 'enemy' }, prompt: 'Take' } }] });
     s = use(s, src);
     s = pick(s, [tengu]);
@@ -332,21 +332,21 @@ describe('effect language: control and battle resolutions', () => {
 
   it('Puk: the character comes back after your next move', () => {
     let s = influence();
-    const tengu = put(s, 1, 'JC009', 1);
+    const tengu = put(s, 1, 'karasu_tengu', 1);
     const src = source(s, { costs: [], effects: [{ type: 'takeControl', until: 'nextMove', target: { choose: { who: 'enemy' }, prompt: 'Take' } }] });
     s = use(s, src);
     s = pick(s, [tengu]);
     expect(s.players[0].pantheon).toContain(tengu);
     s = applyAction(s, { type: 'pass', player: 1 });
     expect(s.players[0].pantheon).toContain(tengu); // the opponent's pass changes nothing
-    const harald = put(s, 0, 'NC011', 1);
+    const harald = put(s, 0, 'harald', 1);
     s = applyAction(s, { type: 'meditate', player: 0, card: harald });
     expect(s.players[1].pantheon).toContain(tengu);
   });
 
   it('the owner decides which army a moved character fights for', () => {
     let s = influence();
-    const tengu = put(s, 1, 'JC009', 1);
+    const tengu = put(s, 1, 'karasu_tengu', 1);
     const src = source(s, { costs: [], effects: [{ type: 'moveToBattlefieldOwnerPicksArmy', target: { choose: { who: 'enemy' }, prompt: 'Move' } }] });
     s = use(s, src);
     s = pick(s, [tengu]);
@@ -358,8 +358,8 @@ describe('effect language: control and battle resolutions', () => {
 
   it('The Black Ant: the battle winner takes a resource with cost ≤ the margin', () => {
     let s = influence();
-    const norn = put(s, 1, 'NR002');
-    put(s, 0, 'NC002', 5, 'battlefield'); // Thor
+    const norn = put(s, 1, 'norn');
+    put(s, 0, 'thor', 5, 'battlefield'); // Thor
     s.battleMode = { mode: 'stealResource', card: norn };
     s.phase = 'confrontation';
     s.priority = 0;
@@ -375,7 +375,7 @@ describe('effect language: control and battle resolutions', () => {
 describe('answers: actions, Rivers of Power, Loki', () => {
   it('extra costs apply to every action except passing (meditate, abilities)', () => {
     let s = influence();
-    const harald = put(s, 0, 'NC011', 1);
+    const harald = put(s, 0, 'harald', 1);
     const src = source(s, { costs: [], effects: [{ type: 'rule', rule: { kind: 'actionTax', phase: 'influence', who: 'all', pay: 'reserve' }, duration: 'turn' }] });
     s = use(s, src);
     const r1 = s.players[1].reserve;
@@ -390,10 +390,10 @@ describe('answers: actions, Rivers of Power, Loki', () => {
   it("Jason's Ships: an ability first takes 1 POWER from one of your characters", () => {
     let s = influence();
     s.phase = 'confrontation';
-    const a = put(s, 0, 'NC011', 2, 'battlefield');
+    const a = put(s, 0, 'harald', 2, 'battlefield');
     s.rules.push({ rule: { kind: 'actionTax', phase: 'confrontation', who: 'all', pay: 'character' }, owner: 1, turn: s.turn, until: 'turn' });
     const defId = `test${n++}`;
-    s.defs[defId] = { ...CATALOG['NR002'], id: defId, effects: [{ timing: 'confrontation', costs: [], effects: [{ type: 'gainReserve', player: 'you', amount: 1 }] }] };
+    s.defs[defId] = { ...CATALOG['norn'], id: defId, effects: [{ timing: 'confrontation', costs: [], effects: [{ type: 'gainReserve', player: 'you', amount: 1 }] }] };
     const src = put(s, 0, defId);
     s = applyAction(s, { type: 'useAbility', player: 0, card: src, ability: 0 });
     expect(s.pending?.prompt).toContain('extra cost');
@@ -404,9 +404,9 @@ describe('answers: actions, Rivers of Power, Loki', () => {
   it('Rivers of Power: four picks, the same character can be picked again', () => {
     let s = influence();
     s.phase = 'confrontation';
-    const a = put(s, 0, 'NC011', 5, 'battlefield');
-    put(s, 0, 'NC012', 1, 'battlefield');
-    const rivers = put(s, 0, 'JA006', 0, 'hand');
+    const a = put(s, 0, 'harald', 5, 'battlefield');
+    put(s, 0, 'groa', 1, 'battlefield');
+    const rivers = put(s, 0, 'rivers_of_power', 0, 'hand');
     s = applyAction(s, { type: 'playCard', player: 0, card: rivers });
     if (s.pending?.prompt.startsWith('Who plays')) s = pick(s, [a]); // the printed cost's payer
     const r0 = s.players[0].reserve;
@@ -418,16 +418,16 @@ describe('answers: actions, Rivers of Power, Loki', () => {
   it('Loki on the battlefield moves any of your characters; in the pantheon only himself', () => {
     let s = influence();
     s.phase = 'confrontation';
-    const loki = put(s, 0, 'NC003', 3, 'battlefield');
-    const harald = put(s, 0, 'NC011', 2);
+    const loki = put(s, 0, 'loki', 3, 'battlefield');
+    const harald = put(s, 0, 'harald', 2);
     s = applyAction(s, { type: 'useAbility', player: 0, card: loki, ability: 0 });
     s = pick(s, [harald]);
     expect(s.players[0].battlefield).toContain(harald);
 
     let t = influence();
     t.phase = 'confrontation';
-    const loki2 = put(t, 0, 'NC003', 3);
-    put(t, 0, 'NC011', 2);
+    const loki2 = put(t, 0, 'loki', 3);
+    put(t, 0, 'harald', 2);
     t = applyAction(t, { type: 'useAbility', player: 0, card: loki2, ability: 0 });
     expect(t.pending).toBeNull();
     expect(t.players[0].battlefield).toContain(loki2);

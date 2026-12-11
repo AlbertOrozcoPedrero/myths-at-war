@@ -37,7 +37,7 @@ const counters = (s: GameState, id: string) => s.cards[id].attachments.filter((a
 describe('voodoo abilities', () => {
   it('Ghede: remove two voodoo counters from a character to destroy it', () => {
     let s = game('confrontation');
-    const ghede = put(s, 0, 'VC001', 'battlefield');
+    const ghede = put(s, 0, 'ghede', 'battlefield');
     const enemy = put(s, 1, MORTAL, 'battlefield');
     putCounters(s, enemy, 3, 0);
     expect(validate(s, { type: 'useAbility', player: 0, card: ghede, ability: 0 })).toBeNull();
@@ -47,14 +47,14 @@ describe('voodoo abilities', () => {
 
   it('Ghede: not usable without a character carrying two counters', () => {
     const s = game('confrontation');
-    const ghede = put(s, 0, 'VC001', 'battlefield');
+    const ghede = put(s, 0, 'ghede', 'battlefield');
     putCounters(s, put(s, 1, MORTAL, 'battlefield'), 1, 0);
     expect(validate(s, { type: 'useAbility', player: 0, card: ghede, ability: 0 })).not.toBeNull();
   });
 
   it('Agwe: remove a counter from a character in the pantheon and move it to the battlefield', () => {
     let s = game('influence');
-    const agwe = put(s, 0, 'VC005', 'pantheon');
+    const agwe = put(s, 0, 'agwe', 'pantheon');
     const enemy = put(s, 1, MORTAL, 'pantheon');
     putCounters(s, enemy, 1, 0);
     s = run(s, agwe, [[enemy], counters(s, enemy)]);
@@ -64,7 +64,7 @@ describe('voodoo abilities', () => {
 
   it('Joseph Danger: moves a counter from one character to another', () => {
     let s = game('influence');
-    const joseph = put(s, 0, 'VC012', 'pantheon');
+    const joseph = put(s, 0, 'joseph_danger', 'pantheon');
     const a = put(s, 1, MORTAL, 'pantheon');
     const b = put(s, 1, MORTAL, 'pantheon');
     putCounters(s, a, 1, 0);
@@ -75,7 +75,7 @@ describe('voodoo abilities', () => {
 
   it('Ogoun: remove any voodoo counter for +2 STRENGTH and 1 POWER', () => {
     let s = game('influence');
-    const ogoun = put(s, 0, 'VC016', 'pantheon', 1);
+    const ogoun = put(s, 0, 'ogoun', 'pantheon', 1);
     const enemy = put(s, 1, MORTAL, 'pantheon');
     putCounters(s, enemy, 1, 0);
     s = run(s, ogoun, [counters(s, enemy)]);
@@ -85,7 +85,7 @@ describe('voodoo abilities', () => {
 
   it('Baron Samedi counts characters in your exile; Maman Brigitte brings one back', () => {
     let s = game('influence');
-    const baron = put(s, 0, 'VC007', 'pantheon');
+    const baron = put(s, 0, 'baron_samedi', 'pantheon');
     const exiled = put(s, 0, MORTAL, 'exile', 0);
     put(s, 0, MORTAL, 'exile', 0);
     const reserve = s.players[0].reserve;
@@ -93,7 +93,7 @@ describe('voodoo abilities', () => {
     expect(s.players[0].reserve).toBe(reserve + 2);
 
     s = game('confrontation');
-    const maman = put(s, 0, 'VC008', 'battlefield');
+    const maman = put(s, 0, 'maman_brigitte', 'battlefield');
     s.players[0].exile = [];
     const back = put(s, 0, MORTAL, 'exile', 0);
     s = run(s, maman, [[back]]);
@@ -103,7 +103,7 @@ describe('voodoo abilities', () => {
 
   it('Jerez Hougan: a card from a discard pile goes to your exile', () => {
     let s = game('influence');
-    const jerez = put(s, 0, 'VC011', 'pantheon');
+    const jerez = put(s, 0, 'jerez_hougan', 'pantheon');
     const dead = put(s, 1, MORTAL, 'godsDiscard', 0);
     s = run(s, jerez, [[dead]]);
     expect(s.players[0].exile).toContain(dead);
@@ -113,8 +113,8 @@ describe('voodoo abilities', () => {
   it('Body Control: remove a counter from a character and use its ability', () => {
     let s = game('confrontation');
     const payer = put(s, 0, MORTAL, 'battlefield');
-    const card = put(s, 0, 'VA002', 'hand', 0);
-    const filomez = put(s, 1, 'VC013', 'battlefield');
+    const card = put(s, 0, 'body_control', 'hand', 0);
+    const filomez = put(s, 1, 'filomez', 'battlefield');
     put(s, 1, MORTAL, 'battlefield');
     putCounters(s, filomez, 1, 0);
     const other = s.players[1].battlefield[1];
@@ -126,7 +126,7 @@ describe('voodoo abilities', () => {
 
   it('Denial of Will: a character with 2 counters is tired at the end of INFLUENCE', () => {
     let s = game('influence');
-    const card = put(s, 0, 'VA004', 'hand', 0);
+    const card = put(s, 0, 'denial_of_will', 'hand', 0);
     const enemy = put(s, 1, MORTAL, 'pantheon');
     putCounters(s, enemy, 2, 0);
     s = run(s, card, [[enemy]]);

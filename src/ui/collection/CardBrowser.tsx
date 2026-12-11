@@ -1,3 +1,4 @@
+import { eraLabel } from '../components/EraChip';
 import { useMemo, useState, type ReactNode } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { MYTHOLOGIES, type CardType } from '../../data/catalog';
@@ -208,7 +209,7 @@ export function CardBrowser({ cards, shown, filter: f, setFilter, types, deckMod
             <Text style={styles.section}>Era</Text>
             <View style={styles.wrap}>
               {[1, 2].map((e) => (
-                <Chip key={e} label={`ERA ${e === 1 ? 'I' : 'II'}`} on={f.eras.includes(e)} onPress={() => patch({ eras: toggle(f.eras, e) })} />
+                <Chip key={e} label={`ERA ${eraLabel(e)}`} on={f.eras.includes(e)} onPress={() => patch({ eras: toggle(f.eras, e) })} />
               ))}
             </View>
             <Text style={styles.section}>Other</Text>

@@ -24,7 +24,7 @@ import {
  */
 export const GREEK: Record<string, CardAbilities> = {
   // OLYMPUS — Gain 1 POWER on one of your Greek characters and give it +1 STRENGTH.
-  GT001: [
+  olympus: [
     confrontation(
       [],
       [
@@ -35,20 +35,20 @@ export const GREEK: Record<string, CardAbilities> = {
   ],
 
   // ATLANTIS — (static); Give +1 STRENGTH to your equipped weapons.
-  GT002: [null, influence([], [{ type: 'modify', attack: 1, target: all({ who: 'you', kinds: ['equipment'], slot: 'weapon', zones: IN_PLAY }) }])],
+  atlantis: [null, influence([], [{ type: 'modify', attack: 1, target: all({ who: 'you', kinds: ['equipment'], slot: 'weapon', zones: IN_PLAY }) }])],
 
   // ZEUS — Tire an enemy character.
-  GC001: [influence([], [{ type: 'tire', target: choose('Choose an enemy character to tire', { who: 'enemy' }) }])],
+  zeus: [influence([], [{ type: 'tire', target: choose('Choose an enemy character to tire', { who: 'enemy' }) }])],
 
   // POSEIDON — Tire Poseidon: search your design deck for the Trident (he equips it, paying its cost). / Remove 1 POWER from an enemy.
-  GC002: [
+  poseidon: [
     influence([tire(self)], [{ type: 'searchEquip', name: 'TRIDENT', target: self }]),
     confrontation([], [removePower(1, choose('Choose an enemy character', { who: 'enemy' }))]),
   ],
 
   // HEPHAESTUS — Create a +1 STRENGTH / +1 MAX POWER weapon for your character. / Gain 1 POWER on a Smithy in your oracle.
   // Any of your characters without a weapon (a character carries 1 weapon, 1 armor and any number of other equipment).
-  GC003: [
+  hephaestus: [
     influence(
       [],
       [
@@ -63,13 +63,13 @@ export const GREEK: Record<string, CardAbilities> = {
   ],
 
   // HADES — Remove 1 POWER from Hades: create a spirit (1 STRENGTH / 2 MAX POWER) with 1 POWER on it.
-  GC004: [influence([pay(1, self)], [{ type: 'createCharacter', token: { key: 'spirit', name: 'SPIRIT', attack: 1, power: 1, maxPower: 2 } }])],
+  hades: [influence([pay(1, self)], [{ type: 'createCharacter', token: { key: 'spirit', name: 'SPIRIT', attack: 1, power: 1, maxPower: 2 } }])],
 
   // APOLLO — Give +1 STRENGTH to all your warriors.
-  GC005: [confrontation([], [{ type: 'modify', attack: 1, target: all({ who: 'you', traits: ['WARRIOR'] }) }])],
+  apollo: [confrontation([], [{ type: 'modify', attack: 1, target: all({ who: 'you', traits: ['WARRIOR'] }) }])],
 
   // ARES — Give WARRIOR or HERO to one of your characters; permanent if it is Greek.
-  GC006: [
+  ares: [
     influence(
       [],
       [
@@ -91,46 +91,46 @@ export const GREEK: Record<string, CardAbilities> = {
   ],
 
   // MINOTAUR — Give -1 STRENGTH to two enemy characters.
-  GC007: [confrontation([], [{ type: 'modify', attack: -1, target: { choose: { who: 'enemy' }, prompt: 'Choose two enemy characters', min: 2, max: 2 } }])],
+  minotaur: [confrontation([], [{ type: 'modify', attack: -1, target: { choose: { who: 'enemy' }, prompt: 'Choose two enemy characters', min: 2, max: 2 } }])],
 
   // EROS — Remove 1 POWER from an enemy character.
-  GC008: [influence([], [removePower(1, choose('Choose an enemy character', { who: 'enemy' }))])],
+  eros: [influence([], [removePower(1, choose('Choose an enemy character', { who: 'enemy' }))])],
 
   // ATHENA — Give +1 STRENGTH permanently to your Greek character.
-  GC009: [influence([], [{ type: 'modify', attack: 1, permanent: true, target: choose('Choose your Greek character', { who: 'you', mythology: 'greek' }) }])],
+  athena: [influence([], [{ type: 'modify', attack: 1, permanent: true, target: choose('Choose your Greek character', { who: 'you', mythology: 'greek' }) }])],
 
   // HERA — Remove 1 POWER from Hera: gain 2 POWER on a god in your oracle.
-  GC010: [influence([pay(1, self)], [addPower(2, choose('Choose a god in your oracle', { who: 'you', zones: ['oracle'], god: true }))])],
+  hera: [influence([pay(1, self)], [addPower(2, choose('Choose a god in your oracle', { who: 'you', zones: ['oracle'], god: true }))])],
 
   // THESEUS — Remove all STRENGTH bonuses and penalties from a character.
-  GC012: [confrontation([], [{ type: 'clearAttackChanges', which: 'all', target: choose('Choose a character', {}) }])],
+  theseus: [confrontation([], [{ type: 'clearAttackChanges', which: 'all', target: choose('Choose a character', {}) }])],
 
   // PERSEUS — Remove 1 POWER from an enemy character.
-  GC014: [confrontation([], [removePower(1, choose('Choose an enemy character', { who: 'enemy' }))])],
+  perseus: [confrontation([], [removePower(1, choose('Choose an enemy character', { who: 'enemy' }))])],
 
   // DIONYSUS — Gain 2 POWER on your mortal character.
-  GC015: [influence([], [addPower(2, choose('Choose your mortal', { who: 'you', mortal: true }))])],
+  dionysus: [influence([], [addPower(2, choose('Choose your mortal', { who: 'you', mortal: true }))])],
 
   // PUK — Remove 1 POWER from Puk: take control of an enemy character until your next move (or until the battle resolves).
-  GC016: [confrontation([pay(1, self)], [{ type: 'takeControl', until: 'nextMove', target: choose('Choose an enemy character', { who: 'enemy' }) }])],
+  puk: [confrontation([pay(1, self)], [{ type: 'takeControl', until: 'nextMove', target: choose('Choose an enemy character', { who: 'enemy' }) }])],
 
   // ULYSSES — Tire Ulysses: move your character from the pantheon to the battlefield.
-  GC017: [confrontation([tire(self)], [{ type: 'moveToBattlefield', target: choose('Choose your character in the pantheon', { who: 'you', zones: ['pantheon'] }) }])],
+  ulysses: [confrontation([tire(self)], [{ type: 'moveToBattlefield', target: choose('Choose your character in the pantheon', { who: 'you', zones: ['pantheon'] }) }])],
 
   // CHIRON — Give +1 STRENGTH to your characters with the trait HERO.
-  GC018: [influence([], [{ type: 'modify', attack: 1, target: all({ who: 'you', traits: ['HERO'] }) }])],
+  chiron: [influence([], [{ type: 'modify', attack: 1, target: all({ who: 'you', traits: ['HERO'] }) }])],
 
   // ORACLE OF DELPHI — Tire: gain 1 POWER on each of your characters on the battlefield.
-  GR001: [confrontation([tire(self)], [addPower(1, all({ who: 'you', zones: ['battlefield'] }))])],
+  oracle_of_delphi: [confrontation([tire(self)], [addPower(1, all({ who: 'you', zones: ['battlefield'] }))])],
 
   // PHLEGETHON — Tire: give an enemy character -1 MAX POWER (permanent).
-  GR003: [influence([tire(self)], [{ type: 'modify', maxPower: -1, permanent: true, target: choose('Choose an enemy character', { who: 'enemy' }) }])],
+  phlegethon: [influence([tire(self)], [{ type: 'modify', maxPower: -1, permanent: true, target: choose('Choose an enemy character', { who: 'enemy' }) }])],
 
   // LABYRINTH OF CRETE — Tire: remove 1 POWER from an enemy character.
-  GR004: [confrontation([tire(self)], [removePower(1, choose('Choose an enemy character', { who: 'enemy' }))])],
+  labyrinth_of_crete: [confrontation([tire(self)], [removePower(1, choose('Choose an enemy character', { who: 'enemy' }))])],
 
   // THE PARTHENON — Tire and destroy an equipment on your character: gain POWER equal to its cost.
-  GR005: [
+  the_parthenon: [
     influence(
       [tire(self), destroyCost(choose('Choose your equipment to destroy', { who: 'you', kinds: ['equipment'], zones: IN_PLAY }, 'eq'))],
       [gain({ stat: 'cost', of: it('eq') })],
@@ -138,13 +138,13 @@ export const GREEK: Record<string, CardAbilities> = {
   ],
 
   // THE PLAGUE OF ATHENS — Tire all resources in play.
-  GE001: [reveal([{ type: 'tire', target: all({ kinds: ['resource'], zones: ['pantheon'] }) }])],
+  the_plague_of_athens: [reveal([{ type: 'tire', target: all({ kinds: ['resource'], zones: ['pantheon'] }) }])],
 
   // DEUCALION'S CATACLYSM — Give -1 STRENGTH to all characters in play until end of turn.
-  GE002: [reveal([{ type: 'modify', attack: -1, target: all({ zones: IN_PLAY }) }])],
+  deucalions_cataclysm: [reveal([{ type: 'modify', attack: -1, target: all({ zones: IN_PLAY }) }])],
 
   // PANATHENAEA — Tire two characters that belong to different mythologies.
-  GE003: [
+  panathenaea: [
     reveal([
       { type: 'tire', target: choose('Choose a character to tire', { zones: IN_PLAY }, 'first') },
       {
@@ -155,38 +155,38 @@ export const GREEK: Record<string, CardAbilities> = {
   ],
 
   // PEGASUS — (gods only); Remove 1 POWER from this character: move it to the battlefield.
-  GQ001: [null, confrontation([pay(1, carrier)], [{ type: 'moveToBattlefield', target: carrier }], { fromPantheon: true })],
+  pegasus: [null, confrontation([pay(1, carrier)], [{ type: 'moveToBattlefield', target: carrier }], { fromPantheon: true })],
 
   // GOLDEN FLEECE — (gods only); Remove 1 POWER from this character: tire a resource.
-  GQ003: [null, influence([pay(1, carrier)], [{ type: 'tire', target: choose('Choose a resource to tire', { kinds: ['resource'], zones: ['pantheon'] }) }])],
+  golden_fleece: [null, influence([pay(1, carrier)], [{ type: 'tire', target: choose('Choose a resource to tire', { kinds: ['resource'], zones: ['pantheon'] }) }])],
 
   // BOW OF ITHACA — (discount); Tire an enemy character.
-  GQ004: [null, confrontation([], [{ type: 'tire', target: choose('Choose an enemy character to tire', { who: 'enemy' }) }])],
+  bow_of_ithaca: [null, confrontation([], [{ type: 'tire', target: choose('Choose an enemy character to tire', { who: 'enemy' }) }])],
 
   // APPLE OF DISCORD — Destroy this equipment: draw 2 cards.
-  GQ005: [influence([destroyCost(self)], [{ type: 'draw', amount: 2 }])],
+  apple_of_discord: [influence([destroyCost(self)], [{ type: 'draw', amount: 2 }])],
   // STAFF OF HERMES — Gain 1 POWER for each weapon equipped on your characters.
-  GQ007: [confrontation([], [gain({ count: { who: 'you', kinds: ['equipment'], slot: 'weapon', zones: IN_PLAY } })])],
+  staff_of_hermes: [confrontation([], [gain({ count: { who: 'you', kinds: ['equipment'], slot: 'weapon', zones: IN_PLAY } })])],
 
   // THUNDERBOLT — Tire an enemy character with less MAX POWER than this character.
-  GQ008: [
+  thunderbolt: [
     confrontation([], [{ type: 'tire', target: choose('Choose a weaker enemy to tire', { who: 'enemy', maxPowerVs: { ref: 'carrier', cmp: 'lt' } }) }]),
   ],
 
   // CALLIOPE — Remove 1 POWER from your summoner: give +2 STRENGTH to your character.
-  GS001: [influence([pay(1, carrier)], [{ type: 'modify', attack: 2, target: choose('Choose your character', { who: 'you' }) }])],
+  calliope: [influence([pay(1, carrier)], [{ type: 'modify', attack: 2, target: choose('Choose your character', { who: 'you' }) }])],
 
   // MELPOMENE — Remove 1 POWER from your summoner: ready your character.
-  GS002: [confrontation([pay(1, carrier)], [{ type: 'ready', target: choose('Choose your tired character', { who: 'you' }) }])],
+  melpomene: [confrontation([pay(1, carrier)], [{ type: 'ready', target: choose('Choose your tired character', { who: 'you' }) }])],
 
   // CLIO — Gain 1 POWER on your character.
-  GS003: [confrontation([], [addPower(1, choose('Choose your character', { who: 'you' }))])],
+  clio: [confrontation([], [addPower(1, choose('Choose your character', { who: 'you' }))])],
 
   // THALIA — Move your character to the battlefield.
-  GS004: [confrontation([], [{ type: 'moveToBattlefield', target: choose('Choose your character in the pantheon', { who: 'you', zones: ['pantheon'] }) }])],
+  thalia: [confrontation([], [{ type: 'moveToBattlefield', target: choose('Choose your character in the pantheon', { who: 'you', zones: ['pantheon'] }) }])],
 
   // EUTERPE — Give +1 STRENGTH and +1 POWER to a character with the trait HERO.
-  GS005: [
+  euterpe: [
     influence(
       [],
       [{ type: 'modify', attack: 1, target: choose('Choose a HERO', { traits: ['HERO'] }, 'hero') }, addPower(1, it('hero'))],
@@ -194,31 +194,31 @@ export const GREEK: Record<string, CardAbilities> = {
   ],
 
   // MEDUSA'S HEAD — Drain an enemy character.
-  GA001: [influence([], [{ type: 'drain', target: choose('Choose an enemy character to drain', { who: 'enemy' }) }])],
+  medusas_head: [influence([], [{ type: 'drain', target: choose('Choose an enemy character to drain', { who: 'enemy' }) }])],
 
   // THE METAMORPHOSIS OF DAPHNE — Ready your character.
-  GA002: [confrontation([], [{ type: 'ready', target: payer }])],
+  the_metamorphosis_of_daphne: [confrontation([], [{ type: 'ready', target: payer }])],
 
   // THE SPHINX'S RIDDLE — Remove 1 POWER from a character in an oracle.
-  GA003: [influence([], [removePower(1, choose('Choose a character in an oracle', { zones: ['oracle'] }))])],
+  the_sphinxs_riddle: [influence([], [removePower(1, choose('Choose a character in an oracle', { zones: ['oracle'] }))])],
 
   // THE TROJAN HORSE — This turn's battle resolves as in the rulebook.
-  GA004: [influence([], [{ type: 'battleMode', mode: 'normal' }])],
+  the_trojan_horse: [influence([], [{ type: 'battleMode', mode: 'normal' }])],
 
   // WALL OF ATHENS — Return a weapon from your discard pile to your hand.
-  GA005: [influence([], [{ type: 'returnToHand', target: choose('Choose a weapon in your discard', { who: 'you', zones: ['designDiscard'], kinds: ['equipment'], slot: 'weapon' }) }])],
+  wall_of_athens: [influence([], [{ type: 'returnToHand', target: choose('Choose a weapon in your discard', { who: 'you', zones: ['designDiscard'], kinds: ['equipment'], slot: 'weapon' }) }])],
 
   // MOLY ANTIDOTE — Destroy a summon.
-  GA006: [influence([], [{ type: 'destroy', target: choose('Choose a summon to destroy', { kinds: ['equipment'], summon: true, zones: IN_PLAY }) }])],
+  moly_antidote: [influence([], [{ type: 'destroy', target: choose('Choose a summon to destroy', { kinds: ['equipment'], summon: true, zones: IN_PLAY }) }])],
 
   // SUMMER TORNADOES — Destroy all created characters.
-  GA007: [confrontation([], [{ type: 'destroy', target: all({ token: true, zones: IN_PLAY }) }])],
+  summer_tornadoes: [confrontation([], [{ type: 'destroy', target: all({ token: true, zones: IN_PLAY }) }])],
 
   // JASON'S SHIPS — Each action played this confrontation costs 1 POWER from one of your characters more.
-  GA008: [confrontation([], [{ type: 'rule', rule: { kind: 'actionTax', phase: 'confrontation', who: 'all', pay: 'character' }, duration: 'turn' }])],
+  jasons_ships: [confrontation([], [{ type: 'rule', rule: { kind: 'actionTax', phase: 'confrontation', who: 'all', pay: 'character' }, duration: 'turn' }])],
 
   // ACHILLES' HEEL — Double the STRENGTH of one of your weapons; destroy it after the battle.
-  GA009: [
+  achilles_heel: [
     confrontation(
       [],
       [
@@ -233,13 +233,13 @@ export const GREEK: Record<string, CardAbilities> = {
   ],
 
   // ANDROMEDA'S RESCUE — Gain 2 POWER on a character in your oracle.
-  GA010: [confrontation([], [addPower(2, choose('Choose your character in an oracle', { who: 'you', zones: ['oracle'] }))])],
+  andromedas_rescue: [confrontation([], [addPower(2, choose('Choose your character in an oracle', { who: 'you', zones: ['oracle'] }))])],
 
   // CHARON — Move a mortal from your discard pile to your pantheon.
-  GA011: [influence([], [{ type: 'moveToPantheon', target: choose('Choose a mortal in your discard', { who: 'you', zones: ['discard'], mortal: true }) }])],
+  charon: [influence([], [{ type: 'moveToPantheon', target: choose('Choose a mortal in your discard', { who: 'you', zones: ['discard'], mortal: true }) }])],
 
   // GNOMON — Move your character to your pantheon: your character on the battlefield gains 1 POWER.
-  GA012: [
+  gnomon: [
     confrontation(
       [{ type: 'moveToPantheon', target: choose('Choose your character to move back', { who: 'you' }, 'back') }],
       [addPower(1, choose('Choose your fighter', { who: 'you', not: ['back'] }))],
@@ -248,10 +248,10 @@ export const GREEK: Record<string, CardAbilities> = {
   ],
 
   // HEROIC BREATH — Give +1 STRENGTH to all your characters on the battlefield.
-  GA013: [confrontation([], [{ type: 'modify', attack: 1, target: all({ who: 'you', zones: ['battlefield'] }) }])],
+  heroic_breath: [confrontation([], [{ type: 'modify', attack: 1, target: all({ who: 'you', zones: ['battlefield'] }) }])],
 
   // PHAETHON AND THE CHARIOT — Your summoner gains +1 STRENGTH for each summon on it.
-  GA014: [
+  phaethon_and_the_chariot: [
     confrontation(
       [],
       [
@@ -265,37 +265,37 @@ export const GREEK: Record<string, CardAbilities> = {
   ],
 
   // THE BETRAYAL OF EPHIALTES — Move another player's character to the battlefield; that player picks the army.
-  GA015: [
+  the_betrayal_of_ephialtes: [
     confrontation([], [{ type: 'moveToBattlefieldOwnerPicksArmy', target: choose("Choose another player's character", { who: 'enemy', zones: ['pantheon'] }) }], {
       movesFighters: true,
     }),
   ],
 
   // THE MUSIC OF ORPHEUS — This turn, characters that meditate gain +1 POWER.
-  GA016: [influence([], [{ type: 'rule', rule: { kind: 'meditateBonus', amount: 1 }, duration: 'turn' }])],
+  the_music_of_orpheus: [influence([], [{ type: 'rule', rule: { kind: 'meditateBonus', amount: 1 }, duration: 'turn' }])],
 
   // THE VENGEANCE OF THE ERINYES — Each player loses as much POWER as characters in their pantheon.
-  GA017: [confrontation([], [{ type: 'loseReserve', player: 'each', amount: { count: { who: 'you', zones: ['pantheon'] } } }])],
+  the_vengeance_of_the_erinyes: [confrontation([], [{ type: 'loseReserve', player: 'each', amount: { count: { who: 'you', zones: ['pantheon'] } } }])],
 
   // WAR TACTICS — No effect in a 1-vs-1 game.
-  GA018: [influence([], [], { unplayable: true })],
+  war_tactics: [influence([], [], { unplayable: true })],
 
   // ---- Binder batch of 2026-12-10 ----
 
   // URANIA — CONFRONTATION: Remove 1 POWER from your summoner: gain 2 POWER.
-  GS006: [confrontation([pay(1, carrier)], [gain(2)])],
+  urania: [confrontation([pay(1, carrier)], [gain(2)])],
 
   // PANDORA'S BOX — INFLUENCE: Shuffle the cards left in your oracles and deal them face down into 5 new oracles.
   //   Only while no card in your oracles has POWER on it (the user, 2026-12-10).
-  GA020: [influence([], [{ type: 'rebuildOracles', count: 5 }], { requires: { amount: { count: { who: 'you', zones: ['oracle'], kinds: ['character', 'resource', 'equipment', 'action', 'event'], minPower: 1 } }, atMost: 0 } })],
+  pandoras_box: [influence([], [{ type: 'rebuildOracles', count: 5 }], { requires: { amount: { count: { who: 'you', zones: ['oracle'], kinds: ['character', 'resource', 'equipment', 'action', 'event'], minPower: 1 } }, atMost: 0 } })],
 
   // ODYSSEY — CONFRONTATION: Each player must tire one of their characters on the battlefield.
-  GA021: [
+  odyssey: [
     confrontation([], [{ type: 'eachPlayer', effects: [{ type: 'tire', target: choose('Choose your fighter to tire', { who: 'you', zones: ['battlefield'] }) }] }]),
   ],
 
   // SCROLL OF THE TITANS — CONFRONTATION: Increase or reduce the battle margin by 2 (it stops at a tie).
-  GA022: [
+  scroll_of_the_titans: [
     confrontation(
       [],
       [
@@ -313,7 +313,7 @@ export const GREEK: Record<string, CardAbilities> = {
   ],
 
   // ATHENA'S OWL — static: SEER. INFLUENCE: Cancel a pantheon's ability (until end of turn).
-  GQ012: [
+  athenas_owl: [
     null,
     influence(
       [],

@@ -9,9 +9,9 @@ describe('collection filters', () => {
   });
 
   it('search matches names, Spanish names, traits and ability text, accent-insensitive', () => {
-    expect(run({ query: 'odin' }).map((d) => d.id)).toContain('NC001');
+    expect(run({ query: 'odin' }).map((d) => d.id)).toContain('odin');
     expect(run({ query: 'thunder' }).every((d) => d.traits.includes('THUNDER') || /thunder/i.test(JSON.stringify(d)))).toBe(true);
-    expect(run({ query: 'mjolnir thor' }).map((d) => d.id)).toEqual(expect.arrayContaining(['NC002']));
+    expect(run({ query: 'mjolnir thor' }).map((d) => d.id)).toEqual(expect.arrayContaining(['thor']));
     expect(run({ query: 'zzzz-no-card' })).toEqual([]);
   });
 

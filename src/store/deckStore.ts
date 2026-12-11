@@ -1,11 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { currentId } from '../data/catalog';
 import type { DeckList } from '../data/decks';
-
-const renameIds = (cards: Record<string, number>) =>
-  Object.fromEntries(Object.entries(cards).map(([id, n]) => [currentId(id), n]));
 
 interface DeckStore {
   /** Decks the player built, newest first. Saved on the phone. */
@@ -30,15 +26,11 @@ export const useDecks = create<DeckStore>()(
     }),
     {
       name: 'myths-decks',
-      version: 2,
+      version: 3,
       storage: createJSONStorage(() => AsyncStorage),
-      // v2: some cards changed id (see RENAMED_IDS).
-      migrate: (saved) => {
-        const s = saved as { decks?: DeckList[] };
-        return {
-          decks: (s.decks ?? []).map((d) => ({ ...d, pantheon: currentId(d.pantheon), gods: renameIds(d.gods), design: renameIds(d.design) })),
-        } as DeckStore;
-      },
+      // v3 (2026-12-11): cards got permanent internal ids (see docs/game-mechanics.md, Card ids); decks saved with the old
+      // catalog codes are dropped (the user's call).
+      migrate: () => ({ decks: [] }) as unknown as DeckStore,
     },
   ),
 );

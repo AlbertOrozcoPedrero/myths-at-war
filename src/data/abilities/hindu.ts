@@ -24,21 +24,21 @@ import {
 export const HINDU: Record<string, CardAbilities> = {
   // LOKA — static: Your characters can meditate in CONFRONTATION.
   //        INFLUENCE: Give the trait GOD to a character until your next INFLUENCE phase.
-  HT001: [
+  loka: [
     null,
     influence([], [{ type: 'modify', addTraits: ['GOD'], untilYourNextInfluence: true, target: choose('Choose a character', {}) }]),
   ],
 
   // NARAKA — CONFRONTATION: Tire your character with the trait SUMMONER: draw a card.
-  HT002: [confrontation([tire(choose('Choose your SUMMONER to tire', { who: 'you', traits: ['SUMMONER'] }))], [{ type: 'draw', amount: 1 }])],
+  naraka: [confrontation([tire(choose('Choose your SUMMONER to tire', { who: 'you', traits: ['SUMMONER'] }))], [{ type: 'draw', amount: 1 }])],
 
   // ---- Characters ----
 
   // VISHNU — CONFRONTATION: Your Hindu character gains as much POWER as needed to reach its MAX POWER.
-  HC001: [confrontation([], [{ type: 'fillPower', target: choose('Choose your Hindu character', { who: 'you', mythology: 'hindu' }) }])],
+  vishnu: [confrontation([], [{ type: 'fillPower', target: choose('Choose your Hindu character', { who: 'you', mythology: 'hindu' }) }])],
 
   // DURGA — CONFRONTATION: Destroy your mortal: draw cards equal to half its MAX POWER.
-  HC002: [
+  durga: [
     confrontation(
       [destroyCost(choose('Choose your mortal to destroy', { who: 'you', mortal: true, zones: IN_PLAY }, 'm'))],
       [{ type: 'draw', amount: { stat: 'maxPower', of: it('m'), half: true } }],
@@ -46,10 +46,10 @@ export const HINDU: Record<string, CardAbilities> = {
   ],
 
   // LAKSHMI — CONFRONTATION: All characters on the battlefield gain 1 POWER.
-  HC003: [confrontation([], [addPower(1, all({ zones: ['battlefield'] }))])],
+  lakshmi: [confrontation([], [addPower(1, all({ zones: ['battlefield'] }))])],
 
   // BHUDEVI — CONFRONTATION: Give -2 STRENGTH to your character that is not drained: gain 2 POWER on your character in your oracle.
-  HC004: [
+  bhudevi: [
     confrontation(
       [{ type: 'select', target: choose('Choose your character (not drained) to get -2 STRENGTH', { who: 'you', drained: false }, 'c') }],
       [
@@ -60,7 +60,7 @@ export const HINDU: Record<string, CardAbilities> = {
   ],
 
   // HANUMAN — INFLUENCE: Remove 1 POWER from Hanuman: create a spirit (character 1 STRENGTH / 2 MAX POWER) and gain 1 POWER on it.
-  HC005: [
+  hanuman: [
     influence(
       [pay(1, self)],
       [{ type: 'createCharacter', token: { key: 'hanuman-spirit', name: 'SPIRIT', attack: 1, power: 1, maxPower: 2 } }],
@@ -69,16 +69,16 @@ export const HINDU: Record<string, CardAbilities> = {
 
   // SHIVA — static: Can carry two weapons.
   //         CONFRONTATION: Remove 1 POWER from all your characters: gain as much POWER as you removed.
-  HC006: [null, confrontation([], [removePower(1, all({ who: 'you', zones: IN_PLAY })), gain({ removed: true })])],
+  shiva: [null, confrontation([], [removePower(1, all({ who: 'you', zones: IN_PLAY })), gain({ removed: true })])],
 
   // GAJENDRA — CONFRONTATION: Your opponent's next action that targets one or more characters must target Gajendra.
-  HC007: [confrontation([], [{ type: 'rule', rule: { kind: 'mustTarget' }, duration: 'turn' }])],
+  gajendra: [confrontation([], [{ type: 'rule', rule: { kind: 'mustTarget' }, duration: 'turn' }])],
 
   // GANESHA — INFLUENCE: Tire Ganesha: next turn all players play the TRANSFER phase after CONFRONTATION.
-  HC008: [influence([tire(self)], [{ type: 'phaseOrder', when: 'nextTurn', move: 'oracle', after: 'confrontation' }])],
+  ganesha: [influence([tire(self)], [{ type: 'phaseOrder', when: 'nextTurn', move: 'oracle', after: 'confrontation' }])],
 
   // BRAHMA — INFLUENCE: Reveal, or turn face down, a card in an oracle that has no POWER on it.
-  HC009: [
+  brahma: [
     influence(
       [],
       [
@@ -96,66 +96,66 @@ export const HINDU: Record<string, CardAbilities> = {
   ],
 
   // KALI — static: Can carry up to eight weapons.
-  HC010: [null],
+  kali: [null],
 
   // KRISHNA — INFLUENCE: Tire your mortal: give 2 POWER to your God.
-  HC011: [influence([tire(choose('Choose your mortal to tire', { who: 'you', mortal: true }))], [addPower(2, choose('Choose your God', { who: 'you', god: true }))])],
+  krishna: [influence([tire(choose('Choose your mortal to tire', { who: 'you', mortal: true }))], [addPower(2, choose('Choose your God', { who: 'you', god: true }))])],
 
   // KUBERA — CONFRONTATION: Gain 2 POWER.
-  HC012: [confrontation([], [gain(2)])],
+  kubera: [confrontation([], [gain(2)])],
 
   // MATAJI — INFLUENCE: Copy the ability of a mortal in your discard pile.
-  HC013: [
+  mataji: [
     influence([], [{ type: 'copyAbility', from: choose('Choose a mortal in your discard', { who: 'you', zones: ['discard'], mortal: true, hasAbility: true }), to: self }]),
   ],
 
   // VINATA — CONFRONTATION: Tire a character with the trait GOD.
-  HC014: [confrontation([], [{ type: 'tire', target: choose('Choose a God to tire', { god: true }) }])],
+  vinata: [confrontation([], [{ type: 'tire', target: choose('Choose a God to tire', { god: true }) }])],
 
   // BALI — CONFRONTATION: Permanently regain control of a character.
   // (Your own character that the opponent controls. Needs the `stolen` filter to work in matches().)
-  HC015: [
+  bali: [
     confrontation([], [{ type: 'takeControl', until: 'permanent', target: choose('Choose your character the opponent controls', { who: 'enemy', stolen: true, zones: IN_PLAY }) }]),
   ],
 
   // ---- Resources ----
 
   // NARMADA — CONFRONTATION: Tire Narmada: ready your character.
-  HR002: [confrontation([tire(self)], [{ type: 'ready', target: choose('Choose your tired character', { who: 'you' }) }])],
+  narmada: [confrontation([tire(self)], [{ type: 'ready', target: choose('Choose your tired character', { who: 'you' }) }])],
 
   // PATALA — INFLUENCE: Tire Patala: tire an equipment.
-  HR003: [influence([tire(self)], [{ type: 'tire', target: choose('Choose an equipment to tire', { kinds: ['equipment'] }) }])],
+  patala: [influence([tire(self)], [{ type: 'tire', target: choose('Choose an equipment to tire', { kinds: ['equipment'] }) }])],
 
   // PRAJAPATI — static: Your hand limit increases by 1.
-  HR004: [null],
+  prajapati: [null],
 
   // RED FORT OF AGRA — INFLUENCE: Tire Red Fort of Agra: look at the top two cards of your design deck; draw one.
-  HR005: [influence([tire(self)], [{ type: 'pickFromDesignTop', amount: 2 }])],
+  red_fort_of_agra: [influence([tire(self)], [{ type: 'pickFromDesignTop', amount: 2 }])],
 
   // ---- Events ----
 
   // SAMSARA — This turn, the REORGANIZATION phase is played before CONFRONTATION if it has not been played yet.
   //   Reorganization moves before Assignment + Confrontation; after the battle there's no second one.
-  HE001: [reveal([{ type: 'phaseOrder', when: 'thisTurn', move: 'reorganization', before: 'confrontation' }])],
+  samsara: [reveal([{ type: 'phaseOrder', when: 'thisTurn', move: 'reorganization', before: 'confrontation' }])],
 
   // WORLD DESTRUCTION — Tire all cards in play.
   // Every card in play: characters, resources, equipment, PORTAL and NEWS cards (pantheon cards aren't cards in play).
-  HE002: [
+  world_destruction: [
     reveal([
       { type: 'tire', target: all({ zones: [...IN_PLAY!, 'news'], kinds: ['character', 'resource', 'equipment', 'action'] }) },
     ]),
   ],
 
   // WORLD RENEWAL — This turn, the CONFRONTATION phase is played before INFLUENCE if it has not been played yet.
-  HE003: [reveal([{ type: 'phaseOrder', when: 'thisTurn', move: 'confrontation', before: 'influence' }])],
+  world_renewal: [reveal([{ type: 'phaseOrder', when: 'thisTurn', move: 'confrontation', before: 'influence' }])],
 
   // ---- Equipment ----
 
   // AMRITA — INFLUENCE: Permanently return a removed trait or ability to a character.
-  HQ001: [influence([], [{ type: 'restore', target: choose('Choose a character that lost a trait or ability', { zones: IN_PLAY, hasRemoved: true }) }])],
+  amrita: [influence([], [{ type: 'restore', target: choose('Choose a character that lost a trait or ability', { zones: IN_PLAY, hasRemoved: true }) }])],
 
   // KUMBHA — static (gods only, from the text); INFLUENCE: Destroy Kumbha: move your Hindu God from your discard pile to your pantheon.
-  HQ002: [
+  kumbha: [
     null,
     influence(
       [destroyCost(self)],
@@ -165,10 +165,10 @@ export const HINDU: Record<string, CardAbilities> = {
 
   // LINGA — static: Can only be equipped to mortals.
   //         CONFRONTATION: Remove 1 POWER from your reserve: gain 1 POWER on this character.
-  HQ003: [null, confrontation([reserve(1)], [addPower(1, carrier)])],
+  linga: [null, confrontation([reserve(1)], [addPower(1, carrier)])],
 
   // SUDARSHANA CHAKRA — static (gods only, from the text); INFLUENCE: Destroy a drained mortal.
-  HQ004: [null, influence([], [{ type: 'destroy', target: choose('Choose a drained mortal to destroy', { mortal: true, drained: true, zones: IN_PLAY }) }])],
+  sudarshana_chakra: [null, influence([], [{ type: 'destroy', target: choose('Choose a drained mortal to destroy', { mortal: true, drained: true, zones: IN_PLAY }) }])],
 
   // ---- Summons ----
 
@@ -176,33 +176,33 @@ export const HINDU: Record<string, CardAbilities> = {
   // Not encodable exactly: `untargetable` blocks every card and ability (yours and design cards too), the card only blocks other characters' abilities.
 
   // AKUPARA — INFLUENCE: For the rest of the turn, this character can't be targeted by other characters' abilities.
-  HS001: [influence([], [{ type: 'rule', rule: { kind: 'shieldFromCharacters' }, target: carrier, duration: 'turn' }])],
+  akupara: [influence([], [{ type: 'rule', rule: { kind: 'shieldFromCharacters' }, target: carrier, duration: 'turn' }])],
 
   // HIRANYAKASHIPU — INFLUENCE: Destroy Hiranyakashipu: after the reorganization phase, reveal all oracles and discard events without effect.
   // (Duration 'permanent': the rule is consumed at the start of the next turn; 'turn' would end before it fires.)
-  HS002: [influence([destroyCost(self)], [{ type: 'rule', rule: { kind: 'revealAllNextTurn', discardEvents: true }, duration: 'permanent' }])],
+  hiranyakashipu: [influence([destroyCost(self)], [{ type: 'rule', rule: { kind: 'revealAllNextTurn', discardEvents: true }, duration: 'permanent' }])],
 
   // VETALA — CONFRONTATION: Remove 1 POWER from an enemy character.
-  HS003: [confrontation([], [removePower(1, choose('Choose an enemy character', { who: 'enemy' }))])],
+  vetala: [confrontation([], [removePower(1, choose('Choose an enemy character', { who: 'enemy' }))])],
 
   // YAKSHAS — INFLUENCE: Destroy Yakshas: after the reorganization phase, reveal all oracles.
-  HS004: [influence([destroyCost(self)], [{ type: 'rule', rule: { kind: 'revealAllNextTurn', discardEvents: false }, duration: 'permanent' }])],
+  yakshas: [influence([destroyCost(self)], [{ type: 'rule', rule: { kind: 'revealAllNextTurn', discardEvents: false }, duration: 'permanent' }])],
 
   // ---- Design cards ----
 
   // CODES — INFLUENCE: Give the trait SUMMONER to a character permanently.
-  HA001: [influence([], [{ type: 'modify', addTraits: ['SUMMONER'], permanent: true, target: choose('Choose a character to become a SUMMONER', {}) }])],
+  codes: [influence([], [{ type: 'modify', addTraits: ['SUMMONER'], permanent: true, target: choose('Choose a character to become a SUMMONER', {}) }])],
 
   // DEATH OF MADHU AND KAITABHA — PORTAL. static: Your mortal characters cannot be destroyed.
   //   INFLUENCE: Put this card into play permanently in your pantheon.
-  HA002: [null, influence([], [{ type: 'putIntoPlay' }])],
+  death_of_madhu_and_kaitabha: [null, influence([], [{ type: 'putIntoPlay' }])],
 
   // DIWALI — PORTAL. static: Your characters in play cannot be controlled by other players.
   //   INFLUENCE: Put this card into play permanently in your pantheon.
-  HA003: [null, influence([], [{ type: 'putIntoPlay' }])],
+  diwali: [null, influence([], [{ type: 'putIntoPlay' }])],
 
   // HIRANYAGARBHA — INFLUENCE: Tire your resource: gain 2 POWER on your character.
-  HA004: [
+  hiranyagarbha: [
     influence(
       [tire(choose('Choose your resource to tire', { who: 'you', kinds: ['resource'], zones: ['pantheon'] }))],
       [addPower(2, choose('Choose your character', { who: 'you' }))],
@@ -210,7 +210,7 @@ export const HINDU: Record<string, CardAbilities> = {
   ],
 
   // REINCARNATION — INFLUENCE: Your character copies the ability of a mortal in your discard pile.
-  HA005: [
+  reincarnation: [
     influence(
       [],
       [
@@ -224,19 +224,19 @@ export const HINDU: Record<string, CardAbilities> = {
   ],
 
   // SONG OF SARASVATI — CONFRONTATION: Each player moves one of their characters to the pantheon.
-  HA006: [
+  song_of_sarasvati: [
     confrontation([], [{ type: 'eachPlayer', effects: [{ type: 'moveToPantheon', target: choose('Choose one of your fighters to move to your pantheon', { who: 'you', zones: ['battlefield'] }) }] }], {
       movesFighters: true,
     }),
   ],
 
   // SURYA — CONFRONTATION: Move a drained character to the battlefield.
-  HA007: [confrontation([], [{ type: 'moveToBattlefield', target: choose('Choose a drained character to move to the battlefield', { drained: true, zones: ['pantheon'] }) }], { movesFighters: true })],
+  surya: [confrontation([], [{ type: 'moveToBattlefield', target: choose('Choose a drained character to move to the battlefield', { drained: true, zones: ['pantheon'] }) }], { movesFighters: true })],
 
   // ---- Binder batch of 2026-12-10 ----
 
   // RISHIS — INFLUENCE: Tire your SEER: cancel an ability of a card (any card, until end of turn; always-on abilities stay).
-  HA009: [
+  rishis: [
     influence(
       [tire(choose('Choose your SEER to tire', { who: 'you', traits: ['SEER'] }))],
       [
@@ -262,10 +262,10 @@ export const HINDU: Record<string, CardAbilities> = {
   ],
 
   // RUDRA'S ATTACK — INFLUENCE: The player who wins the next confrontation draws two cards.
-  HA010: [influence([], [{ type: 'rule', rule: { kind: 'winnerGets', draw: 2 }, duration: 'turn' }])],
+  rudras_attack: [influence([], [{ type: 'rule', rule: { kind: 'winnerGets', draw: 2 }, duration: 'turn' }])],
 
   // VANARAS — CONFRONTATION: +2 STRENGTH to your unopposed character (only while the opponent has no fighters).
-  HA011: [
+  vanaras: [
     confrontation([], [{ type: 'modify', attack: 2, target: choose('Choose your fighter', { who: 'you' }) }], {
       requires: { amount: { count: { who: 'enemy', zones: ['battlefield'] } }, atMost: 0 },
     }),
@@ -273,21 +273,21 @@ export const HINDU: Record<string, CardAbilities> = {
 
   // HOLI — PORTAL. static: Your characters in play belong to your mythology.
   //   INFLUENCE: Put this card into play permanently in your pantheon.
-  HA012: [null, influence([], [{ type: 'putIntoPlay' }])],
+  holi: [null, influence([], [{ type: 'putIntoPlay' }])],
 
   // NIRVANA — ENVIRONMENT. CONFRONTATION: Gain 20 POWER.
-  HA013: [confrontation([], [gain(20)])],
+  nirvana: [confrontation([], [gain(20)])],
 
   // TAMIL NADU — INFLUENCE: Tire your SEER: draw a card.
-  HR006: [influence([tire(choose('Choose your SEER to tire', { who: 'you', traits: ['SEER'] }))], [{ type: 'draw', amount: 1 }])],
+  tamil_nadu: [influence([tire(choose('Choose your SEER to tire', { who: 'you', traits: ['SEER'] }))], [{ type: 'draw', amount: 1 }])],
 
   // ---- Binder photo p6 of 2026-12-10 ----
 
   // INDRA — INFLUENCE: Give the GOD trait to a character (until end of turn; the user, 2026-12-10).
-  HC016: [influence([], [{ type: 'modify', addTraits: ['GOD'], target: choose('Choose a character to become a GOD', { zones: IN_PLAY }) }])],
+  indra: [influence([], [{ type: 'modify', addTraits: ['GOD'], target: choose('Choose a character to become a GOD', { zones: IN_PLAY }) }])],
 
   // NARADA — INFLUENCE: Look at the top card of a design deck (either player's); put it on the top or the bottom.
-  HC017: [
+  narada: [
     influence(
       [],
       [
@@ -302,7 +302,7 @@ export const HINDU: Record<string, CardAbilities> = {
   ],
 
   // AGASTYA — INFLUENCE: Look at 3 cards of a design deck (either player's, the top 3) and put them back in any order.
-  HC018: [
+  agastya: [
     influence(
       [],
       [
@@ -317,25 +317,25 @@ export const HINDU: Record<string, CardAbilities> = {
   ],
 
   // DURVASAS — INFLUENCE: Destroy a PORTAL.
-  HC019: [influence([], [{ type: 'destroy', target: choose('Choose a PORTAL to destroy', { kinds: ['action'], traits: ['PORTAL'], zones: ['pantheon'] }) }])],
+  durvasas: [influence([], [{ type: 'destroy', target: choose('Choose a PORTAL to destroy', { kinds: ['action'], traits: ['PORTAL'], zones: ['pantheon'] }) }])],
 };
 
 /** Always-on abilities of these cards. */
 export const HINDU_STATICS: Record<string, StaticAbility[]> = {
   // LOKA — Your characters can meditate in CONFRONTATION.
-  HT001: [{ type: 'meditateInConfrontation' }],
+  loka: [{ type: 'meditateInConfrontation' }],
   // SHIVA — Can carry two weapons.
-  HC006: [{ type: 'weaponSlots', amount: 2 }],
+  shiva: [{ type: 'weaponSlots', amount: 2 }],
   // KALI — Can carry up to eight weapons.
-  HC010: [{ type: 'weaponSlots', amount: 8 }],
+  kali: [{ type: 'weaponSlots', amount: 8 }],
   // PRAJAPATI — Your hand limit increases by 1.
-  HR004: [{ type: 'handLimit', amount: 1 }],
+  prajapati: [{ type: 'handLimit', amount: 1 }],
   // LINGA — Can only be equipped to mortals.
-  HQ003: [{ type: 'equipRestriction', mortal: true }],
+  linga: [{ type: 'equipRestriction', mortal: true }],
   // DEATH OF MADHU AND KAITABHA — Your mortal characters cannot be destroyed.
-  HA002: [{ type: 'indestructibleAura', filter: { mortal: true } }],
+  death_of_madhu_and_kaitabha: [{ type: 'indestructibleAura', filter: { mortal: true } }],
   // DIWALI — Your characters in play cannot be controlled by other players.
-  HA003: [{ type: 'uncontrollable' }],
+  diwali: [{ type: 'uncontrollable' }],
   // HOLI — Your characters in play belong to your mythology.
-  HA012: [{ type: 'ownMythology' }],
+  holi: [{ type: 'ownMythology' }],
 };

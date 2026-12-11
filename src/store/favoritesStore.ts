@@ -15,6 +15,12 @@ export const useFavorites = create<FavoritesStore>()(
       ids: [],
       toggle: (id) => set((s) => ({ ids: s.ids.includes(id) ? s.ids.filter((x) => x !== id) : [...s.ids, id] })),
     }),
-    { name: 'myths-favorites', version: 1, storage: createJSONStorage(() => AsyncStorage) },
+    {
+      name: 'myths-favorites',
+      version: 2,
+      storage: createJSONStorage(() => AsyncStorage),
+      // v2 (2026-12-11): cards got permanent internal ids; favorites saved with the old catalog codes are dropped.
+      migrate: () => ({ ids: [] }) as unknown as FavoritesStore,
+    },
   ),
 );

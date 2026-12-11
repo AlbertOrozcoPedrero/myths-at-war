@@ -151,7 +151,7 @@ export default function DeckEditor() {
           return (
             <View>
               <View style={styles.cardBox}>
-                <CardFace named def={item} width={width - 4} />
+                <CardFace named era def={item} width={width - 4} />
               </View>
               {n > 0 &&
                 (tab === 'pantheon' ? (
@@ -180,6 +180,7 @@ export default function DeckEditor() {
       {open &&
         (open.kind === 'pantheon' ? (
           <Spotlight
+            era
             def={open}
             onClose={() => setOpen(null)}
             actions={[
@@ -196,7 +197,7 @@ export default function DeckEditor() {
             ]}
           />
         ) : (
-          <Spotlight def={open} onClose={() => setOpen(null)} actions={[favoriteAction(open.id, favorites, toggleFavorite)]} note={addProblem(deck, open, CATALOG) && count(open) < copyLimit(open) ? addProblem(deck, open, CATALOG)! : undefined}>
+          <Spotlight era def={open} onClose={() => setOpen(null)} actions={[favoriteAction(open.id, favorites, toggleFavorite)]} note={addProblem(deck, open, CATALOG) && count(open) < copyLimit(open) ? addProblem(deck, open, CATALOG)! : undefined}>
             <View style={styles.counter}>
               <PixelButton label="−" disabled={count(open) === 0} onPress={() => change(open, -1)} style={styles.countButton} />
               <Text style={styles.countText}>

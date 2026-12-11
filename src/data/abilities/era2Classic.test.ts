@@ -38,7 +38,7 @@ const GREEK_MORTAL = Object.values(CATALOG).find((d) => d.kind === 'character' &
 describe('ERA II classic abilities', () => {
   it('Achilles doubles the STRENGTH of his weapon', () => {
     let s = game('confrontation');
-    const achilles = put(s, 0, 'GC019', 3, 'battlefield');
+    const achilles = put(s, 0, 'achilles', 3, 'battlefield');
     attach(s, achilles, WEAPON);
     const before = attackOf(s, achilles);
     const weaponAttack = CATALOG[WEAPON].kind === 'equipment' ? (CATALOG[WEAPON] as { attack: number }).attack : 0;
@@ -48,7 +48,7 @@ describe('ERA II classic abilities', () => {
 
   it('Brenna: WARRIOR for good on a Norse character, this turn otherwise', () => {
     let s = game();
-    const brenna = put(s, 0, 'NC022', 3);
+    const brenna = put(s, 0, 'brenna', 3);
     const norse = put(s, 0, NORSE_MORTAL, 1);
     const greek = put(s, 0, GREEK_MORTAL, 1);
     s = pick(use(s, brenna), norse);
@@ -63,7 +63,7 @@ describe('ERA II classic abilities', () => {
 
   it("Izanami: the enemy's controller chooses between reserve and drain", () => {
     let s = game();
-    const izanami = put(s, 0, 'JC021', 3);
+    const izanami = put(s, 0, 'izanami', 3);
     const enemy = put(s, 1, NORSE_MORTAL, 2);
     s = pick(use(s, izanami), enemy);
     expect(s.pending?.player).toBe(1);
@@ -73,7 +73,7 @@ describe('ERA II classic abilities', () => {
 
   it('Shoggoth trades 1 MAX POWER for 1 STRENGTH, for good', () => {
     let s = game();
-    const shoggoth = put(s, 0, 'CC022', 1);
+    const shoggoth = put(s, 0, 'shoggoth', 1);
     const [mp, atk] = [maxPowerOf(s, shoggoth), attackOf(s, shoggoth)];
     s = use(s, shoggoth);
     expect(maxPowerOf(s, shoggoth)).toBe(mp - 1);
@@ -83,7 +83,7 @@ describe('ERA II classic abilities', () => {
 
   it('Kasai brings your SAMURAI back from the discard to the battlefield', () => {
     let s = game('confrontation');
-    const kasai = put(s, 0, 'JC022', 2, 'battlefield');
+    const kasai = put(s, 0, 'kasai', 2, 'battlefield');
     const samurai = Object.values(CATALOG).find((d) => d.kind === 'character' && d.traits.includes('SAMURAI'))!.id;
     const dead = put(s, 0, samurai, 0, 'godsDiscard');
     s = use(s, kasai);

@@ -41,28 +41,28 @@ export const HOME_SHOW: HomeShow = {
   fadeMs: 1300,
   delayMs: { left: 0, right: 3000 },
   left: [
-    card('JC001', 1, -0.588, -0.008), // Amaterasu
-    card('NC006', 1, -0.531, -0.018), // Baldr
-    card('GC009', 0.9, -0.418, -0.036), // Athena
-    card('JC019', 1, -0.567, -0.024), // Otohime
-    card('GC015', 1, -0.521, -0.086), // Dionysus
-    card('GS002', 0.95, -0.504, -0.007), // Melpomene
-    card('JC007B', 1, -0.581, -0.008), // O-Tengu
-    card('GA016', 1.061, -0.46, -0.012), // The Music of Orpheus
-    card('NC002', 1, -0.603, -0.061), // Thor
-    card('JC018', 1, -0.637, -0.041), // Koitashi
+    card('amaterasu', 1, -0.588, -0.008), // Amaterasu
+    card('baldr', 1, -0.531, -0.018), // Baldr
+    card('athena', 0.9, -0.418, -0.036), // Athena
+    card('otohime', 1, -0.567, -0.024), // Otohime
+    card('dionysus', 1, -0.521, -0.086), // Dionysus
+    card('melpomene', 0.95, -0.504, -0.007), // Melpomene
+    card('o_tengu', 1, -0.581, -0.008), // O-Tengu
+    card('the_music_of_orpheus', 1.061, -0.46, -0.012), // The Music of Orpheus
+    card('thor', 1, -0.603, -0.061), // Thor
+    card('koitashi', 1, -0.637, -0.041), // Koitashi
   ],
   right: [
-    card('GC010', 1, -0.478, -0.016), // Hera
-    card('AC005', 0.95, -0.554, -0.002), // Chicomecoatl
-    card('NC017', 0.95, -0.534, -0.002), // Hela
-    card('GS001', 0.95, -0.268, -0.009), // Calliope
-    card('AC008', 0.85, -0.504, -0.001), // Tezcatlipoca
-    card('JA009', 1.25, -0.739, -0.143), // Enlightenment
-    card('GS003', 0.95, -0.417, -0.003, true), // Clio
-    card('AC013', 1, -0.622, -0.007, true), // Xochiquetzal
-    card('GC024', 0.9, -0.569, -0.006, true), // Galatea
-    card('JA007', 1.1, -0.526, -0.108, true), // New Oracle
+    card('hera', 1, -0.478, -0.016), // Hera
+    card('chicomecoatl', 0.95, -0.554, -0.002), // Chicomecoatl
+    card('hela', 0.95, -0.534, -0.002), // Hela
+    card('calliope', 0.95, -0.268, -0.009), // Calliope
+    card('tezcatlipoca', 0.85, -0.504, -0.001), // Tezcatlipoca
+    card('enlightenment', 1.25, -0.739, -0.143), // Enlightenment
+    card('clio', 0.95, -0.417, -0.003, true), // Clio
+    card('xochiquetzal', 1, -0.622, -0.007, true), // Xochiquetzal
+    card('galatea', 0.9, -0.569, -0.006, true), // Galatea
+    card('new_oracle', 1.1, -0.526, -0.108, true), // New Oracle
   ],
 };
 
