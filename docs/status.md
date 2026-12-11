@@ -18,6 +18,9 @@ _Last updated: 2026-12-11._
   - Board marks (2026-12-11): both players' gems and gold frames show all phase long, whoever is acting; a card you may pick as a target shows a red crosshair on its bottom edge (the gem stays on top).
   - Picking an equipment or summon as a target (2026-12-11): its character lights up; tap it to fan its pieces and tap one (before, there was no way to pick one and the game got stuck). Test: "Target an equipment or summon".
   - Bigger numbers on board cards (2026-12-11): Settings → Numbers on board cards (Normal, Large, Larger, Huge), Large by default.
+  - Laurel and glow (2026-12-11): a gold laurel wreath around the first player's reserve badge; the half of the player who has to act glows white.
+  - Taking a move back (2026-12-11): Cancel works while choosing a played card's or ability's targets, after its costs are paid, until something hidden comes out. Test: "Cancel after paying (Mitsudomoe)".
+  - Collection and deck builder share one browser with more filters (what it does, STRENGTH, MAX POWER, trait) and ★ favorites; in the deck builder a tap adds a copy, the count badge takes one out, a long press reads the card (2026-12-11).
 - **Bot:** tries every legal move and plays the one that scores best.
 - **Cards and decks:**
   - the full catalog and a collection screen with filters;
