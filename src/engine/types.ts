@@ -307,6 +307,14 @@ export interface GameState {
   passes: number;
   /** Characters chosen for battle this turn. */
   assigned: string[];
+  /**
+   * Fast assign (a game option, the user's design 2026-12-11): in ASSIGNMENT both players assign at the same time,
+   * as many as they like, without taking turns; each passes once when done, and the fighters are revealed (move to
+   * the battlefield) when both have. Neither sees the other's picks before that.
+   */
+  fastAssign?: boolean;
+  /** Fast assign: who has passed (is done assigning) this phase. */
+  assignDone?: PlayerId[];
   lastBattle: BattleResult | null;
   winner: PlayerId | 'draw' | null;
   log: string[];

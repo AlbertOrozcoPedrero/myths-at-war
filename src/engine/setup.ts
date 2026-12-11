@@ -6,13 +6,15 @@ export interface NewGameOptions {
   seed: number;
   catalog: CardCatalog;
   decks: [Deck, Deck];
+  /** Fast assign: both players assign at once, revealed together (see `GameState.fastAssign`). */
+  fastAssign?: boolean;
 }
 
 /**
  * Builds a new game: shuffles both decks, deals the gods deck round-robin into
  * the oracles and draws the opening hand. The game starts in the POWER offer.
  */
-export function createGame({ seed, catalog, decks }: NewGameOptions): GameState {
+export function createGame({ seed, catalog, decks, fastAssign }: NewGameOptions): GameState {
   let rng = seed | 0;
   const cards: Record<string, CardInstance> = {};
   const defs: CardCatalog = {};
@@ -107,5 +109,6 @@ export function createGame({ seed, catalog, decks }: NewGameOptions): GameState 
     timingSwaps: [],
     borrowed: [],
     moveCount: 0,
+    ...(fastAssign ? { fastAssign: true, assignDone: [] } : {}),
   };
 }

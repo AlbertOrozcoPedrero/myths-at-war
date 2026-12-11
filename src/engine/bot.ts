@@ -31,9 +31,11 @@ function assignedAttack(state: GameState, id: string): number {
 }
 
 /** The army STRENGTH a player would have if the battle happened now, counting assigned characters. */
-export function projectedArmy(state: GameState, player: PlayerId): number {
+export function projectedArmy(state: GameState, player: PlayerId, viewer: PlayerId = player): number {
   const pl = state.players[player];
   let total = pl.battlefield.reduce((sum, id) => sum + fighterAttack(state, id), 0);
+  // Fast assign: the other player's picks are hidden until both have passed.
+  if (state.fastAssign && state.phase === 'assignment' && viewer !== player) return total;
   for (const id of state.assigned) if (controllerOf(state, id) === player && !pl.battlefield.includes(id)) total += assignedAttack(state, id);
   return total;
 }
@@ -75,7 +77,7 @@ export function evaluate(state: GameState, me: PlayerId): number {
   let score = sideValue(state, me) - sideValue(state, you);
   if (state.phase === 'assignment' || state.phase === 'confrontation') {
     // The battle is coming: count the margin it would take from the loser's reserve.
-    const margin = projectedArmy(state, me) - projectedArmy(state, you);
+    const margin = projectedArmy(state, me) - projectedArmy(state, you, me);
     const loser = margin > 0 ? you : me;
     const loss = Math.min(Math.abs(margin), state.players[loser].reserve);
     const lethal = loss > 0 && loss >= state.players[loser].reserve;

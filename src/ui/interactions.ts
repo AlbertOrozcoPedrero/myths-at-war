@@ -30,6 +30,8 @@ export function legalFor(state: GameState, me: PlayerId): Action[] {
  * priority; one more pass ends the phase.
  */
 export function passedPlayer(state: GameState): PlayerId | null {
+  // Fast assign: whoever is done assigning (both done ends the phase).
+  if (state.phase === 'assignment' && state.fastAssign) return state.assignDone?.length === 1 ? state.assignDone[0] : null;
   const alternating = state.phase === 'influence' || state.phase === 'assignment' || state.phase === 'confrontation';
   return alternating && state.passes > 0 ? other(state.priority) : null;
 }

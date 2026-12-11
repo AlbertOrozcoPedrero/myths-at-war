@@ -158,7 +158,9 @@ export function Scene({ scene }: { scene: SceneId }) {
   /** The row in your order: places you've arranged are kept, new cards go last. */
   const rowOf = (zone: 'pantheon' | 'battle', ids: string[]) => orderedHand(ids, boardOrder[zone]);
   // What else keeps two otherwise identical cards in separate stacks.
-  const stackExtra = (id: string) => `${active.has(id)}${picked.includes(id)}${state.assigned.includes(id)}`;
+  // Fast assign: the opponent's picks stay hidden until both have passed.
+  const seenAssigned = (id: string) => state.assigned.includes(id) && !(state.fastAssign && state.phase === 'assignment' && state.cards[id]?.owner !== me);
+  const stackExtra = (id: string) => `${active.has(id)}${picked.includes(id)}${seenAssigned(id)}`;
   // A crowded pantheon keeps each stack's cards together in the board's order (see `compactOrder`).
   const crowdedPantheon = (p: PlayerId) => state.players[p].pantheon.length >= CONFIG.ui.crowdedFrom;
   const orders = ([me, opp] as PlayerId[]).map((p) => {
@@ -291,7 +293,7 @@ export function Scene({ scene }: { scene: SceneId }) {
                 uses={live ? usesOf(id) : undefined}
                 ready={live && drag?.id !== id && (left?.own.get(id) ?? 0) > 0}
                 picked={live && picked.includes(id)}
-                assigned={live && state.phase === 'assignment' && state.assigned.includes(id) && drag?.id !== id}
+                assigned={live && state.phase === 'assignment' && seenAssigned(id) && drag?.id !== id}
                 hovered={live && dropHover === id}
                 // A held hand card's valid targets show its corners dimmed; the one under your finger, bright (and it grows).
                 target={live && !!selectedHand && active.has(id)}

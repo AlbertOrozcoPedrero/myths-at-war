@@ -343,8 +343,11 @@ export function actingPlayers(state: GameState): PlayerId[] {
       return state.chooser === null ? [] : [state.chooser];
     case 'oracle':
       return state.oracleStep ? [state.oracleStep.player] : [];
-    case 'influence':
     case 'assignment':
+      // Fast assign: both at once, until each has passed.
+      if (state.fastAssign) return ([0, 1] as PlayerId[]).filter((p) => !(state.assignDone ?? []).includes(p));
+      return [state.priority];
+    case 'influence':
     case 'confrontation':
       return [state.priority];
     case 'gameOver':

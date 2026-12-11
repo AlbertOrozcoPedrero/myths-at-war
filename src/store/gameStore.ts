@@ -4,6 +4,7 @@ import { CATALOG } from '../data/catalog';
 import { DEFAULT_DECKS, toDeck, type DeckList } from '../data/decks';
 import { actingPlayers, applyAction, createGame, EngineError, other, validate, type Action, type BattleResult, type GameState, type LogCard, type PlayerId } from '../engine';
 import { chooseBotAction } from '../engine/bot';
+import { useSettings } from './settingsStore';
 import { choiceScenes } from '../ui/interactions';
 import { findPlays, playSpeed, playTimeline, type Play } from '../ui/playShow';
 import { battleState } from '../ui/test/stage';
@@ -167,7 +168,9 @@ let errorTimer: ReturnType<typeof setTimeout> | null = null;
 const randomSeed = () => Date.now() % 2147483647;
 
 function buildGame(setup: GameSetup, seed: number): GameState {
-  return createGame({ seed, catalog: CATALOG, decks: [toDeck(setup.myDeck), toDeck(setup.opponentDeck)] });
+  // Online, the host's setting decides (the host builds the game).
+  const fastAssign = useSettings.getState().assignMode === 'fast';
+  return createGame({ seed, catalog: CATALOG, decks: [toDeck(setup.myDeck), toDeck(setup.opponentDeck)], fastAssign });
 }
 
 /** Whether moving from one state to another should bring the board back to the phase's scene. */

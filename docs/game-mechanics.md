@@ -116,6 +116,7 @@ Possible actions (passing ends nothing by itself and is not an action):
 ### Phase 3a — Assignment (first part of Confrontation)
 
 - Players choose which characters go to the **battlefield**. Assignments alternate; two passes in a row end the phase.
+- **Fast assign** (a game option in Settings, the user's design 2026-12-11; online, the host's choice): both players assign at the same time, as many characters as they want, without taking turns, then each passes **once**. Neither sees the other's picks until both have passed; then every fighter moves to the battlefield together. A player who has passed can't assign any more. Costs and abilities triggered by assigning work as usual.
 - At the end, every assigned character that is **ready and has POWER** moves to the battlefield **paying 1 POWER** (from itself).
 - Tired characters can't be assigned.
 

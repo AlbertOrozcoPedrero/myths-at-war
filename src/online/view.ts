@@ -57,7 +57,11 @@ export function viewFor(state: GameState, viewer: PlayerId, catalog: CardCatalog
   const extraDefs: CardCatalog = {};
   for (const [id, d] of Object.entries(state.defs)) if (!catalog[id]) extraDefs[id] = d;
 
-  const sent: Partial<GameState> = { ...state, cards, offers, pending, rng: 0 };
+  // Fast assign: the other player's picks stay secret until both have passed (the fighters then move out).
+  const assigned =
+    state.fastAssign && state.phase === 'assignment' ? state.assigned.filter((id) => state.players[viewer].pantheon.includes(id)) : state.assigned;
+
+  const sent: Partial<GameState> = { ...state, cards, offers, pending, assigned, rng: 0 };
   delete sent.defs;
   return { state: sent as Omit<GameState, 'defs'>, extraDefs };
 }

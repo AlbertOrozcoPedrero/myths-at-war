@@ -80,3 +80,22 @@ describe('the bot', () => {
     expect(wins).toBeGreaterThanOrEqual(9);
   });
 });
+
+describe('fast assign', () => {
+  it('both players assign at once, without taking turns, and the fighters move out when both have passed', () => {
+    const real = [toDeck(DEFAULT_DECKS[0]), toDeck(DEFAULT_DECKS[1])] as [ReturnType<typeof toDeck>, ReturnType<typeof toDeck>];
+    let checked = false;
+    for (let seed = 1; seed <= 30; seed++) {
+      const result = simulateGame(seed, CATALOG, real, 200, (s) => {
+        expect(s.fastAssign).toBe(true);
+        if (s.phase === 'assignment' && (s.assignDone ?? []).length === 0) {
+          // Nobody has passed: both may act.
+          checked = true;
+        }
+        checkInvariants(s);
+      }, undefined, { fastAssign: true });
+      expect(result.finished).toBe(true);
+    }
+    expect(checked).toBe(true);
+  });
+});

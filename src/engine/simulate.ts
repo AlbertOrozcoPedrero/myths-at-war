@@ -19,8 +19,10 @@ export function simulateGame(
   onStep?: (s: GameState) => void,
   /** The bot playing each side (both use the main bot by default). */
   bots: [Bot, Bot] = [chooseBotAction, chooseBotAction],
+  /** Game options (fast assign). */
+  options: { fastAssign?: boolean } = {},
 ): SimulationResult {
-  let state = createGame({ seed, catalog, decks });
+  let state = createGame({ seed, catalog, decks, ...options });
   let botRng = seed ^ 0x5bd1e995;
   let actions = 0;
   while (state.phase !== 'gameOver' && state.turn <= maxTurns) {

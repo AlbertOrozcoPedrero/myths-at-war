@@ -336,6 +336,12 @@ export function applyAction(state: GameState, action: Action): GameState {
     }
 
     case 'pass':
+      // Fast assign: each player passes once; when both have, the fighters are revealed.
+      if (s.phase === 'assignment' && s.fastAssign) {
+        s.assignDone = [...(s.assignDone ?? []), p];
+        if (s.assignDone.length >= 2) endAlternatingPhase(s);
+        break;
+      }
       s.passes += 1;
       if (s.passes >= CONFIG.passesToEndPhase) endAlternatingPhase(s);
       else s.priority = other(s.priority);
@@ -528,6 +534,8 @@ function startAlternatingPhase(s: GameState, phase: 'influence' | 'assignment' |
 
 function afterAlternatingAction(s: GameState) {
   s.passes = 0;
+  // Fast assign: nobody takes turns.
+  if (s.phase === 'assignment' && s.fastAssign) return;
   // Voyage of Brendan: a few actions in a row.
   const extra = s.extraActions;
   if (extra && extra.player === s.priority && extra.left > 0) {
@@ -547,6 +555,7 @@ function endAlternatingPhase(s: GameState) {
       startNextPhase(s);
       break;
     case 'assignment':
+      if (s.fastAssign) s.assignDone = [];
       moveToBattlefield(s);
       startNextPhase(s);
       break;

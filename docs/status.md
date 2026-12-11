@@ -13,6 +13,8 @@ _Last updated: 2026-12-11._
   - Tiring only chooses ready cards and readying only tired ones, for costs and effects (2026-12-11), so card data no longer says `tired` for it; 10 cards (Thor, Ymir, War Paint…) could tire an already tired card before.
   - Loka lets characters on the battlefield meditate in CONFRONTATION too (2026-12-11).
   - Always-on abilities can't be cancelled or removed, on any card (2026-12-11): cancelling "the abilities" of a card (Nyar Knocks at Your Door, Cthulhu, Mictlan…) takes only the ones it uses (Loka keeps its meditation, Underworld its discount, Houou stays indestructible).
+  - **Fast assign** (a Settings option, 2026-12-11): both players assign at once, as many as they like, and pass once; picks stay hidden until both have passed (see game-mechanics.md, Assignment).
+- **Settings screen** (main menu): Assignment Classic / Fast assign.
 - **Bot:** tries every legal move and plays the one that scores best.
 - **Cards and decks:**
   - the full catalog and a collection screen with filters;
