@@ -379,9 +379,20 @@ function targetsOf(step: Cost | Effect): [string, Target][] {
   const out: [string, Target][] = [];
   for (const k of TARGET_KEYS) {
     const v = (step as Record<string, unknown>)[k];
-    if (v && typeof v === 'object') out.push([k, v as Target]);
+    if (v && typeof v === 'object') out.push([k, implicitTired(step, k, v as Target)]);
   }
   return out;
+}
+
+/**
+ * Tiring can only choose a ready card and readying only a tired one (the user's rule, 2026-12-11),
+ * for costs and effects alike, so no card has to say "ready" or "tired" for it.
+ */
+function implicitTired(step: Cost | Effect, key: string, t: Target): Target {
+  if (key !== 'target' || !('choose' in t)) return t;
+  if (step.type === 'tire') return { ...t, choose: { ...t.choose, tired: false } };
+  if (step.type === 'ready') return { ...t, choose: { ...t.choose, tired: true } };
+  return t;
 }
 
 /** Your fighters that can still give 1 POWER to a split cost. */

@@ -10,6 +10,7 @@ _Last updated: 2026-12-11._
   - Deck rules: GOD and GODDESS cards are unique (one copy each); at most 2 BATTLE cards per deck.
   - The oracle discard: once a turn, after the reveal and before your first POWER move.
   - ATTACK is called STRENGTH everywhere players see it (2026-12-11: the Spanish cards say F, Fuerza); the code still says `attack`.
+  - Tiring only chooses ready cards and readying only tired ones, for costs and effects (2026-12-11), so card data no longer says `tired` for it; 10 cards (Thor, Ymir, War Paint…) could tire an already tired card before.
 - **Bot:** tries every legal move and plays the one that scores best.
 - **Cards and decks:**
   - the full catalog and a collection screen with filters;

@@ -60,7 +60,7 @@ export const AZTEC: Record<string, CardAbilities> = {
   AC008: [influence([], [{ type: 'newOracle', from: choose('Choose a character in your discard', { who: 'you', zones: ['discard'] }) }])],
 
   // TLALOC — Tire an enemy character.
-  AC009: [confrontation([], [{ type: 'tire', target: choose('Choose an enemy to tire', { who: 'enemy', tired: false }) }])],
+  AC009: [confrontation([], [{ type: 'tire', target: choose('Choose an enemy to tire', { who: 'enemy' }) }])],
 
   // OCELOTL — Ready Ocelotl (can be used while tired).
   AC010: [confrontation([], [{ type: 'ready', target: self }], { whileTired: true })],
@@ -72,7 +72,7 @@ export const AZTEC: Record<string, CardAbilities> = {
   AC013: [confrontation([pay(1, self)], [{ type: 'destroy', target: choose('Choose an equipment to destroy', { kinds: ['equipment'], zones: IN_PLAY }) }])],
 
   // ACAMAPICHTLI — Ready your Aztec character.
-  AC015: [confrontation([], [{ type: 'ready', target: choose('Choose your tired Aztec character', { who: 'you', mythology: 'aztec', tired: true }) }])],
+  AC015: [confrontation([], [{ type: 'ready', target: choose('Choose your tired Aztec character', { who: 'you', mythology: 'aztec' }) }])],
 
   // XIPE-TOTEC — Your Aztec summoner copies an ability of an opponent's resource.
   AC016: [
@@ -98,7 +98,7 @@ export const AZTEC: Record<string, CardAbilities> = {
   AR001: [influence([tire(self), pay(1, choose('Choose your character to pay 1 POWER', { who: 'you' }))], [gain(3)])],
 
   // PYRAMID OF THE MOON — Tire: ready your character.
-  AR002: [influence([tire(self)], [{ type: 'ready', target: choose('Choose your tired character', { who: 'you', tired: true }) }])],
+  AR002: [influence([tire(self)], [{ type: 'ready', target: choose('Choose your tired character', { who: 'you' }) }])],
 
   // MAIZE MAZES — Tire: remove 1 POWER from an enemy character.
   AR003: [confrontation([tire(self)], [removePower(1, choose('Choose an enemy character', { who: 'enemy' }))])],
@@ -211,7 +211,7 @@ export const AZTEC: Record<string, CardAbilities> = {
   AA013: [influence([], [{ type: 'destroy', target: choose('Choose a character with 0 MAX POWER', { maxMaxPower: 0, zones: IN_PLAY }) }])],
 
   // THE WARRIOR'S OFFERING (binder batch of 2026-12-10) — CONFRONTATION: Tire an enemy character.
-  AA016: [confrontation([], [{ type: 'tire', target: choose('Choose an enemy character to tire', { who: 'enemy', tired: false }) }])],
+  AA016: [confrontation([], [{ type: 'tire', target: choose('Choose an enemy character to tire', { who: 'enemy' }) }])],
 
   // TONATIUH (binder photo p6 of 2026-12-10) — INFLUENCE: Give +1 STRENGTH to your Aztec WARRIORS.
   AC024: [influence([], [{ type: 'modify', attack: 1, target: all({ who: 'you', zones: IN_PLAY, traits: ['WARRIOR'], mythology: 'aztec' }) }])],

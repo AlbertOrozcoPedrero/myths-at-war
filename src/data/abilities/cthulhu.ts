@@ -29,7 +29,7 @@ export const CTHULHU: Record<string, CardAbilities> = {
   CT001: [influence([], [{ type: 'createCharacter', token: CULTIST }])],
 
   // K'N-YAN — Tire an opposing resource.
-  CT002: [influence([], [{ type: 'tire', target: choose('Choose an enemy resource', { who: 'enemy', kinds: ['resource'], zones: ['pantheon'], tired: false }) }])],
+  CT002: [influence([], [{ type: 'tire', target: choose('Choose an enemy resource', { who: 'enemy', kinds: ['resource'], zones: ['pantheon'] }) }])],
 
   // CTHULHU — Destroy your mortal: permanently remove the text of a pantheon.
   CC001: [influence([yourMortal('Choose your mortal to destroy')], [{ type: 'silence', duration: 'permanent', target: { ref: 'enemyPantheon' } }])],
@@ -65,7 +65,7 @@ export const CTHULHU: Record<string, CardAbilities> = {
   ],
 
   // WILBUR — Ready a CREATURE.
-  CC007: [influence([], [{ type: 'ready', target: choose('Choose a tired CREATURE', { traits: ['CREATURE'], tired: true }) }])],
+  CC007: [influence([], [{ type: 'ready', target: choose('Choose a tired CREATURE', { traits: ['CREATURE'] }) }])],
 
   // NIGHTGAUNT — Give +1 STRENGTH to all your MADMEN.
   CC009: [confrontation([], [{ type: 'modify', attack: 1, target: all({ who: 'you', traits: ['MADMAN'] }) }])],
@@ -74,7 +74,7 @@ export const CTHULHU: Record<string, CardAbilities> = {
   CC010: [influence([], [{ type: 'modify', attack: -1, target: choose('Choose a god', { traits: ['GOD'] }) }])],
 
   // HASTUR — Tire a DEMON or GREAT OLD ONE.
-  CC011: [influence([], [{ type: 'tire', target: choose('Choose a DEMON or GREAT OLD ONE', { traits: ['DEMON', 'GREAT OLD ONE'], tired: false }) }])],
+  CC011: [influence([], [{ type: 'tire', target: choose('Choose a DEMON or GREAT OLD ONE', { traits: ['DEMON', 'GREAT OLD ONE'] }) }])],
 
   // ITHAQUA — Remove 1 POWER from Ithaqua: move your character to the battlefield.
   CC012: [confrontation([pay(1, self)], [{ type: 'moveToBattlefield', target: choose('Choose your character in the pantheon', { who: 'you', zones: ['pantheon'] }) }])],
@@ -144,7 +144,7 @@ export const CTHULHU: Record<string, CardAbilities> = {
   CQ005: [confrontation([], [{ type: 'fillPower', target: carrier }, { type: 'destroy', target: self }])],
 
   // MASK — (static); Tire a MADMAN.
-  CQ006: [null, confrontation([], [{ type: 'tire', target: choose('Choose a MADMAN to tire', { traits: ['MADMAN'], tired: false }) }])],
+  CQ006: [null, confrontation([], [{ type: 'tire', target: choose('Choose a MADMAN to tire', { traits: ['MADMAN'] }) }])],
 
   // ELDER SIGN — Gain 1 POWER.
   CS001: [influence([], [gain(1)])],
@@ -241,7 +241,7 @@ export const CTHULHU: Record<string, CardAbilities> = {
   CA018: [influence([], [addPower(2, choose('Choose a god in your oracle', { who: 'you', zones: ['oracle'], god: true }))])],
 
   // THE BEAST IN THE CAVE — Tire a mortal.
-  CA019: [influence([], [{ type: 'tire', target: choose('Choose a mortal to tire', { mortal: true, tired: false }) }])],
+  CA019: [influence([], [{ type: 'tire', target: choose('Choose a mortal to tire', { mortal: true }) }])],
 
   // THE CATS OF ULTHAR — Choose a character; nothing can choose it this turn.
   CA020: [influence([], [{ type: 'untargetable', target: choose('Choose a character to protect', { zones: IN_PLAY }) }])],

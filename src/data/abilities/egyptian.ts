@@ -50,7 +50,7 @@ export const EGYPTIAN: Record<string, CardAbilities> = {
   // RA — Tire and drain your mortal: give Ra as much POWER and STRENGTH as the POWER removed.
   EC001: [
     influence(
-      [tire(choose('Choose your mortal to tire and drain', { who: 'you', mortal: true, tired: false }, 'm')), drainCost(it('m'))],
+      [tire(choose('Choose your mortal to tire and drain', { who: 'you', mortal: true }, 'm')), drainCost(it('m'))],
       [
         { type: 'addPower', amount: { removed: true }, target: self },
         { type: 'modify', attack: { removed: true }, target: self },
@@ -65,7 +65,7 @@ export const EGYPTIAN: Record<string, CardAbilities> = {
   EC003: [influence([pay(1, self)], [{ type: 'moveToPantheon', target: choose('Choose your mortal in an oracle', { who: 'you', zones: ['oracle'], mortal: true }) }])],
 
   // ANUBIS — Tire a summon.
-  EC004: [influence([], [{ type: 'tire', target: choose('Choose a summon to tire', { kinds: ['equipment'], summon: true, tired: false, zones: IN_PLAY }) }])],
+  EC004: [influence([], [{ type: 'tire', target: choose('Choose a summon to tire', { kinds: ['equipment'], summon: true, zones: IN_PLAY }) }])],
 
   // HATHOR — Drain Hathor: gain as much POWER as you removed, split among the characters in your army.
   EC005: [confrontation([drainCost(self)], [{ type: 'distribute', amount: { removed: true }, target: choose('Give 1 POWER to your fighter', { who: 'you', zones: ['battlefield'] }) }])],
@@ -80,7 +80,7 @@ export const EGYPTIAN: Record<string, CardAbilities> = {
   EC008: [confrontation([], [removePower(2, choose('Choose a character', {}))])],
 
   // SETH — Tire an enemy resource.
-  EC009: [influence([], [{ type: 'tire', target: choose('Choose an enemy resource', { who: 'enemy', kinds: ['resource'], zones: ['pantheon'], tired: false }) }])],
+  EC009: [influence([], [{ type: 'tire', target: choose('Choose an enemy resource', { who: 'enemy', kinds: ['resource'], zones: ['pantheon'] }) }])],
 
   // RAMESSES II — Remove 1 POWER from every character with less MAX POWER than Ramesses II.
   EC010: [confrontation([], [removePower(1, all({ zones: IN_PLAY, maxPowerVs: { ref: 'self', cmp: 'lt' } }))])],
@@ -157,7 +157,7 @@ export const EGYPTIAN: Record<string, CardAbilities> = {
   EE003: [reveal([{ type: 'loseReserve', player: 'each', amount: 1 }])],
 
   // CLEOPATRA'S BATH — Tire a god and give it +2 POWER.
-  EE004: [reveal([{ type: 'tire', target: choose('Choose a god', { god: true, tired: false, zones: IN_PLAY }, 'g') }, addPower(2, it('g'))])],
+  EE004: [reveal([{ type: 'tire', target: choose('Choose a god', { god: true, zones: IN_PLAY }, 'g') }, addPower(2, it('g'))])],
 
   // SCORPION KING'S MACE — Remove the STRENGTH penalties from this character.
   EQ001: [confrontation([], [{ type: 'clearAttackChanges', which: 'penalties', target: carrier }])],
@@ -178,7 +178,7 @@ export const EGYPTIAN: Record<string, CardAbilities> = {
   ES001: [influence([], [{ type: 'silence', duration: 'turn', oneAbility: true, target: choose('Choose a character to cancel', { zones: IN_PLAY, hasAbility: true }) }])],
 
   // BLOOD IN THE NILE — Tire this summoner: tire an opposing resource.
-  ES002: [influence([tire(carrier)], [{ type: 'tire', target: choose('Choose an enemy resource', { who: 'enemy', kinds: ['resource'], zones: ['pantheon'], tired: false }) }])],
+  ES002: [influence([tire(carrier)], [{ type: 'tire', target: choose('Choose an enemy resource', { who: 'enemy', kinds: ['resource'], zones: ['pantheon'] }) }])],
 
   // PLAGUE OF LOCUSTS — Destroy it: all players lose as much POWER as their number of oracles.
   ES003: [confrontation([destroyCost(self)], [{ type: 'loseReserve', player: 'each', amount: { oracles: true } }])],
@@ -222,7 +222,7 @@ export const EGYPTIAN: Record<string, CardAbilities> = {
   // GAZE OF KHAFRE — Tire and drain your mortal: remove as much POWER as drained from the opponent's reserve, maximum 2.
   EA004: [
     influence(
-      [tire(choose('Choose your mortal to tire and drain', { who: 'you', mortal: true, tired: false }, 'm')), drainCost(it('m'))],
+      [tire(choose('Choose your mortal to tire and drain', { who: 'you', mortal: true }, 'm')), drainCost(it('m'))],
       [{ type: 'loseReserve', player: 'opponent', amount: { removed: true, max: 2 } }],
     ),
   ],
@@ -237,13 +237,13 @@ export const EGYPTIAN: Record<string, CardAbilities> = {
   EA007: [confrontation([tire(choose('Choose your god to tire', { who: 'you', god: true, zones: IN_PLAY }))], [{ type: 'loseReserve', player: 'opponent', amount: 1 }])],
 
   // ANKH — Ready your character.
-  EA008: [influence([], [{ type: 'ready', target: choose('Choose your tired character', { who: 'you', tired: true }) }])],
+  EA008: [influence([], [{ type: 'ready', target: choose('Choose your tired character', { who: 'you' }) }])],
 
   // THE MUMMY'S CURSE — Until your next influence phase, festivals are discarded without effect.
   EA009: [influence([], [{ type: 'rule', rule: { kind: 'festivalsCancelled' }, duration: 'untilYourNextInfluence' }])],
 
   // CROCODILE PENS — Tire an equipment.
-  EA010: [influence([], [{ type: 'tire', target: choose('Choose an equipment to tire', { kinds: ['equipment'], tired: false, zones: IN_PLAY }) }])],
+  EA010: [influence([], [{ type: 'tire', target: choose('Choose an equipment to tire', { kinds: ['equipment'], zones: IN_PLAY }) }])],
 
   // DEATH BLOW — Remove 2 POWER from a mortal.
   EA011: [influence([], [removePower(2, choose('Choose a mortal', { mortal: true }))])],

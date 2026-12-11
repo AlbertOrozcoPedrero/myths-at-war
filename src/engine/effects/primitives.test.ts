@@ -295,6 +295,25 @@ describe('effect language: lasting rules, oracles and hands', () => {
   });
 });
 
+describe('tiring and readying', () => {
+  it('tiring only chooses ready cards, readying only tired ones, without the card saying so', () => {
+    let s = influence();
+    const ready = put(s, 1, 'JC009', 1);
+    const tired = put(s, 1, 'JC009', 1);
+    s.cards[tired].tired = true;
+    const tire = source(s, { costs: [], effects: [{ type: 'tire', target: { choose: { who: 'enemy' }, prompt: 'Tire' } }] });
+    s = use(s, tire);
+    expect(s.pending?.options).toEqual([ready]);
+    s = pick(s, [ready], 0);
+    const wake = source(s, { costs: [], effects: [{ type: 'ready', target: { choose: { who: 'enemy' }, prompt: 'Ready' } }] });
+    const fresh = put(s, 1, 'JC009', 1);
+    s.priority = 0;
+    s = use(s, wake);
+    expect(s.pending?.options).toEqual([ready, tired]);
+    expect(s.pending?.options).not.toContain(fresh);
+  });
+});
+
 describe('effect language: control and battle resolutions', () => {
   it('taking control is permanent; destroyed, the card goes to its owner’s discard', () => {
     let s = influence();

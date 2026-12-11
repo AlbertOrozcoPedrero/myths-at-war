@@ -83,11 +83,11 @@ export const SUMERIAN: Record<string, CardAbilities> = {
   MC007: [confrontation([pay(1, self)], [{ type: 'silence', duration: 'turn', oneAbility: true, target: choose('Choose a character to cancel', { hasAbility: true }) }])],
 
   // ISHTAR — INFLUENCE: Ready your Sumerian character.
-  MC008: [influence([], [{ type: 'ready', target: choose('Choose your tired Sumerian character', { who: 'you', mythology: 'sumerian', tired: true }) }])],
+  MC008: [influence([], [{ type: 'ready', target: choose('Choose your tired Sumerian character', { who: 'you', mythology: 'sumerian' }) }])],
 
   // NINURTA — static: Can carry two weapons.
   //           CONFRONTATION: Tire a character with fewer equipment than Ninurta.
-  MC009: [null, confrontation([], [{ type: 'tire', target: choose('Choose a character with fewer equipment than Ninurta', { fewerEquipmentThan: 'self', tired: false }) }])],
+  MC009: [null, confrontation([], [{ type: 'tire', target: choose('Choose a character with fewer equipment than Ninurta', { fewerEquipmentThan: 'self' }) }])],
 
   // GILGAMESH — INFLUENCE: Give 2 POWER to Enkidu.
   MC010: [influence([], [{ type: 'addPower', amount: 2, target: choose('Choose Enkidu', { name: 'ENKIDU' }) }])],
@@ -116,7 +116,7 @@ export const SUMERIAN: Record<string, CardAbilities> = {
   MC017: [influence([], [{ type: 'modify', attack: 1, target: all({ traits: ['KING', 'QUEEN'] }) }])],
 
   // NABU — CONFRONTATION: Tire a resource.
-  MC018: [confrontation([], [{ type: 'tire', target: choose('Choose a resource to tire', { kinds: ['resource'], zones: ['pantheon'], tired: false }) }])],
+  MC018: [confrontation([], [{ type: 'tire', target: choose('Choose a resource to tire', { kinds: ['resource'], zones: ['pantheon'] }) }])],
 
   // ASHURBANIPAL — static: Cannot be destroyed.
   MC020: [null],
@@ -133,7 +133,7 @@ export const SUMERIAN: Record<string, CardAbilities> = {
   MR002: [null],
 
   // ETEMENANKI — CONFRONTATION: Tire Etemenanki: tire a character.
-  MR003: [confrontation([tire(self)], [{ type: 'tire', target: choose('Choose a character to tire', { tired: false }) }])],
+  MR003: [confrontation([tire(self)], [{ type: 'tire', target: choose('Choose a character to tire', {}) }])],
 
   // HANGING GARDENS OF BABYLON — INFLUENCE: Tire your character and gain 4 POWER on it.
   MR004: [
@@ -219,7 +219,7 @@ export const SUMERIAN: Record<string, CardAbilities> = {
   // ---- Design cards ----
 
   // FLIGHT OF ADAPA — INFLUENCE: Tire a character with more STRENGTH than MAX POWER.
-  MA001: [influence([], [{ type: 'tire', target: choose('Choose a character with more STRENGTH than MAX POWER', { attackAboveMaxPower: true, tired: false }) }])],
+  MA001: [influence([], [{ type: 'tire', target: choose('Choose a character with more STRENGTH than MAX POWER', { attackAboveMaxPower: true }) }])],
 
   // ISHTAR'S GAZE — INFLUENCE: Reduce by 1 POWER the assignment cost of the next two characters assigned.
   MA002: [influence([], [{ type: 'rule', rule: { kind: 'nextAssignCost', amount: -1, count: 2 }, duration: 'turn' }])],
@@ -238,7 +238,7 @@ export const SUMERIAN: Record<string, CardAbilities> = {
       [
         {
           type: 'eachPlayer',
-          effects: [{ type: 'tire', target: choose('Tire your character or resource in your pantheon', { who: 'you', kinds: ['character', 'resource'], zones: ['pantheon'], tired: false }) }],
+          effects: [{ type: 'tire', target: choose('Tire your character or resource in your pantheon', { who: 'you', kinds: ['character', 'resource'], zones: ['pantheon'] }) }],
         },
       ],
     ),
@@ -246,7 +246,7 @@ export const SUMERIAN: Record<string, CardAbilities> = {
 
   // PAZUZU AND LAMASHTU — CONFRONTATION: Move your character to the pantheon: tire an enemy character.
   MA006: [
-    confrontation([{ type: 'moveToPantheon', target: payer }], [{ type: 'tire', target: choose('Choose an enemy character to tire', { who: 'enemy', tired: false }) }], {
+    confrontation([{ type: 'moveToPantheon', target: payer }], [{ type: 'tire', target: choose('Choose an enemy character to tire', { who: 'enemy' }) }], {
       movesFighters: true,
     }),
   ],

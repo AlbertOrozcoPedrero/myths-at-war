@@ -43,7 +43,7 @@ export const VOODOO: Record<string, CardAbilities> = {
 
   // DAMBALLA WEDO — CONFRONTATION: Tire up to two characters with at least one voodoo counter.
   VC002: [
-    confrontation([], [{ type: 'tire', target: { choose: { minCounters: 1, tired: false }, prompt: 'Choose up to two characters with a voodoo counter', min: 0, max: 2 } }]),
+    confrontation([], [{ type: 'tire', target: { choose: { minCounters: 1 }, prompt: 'Choose up to two characters with a voodoo counter', min: 0, max: 2 } }]),
   ],
 
   // ERZULIE FREDA — CONFRONTATION: Put two voodoo counters on an enemy character.
@@ -108,7 +108,7 @@ export const VOODOO: Record<string, CardAbilities> = {
   VC013: [confrontation([], [{ type: 'modify', attack: -1, target: choose('Choose an enemy character', { who: 'enemy' }) }])],
 
   // LENGLENSOU — CONFRONTATION: Tire a character with at least one voodoo counter.
-  VC014: [confrontation([], [{ type: 'tire', target: choose('Choose a character with a voodoo counter', { minCounters: 1, tired: false }) }])],
+  VC014: [confrontation([], [{ type: 'tire', target: choose('Choose a character with a voodoo counter', { minCounters: 1 }) }])],
 
   // MAMBO — INFLUENCE: Gain 1 POWER for each resource in your exile.
   VC015: [influence([], [gain({ count: { who: 'you', zones: ['exile'], kinds: ['resource'] } })])],

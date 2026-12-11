@@ -25,7 +25,7 @@ export const NORSE: Record<string, CardAbilities> = {
   NT001: [influence([], [{ type: 'addPower', amount: 2, target: choose('Choose your Norse character in an oracle', { who: 'you', zones: ['oracle'], mythology: 'norse' }) }])],
 
   // ODIN — INFLUENCE: Ready your Norse character.
-  NC001: [influence([], [{ type: 'ready', target: choose('Choose your tired Norse character', { who: 'you', mythology: 'norse', tired: true }) }])],
+  NC001: [influence([], [{ type: 'ready', target: choose('Choose your tired Norse character', { who: 'you', mythology: 'norse' }) }])],
 
   // THOR — INFLUENCE: Tire Thor: search your design deck for "Mjolnir" and equip it.
   //        CONFRONTATION: Tire an enemy character.

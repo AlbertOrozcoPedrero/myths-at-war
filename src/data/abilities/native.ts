@@ -76,7 +76,7 @@ export const NATIVE: Record<string, CardAbilities> = {
   ],
 
   // HENO — CONFRONTATION: Tire an enemy character.
-  TC006: [confrontation([], [{ type: 'tire', target: choose('Choose an enemy to tire', { who: 'enemy', tired: false }) }])],
+  TC006: [confrontation([], [{ type: 'tire', target: choose('Choose an enemy to tire', { who: 'enemy' }) }])],
 
   // YA-O-GAH, THE BEAR — CONFRONTATION: Drain an enemy mortal.
   TC007: [confrontation([], [{ type: 'drain', target: choose('Choose an enemy mortal to drain', { who: 'enemy', mortal: true }) }])],
@@ -114,7 +114,7 @@ export const NATIVE: Record<string, CardAbilities> = {
   // GENDEWITHA — INFLUENCE: Tire your WARRIOR: give -2 STRENGTH to an enemy character.
   TC014: [
     influence(
-      [tire(choose('Choose your WARRIOR to tire', { who: 'you', traits: ['WARRIOR'], tired: false }))],
+      [tire(choose('Choose your WARRIOR to tire', { who: 'you', traits: ['WARRIOR'] }))],
       [{ type: 'modify', attack: -2, target: choose('Choose an enemy character', { who: 'enemy' }) }],
     ),
   ],

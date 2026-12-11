@@ -206,8 +206,8 @@ export const CELTIC: Record<string, CardAbilities> = {
           prompt: 'Tire or ready a character?',
           labels: ['Tire', 'Ready'],
           branches: [
-            [{ type: 'tire', target: choose('Choose a character to tire', { tired: false }) }],
-            [{ type: 'ready', target: choose('Choose a character to ready', { tired: true }) }],
+            [{ type: 'tire', target: choose('Choose a character to tire', {}) }],
+            [{ type: 'ready', target: choose('Choose a character to ready', {}) }],
           ],
         },
       ],
@@ -255,7 +255,7 @@ export const CELTIC: Record<string, CardAbilities> = {
   KA003: [influence([], [{ type: 'modify', attack: 1, addTraits: ['KNIGHT'], permanent: true, target: choose('Choose your character', { who: 'you' }) }])],
 
   // BALOR'S GAZE — CONFRONTATION: Tire a character with 0 MAX POWER.
-  KA004: [confrontation([], [{ type: 'tire', target: choose('Choose a character with 0 MAX POWER', { maxMaxPower: 0, tired: false }) }])],
+  KA004: [confrontation([], [{ type: 'tire', target: choose('Choose a character with 0 MAX POWER', { maxMaxPower: 0 }) }])],
 
   // BANSHEE HOWL — INFLUENCE: Remove 2 POWER from a character with the trait GOD.
   KA005: [influence([], [removePower(2, choose('Choose a god', { god: true }))])],

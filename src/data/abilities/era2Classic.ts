@@ -42,7 +42,7 @@ export const ERA2_CLASSIC: Record<string, CardAbilities> = {
   ],
 
   // BERGELMIR — INFLUENCE: Tire a weapon.
-  NC020: [influence([], [{ type: 'tire', target: choose('Choose a weapon to tire', { kinds: ['equipment'], slot: 'weapon', zones: IN_PLAY, tired: false }) }])],
+  NC020: [influence([], [{ type: 'tire', target: choose('Choose a weapon to tire', { kinds: ['equipment'], slot: 'weapon', zones: IN_PLAY }) }])],
 
   // HREIDMAR — CONFRONTATION: Move to its pantheon a character with less STRENGTH than Hreidmar.
   NC021: [confrontation([], [{ type: 'moveToPantheon', target: choose('Choose a character with less STRENGTH than Hreidmar', { attackVs: { ref: 'self', cmp: 'lt' } }) }])],
@@ -131,7 +131,7 @@ export const ERA2_CLASSIC: Record<string, CardAbilities> = {
   JR006: [influence([], [{ type: 'createCharacter', token: { key: 'ashigaru', name: 'ASHIGARU', attack: 1, power: 0, maxPower: 2, traits: ['ASHIGARU'] } }])],
 
   // HEBI — INFLUENCE: Tire a character with 0 MAX POWER.
-  JS007: [influence([], [{ type: 'tire', target: choose('Choose a character with 0 MAX POWER', { maxMaxPower: 0, tired: false }) }])],
+  JS007: [influence([], [{ type: 'tire', target: choose('Choose a character with 0 MAX POWER', { maxMaxPower: 0 }) }])],
 
   // IZANAMI'S CURSE — PORTAL. static: A player who uses their pantheon's ability removes 1 POWER from their reserve.
   //   INFLUENCE: Put this card into play permanently in your pantheon.
@@ -140,7 +140,7 @@ export const ERA2_CLASSIC: Record<string, CardAbilities> = {
   // JOROGUMO — CONFRONTATION: Tire your summoner: give -2 MAX POWER permanently to a character.
   JA019: [
     confrontation(
-      [tire(choose('Choose your summoner to tire', { who: 'you', traits: ['SUMMONER'], tired: false }))],
+      [tire(choose('Choose your summoner to tire', { who: 'you', traits: ['SUMMONER'] }))],
       [{ type: 'modify', maxPower: -2, permanent: true, target: choose('Choose a character', {}) }],
     ),
   ],
@@ -151,7 +151,7 @@ export const ERA2_CLASSIC: Record<string, CardAbilities> = {
   // ---- Greek ----
 
   // PALLANTEUM — CONFRONTATION: Ready your character with the trait HERO.
-  GT003: [confrontation([], [{ type: 'ready', target: choose('Choose your tired HERO', { who: 'you', traits: ['HERO'], tired: true }) }])],
+  GT003: [confrontation([], [{ type: 'ready', target: choose('Choose your tired HERO', { who: 'you', traits: ['HERO'] }) }])],
 
   // ACHILLES — CONFRONTATION: Double the STRENGTH of the weapon equipped on Achilles.
   GC019: [
@@ -168,7 +168,7 @@ export const ERA2_CLASSIC: Record<string, CardAbilities> = {
   ],
 
   // ARTEMIS — static: Can carry two weapons. CONFRONTATION: Ready your HERO.
-  GC020: [null, confrontation([], [{ type: 'ready', target: choose('Choose your tired HERO', { who: 'you', traits: ['HERO'], tired: true }) }])],
+  GC020: [null, confrontation([], [{ type: 'ready', target: choose('Choose your tired HERO', { who: 'you', traits: ['HERO'] }) }])],
 
   // APHRODITE — INFLUENCE: Give +1 MAX POWER permanently to your character.
   GC021: [influence([], [{ type: 'modify', maxPower: 1, permanent: true, target: choose('Choose your character', { who: 'you' }) }])],
@@ -183,7 +183,7 @@ export const ERA2_CLASSIC: Record<string, CardAbilities> = {
   GC024: [
     confrontation(
       [tire(self)],
-      [{ type: 'ready', target: { choose: { mythology: 'greek', tired: true }, prompt: 'Choose up to two Greek characters to ready', min: 0, max: 2 } }],
+      [{ type: 'ready', target: { choose: { mythology: 'greek' }, prompt: 'Choose up to two Greek characters to ready', min: 0, max: 2 } }],
     ),
   ],
 
@@ -214,7 +214,7 @@ export const ERA2_CLASSIC: Record<string, CardAbilities> = {
   ],
 
   // COYOLXAUHQUI — INFLUENCE: Ready your Aztec character.
-  AC020: [influence([], [{ type: 'ready', target: choose('Choose your tired Aztec character', { who: 'you', mythology: 'aztec', tired: true }) }])],
+  AC020: [influence([], [{ type: 'ready', target: choose('Choose your tired Aztec character', { who: 'you', mythology: 'aztec' }) }])],
 
   // XBALANQUE — INFLUENCE: Give the trait WARRIOR to your character.
   AC021: [influence([], [{ type: 'modify', addTraits: ['WARRIOR'], target: choose('Choose your character to become a WARRIOR', { who: 'you' }) }])],
@@ -257,12 +257,12 @@ export const ERA2_CLASSIC: Record<string, CardAbilities> = {
   EC021: [
     confrontation(
       [],
-      [{ type: 'ready', resetUses: true, target: choose('Choose your resource with cost 2 or less', { who: 'you', kinds: ['resource'], zones: ['pantheon'], maxCost: 2, tired: true }) }],
+      [{ type: 'ready', resetUses: true, target: choose('Choose your resource with cost 2 or less', { who: 'you', kinds: ['resource'], zones: ['pantheon'], maxCost: 2 }) }],
     ),
   ],
 
   // SEKHMET — CONFRONTATION: Ready your Egyptian character.
-  EC022: [confrontation([], [{ type: 'ready', target: choose('Choose your tired Egyptian character', { who: 'you', mythology: 'egyptian', tired: true }) }])],
+  EC022: [confrontation([], [{ type: 'ready', target: choose('Choose your tired Egyptian character', { who: 'you', mythology: 'egyptian' }) }])],
 
   // AHMOSE — static: Costs 1 POWER less for Nut (read from the text).
   //   INFLUENCE: Take a card from the bottom of your oracle and put it on top of that oracle.
@@ -271,7 +271,7 @@ export const ERA2_CLASSIC: Record<string, CardAbilities> = {
   // PILLAR OF EDFU — CONFRONTATION: Tire another of your resources: give +2 STRENGTH to your character.
   ER007: [
     confrontation(
-      [tire(choose('Choose another of your resources to tire', { who: 'you', kinds: ['resource'], zones: ['pantheon'], tired: false, not: ['self'] }))],
+      [tire(choose('Choose another of your resources to tire', { who: 'you', kinds: ['resource'], zones: ['pantheon'], not: ['self'] }))],
       [{ type: 'modify', attack: 2, target: choose('Choose your character', { who: 'you' }) }],
     ),
   ],
@@ -282,8 +282,8 @@ export const ERA2_CLASSIC: Record<string, CardAbilities> = {
   // INSPECTION OF KHUFU — INFLUENCE: Tire your BUILDER: ready your resource with cost 2 or less, and you may use it again.
   EA021: [
     influence(
-      [tire(choose('Choose your BUILDER to tire', { who: 'you', traits: ['BUILDER'], tired: false }))],
-      [{ type: 'ready', resetUses: true, target: choose('Choose your resource with cost 2 or less', { who: 'you', kinds: ['resource'], zones: ['pantheon'], maxCost: 2, tired: true }) }],
+      [tire(choose('Choose your BUILDER to tire', { who: 'you', traits: ['BUILDER'] }))],
+      [{ type: 'ready', resetUses: true, target: choose('Choose your resource with cost 2 or less', { who: 'you', kinds: ['resource'], zones: ['pantheon'], maxCost: 2 }) }],
     ),
   ],
 
@@ -339,7 +339,7 @@ export const ERA2_CLASSIC: Record<string, CardAbilities> = {
   // ---- Gray (no mythology) ----
 
   // TRANSYLVANIA — INFLUENCE: Ready your character with the trait MONSTER.
-  XT003: [influence([], [{ type: 'ready', target: choose('Choose your tired MONSTER', { who: 'you', traits: ['MONSTER'], tired: true }) }])],
+  XT003: [influence([], [{ type: 'ready', target: choose('Choose your tired MONSTER', { who: 'you', traits: ['MONSTER'] }) }])],
 
   // ARTEDIL — CONFRONTATION: Change this confrontation's resolution to the one in the rulebook.
   XC008: [confrontation([], [{ type: 'battleMode', mode: 'normal' }])],
@@ -357,7 +357,7 @@ export const ERA2_CLASSIC: Record<string, CardAbilities> = {
   XC012: [null],
 
   // M — INFLUENCE: Ready your character with the trait DEMON.
-  XC013: [influence([], [{ type: 'ready', target: choose('Choose your tired DEMON', { who: 'you', traits: ['DEMON'], tired: true }) }])],
+  XC013: [influence([], [{ type: 'ready', target: choose('Choose your tired DEMON', { who: 'you', traits: ['DEMON'] }) }])],
 
   // PAK — INFLUENCE: Gain 1 POWER on your GREAT OLD ONE in an oracle.
   XC014: [influence([], [addPower(1, choose('Choose your GREAT OLD ONE in an oracle', { who: 'you', zones: ['oracle'], traits: ['GREAT OLD ONE'] }))])],

@@ -110,7 +110,7 @@ export const HINDU: Record<string, CardAbilities> = {
   ],
 
   // VINATA — CONFRONTATION: Tire a character with the trait GOD.
-  HC014: [confrontation([], [{ type: 'tire', target: choose('Choose a God to tire', { god: true, tired: false }) }])],
+  HC014: [confrontation([], [{ type: 'tire', target: choose('Choose a God to tire', { god: true }) }])],
 
   // BALI — CONFRONTATION: Permanently regain control of a character.
   // (Your own character that the opponent controls. Needs the `stolen` filter to work in matches().)
@@ -121,10 +121,10 @@ export const HINDU: Record<string, CardAbilities> = {
   // ---- Resources ----
 
   // NARMADA — CONFRONTATION: Tire Narmada: ready your character.
-  HR002: [confrontation([tire(self)], [{ type: 'ready', target: choose('Choose your tired character', { who: 'you', tired: true }) }])],
+  HR002: [confrontation([tire(self)], [{ type: 'ready', target: choose('Choose your tired character', { who: 'you' }) }])],
 
   // PATALA — INFLUENCE: Tire Patala: tire an equipment.
-  HR003: [influence([tire(self)], [{ type: 'tire', target: choose('Choose an equipment to tire', { kinds: ['equipment'], tired: false }) }])],
+  HR003: [influence([tire(self)], [{ type: 'tire', target: choose('Choose an equipment to tire', { kinds: ['equipment'] }) }])],
 
   // PRAJAPATI — static: Your hand limit increases by 1.
   HR004: [null],

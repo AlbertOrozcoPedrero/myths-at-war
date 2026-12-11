@@ -42,7 +42,7 @@ export const JAPANESE: Record<string, CardAbilities> = {
   JC001: [influence([pay(1, self)], [{ type: 'gainReserve', player: 'you', amount: 2 }])],
 
   // TAKAMI-MUSUBI — INFLUENCE: Ready your Japanese character.
-  JC006: [influence([], [{ type: 'ready', target: choose('Choose your tired Japanese character', { who: 'you', mythology: 'japanese', tired: true }) }])],
+  JC006: [influence([], [{ type: 'ready', target: choose('Choose your tired Japanese character', { who: 'you', mythology: 'japanese' }) }])],
 
   // KARASU TENGU — INFLUENCE: Remove 1 POWER from Karasu Tengu: remove 1 POWER from your opponent's reserve.
   JC009: [influence([pay(1, self)], [{ type: 'loseReserve', player: 'opponent', amount: 1 }])],
@@ -60,10 +60,10 @@ export const JAPANESE: Record<string, CardAbilities> = {
   JR004: [influence([tire(self)], [{ type: 'addPower', amount: 2, target: choose('Choose your character', { who: 'you' }) }])],
 
   // SILVER SPEAR — static ASHIGARU trait (later); INFLUENCE: Remove 2 POWER from this character: ready your character.
-  JQ003: [null, influence([pay(2, carrier)], [{ type: 'ready', target: choose('Choose your tired character', { who: 'you', tired: true }) }])],
+  JQ003: [null, influence([pay(2, carrier)], [{ type: 'ready', target: choose('Choose your tired character', { who: 'you' }) }])],
 
   // YARI — INFLUENCE: Tire an equipment.
-  JQ004: [influence([], [{ type: 'tire', target: choose('Choose an equipment to tire', { kinds: ['equipment'], tired: false }) }])],
+  JQ004: [influence([], [{ type: 'tire', target: choose('Choose an equipment to tire', { kinds: ['equipment'] }) }])],
 
   // TANABATA CLOAK — INFLUENCE: Give +1 MAX POWER (permanent) to this character.
   JQ005: [influence([], [{ type: 'modify', maxPower: 1, permanent: true, target: carrier }])],
@@ -71,7 +71,7 @@ export const JAPANESE: Record<string, CardAbilities> = {
   // AIR TALISMAN — static cost reduction (later); INFLUENCE: Ready a resource with cost 2 or less; you may use it again this turn.
   JQ006: [
     null,
-    influence([], [{ type: 'ready', resetUses: true, target: choose('Choose your tired resource (cost 2 or less)', { who: 'you', kinds: ['resource'], maxCost: 2, tired: true }) }]),
+    influence([], [{ type: 'ready', resetUses: true, target: choose('Choose your tired resource (cost 2 or less)', { who: 'you', kinds: ['resource'], maxCost: 2 }) }]),
   ],
 
   // EARTH TALISMAN — static cost reduction (later); INFLUENCE: Give -1 STRENGTH to an enemy character.
@@ -283,7 +283,7 @@ export const JAPANESE: Record<string, CardAbilities> = {
           prompt: 'Basan: tire one of your gods, or remove 2 POWER from it?',
           labels: ['Tire a god', 'Remove 2 POWER from a god'],
           branches: [
-            [{ type: 'tire', target: { choose: { who: 'enemy', god: true, tired: false, zones: IN_PLAY }, prompt: 'Choose your god to tire', by: 'opponent' } }],
+            [{ type: 'tire', target: { choose: { who: 'enemy', god: true, zones: IN_PLAY }, prompt: 'Choose your god to tire', by: 'opponent' } }],
             [{ type: 'removePower', amount: 2, target: { choose: { who: 'enemy', god: true, zones: IN_PLAY }, prompt: 'Choose your god to lose 2 POWER', by: 'opponent' } }],
           ],
         },

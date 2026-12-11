@@ -16,7 +16,7 @@ This document is the rules spec the engine (pure TypeScript `applyAction` reduce
 | **Oracles** | Your gods deck is split into 4 face-down piles. Each turn you reveal the top card of each one and put POWER on revealed cards to bring them into play. |
 | **Pantheon (zone)** | Your cards in play: characters and resources. |
 | **Battlefield** | Where assigned characters fight each turn. |
-| **Ready / Tired** | Tired cards are turned sideways. They can't be assigned to battle or use abilities (unless a card says so). Everything readies at the end of the turn. |
+| **Ready / Tired** | Tired cards are turned sideways. They can't be assigned to battle or use abilities (unless a card says so). Everything readies at the end of the turn. Tiring can only choose a ready card and readying only a tired one, as a cost or an effect (the user, 2026-12-11), so card texts never need to say "ready" or "tired" for it. |
 
 ### Card kinds
 

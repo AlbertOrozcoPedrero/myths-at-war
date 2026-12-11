@@ -38,7 +38,7 @@ export const GREEK: Record<string, CardAbilities> = {
   GT002: [null, influence([], [{ type: 'modify', attack: 1, target: all({ who: 'you', kinds: ['equipment'], slot: 'weapon', zones: IN_PLAY }) }])],
 
   // ZEUS — Tire an enemy character.
-  GC001: [influence([], [{ type: 'tire', target: choose('Choose an enemy character to tire', { who: 'enemy', tired: false }) }])],
+  GC001: [influence([], [{ type: 'tire', target: choose('Choose an enemy character to tire', { who: 'enemy' }) }])],
 
   // POSEIDON — Tire Poseidon: search your design deck for the Trident (he equips it, paying its cost). / Remove 1 POWER from an enemy.
   GC002: [
@@ -146,10 +146,10 @@ export const GREEK: Record<string, CardAbilities> = {
   // PANATHENAEA — Tire two characters that belong to different mythologies.
   GE003: [
     reveal([
-      { type: 'tire', target: choose('Choose a character to tire', { zones: IN_PLAY, tired: false }, 'first') },
+      { type: 'tire', target: choose('Choose a character to tire', { zones: IN_PLAY }, 'first') },
       {
         type: 'tire',
-        target: choose('Choose a character of another mythology', { zones: IN_PLAY, tired: false, otherMythologyThan: 'first', not: ['first'] }),
+        target: choose('Choose a character of another mythology', { zones: IN_PLAY, otherMythologyThan: 'first', not: ['first'] }),
       },
     ]),
   ],
@@ -158,10 +158,10 @@ export const GREEK: Record<string, CardAbilities> = {
   GQ001: [null, confrontation([pay(1, carrier)], [{ type: 'moveToBattlefield', target: carrier }], { fromPantheon: true })],
 
   // GOLDEN FLEECE — (gods only); Remove 1 POWER from this character: tire a resource.
-  GQ003: [null, influence([pay(1, carrier)], [{ type: 'tire', target: choose('Choose a resource to tire', { kinds: ['resource'], zones: ['pantheon'], tired: false }) }])],
+  GQ003: [null, influence([pay(1, carrier)], [{ type: 'tire', target: choose('Choose a resource to tire', { kinds: ['resource'], zones: ['pantheon'] }) }])],
 
   // BOW OF ITHACA — (discount); Tire an enemy character.
-  GQ004: [null, confrontation([], [{ type: 'tire', target: choose('Choose an enemy character to tire', { who: 'enemy', tired: false }) }])],
+  GQ004: [null, confrontation([], [{ type: 'tire', target: choose('Choose an enemy character to tire', { who: 'enemy' }) }])],
 
   // APPLE OF DISCORD — Destroy this equipment: draw 2 cards.
   GQ005: [influence([destroyCost(self)], [{ type: 'draw', amount: 2 }])],
@@ -170,14 +170,14 @@ export const GREEK: Record<string, CardAbilities> = {
 
   // THUNDERBOLT — Tire an enemy character with less MAX POWER than this character.
   GQ008: [
-    confrontation([], [{ type: 'tire', target: choose('Choose a weaker enemy to tire', { who: 'enemy', tired: false, maxPowerVs: { ref: 'carrier', cmp: 'lt' } }) }]),
+    confrontation([], [{ type: 'tire', target: choose('Choose a weaker enemy to tire', { who: 'enemy', maxPowerVs: { ref: 'carrier', cmp: 'lt' } }) }]),
   ],
 
   // CALLIOPE — Remove 1 POWER from your summoner: give +2 STRENGTH to your character.
   GS001: [influence([pay(1, carrier)], [{ type: 'modify', attack: 2, target: choose('Choose your character', { who: 'you' }) }])],
 
   // MELPOMENE — Remove 1 POWER from your summoner: ready your character.
-  GS002: [confrontation([pay(1, carrier)], [{ type: 'ready', target: choose('Choose your tired character', { who: 'you', tired: true }) }])],
+  GS002: [confrontation([pay(1, carrier)], [{ type: 'ready', target: choose('Choose your tired character', { who: 'you' }) }])],
 
   // CLIO — Gain 1 POWER on your character.
   GS003: [confrontation([], [addPower(1, choose('Choose your character', { who: 'you' }))])],
@@ -291,7 +291,7 @@ export const GREEK: Record<string, CardAbilities> = {
 
   // ODYSSEY — CONFRONTATION: Each player must tire one of their characters on the battlefield.
   GA021: [
-    confrontation([], [{ type: 'eachPlayer', effects: [{ type: 'tire', target: choose('Choose your fighter to tire', { who: 'you', zones: ['battlefield'], tired: false }) }] }]),
+    confrontation([], [{ type: 'eachPlayer', effects: [{ type: 'tire', target: choose('Choose your fighter to tire', { who: 'you', zones: ['battlefield'] }) }] }]),
   ],
 
   // SCROLL OF THE TITANS — CONFRONTATION: Increase or reduce the battle margin by 2 (it stops at a tie).

@@ -46,8 +46,8 @@ export const OTHERS: Record<string, CardAbilities> = {
           prompt: 'Dagda',
           labels: ['Tire a character', 'Ready a character'],
           branches: [
-            [{ type: 'tire', target: choose('Choose a character to tire', { tired: false, zones: IN_PLAY }) }],
-            [{ type: 'ready', target: choose('Choose a character to ready', { tired: true, zones: IN_PLAY }) }],
+            [{ type: 'tire', target: choose('Choose a character to tire', { zones: IN_PLAY }) }],
+            [{ type: 'ready', target: choose('Choose a character to ready', { zones: IN_PLAY }) }],
           ],
         },
       ],
@@ -61,7 +61,7 @@ export const OTHERS: Record<string, CardAbilities> = {
   XT001: [null, influence([], [{ type: 'modify', maxPower: -2, permanent: true, target: choose('Choose a god', { traits: ['GOD'] }) }])],
 
   // ENGWAR — Tire a DEMON.
-  XC001: [influence([], [{ type: 'tire', target: choose('Choose a DEMON to tire', { traits: ['DEMON'], tired: false }) }])],
+  XC001: [influence([], [{ type: 'tire', target: choose('Choose a DEMON to tire', { traits: ['DEMON'] }) }])],
 
   // COUGER — Your characters can't be controlled by other players this turn.
   XC002: [influence([], [{ type: 'rule', rule: { kind: 'uncontrollable' }, duration: 'turn' }])],
