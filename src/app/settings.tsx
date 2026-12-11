@@ -3,11 +3,18 @@ import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PixelButton } from '../ui/components/PixelButton';
 import { COLORS } from '../ui/theme';
-import { useSettings } from '../store/settingsStore';
+import { useSettings, type NumberSize } from '../store/settingsStore';
 
-/** Player settings: how ASSIGNMENT is played. */
+const SIZES: [NumberSize, string][] = [
+  ['normal', 'Normal'],
+  ['large', 'Large'],
+  ['larger', 'Larger'],
+  ['huge', 'Huge'],
+];
+
+/** Player settings: how ASSIGNMENT is played and the size of the numbers on board cards. */
 export default function Settings() {
-  const { assignMode, setAssignMode } = useSettings();
+  const { assignMode, setAssignMode, numberSize, setNumberSize } = useSettings();
   return (
     <SafeAreaView style={styles.root}>
       <View style={styles.header}>
@@ -25,6 +32,13 @@ export default function Settings() {
             ? 'Players take turns: assign one character or pass.'
             : 'Both players assign at the same time, as many as they want, then pass once. Nobody sees who is going until both have passed. Applies to new games (online, the host’s choice).'}
         </Text>
+
+        <Text style={[styles.label, styles.next]}>Numbers on board cards</Text>
+        <View style={styles.row}>
+          {SIZES.map(([id, label]) => (
+            <PixelButton key={id} label={label} small selected={numberSize === id} onPress={() => setNumberSize(id)} style={styles.option} />
+          ))}
+        </View>
       </View>
     </SafeAreaView>
   );

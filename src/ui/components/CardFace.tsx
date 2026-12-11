@@ -17,8 +17,10 @@ export const chipFont = (width: number) => Math.max(8, Math.min(16, Math.round(w
  * The numbers in a card's corners: STRENGTH top left (with the mythology's icon, for a character; a pantheon has the icon alone there), POWER top right, COST bottom
  * left, in the same ringed badges as the spotlight, tucked right into the corners.
  */
-export function CornerChips({ corners, width, color, icon, bottomInset = 0, margin }: { corners: Corners; width: number; color: string; icon?: Mythology; bottomInset?: number; margin?: number }) {
-  const size = Math.round(chipFont(width) * 1.9);
+export function CornerChips({ corners, width, color, icon, bottomInset = 0, margin, scale = 1 }: { corners: Corners; width: number; color: string; icon?: Mythology; bottomInset?: number; margin?: number; scale?: number }) {
+  const normal = Math.round(chipFont(width) * 1.9);
+  // Bigger numbers on the board (a setting), but never so big the two top badges touch.
+  const size = scale === 1 ? normal : Math.round(Math.max(normal, Math.min(normal * scale, width * CONFIG.ui.boardNumberMaxShare)));
   const m = margin ?? Math.max(1, Math.round(width * CONFIG.ui.cardBadgeInset)); // just room for the ring's shadow
   return (
     <>
@@ -62,6 +64,8 @@ interface Props {
   shade?: number;
   /** A target you may pick now: the crosshair (`TargetMark`) on the bottom edge; the gem stays on top. */
   targetable?: boolean;
+  /** The corner numbers' size, as a multiple of the normal one (board cards, by the Settings choice). */
+  numberScale?: number;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -72,7 +76,7 @@ interface Props {
  */
 export const CardFace = memo(CardFaceView, sameCard);
 
-function CardFaceView({ def, width, live, named, outline, glow, targetable, uses, shade, style }: Props) {
+function CardFaceView({ def, width, live, named, outline, glow, targetable, uses, shade, numberScale, style }: Props) {
   const frame = frameWidth(width);
   const color = typeColor(def);
   const font = chipFont(width);
@@ -92,7 +96,7 @@ function CardFaceView({ def, width, live, named, outline, glow, targetable, uses
       {glow && <UsableMark width={width} count={uses} />}
       {targetable && <TargetMark width={width} height={height} />}
       {/* Drawn over the frame, not inside it, so the badges sit right in the corners (like the spotlight). */}
-      <CornerChips corners={cornersOf(def, live)} width={width} color={color} icon={mythIconOf(def)} />
+      <CornerChips corners={cornersOf(def, live)} width={width} color={color} icon={mythIconOf(def)} scale={numberScale} />
       {!!shade && <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.shade, { backgroundColor: `rgba(0,0,0,${shade})` }]} />}
     </View>
   );
@@ -113,6 +117,7 @@ function sameCard(a: Props, b: Props): boolean {
     a.targetable === b.targetable &&
     a.uses === b.uses &&
     a.shade === b.shade &&
+    a.numberScale === b.numberScale &&
     sameLive &&
     shallowEqual(StyleSheet.flatten(a.style) ?? {}, StyleSheet.flatten(b.style) ?? {})
   );

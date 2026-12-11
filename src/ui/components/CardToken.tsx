@@ -4,6 +4,7 @@ import { Animated, Platform, StyleSheet, Text, View, type HostInstance } from 'r
 import { CONFIG } from '../../config';
 import { attackOf, maxPowerOf, type GameState } from '../../engine';
 import { heldNumbers, useGame } from '../../store/gameStore';
+import { useSettings } from '../../store/settingsStore';
 import { textOn, typeColor } from '../cardStyle';
 import { COLORS, MYTHOLOGY_COLORS } from '../theme';
 import { CardFace, chipFont } from './CardFace';
@@ -54,6 +55,7 @@ interface Props {
 export function CardToken({ state, id, width, height, highlight, uses, ready, picked, assigned, hovered, target, hoverColor, usableGear = [], dim, lifted, count = 1, sideColor, members }: Props) {
   const c = state.cards[id];
   const def = state.defs[c.defId];
+  const numberScale = CONFIG.ui.boardNumberScale[useSettings((st) => st.numberSize)];
   // While you choose targets, the ones you may pick show the crosshair instead of the gem; the gem shows abilities
   // left on both players' cards, whoever is acting.
   const aimed = !!highlight && !!state.pending?.options;
@@ -133,6 +135,7 @@ export function CardToken({ state, id, width, height, highlight, uses, ready, pi
               targetable={aimed && !picked}
               uses={uses}
               outline={ready && !picked && !assigned ? COLORS.gold : undefined}
+              numberScale={numberScale}
             />
           </View>
           {/* Going to battle: big crossed swords over the art, in its mythology's color. */}

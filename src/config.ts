@@ -130,6 +130,12 @@ export const CONFIG = {
     detailMinWidth: { large: 60, medium: 38 },
     /** Small cards (hand, board, collection): how far the corner badges sit in from the edges, as a fraction of the card's width. */
     cardBadgeInset: 0.008,
+    /**
+     * The number badges of cards on the board (pantheons, battlefield), by the Settings choice, as a multiple of the
+     * normal size; never wider than `boardNumberMaxShare` of the card, so the two top badges never touch.
+     */
+    boardNumberScale: { normal: 1, large: 1.3, larger: 1.6, huge: 1.9 },
+    boardNumberMaxShare: 0.47,
     /** Largest width of a card in the spotlight. */
     spotlightMaxWidth: 340,
     /** Spotlight card, as fractions of its width: the name band, the corner badges and how far they sit in from the edges. The frame is as thick as the badges need to hide the inner corners. */
