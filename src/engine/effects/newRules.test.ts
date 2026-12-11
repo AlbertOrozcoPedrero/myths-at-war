@@ -130,10 +130,14 @@ describe('cards made playable: costs, POWER and meditation', () => {
   it('Loka: meditate in CONFRONTATION; GOD lasts until your next INFLUENCE phase', () => {
     let s = game('confrontation');
     const harald = put(s, 0, 'NC011', 1);
-    put(s, 0, 'NC002', 3, 'battlefield');
+    const fighter = put(s, 0, 'NC002', 3, 'battlefield');
     expect(legalActions(s, 0).some((a) => a.type === 'meditate')).toBe(false);
     pantheon(s, 0, 'HT001');
     expect(legalActions(s, 0)).toContainEqual({ type: 'meditate', player: 0, card: harald });
+    // Characters on the battlefield meditate too.
+    expect(legalActions(s, 0)).toContainEqual({ type: 'meditate', player: 0, card: fighter });
+    const after = applyAction(s, { type: 'meditate', player: 0, card: fighter });
+    expect(after.cards[fighter]).toMatchObject({ tired: true, power: 5 });
 
     s = game();
     const loka = pantheon(s, 0, 'HT001');

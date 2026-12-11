@@ -134,7 +134,8 @@ export function validate(state: GameState, action: Action): string | null {
       // Loka: its owner's characters can meditate in CONFRONTATION too.
       const loka = state.phase === 'confrontation' && hasStatic(state, me.pantheonId, 'meditateInConfrontation');
       if (state.phase !== 'influence' && !loka) return 'Only during influence';
-      if (!me.pantheon.includes(action.card)) return 'Card is not in your pantheon';
+      // With Loka in CONFRONTATION, characters on the battlefield meditate too (the user, 2026-12-11).
+      if (!me.pantheon.includes(action.card) && !(loka && me.battlefield.includes(action.card))) return 'Card is not in your pantheon';
       if (!characterDef(state, action.card)) return 'Only characters can meditate';
       if (card(state, action.card).tired) return 'Card is tired';
       if (rulesOf(state, 'noMeditate').some((r) => !r.rule.card)) return 'No one can meditate this turn';
@@ -232,7 +233,7 @@ export function legalActions(state: GameState, player: PlayerId): Action[] {
       candidates.push({ type: 'pass', player });
       break;
     case 'confrontation':
-      for (const id of me.pantheon) candidates.push({ type: 'meditate', player, card: id });
+      for (const id of [...me.pantheon, ...me.battlefield]) candidates.push({ type: 'meditate', player, card: id });
       candidates.push(...abilityActions(state, player));
       for (const h of me.hand) candidates.push({ type: 'playCard', player, card: h });
       candidates.push({ type: 'pass', player });

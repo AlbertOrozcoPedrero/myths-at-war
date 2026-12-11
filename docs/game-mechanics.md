@@ -296,7 +296,7 @@ These waited for new pieces of the effect language. How each one reads:
 - **Nidavellir:** every weapon and armour you equip this turn costs 1 POWER less (not just the first; summons and other equipment don't).
 - **Brigid:** if you win this turn's confrontation, gain half the margin of victory, rounded down, in your reserve.
 - **Laughter of the Woods:** use a CONFRONTATION ability of one of your pantheon characters as if it were fighting. It counts as that card's use for the turn (the user, 2026-12-10), so it needs a use left and the card pays the ability's costs.
-- **Loka:** your characters can meditate in CONFRONTATION too (as a CONFRONTATION action, from the pantheon). Its INFLUENCE trait GOD lasts until your next INFLUENCE phase.
+- **Loka:** your characters can meditate in CONFRONTATION too (as a CONFRONTATION action), in the pantheon **and on the battlefield** (the user, 2026-12-11). Its INFLUENCE trait GOD lasts until your next INFLUENCE phase.
 - **Red Fort of Agra:** look at the top two cards of your design deck, draw one; the other goes back on top (the user, 2026-12-10).
 - **Tower of Babel:** DEMON and +3 STRENGTH until end of turn; if the character goes back from the battlefield to the pantheon this turn (Reorganization or an effect), it is destroyed. A character that never fights is safe.
 - **Cloak of Light:** its carrier can't be destroyed.
