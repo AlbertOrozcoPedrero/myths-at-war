@@ -7,7 +7,7 @@ import { armyAttack, other, type GameState, type Oracle, type PlayerId } from '.
 import { useGame, type ShowStep } from '../../store/gameStore';
 import { measureTargets, registerDropTarget, type Rect } from '../dropTargets';
 import { moveTo, nearestSpot, orderedHand } from '../handLayout';
-import { activeCards, usesLeft, cardActions, usableGear, choiceOptions, handTargets, isMultiPick, oracleAction, passedPlayer, battleResources } from '../interactions';
+import { activeCards, usesLeft, cardActions, usableGear, choiceOptions, gearOptions, handTargets, isMultiPick, oracleAction, passedPlayer, battleResources } from '../interactions';
 import { bannerKey } from '../phaseLabel';
 import { compactOrder, stackCards } from '../stacks';
 import { destroyedBetween } from '../destroyed';
@@ -106,7 +106,9 @@ export function Scene({ scene }: { scene: SceneId }) {
     // Letting go of a card you moved isn't a tap (the browser still sends a click).
     if (justDropped.current) return;
     if (state.pending) {
-      if (options.has(id)) pick(id);
+      // A character whose equipment or summons may be picked fans them out (it gets a Choose button if it may be picked too).
+      if (gearOptions(state, me, id).length > 0) openMenu(id);
+      else if (options.has(id)) pick(id);
       else inspect(id);
       return;
     }

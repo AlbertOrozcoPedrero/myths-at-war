@@ -4,7 +4,7 @@ import { CONFIG } from '../../config';
 import { useGame } from '../../store/gameStore';
 import { measureTargets, type Rect } from '../dropTargets';
 import { useFanHole, type HoleBox } from '../fanHole';
-import { actionLabel, cardActions, cardButtons, usableGear, usesLeft } from '../interactions';
+import { actionLabel, cardActions, cardButtons, gearOptions, isMultiPick, usableGear, usesLeft } from '../interactions';
 import { COLORS, PIXEL_BORDER } from '../theme';
 import { CardFace } from './CardFace';
 import { PixelButton } from './PixelButton';
@@ -22,7 +22,7 @@ const LONG_PRESS_MS = 300;
 export function UnitFan({ id }: { id: string }) {
   const state = useGame((s) => s.game);
   const me = useGame((s) => s.me);
-  const { dispatch, openMenu, inspect } = useGame.getState();
+  const { dispatch, openMenu, inspect, togglePick } = useGame.getState();
   const root = useRef<HostInstance>(null);
   const [box, setBox] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   const [rect, setRect] = useState<Rect | null>(null);
@@ -73,6 +73,13 @@ export function UnitFan({ id }: { id: string }) {
   const u = CONFIG.ui;
   const actions = state.pending ? [] : cardActions(state, me, id);
   const usable = state.pending ? [] : usableGear(state, me, id);
+  // Choosing a target: the pieces you may pick glow, and tapping one picks it.
+  const choosable = state.pending ? gearOptions(state, me, id) : [];
+  const pickPiece = (g: string) => {
+    close();
+    if (isMultiPick(state)) togglePick(g);
+    else dispatch({ type: 'choose', player: me, cards: [g] });
+  };
   // The character, where it is on the board (in this layer's coordinates).
   const r = { x: rect.x - box.x, y: rect.y - box.y, w: rect.width, h: rect.height };
   const cx = r.x + r.w / 2;
@@ -115,7 +122,11 @@ export function UnitFan({ id }: { id: string }) {
   const gap = 6;
   const rowW = u.unitFanButtonW; // one width whatever the labels say (Use / Meditate), so the column never jumps
   const heightOf = (count: number) => (count + 1) * btnH + count * gap;
-  const unitButtons = buttonsOf(id);
+  const unitButtons = state.pending
+    ? state.pending.options?.includes(id)
+      ? [{ label: 'Choose', primary: true, disabled: false, onPress: () => pickPiece(id) }]
+      : []
+    : buttonsOf(id);
   // The character's column: right under the card when there's room, else on its other side.
   const rowH = heightOf(unitButtons.length);
   const room = (y: number) => y >= 8 && y + rowH <= box.h - 8;
@@ -173,10 +184,18 @@ export function UnitFan({ id }: { id: string }) {
                 ],
               }}
             >
-              <Pressable onPress={() => setPicked(on ? null : g)} onLongPress={() => inspect(id, i + 1)} delayLongPress={LONG_PRESS_MS} accessibilityLabel={gd.name}>
+              <Pressable onPress={() => (choosable.includes(g) ? pickPiece(g) : setPicked(on ? null : g))} onLongPress={() => inspect(id, i + 1)} delayLongPress={LONG_PRESS_MS} accessibilityLabel={gd.name}>
                 {/* A picked piece stays as it is; the rest of the fan darkens behind it (shaded, not see-through). */}
                 <View style={state.cards[g].tired && { opacity: 0.55 }}>
-                  <CardFace def={gd} width={pw} glow={usable.includes(g)} uses={uses_.own.get(g)} outline={usable.includes(g) ? COLORS.gold : undefined} shade={pg && !on ? u.unitFanDimShade : 0} />
+                  <CardFace
+                    def={gd}
+                    width={pw}
+                    glow={usable.includes(g)}
+                    targetable={choosable.includes(g)}
+                    uses={uses_.own.get(g)}
+                    outline={usable.includes(g) ? COLORS.gold : undefined}
+                    shade={(pg && !on) || (state.pending && !choosable.includes(g)) ? u.unitFanDimShade : 0}
+                  />
                 </View>
               </Pressable>
             </Animated.View>

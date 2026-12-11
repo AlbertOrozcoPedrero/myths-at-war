@@ -16,6 +16,7 @@ _Last updated: 2026-12-11._
   - **Fast assign** (a Settings option, 2026-12-11): both players assign at once, as many as they like, and pass once; picks stay hidden until both have passed (see game-mechanics.md, Assignment).
 - **Settings screen** (main menu): Assignment Classic / Fast assign.
   - Board marks (2026-12-11): both players' gems and gold frames show all phase long, whoever is acting; a card you may pick as a target shows a red crosshair on its bottom edge (the gem stays on top).
+  - Picking an equipment or summon as a target (2026-12-11): its character lights up; tap it to fan its pieces and tap one (before, there was no way to pick one and the game got stuck). Test: "Target an equipment or summon".
 - **Bot:** tries every legal move and plays the one that scores best.
 - **Cards and decks:**
   - the full catalog and a collection screen with filters;

@@ -381,6 +381,30 @@ export const SCENARIOS: Scenario[] = [
       },
     }),
   ),
+  // Picking an equipment or summon as a target: it sits on its character, so the character lights up and fans it out.
+  {
+    id: 'target-gear',
+    group: 'Targeting',
+    name: 'Target an equipment or summon',
+    about:
+      'You play an action that tires an equipment. Characters carrying one light up: tap one to fan out its pieces, then tap a glowing piece to pick it.',
+    build: (g, me) => {
+      const s = atPhase(g, 'influence', me);
+      const eq = [...defsOf(s, me, 'equipment'), ...defsOf(s, other(me), 'equipment')];
+      const sm = [...defsOf(s, me, 'summon'), ...defsOf(s, other(me), 'summon')];
+      addCharacter(s, me, 'pantheon', { power: 3, gear: [eq[0], sm[0]].filter(Boolean) });
+      addCharacter(s, me, 'pantheon', { power: 2 });
+      addCharacter(s, other(me), 'pantheon', { power: 2, gear: eq.slice(1, 4) });
+      addCharacter(s, other(me), 'pantheon', { power: 4 });
+      s.defs.EA010 ??= CATALOG.EA010;
+      const card = 'test-tire-gear';
+      s.cards[card] = { id: card, defId: 'EA010', owner: me, power: 0, tired: false, attachments: [] };
+      s.players[me].hand.push(card);
+      s.players[me].reserve = 10;
+      return s;
+    },
+    run: (me) => dispatch({ type: 'playCard', player: me, card: 'test-tire-gear' }),
+  },
   {
     id: 'crowd-battle',
     group: 'Crowded board',

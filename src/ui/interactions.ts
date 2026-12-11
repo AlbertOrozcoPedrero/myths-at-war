@@ -65,6 +65,12 @@ export function choiceOptions(state: GameState, me: PlayerId): Set<string> {
   return new Set(state.pending?.player === me ? (state.pending.options ?? []) : []);
 }
 
+/** The equipment and summons on a character that you may pick for the choice now. */
+export function gearOptions(state: GameState, me: PlayerId, unitId: string): string[] {
+  const options = choiceOptions(state, me);
+  return (state.cards[unitId]?.attachments ?? []).filter((g) => options.has(g));
+}
+
 /** Whether the choice now is "pick several" (or "up to", which can be none): taps toggle, Done sends. */
 export function isMultiPick(state: GameState): boolean {
   const p = state.pending;
@@ -137,7 +143,15 @@ export function oracleAction(state: GameState, me: PlayerId, oracle: number): Ac
 
 /** Every card id that has something to do right now (to highlight it). */
 export function activeCards(state: GameState, me: PlayerId, selectedHand: string | null): Set<string> {
-  if (state.pending) return choiceOptions(state, me);
+  if (state.pending) {
+    // Equipment and summons you may pick light up their character: tap it to fan them out and pick one.
+    const ids = new Set(choiceOptions(state, me));
+    for (const id of [...ids]) {
+      const at = locate(state, id);
+      if (at.zone === 'attached') ids.add(at.carrier);
+    }
+    return ids;
+  }
   if (selectedHand) return new Set(handTargets(state, me, selectedHand));
   const ids = new Set<string>();
   for (const a of legalFor(state, me)) {
