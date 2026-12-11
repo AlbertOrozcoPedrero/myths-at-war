@@ -167,6 +167,8 @@ To add a step: add a kind to `ShowStep`, detect it in `commit`, give it a durati
 
 `src/app/_layout.tsx` stops long-press text selection and the browser's long-press menu everywhere. Text boxes and `<Text selectable>` (the room code, so it can be copied) are the exceptions. The phone app doesn't need this: text isn't selectable there unless marked `selectable`.
 
+It also stops zooming (the user, 2026-12-11): the viewport tag is rewritten at start (`maximum-scale=1, user-scalable=no`), so tapping a text box doesn't zoom in, and pinching is blocked by `touch-action: pan-x pan-y` on the page plus cancelled `gesture*` events (iPhones ignore `user-scalable=no`), two-finger `touchmove` and ctrl + wheel (a trackpad pinch). It's done in `_layout.tsx`, not a `+html.tsx` template, because the site is exported as a single page (`web.output` unset), where Expo documents no template.
+
 ## Testing the UI
 
 - Run `npm test`, `npx tsc --noEmit` and `npx expo lint`.
