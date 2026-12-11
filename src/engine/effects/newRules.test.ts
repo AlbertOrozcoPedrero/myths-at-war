@@ -1,7 +1,7 @@
 import { CATALOG } from '../../data/catalog';
 import { DEFAULT_DECKS, toDeck } from '../../data/decks';
 import { applyAction, createGame, legalActions } from '../index';
-import { attackOf, costOf, traitsOf } from '../selectors';
+import { abilitySilenced, attackOf, costOf, hasStatic, traitsOf } from '../selectors';
 import type { GameState, PlayerId } from '../types';
 import { endOfTurnCleanup, putCounters } from './engine';
 
@@ -149,6 +149,36 @@ describe('cards made playable: costs, POWER and meditation', () => {
     expect(traitsOf(s, mortal)).toContain('GOD');
     s = toNextInfluence(s);
     expect(traitsOf(s, mortal)).not.toContain('GOD');
+  });
+
+  it("Removing a pantheon's ability keeps its always-on ones (Loka, Underworld)", () => {
+    let s = game();
+    const loka = pantheon(s, 1, 'HT001');
+    const cthulhu = put(s, 0, 'CC001', 9);
+    const mortal = put(s, 0, 'NC011', 1);
+    s = use(s, cthulhu);
+    if (s.pending) s = pick(s, [mortal]);
+    expect(hasStatic(s, loka, 'meditateInConfrontation')).toBe(true);
+    expect(abilitySilenced(s, loka, 1)).toBe(true);
+
+    s = game();
+    const under = pantheon(s, 1, 'XT002');
+    const cthulhu2 = put(s, 0, 'CC001', 9);
+    const mortal2 = put(s, 0, 'NC011', 1);
+    s = use(s, cthulhu2);
+    if (s.pending) s = pick(s, [mortal2]);
+    expect(hasStatic(s, under, 'costDiscount')).toBe(true);
+  });
+
+  it("Removing a character's abilities keeps its always-on ones (Houou stays indestructible)", () => {
+    let s = game();
+    const houou = put(s, 1, 'JC016', 3);
+    const remover = put(s, 0, 'CC005', 9);
+    const mortal = put(s, 0, 'NC011', 1);
+    s = use(s, remover);
+    while (s.pending) s = pick(s, [s.pending.options!.includes(mortal) ? mortal : houou]);
+    expect(abilitySilenced(s, houou, 1)).toBe(true);
+    expect(hasStatic(s, houou, 'indestructible')).toBe(true);
   });
 });
 

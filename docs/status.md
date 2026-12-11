@@ -12,6 +12,7 @@ _Last updated: 2026-12-11._
   - ATTACK is called STRENGTH everywhere players see it (2026-12-11: the Spanish cards say F, Fuerza); the code still says `attack`.
   - Tiring only chooses ready cards and readying only tired ones, for costs and effects (2026-12-11), so card data no longer says `tired` for it; 10 cards (Thor, Ymir, War Paint…) could tire an already tired card before.
   - Loka lets characters on the battlefield meditate in CONFRONTATION too (2026-12-11).
+  - Always-on abilities can't be cancelled or removed, on any card (2026-12-11): cancelling "the abilities" of a card (Nyar Knocks at Your Door, Cthulhu, Mictlan…) takes only the ones it uses (Loka keeps its meditation, Underworld its discount, Houou stays indestructible).
 - **Bot:** tries every legal move and plays the one that scores best.
 - **Cards and decks:**
   - the full catalog and a collection screen with filters;

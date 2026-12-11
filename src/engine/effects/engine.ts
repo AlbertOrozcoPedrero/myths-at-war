@@ -720,7 +720,7 @@ function asEffects(ability: AbilityDef): Effect[] {
  * Sydney Opera House for the next event, Yoni). Uses up a one-time cancel.
  */
 export function eventCancelled(s: GameState, id: string): boolean {
-  if (isSilenced(s, id)) return true;
+  if (isSilenced(s, id) || abilityIndexes(s, id).some((i) => abilitySilenced(s, id, i))) return true;
   if (hasTrait(s, id, 'FESTIVAL') && rulesOf(s, 'festivalsCancelled').length > 0) return true;
   // Kelpie Sighting: a NEWS on this oracle discards its events.
   const at = locate(s, id);
@@ -1798,8 +1798,12 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
       break;
     case 'silence':
       for (const id of ids()) {
-        s.silenced.push({ card: id, permanent: e.duration === 'permanent' });
-        note(s, `${defOf(s, id).name}'s abilities are ${e.duration === 'permanent' ? 'removed' : 'cancelled'}`, id);
+        // Always-on abilities can't be cancelled or removed, on any card (the user, 2026-12-11: Loka's meditation,
+        // Underworld's discount, a character's "can't meditate"…): only the abilities it uses, one by one; with
+        // none, nothing happens.
+        const used = abilityIndexes(s, id).filter((i) => !abilitySilenced(s, id, i));
+        for (const i of used) s.silenced.push({ card: id, index: i, permanent: e.duration === 'permanent' });
+        if (used.length) note(s, `${defOf(s, id).name}'s abilities are ${e.duration === 'permanent' ? 'removed' : 'cancelled'}`, id);
       }
       break;
     case 'rule': {
