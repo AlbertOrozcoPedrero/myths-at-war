@@ -24,6 +24,19 @@ export function legalFor(state: GameState, me: PlayerId): Action[] {
   return (byPlayer[me] ??= legalActions(state, me));
 }
 
+/** The abilities a player could use if it were their move now (nothing pending), during the phase. */
+const couldCache = new WeakMap<GameState, Partial<Record<PlayerId, Action[]>>>();
+function couldUse(state: GameState, p: PlayerId): Action[] {
+  let byPlayer = couldCache.get(state);
+  if (!byPlayer) couldCache.set(state, (byPlayer = {}));
+  if (!byPlayer[p]) {
+    const alternating = state.phase === 'influence' || state.phase === 'confrontation';
+    const asIf = state.priority === p && !state.pending ? state : { ...state, priority: p, pending: null, resolving: null };
+    byPlayer[p] = alternating ? (asIf === state ? legalFor(state, p) : legalActions(asIf, p)).filter((a) => a.type === 'useAbility') : [];
+  }
+  return byPlayer[p];
+}
+
 /**
  * Who has just passed in an alternating phase (Influence, Assignment, Confrontation), or null. Passes are
  * counted in a row and any action resets the count, so while it's 1 the passer is the player without
@@ -255,9 +268,10 @@ export function cardButtons(state: GameState, me: PlayerId, card: string, own: A
 export function usesLeft(state: GameState, me: PlayerId): { own: Map<string, number>; unit: Map<string, number> } {
   const own = new Map<string, number>();
   const unit = new Map<string, number>();
-  if (state.pending) return { own, unit };
   const seen = new Set<string>();
-  for (const a of legalFor(state, me)) {
+  // Both players' cards, whoever is acting (the user, 2026-12-11: you need to see what the opponent can still do):
+  // what each player could use if it were their move now.
+  for (const a of [...couldUse(state, me), ...couldUse(state, other(me))]) {
     if (a.type !== 'useAbility') continue;
     const key = `${a.card}:${a.ability}`;
     if (seen.has(key)) continue;

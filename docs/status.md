@@ -15,6 +15,7 @@ _Last updated: 2026-12-11._
   - Always-on abilities can't be cancelled or removed, on any card (2026-12-11): cancelling "the abilities" of a card (Nyar Knocks at Your Door, Cthulhu, Mictlan…) takes only the ones it uses (Loka keeps its meditation, Underworld its discount, Houou stays indestructible).
   - **Fast assign** (a Settings option, 2026-12-11): both players assign at once, as many as they like, and pass once; picks stay hidden until both have passed (see game-mechanics.md, Assignment).
 - **Settings screen** (main menu): Assignment Classic / Fast assign.
+  - Board marks (2026-12-11): both players' gems and gold frames show all phase long, whoever is acting; a card you may pick as a target shows a red crosshair on its bottom edge (the gem stays on top).
 - **Bot:** tries every legal move and plays the one that scores best.
 - **Cards and decks:**
   - the full catalog and a collection screen with filters;

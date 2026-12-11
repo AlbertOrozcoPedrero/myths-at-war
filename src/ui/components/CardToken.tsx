@@ -54,6 +54,9 @@ interface Props {
 export function CardToken({ state, id, width, height, highlight, uses, ready, picked, assigned, hovered, target, hoverColor, usableGear = [], dim, lifted, count = 1, sideColor, members }: Props) {
   const c = state.cards[id];
   const def = state.defs[c.defId];
+  // While you choose targets, the ones you may pick show the crosshair instead of the gem; the gem shows abilities
+  // left on both players' cards, whoever is acting.
+  const aimed = !!highlight && !!state.pending?.options;
   // A card a play is about to change keeps its old numbers until the play's beam reaches it (see PlayShow).
   const held = useGame((s) => heldNumbers(s, id));
   const power = held?.power ?? c.power;
@@ -122,7 +125,15 @@ export function CardToken({ state, id, width, height, highlight, uses, ready, pi
         {count > 1 && <View pointerEvents="none" style={[styles.behind, { width: faceW, height: Math.round(faceW * cardAspect), borderColor: sideColor }, tiredStyle]} />}
         <View style={[styles.face, { width: cardW, height: cardH }, tiredStyle]}>
           <View style={lifted && { borderRadius: 3, boxShadow: CONFIG.ui.heldShadow }}>
-            <CardFace def={def} width={faceW} live={live} glow={!!highlight && !picked && !assigned} uses={uses} outline={ready && !picked && !assigned ? COLORS.gold : undefined} />
+            <CardFace
+              def={def}
+              width={faceW}
+              live={live}
+              glow={(aimed ? (uses ?? 0) > 0 : !!highlight || (uses ?? 0) > 0) && !picked && !assigned}
+              targetable={aimed && !picked}
+              uses={uses}
+              outline={ready && !picked && !assigned ? COLORS.gold : undefined}
+            />
           </View>
           {/* Going to battle: big crossed swords over the art, in its mythology's color. */}
           {assigned && (

@@ -5,6 +5,7 @@ import { heldNumbers, useGame } from '../../store/gameStore';
 import { attackOf, costOf, maxPowerOf, type GameState, type Oracle } from '../../engine';
 import { eventMs, type OracleReveal } from '../revealPlan';
 import { COLORS, PIXEL_BORDER } from '../theme';
+import { TargetMark } from './TargetMark';
 import { CardFace } from './CardFace';
 import { CardBack } from './CardBack';
 import { DeployFlight } from './DeployFlight';
@@ -84,6 +85,8 @@ export function OraclePile({ state, oracle, width, height, highlight, dim, revea
         <PowerFloats cardId={oracle.revealed ? topId ?? null : null} power={oracle.revealed && top ? power : 0} width={cardW} height={cardH} />
         {/* A card played from here flies off toward its owner's field (toward the middle line). */}
         <DeployFlight state={state} cardId={oracle.revealed ? topId ?? null : null} def={oracle.revealed ? def : null} live={live} width={cardW} down={opponent} revealing={!!reveal} />
+        {/* Its top card may be picked as a target now: the crosshair. */}
+        {highlight && !!state.pending?.options && <TargetMark width={cardW} height={cardH} />}
       </View>
       {oracle.cards.length > 0 && (
         <View style={styles.count}>

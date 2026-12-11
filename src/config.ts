@@ -290,6 +290,11 @@ export const CONFIG = {
     shelfFanDrop: 2.2,
     /** Equipment behind a character: each card sticks out this fraction of the card's height above it; at most this many show. */
     /** The gold gem at a usable card's top (`UsableMark`): share of the card's width, at least this many px. */
+    /** The crosshair on a card you may pick as a target: size (share of the card's width, at least `targetMarkMin` px), how much of it hangs below the card's bottom edge, its color. */
+    targetMarkShare: 0.26,
+    targetMarkMin: 14,
+    targetMarkOver: 0.5,
+    targetMarkColor: '#ff5a4a',
     usableGemShare: 0.16,
     usableGemMin: 8,
     /** A gem showing a count (abilities left) is this much bigger. */

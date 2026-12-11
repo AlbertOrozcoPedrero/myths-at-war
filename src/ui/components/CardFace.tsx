@@ -7,6 +7,7 @@ import { CARD_ART } from '../cardArt';
 import { cornersOf, mythIconOf, typeColor, type Corners, type LiveNumbers } from '../cardStyle';
 import { COLORS, MYTHOLOGY_COLORS } from '../theme';
 import { NumberBadge } from './NumberBadge';
+import { TargetMark } from './TargetMark';
 import { UsableMark } from './UsableMark';
 
 /** Chip size for a card width: just big enough to read, leaving room for the art. */
@@ -59,6 +60,8 @@ interface Props {
   uses?: number;
   /** Darken the card (0–1): a tired card. */
   shade?: number;
+  /** A target you may pick now: the crosshair (`TargetMark`) on the bottom edge; the gem stays on top. */
+  targetable?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -69,7 +72,7 @@ interface Props {
  */
 export const CardFace = memo(CardFaceView, sameCard);
 
-function CardFaceView({ def, width, live, named, outline, glow, uses, shade, style }: Props) {
+function CardFaceView({ def, width, live, named, outline, glow, targetable, uses, shade, style }: Props) {
   const frame = frameWidth(width);
   const color = typeColor(def);
   const font = chipFont(width);
@@ -87,6 +90,7 @@ function CardFaceView({ def, width, live, named, outline, glow, uses, shade, sty
         )}
       </View>
       {glow && <UsableMark width={width} count={uses} />}
+      {targetable && <TargetMark width={width} height={height} />}
       {/* Drawn over the frame, not inside it, so the badges sit right in the corners (like the spotlight). */}
       <CornerChips corners={cornersOf(def, live)} width={width} color={color} icon={mythIconOf(def)} />
       {!!shade && <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.shade, { backgroundColor: `rgba(0,0,0,${shade})` }]} />}
@@ -106,6 +110,7 @@ function sameCard(a: Props, b: Props): boolean {
     a.named === b.named &&
     a.outline === b.outline &&
     a.glow === b.glow &&
+    a.targetable === b.targetable &&
     a.uses === b.uses &&
     a.shade === b.shade &&
     sameLive &&
