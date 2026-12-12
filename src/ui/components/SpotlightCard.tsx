@@ -1,7 +1,9 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CONFIG } from '../../config';
 import type { CardDef } from '../../engine';
+import { revisedTexts, textParts } from '../../data/revisedText';
+import { useSettings } from '../../store/settingsStore';
 import { cornersOf, darkNumbers, mix, mythIconOf, typeColor, type LiveNumbers } from '../cardStyle';
 import { COLORS } from '../theme';
 import { Art } from './CardFace';
@@ -26,6 +28,36 @@ const BOX_BOTTOM = 6;
 const TEXT_SIZE = 13;
 const TEXT_LINE = 18;
 const TEXT_STEP = 0.05;
+
+/**
+ * Revised text: keywords are chips (a thin rounded border in the text's color, centered on the line) and
+ * "tire this card" is a small leaning card.
+ */
+function RichText({ text, color, scale }: { text: string; color: string; scale: number }) {
+  const size = TEXT_SIZE * scale;
+  return textParts(text).map((p, i) => {
+    if (p.kind === 'text') return p.text;
+    if (p.kind === 'keyword')
+      return (
+        <View key={i} style={[styles.chipWrap, { height: size }]}>
+          <View style={[styles.chip, { borderColor: color, paddingHorizontal: 4 * scale, transform: [{ translateY: size * 0.12 }] }]}>
+            <Text style={{ color, fontSize: size * 0.85, lineHeight: size * 1.1, fontWeight: 'bold' }}>{p.text}</Text>
+          </View>
+        </View>
+      );
+    // The tire icon: a card outline leaning to the left, like a tired card on the board.
+    return (
+      <View key={i} style={[styles.chipWrap, { height: size, width: size * 1.05 }]}>
+        <View
+          style={{
+            width: size * 0.6, height: size * 0.85, borderWidth: 1.5, borderColor: color, borderRadius: 2,
+            transform: [{ translateY: size * 0.12 }, { rotate: '-28deg' }],
+          }}
+        />
+      </View>
+    );
+  });
+}
 
 /**
  * Colors of the effect box: a character's, equipment's or summon's is its card color watered down with black text
@@ -66,6 +98,8 @@ export function SpotlightCard({ def, width, live, uses, era }: { def: CardDef; w
   const pal = effectPalette(def, color);
   const corners = cornersOf(def, live);
   const abilities = def.abilities ?? [];
+  const mode = useSettings((st) => st.cardText);
+  const revised = useMemo(() => (mode === 'revised' ? revisedTexts(def) : []), [mode, def]);
   const flavor = def.info?.flavor;
   // The flavor quote sits at the very bottom of the effect box, and only when it fits under the abilities.
   const [areaH, setAreaH] = useState(0);
@@ -79,7 +113,7 @@ export function SpotlightCard({ def, width, live, uses, era }: { def: CardDef; w
   // Abilities too long for the box shrink step by step until they fit (down to spotlightMinTextScale; past that the box scrolls).
   // The quote never causes shrinking: it simply hides.
   // Measured again after each step (the content size changes), so it keeps shrinking until the text fits. A new card starts at full size.
-  const sizeKey = `${def.id}:${width}`;
+  const sizeKey = `${def.id}:${width}:${mode}`;
   const [fit, setFit] = useState({ key: sizeKey, scale: 1 });
   const textScale = fit.key === sizeKey ? fit.scale : 1;
   // Latest measurements, so whichever layout event comes last sees both.
@@ -122,7 +156,7 @@ export function SpotlightCard({ def, width, live, uses, era }: { def: CardDef; w
                   const text = (
                     <Text style={{ color: pal.text, fontSize: TEXT_SIZE * textScale, lineHeight: TEXT_LINE * textScale }}>
                       {a.timing !== 'static' || def.kind === 'event' ? <Text style={[styles.timing, { color: pal.label }]}>{TIMING_LABEL[a.timing]}: </Text> : null}
-                      {a.text}
+                      {revised[i] ? <RichText text={revised[i]} color={pal.text} scale={textScale} /> : a.text}
                     </Text>
                   );
                   if (!uses) return <View key={i}>{text}</View>;
@@ -187,4 +221,6 @@ const styles = StyleSheet.create({
   usable: { borderColor: 'rgba(0,0,0,0.28)', backgroundColor: 'rgba(255,255,255,0.45)', boxShadow: '0px 1px 3px rgba(0,0,0,0.35)' },
   usablePressed: { backgroundColor: 'rgba(0,0,0,0.08)', boxShadow: '0px 0px 1px rgba(0,0,0,0.35)' },
   spent: { opacity: 0.38 },
+  chipWrap: { justifyContent: 'center', alignItems: 'center' },
+  chip: { borderWidth: 1, borderRadius: 5, paddingVertical: 0 },
 });

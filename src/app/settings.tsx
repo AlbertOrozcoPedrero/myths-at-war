@@ -12,9 +12,9 @@ const SIZES: [NumberSize, string][] = [
   ['huge', 'Huge'],
 ];
 
-/** Player settings: how ASSIGNMENT is played and the size of the numbers on board cards. */
+/** Player settings: card text, how ASSIGNMENT is played, and the size of the numbers on board cards. */
 export default function Settings() {
-  const { assignMode, setAssignMode, numberSize, setNumberSize } = useSettings();
+  const { cardText, setCardText, assignMode, setAssignMode, numberSize, setNumberSize } = useSettings();
   return (
     <SafeAreaView style={styles.root}>
       <View style={styles.header}>
@@ -22,7 +22,18 @@ export default function Settings() {
         <Text style={styles.title}>Settings</Text>
       </View>
       <View style={styles.body}>
-        <Text style={styles.label}>Assignment</Text>
+        <Text style={styles.label}>Card text</Text>
+        <View style={styles.row}>
+          <PixelButton label="Legacy" selected={cardText === 'legacy'} onPress={() => setCardText('legacy')} style={styles.option} />
+          <PixelButton label="Revised" selected={cardText === 'revised'} onPress={() => setCardText('revised')} style={styles.option} />
+        </View>
+        <Text style={styles.hint}>
+          {cardText === 'legacy'
+            ? 'The text as printed on the cards.'
+            : 'The text written from what each card does, with the same words for the same effect. Abilities without a revised wording yet keep their printed text.'}
+        </Text>
+
+        <Text style={[styles.label, styles.next]}>Assignment</Text>
         <View style={styles.row}>
           <PixelButton label="Classic" selected={assignMode === 'classic'} onPress={() => setAssignMode('classic')} style={styles.option} />
           <PixelButton label="Fast assign" selected={assignMode === 'fast'} onPress={() => setAssignMode('fast')} style={styles.option} />

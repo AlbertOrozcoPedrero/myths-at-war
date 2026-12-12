@@ -240,6 +240,15 @@ Possible actions (passing ends nothing by itself and is not an action):
 - **Tokens:** a token created by a card takes that card's mythology. All cultist tokens are the same "Cultist" token.
 - **Effects that create oracles** (New Oracle, Bhutas): no limit on the number of oracles.
 
+### Revised card text (agreed with the user, 2026-12-11)
+
+Besides the printed (legacy) text, the game writes each ability's text from its data (`src/data/revisedText.ts`), so the same effect is always worded the same way. Conventions:
+- "target" = you choose it; "each" = all of them. "friendly" / "enemy" instead of "your" / "an opponent's".
+- No zone named means in play (pantheon or battlefield); a zone is named only when it matters ("on the battlefield", "in your pantheon").
+- Tiring only picks ready cards and readying only tired ones (the engine enforces it), so "ready" / "tired" isn't written on targets.
+- "Tire this card" as a cost is a small leaning card icon; keywords are chips.
+- An ability the writer has no phrase for yet keeps its printed text (about half of them so far).
+
 ### Deferred or simplified (first version)
 
 - **Not playable in 1-vs-1:** War Tactics.
