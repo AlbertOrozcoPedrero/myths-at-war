@@ -22,6 +22,10 @@ _Last updated: 2026-12-11._
   - Bigger numbers on board cards (2026-12-11): Settings → Numbers on board cards (Normal, Large, Larger, Huge), Large by default.
   - Laurel and glow (2026-12-11): a gold laurel wreath around the first player's reserve badge; the half of the player who has to act glows white.
   - Taking a move back (2026-12-11): Cancel works while choosing a played card's or ability's targets, after its costs are paid, until something hidden comes out. Test: "Cancel after paying (Mitsudomoe)".
+  - Own numbers vs equipment (2026-12-11): a character shows its own STRENGTH and MAX POWER (printed + effects) and a blank card sticking out behind it shows the sum of its equipment's and summons' + and −. Comparisons, copies and "its MAX POWER" use the own numbers; the equipment counts only in battle, for the POWER cap and the equip check. A destroyed character keeps its numbers until the end of the turn (Death of the Firstborn after Huitzilopochtli's 100,000). Test: "a character's own numbers vs its equipment's".
+  - ERA tab (2026-12-12): the ERA numeral (I / II) on a small tab under the top-left badge, in the badge's style and color; every card now has a top-left badge so all share one layout: cards with nothing there get an empty one. Next: icons for it (summon, event, design, resource); pixel ones were too pixelated.
+  - POWER as a soul fire (2026-12-11, a try-out): POWER as a dark digit burned into a looping flame in the pantheon's color, in the middle of the card; MAX POWER alone in the corner. Drawn once with Skia (`scripts/ui-art/soulfire.mjs`), played on one shared clock. Not yet tried on a phone (heat, battery).
+  - Number badges (2026-12-11): POWER / MAX POWER split by a thin "/" in one badge; Greek and Egyptian characters' numbers are black (`DARK_NUMBER_MYTHOLOGIES`).
   - Collection and deck builder share one browser with more filters (what it does, STRENGTH, MAX POWER, trait) and ★ favorites; in the deck builder a tap adds a copy, the count badge takes one out, a long press reads the card (2026-12-11).
 - **Bot:** tries every legal move and plays the one that scores best.
 - **Cards and decks:**

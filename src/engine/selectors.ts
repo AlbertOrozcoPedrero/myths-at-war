@@ -179,7 +179,7 @@ export function equipmentStat(state: GameState, id: string, stat: 'attack' | 'ma
   return d[stat] + state.modifiers.reduce((sum, m) => (m.card === id ? sum + (m[stat] ?? 0) : sum), 0);
 }
 
-/** Current STRENGTH, never below 0. */
+/** STRENGTH in battle: its own plus its equipment's, never below 0. */
 export function attackOf(state: GameState, id: string): number {
   const d = characterDef(state, id);
   if (!d) return 0;
@@ -190,6 +190,41 @@ export function attackOf(state: GameState, id: string): number {
   return Math.max(0, d.attack + attachmentBonus(state, id, 'attack') + modifierBonus(state, id, 'attack'));
 }
 
+/**
+ * The character's own STRENGTH: printed plus effects (permanent or until end of turn), without its equipment and
+ * summons. Every comparison and every "its STRENGTH" a card reads uses this (the user, 2026-12-11); the board shows
+ * it on the card, with the equipment's sum on a blank card behind (`gearBonus`). Never below 0.
+ */
+export function ownAttack(state: GameState, id: string): number {
+  const d = characterDef(state, id);
+  if (!d) return 0;
+  const gone = lastKnownOf(state, id);
+  if (gone) return gone.attack;
+  return Math.max(0, d.attack + modifierBonus(state, id, 'attack'));
+}
+
+/** The character's own MAX POWER: printed plus effects, without its equipment and summons (see `ownAttack`). */
+export function ownMaxPower(state: GameState, id: string): number {
+  const d = characterDef(state, id);
+  if (!d) return 0;
+  const gone = lastKnownOf(state, id);
+  if (gone) return gone.maxPower;
+  return Math.max(0, d.maxPower + modifierBonus(state, id, 'maxPower'));
+}
+
+/** The numbers a character had when it was destroyed this turn, if it's out of play now. */
+function lastKnownOf(state: GameState, id: string) {
+  const k = state.lastKnown?.[id];
+  if (!k) return undefined;
+  const zone = locate(state, id).zone;
+  return zone === 'pantheon' || zone === 'battlefield' ? undefined : k;
+}
+
+/** What a character's equipment and summons add together (the + and − on the blank card behind it on the board). */
+export function gearBonus(state: GameState, id: string): { attack: number; maxPower: number } {
+  return { attack: attachmentBonus(state, id, 'attack'), maxPower: attachmentBonus(state, id, 'maxPower') };
+}
+
 /** MAX POWER before the floor at 0 (used to check equipping). */
 function rawMaxPower(state: GameState, id: string): number {
   const d = characterDef(state, id);
@@ -197,7 +232,7 @@ function rawMaxPower(state: GameState, id: string): number {
   return d.maxPower + attachmentBonus(state, id, 'maxPower') + modifierBonus(state, id, 'maxPower');
 }
 
-/** Current MAX POWER, never below 0. */
+/** MAX POWER for the POWER cap and equipping: its own plus its equipment's, never below 0. */
 export function maxPowerOf(state: GameState, id: string): number {
   return Math.max(0, rawMaxPower(state, id));
 }

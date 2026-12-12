@@ -16,6 +16,9 @@ export const COLORS = {
   /** Floating POWER changes: gained, lost. */
   powerUp: '#5ee07a',
   powerDown: '#ff5a5a',
+  /** The + and − on the blank equipment card behind a character (`CardToken`). */
+  gearUp: '#2f9e57',
+  gearDown: '#c8402f',
   /** A burning event card browns. */
   scorch: '#5a2a08',
   ember: '#ffb03b',
@@ -27,6 +30,13 @@ export const COLORS = {
   /** The glow of a character going to battle. */
   battle: '#ff4a3a',
 };
+
+/**
+ * Mythologies whose characters show their numbers in black, because their color is too light for white digits
+ * (the user, 2026-12-11: Greek and Egyptian). Every badge of such a character, anywhere (board, hand, oracles,
+ * collection, spotlight, the battle clash), uses it: see `darkNumbers()` in `cardStyle.ts`.
+ */
+export const DARK_NUMBER_MYTHOLOGIES: Mythology[] = ['greek', 'egyptian'];
 
 export const MYTHOLOGY_COLORS: Record<Mythology, string> = {
   norse: '#4f7fb8',

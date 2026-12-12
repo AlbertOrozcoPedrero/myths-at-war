@@ -2,9 +2,9 @@ import { useLayoutEffect, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
 import { CONFIG } from '../../config';
 import { heldNumbers, useGame } from '../../store/gameStore';
-import { attackOf, costOf, maxPowerOf, type GameState, type Oracle } from '../../engine';
+import { ownAttack, costOf, ownMaxPower, type GameState, type Oracle } from '../../engine';
 import { eventMs, type OracleReveal } from '../revealPlan';
-import { COLORS, PIXEL_BORDER } from '../theme';
+import { COLORS, MYTHOLOGY_COLORS, PIXEL_BORDER } from '../theme';
 import { TargetMark } from './TargetMark';
 import { CardFace } from './CardFace';
 import { CardBack } from './CardBack';
@@ -50,13 +50,13 @@ export function OraclePile({ state, oracle, width, height, highlight, dim, revea
   const power = held?.power ?? top?.power ?? 0;
   const live =
     topId && top && def && (def.kind === 'character' || def.kind === 'resource')
-      ? { attack: def.kind === 'character' ? (held?.attack ?? attackOf(state, topId)) : 0, power, maxPower: def.kind === 'character' ? maxPowerOf(state, topId) : 0, cost: costOf(state, topId) }
+      ? { attack: def.kind === 'character' ? (held?.attack ?? ownAttack(state, topId)) : 0, power, maxPower: def.kind === 'character' ? ownMaxPower(state, topId) : 0, cost: costOf(state, topId) }
       : undefined;
 
   // The card in the oracle stays mounted in the same place at all times, so its picture never reloads
   // (no blink when the reveal ends or the glow comes and goes). The reveal and the glow are layers.
   const current =
-    oracle.revealed && def ? <CardFace def={def} width={cardW} live={live} /> : oracle.cards.length > 0 ? <CardBack width={cardW} /> : null;
+    oracle.revealed && def ? <CardFace def={def} width={cardW} live={live} orbColor={top ? MYTHOLOGY_COLORS[state.players[top.owner].mythology] : undefined} /> : oracle.cards.length > 0 ? <CardBack width={cardW} /> : null;
   const anim = useReveal(reveal);
   const plan = reveal?.plan;
   const faceDef = plan ? state.defs[state.cards[plan.top].defId] : null;

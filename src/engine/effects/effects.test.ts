@@ -1,6 +1,6 @@
 import { CATALOG } from '../../data/catalog';
 import { DEFAULT_DECKS, toDeck } from '../../data/decks';
-import { applyAction, costOf, createGame, equipProblem, legalActions, validate, attackOf, hasTrait, isGod, maxPowerOf } from '../index';
+import { applyAction, costOf, createGame, equipProblem, legalActions, validate, attackOf, hasTrait, isGod, maxPowerOf, ownAttack, ownMaxPower } from '../index';
 import { simulateGame } from '../simulate';
 import { EASY } from '../testCards';
 import type { Action, GameState, PlayerId } from '../types';
@@ -201,6 +201,40 @@ describe('abilities', () => {
     const odin = put(s, 0, 'odin', 3);
     expect(validate(s, { type: 'useAbility', player: 0, card: odin, ability: 0 })).toBe('No valid target');
     expect(legalActions(s, 0).some((a: Action) => a.type === 'useAbility' && a.card === odin)).toBe(false);
+  });
+});
+
+describe("a character's own numbers vs its equipment's", () => {
+  it('equipment adds in battle and to the POWER cap, but comparisons use printed + effects only', () => {
+    const s = influence();
+    const baldr = put(s, 1, 'baldr', 3); // MAX POWER 6, STRENGTH 3
+    attach(s, baldr, 'chimalli'); // Chimalli: +2 MAX POWER
+    expect(ownMaxPower(s, baldr)).toBe(6);
+    expect(maxPowerOf(s, baldr)).toBe(8);
+    expect(ownAttack(s, baldr)).toBe(attackOf(s, baldr)); // Chimalli adds no STRENGTH
+  });
+
+  it("Huitzilopochtli's 100,000 then Death of the Firstborn: the copied MAX POWER counts, the summons' minus doesn't", () => {
+    let s = influence();
+    const coatlicue = put(s, 0, 'coatlicue', 5); // MAX POWER 9
+    const copy = attach(s, coatlicue, 'huitzilopochtlis_100_000'); // its MAX POWER becomes an enemy's
+    const firstborn = attach(s, coatlicue, 'death_of_the_firstborn'); // -1 MAX POWER
+    attach(s, coatlicue, 'berkana'); // Berkana: -2 MAX POWER
+    const eir = put(s, 1, 'eir', 2); // MAX POWER 6
+    const baldr = put(s, 1, 'baldr', 3); // MAX POWER 6, +2 from Chimalli: 8 in all
+    attach(s, baldr, 'chimalli');
+    const ugallu = put(s, 1, 'ugallu', 2); // MAX POWER 4, +2 from Chimalli: 6 in all
+    attach(s, ugallu, 'chimalli');
+
+    s = choose(use(s, copy), eir);
+    expect(ownMaxPower(s, coatlicue)).toBe(6);
+    expect(maxPowerOf(s, coatlicue)).toBe(3); // 6 - 1 - 2
+
+    s.priority = 0;
+    s = choose(use(s, firstborn), coatlicue); // destroy it and Coatlicue
+    expect(s.players[0].godsDiscard).toContain(coatlicue);
+    expect(s.pending).toMatchObject({ player: 1 });
+    expect([...s.pending!.options!].sort()).toEqual([baldr, eir].sort()); // 6 printed; Ugallu's 6 comes from equipment
   });
 });
 
@@ -625,7 +659,7 @@ describe('BATTLE actions', () => {
     expect(s.lastBattle).toMatchObject({ winner: 0 });
     const margin = s.lastBattle!.margin;
     expect(s.pending).toMatchObject({ player: 0 });
-    expect(s.pending!.options!.every((id) => maxPowerOf(s, id) <= margin)).toBe(true);
+    expect(s.pending!.options!.every((id) => ownMaxPower(s, id) <= margin)).toBe(true);
     expect(s.pending!.options).toContain(bystander); // any in play, not only fighters
     const victim = s.pending!.options![0];
     const after = choose(s, victim);

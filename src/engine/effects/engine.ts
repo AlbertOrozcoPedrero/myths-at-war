@@ -12,7 +12,6 @@ import { CONFIG } from '../../config';
 import { shuffle } from '../rng';
 import { note, noteTargets } from '../log';
 import {
-  attackOf,
   capGain,
   characterDef,
   costOf,
@@ -29,6 +28,8 @@ import {
   abilitySilenced,
   locate,
   maxPowerOf,
+  ownAttack,
+  ownMaxPower,
   mythologyOf,
   newsStatics,
   rulesOf,
@@ -223,17 +224,17 @@ export function matches(state: GameState, ctx: Ctx, id: string, f: CardFilter, a
   if (f.holderHasAsManyOracles && state.players[holder].oracles.length < state.players[ctx.controller].oracles.length) return false;
   if (f.minPower !== undefined && c.power < f.minPower) return false;
   if (f.powerAtMost !== undefined && c.power > amountOf(state, ctx, f.powerAtMost)) return false;
-  if (f.maxMaxPower !== undefined && !(characterDef(state, id) && maxPowerOf(state, id) <= amountOf(state, ctx, f.maxMaxPower)))
+  if (f.maxMaxPower !== undefined && !(characterDef(state, id) && ownMaxPower(state, id) <= amountOf(state, ctx, f.maxMaxPower)))
     return false;
   if (f.drained !== undefined && (c.power === 0) !== f.drained) return false;
-  if (f.moreThanHalfMax && !(characterDef(state, id) && c.power * 2 > maxPowerOf(state, id))) return false;
+  if (f.moreThanHalfMax && !(characterDef(state, id) && c.power * 2 > ownMaxPower(state, id))) return false;
   if (f.foughtThisTurn !== undefined && state.fought.includes(id) !== f.foughtThisTurn) return false;
   if (f.hasAbility && !(d.effects ?? []).some(Boolean)) return false;
   if (f.not && f.not.some((v) => (v === 'self' ? id === ctx.source : ctx.vars[v]?.includes(id)))) return false;
   if (f.maxPowerVs) {
     const other = 'var' in f.maxPowerVs ? ctx.vars[f.maxPowerVs.var]?.[0] : fixedTargets(state, ctx, { ref: f.maxPowerVs.ref })?.[0];
     if (other) {
-      const [mine, theirs] = [maxPowerOf(state, id), maxPowerOf(state, other)];
+      const [mine, theirs] = [ownMaxPower(state, id), ownMaxPower(state, other)];
       const cmp = f.maxPowerVs.cmp;
       if (cmp === 'lt' ? mine >= theirs : cmp === 'le' ? mine > theirs : mine !== theirs) return false;
     }
@@ -243,13 +244,13 @@ export function matches(state: GameState, ctx: Ctx, id: string, f: CardFilter, a
   if (f.attackVs) {
     const other = fixedTargets(state, ctx, { ref: f.attackVs.ref })?.[0];
     if (other) {
-      const [mine, theirs] = [attackOf(state, id), attackOf(state, other)];
+      const [mine, theirs] = [ownAttack(state, id), ownAttack(state, other)];
       const cmp = f.attackVs.cmp;
       if (cmp === 'lt' ? mine >= theirs : cmp === 'le' ? mine > theirs : mine !== theirs) return false;
     }
   }
   if (f.fewerEquipmentThan && c.attachments.length >= (state.cards[ctx.source]?.attachments.length ?? 0)) return false;
-  if (f.attackAboveMaxPower && !(characterDef(state, id) && attackOf(state, id) > maxPowerOf(state, id))) return false;
+  if (f.attackAboveMaxPower && !(characterDef(state, id) && ownAttack(state, id) > ownMaxPower(state, id))) return false;
   if (f.fighting !== undefined && state.players.some((pl) => pl.battlefield.includes(id)) !== f.fighting) return false;
   if (f.hasRemoved && !(state.silenced ?? []).some((x) => x.card === id && x.permanent) && !state.modifiers.some((m) => m.card === id && m.permanent && m.removeTraits))
     return false;
@@ -298,11 +299,11 @@ export function amountOf(state: GameState, ctx: Ctx, a: Amount): number {
     a.stat === 'power'
       ? state.cards[id].power
       : a.stat === 'maxPower'
-        ? maxPowerOf(state, id)
+        ? ownMaxPower(state, id)
         : a.stat === 'attack'
           ? d.kind === 'equipment'
             ? equipmentStat(state, id, 'attack')
-            : attackOf(state, id)
+            : ownAttack(state, id)
           : 'cost' in d
             ? d.cost + state.modifiers.reduce((sum, m) => (m.card === id ? sum + (m.cost ?? 0) : sum), 0)
             : 0;
@@ -1594,8 +1595,8 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
       for (const id of ids()) {
         let attack = e.attack === undefined ? undefined : amount(e.attack);
         let maxPower = e.maxPower === undefined ? undefined : amount(e.maxPower);
-        if (e.minZero && attack !== undefined) attack = Math.max(attack, -attackOf(s, id));
-        if (e.minZero && maxPower !== undefined) maxPower = Math.max(maxPower, -maxPowerOf(s, id));
+        if (e.minZero && attack !== undefined) attack = Math.max(attack, -ownAttack(s, id));
+        if (e.minZero && maxPower !== undefined) maxPower = Math.max(maxPower, -ownMaxPower(s, id));
         s.modifiers.push({
           card: id,
           attack,
@@ -1941,7 +1942,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
     case 'copyMaxPower': {
       const from = (fixedTargets(s, ctx, e.from) ?? [])[0];
       if (!from) break;
-      for (const id of fixedTargets(s, ctx, e.to) ?? []) s.modifiers.push({ card: id, maxPower: maxPowerOf(s, from) - maxPowerOf(s, id) });
+      for (const id of fixedTargets(s, ctx, e.to) ?? []) s.modifiers.push({ card: id, maxPower: ownMaxPower(s, from) - ownMaxPower(s, id) });
       break;
     }
     case 'peekOracle':
@@ -2009,8 +2010,8 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
       for (const id of ids()) {
         const b = e.stats[1];
         const isEq = defOf(s, id).kind === 'equipment';
-        const va = isEq ? equipmentStat(s, id, 'attack') : attackOf(s, id);
-        const vb = b === 'cost' ? amountOf(s, { ...ctx, vars: { ...ctx.vars, _swap: [id] } }, { stat: 'cost', of: { var: '_swap' } }) : isEq ? equipmentStat(s, id, 'maxPower') : maxPowerOf(s, id);
+        const va = isEq ? equipmentStat(s, id, 'attack') : ownAttack(s, id);
+        const vb = b === 'cost' ? amountOf(s, { ...ctx, vars: { ...ctx.vars, _swap: [id] } }, { stat: 'cost', of: { var: '_swap' } }) : isEq ? equipmentStat(s, id, 'maxPower') : ownMaxPower(s, id);
         s.modifiers.push({ card: id, attack: vb - va, ...(b === 'cost' ? { cost: va - vb } : { maxPower: va - vb }), permanent: e.permanent });
         note(s, `${defOf(s, id).name} swaps its numbers`, id);
       }
@@ -2018,7 +2019,7 @@ function apply(s: GameState, ctx: Ctx, e: Effect, given?: string[]) {
     case 'copyAttack': {
       const from = (fixedTargets(s, ctx, e.from) ?? [])[0];
       if (!from) break;
-      for (const id of fixedTargets(s, ctx, e.to) ?? []) s.modifiers.push({ card: id, attack: attackOf(s, from) - attackOf(s, id) });
+      for (const id of fixedTargets(s, ctx, e.to) ?? []) s.modifiers.push({ card: id, attack: ownAttack(s, from) - ownAttack(s, id) });
       break;
     }
     case 'restore':
@@ -2233,6 +2234,10 @@ export function destroy(s: GameState, id: string) {
   }
   note(s, `${defOf(s, id).name} is destroyed`, id);
   s.assigned = s.assigned.filter((x) => x !== id);
+  if (characterDef(s, id)) {
+    if (s.lastKnown) delete s.lastKnown[id]; // destroyed before this turn and back since: today's numbers
+    (s.lastKnown ??= {})[id] = { attack: ownAttack(s, id), maxPower: ownMaxPower(s, id) };
+  }
   s.modifiers = s.modifiers.filter((m) => m.card !== id);
   for (const a of [...c.attachments]) destroyLoose(s, a);
   c.attachments = [];
@@ -2422,6 +2427,7 @@ export function endOfTurnCleanup(s: GameState) {
   s.gained = [];
   s.timingSwaps = [];
   s.modifiers = s.modifiers.filter((m) => m.permanent || m.nextInfluence !== undefined);
+  delete s.lastKnown;
   s.drainedFighters = [];
   s.noAttack = [];
   s.meditated = [];

@@ -60,6 +60,17 @@ export function addOracleCharacter(s: GameState, p: PlayerId, n: number, power =
   return id;
 }
 
+/** A resource of the player's mythology (any, if they have none) face-up on top of their oracle `n`, with this much POWER. */
+export function addOracleResource(s: GameState, p: PlayerId, n: number, power = 0): string {
+  const defs = Object.values(s.defs).filter((d) => d.kind === 'resource');
+  const def = defs.find((d) => d.mythology === s.players[p].mythology) ?? defs[0];
+  const id = `oracle-res-${p}-${n}`;
+  s.cards[id] = { id, defId: def.id, owner: p, power, tired: false, attachments: [] };
+  s.players[p].oracles[n].cards.unshift(id);
+  s.players[p].oracles[n].revealed = true;
+  return id;
+}
+
 /** A copy of the game moved to `phase` on turn 1, `me` to act, nothing pending (an alternating phase starts unpassed). */
 export function atPhase(game: GameState, phase: Phase, me: PlayerId): GameState {
   const s: GameState = JSON.parse(JSON.stringify(game));

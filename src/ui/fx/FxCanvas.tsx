@@ -267,7 +267,7 @@ function swirlAt(s: Spinner, k: number) {
 
 /**
  * A character meditating, its card in the box (x, y, w, h): a point of light in its mythology color swirls
- * into its POWER badge and the badge pulses once. The card tires as it meditates, so its face is `scale`
+ * into its POWER (the fire orb, or the badge) and it pulses once. The card tires as it meditates, so its face is `scale`
  * of the box and leans `tilt` degrees; the badge is found on that.
  */
 function startMeditate(w: { spinners: Spinner[] }, bx: number, by: number, bw: number, bh: number, myth: string, scale: number, tilt: number) {
@@ -278,9 +278,9 @@ function startMeditate(w: { spinners: Spinner[] }, bx: number, by: number, bw: n
   const cw = bw * scale;
   const ch = bh * scale;
   const a = (tilt * Math.PI) / 180;
-  // The POWER badge: the face's top-right corner.
-  const dx = cw * 0.36;
-  const dy = -ch * 0.4;
+  // Where POWER is: the fire orb in the middle of the face (`powerOrbY` down it), or the top-right badge.
+  const dx = CONFIG.ui.powerOrb ? 0 : cw * 0.36;
+  const dy = CONFIG.ui.powerOrb ? ch * (CONFIG.ui.powerOrbY - 0.5) : -ch * 0.4;
   w.spinners.push({ cx: cx + dx * Math.cos(a) - dy * Math.sin(a), cy: cy + dx * Math.sin(a) + dy * Math.cos(a), r: cw * CONFIG.ui.meditateSwirlRadius, from: Math.PI * 0.75, color, age: 0 });
 }
 

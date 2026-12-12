@@ -4,10 +4,11 @@ import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-na
 import { CONFIG } from '../../config';
 import type { CardDef, Mythology } from '../../engine';
 import { CARD_ART } from '../cardArt';
-import { cornersOf, mythIconOf, typeColor, type Corners, type LiveNumbers } from '../cardStyle';
+import { cornersOf, darkNumbers, mythIconOf, typeColor, type Corners, type LiveNumbers } from '../cardStyle';
 import { COLORS, MYTHOLOGY_COLORS } from '../theme';
 import { EraChip } from './EraChip';
 import { NumberBadge } from './NumberBadge';
+import { PowerOrb } from './PowerOrb';
 import { TargetMark } from './TargetMark';
 import { UsableMark } from './UsableMark';
 
@@ -18,17 +19,19 @@ export const chipFont = (width: number) => Math.max(8, Math.min(16, Math.round(w
  * The numbers in a card's corners: STRENGTH top left (with the mythology's icon, for a character; a pantheon has the icon alone there), POWER top right, COST bottom
  * left, in the same ringed badges as the spotlight, tucked right into the corners.
  */
-export function CornerChips({ corners, width, color, icon, era, bottomInset = 0, margin, scale = 1 }: { corners: Corners; width: number; color: string; icon?: Mythology; era?: number; bottomInset?: number; margin?: number; scale?: number }) {
+export function CornerChips({ corners, width, color, icon, era, bottomInset = 0, margin, scale = 1, dark }: { corners: Corners; width: number; color: string; icon?: Mythology; era?: number; bottomInset?: number; margin?: number; scale?: number; dark?: boolean }) {
   const normal = Math.round(chipFont(width) * 1.9);
   // Bigger numbers on the board (a setting), but never so big the two top badges touch.
   const size = scale === 1 ? normal : Math.round(Math.max(normal, Math.min(normal * scale, width * CONFIG.ui.boardNumberMaxShare)));
   const m = margin ?? Math.max(1, Math.round(width * CONFIG.ui.cardBadgeInset)); // just room for the ring's shadow
   return (
     <>
-      {(corners.attack !== undefined || icon) && <NumberBadge value={corners.attack ?? ''} size={size} color={color} icon={icon} style={{ top: m, left: m }} />}
-      {corners.power !== undefined && <NumberBadge value={corners.power} size={size} color={color} style={{ top: m, right: m }} />}
-      {corners.cost !== undefined && <NumberBadge value={corners.cost} size={size} color={color} style={{ bottom: bottomInset + m, left: m }} />}
-      {era !== undefined && <EraChip era={era} badge={size} inset={m} hasBadge={corners.attack !== undefined || !!icon} />}
+      {/* The ERA tab under the top-left badge (drawn first, so the circle covers its top). */}
+      {era !== undefined && <EraChip era={era} color={color} dark={dark} badge={size} inset={m} />}
+      {/* Every card has a top-left badge (an empty one in the card's color when it shows nothing there: `cardBadgeAlways`). */}
+      {(corners.attack !== undefined || icon || CONFIG.ui.cardBadgeAlways) && <NumberBadge value={corners.attack ?? ''} size={size} color={color} icon={icon} dark={dark} style={{ top: m, left: m }} />}
+      {corners.power !== undefined && <NumberBadge value={corners.power} size={size} color={color} dark={dark} style={{ top: m, right: m }} />}
+      {corners.cost !== undefined && <NumberBadge value={corners.cost} size={size} color={color} dark={dark} style={{ bottom: bottomInset + m, left: m }} />}
     </>
   );
 }
@@ -70,6 +73,10 @@ interface Props {
   numberScale?: number;
   /** Show the card's ERA under the top-left badge (collection and deck builder, never in a game). */
   era?: boolean;
+  /** The POWER orb's fire color: the pantheon of the player who controls it (its own mythology's if not given). */
+  orbColor?: string;
+  /** The card is drawn leaning this many degrees (a tired card): the POWER fire leans back and stays upright, the flame a little smaller (not the number). */
+  orbUpright?: number;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -80,11 +87,15 @@ interface Props {
  */
 export const CardFace = memo(CardFaceView, sameCard);
 
-function CardFaceView({ def, width, live, named, outline, glow, targetable, uses, shade, numberScale, era, style }: Props) {
+function CardFaceView({ def, width, live, named, outline, glow, targetable, uses, shade, numberScale, era, orbColor, orbUpright, style }: Props) {
   const frame = frameWidth(width);
   const color = typeColor(def);
   const font = chipFont(width);
   const height = width * 1.4;
+  // POWER in a fire orb in the middle (a character in play, or a resource collecting POWER on an oracle: the
+  // user's call, 2026-12-12); the corner then shows a character's MAX POWER alone, a resource's nothing.
+  const orb = CONFIG.ui.powerOrb && (def.kind === 'character' || def.kind === 'resource') && !!live;
+  const orbSize = Math.round(width * CONFIG.ui.powerOrbShare);
   const card = (
     <View style={{ width, height }}>
       <View style={[styles.card, { width, height, borderWidth: frame, borderColor: outline ?? color, backgroundColor: color }]}>
@@ -100,7 +111,20 @@ function CardFaceView({ def, width, live, named, outline, glow, targetable, uses
       {glow && <UsableMark width={width} count={uses} />}
       {targetable && <TargetMark width={width} height={height} />}
       {/* Drawn over the frame, not inside it, so the badges sit right in the corners (like the spotlight). */}
-      <CornerChips corners={cornersOf(def, live)} width={width} color={color} icon={mythIconOf(def)} era={era ? def.era : undefined} scale={numberScale} />
+      {orb && live && (
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            left: (width - orbSize) / 2,
+            top: height * CONFIG.ui.powerOrbY - orbSize / 2,
+            transform: orbUpright ? [{ rotate: `${-orbUpright}deg` }] : [],
+          }}
+        >
+          <PowerOrb power={live.power} size={orbSize} color={orbColor ?? MYTHOLOGY_COLORS[def.mythology]} flameScale={orbUpright ? CONFIG.ui.tiredOrbScale : 1} />
+        </View>
+      )}
+      <CornerChips corners={orb && live ? { ...cornersOf(def, live), power: def.kind === 'character' ? String(live.maxPower) : undefined } : cornersOf(def, live)} width={width} color={color} icon={mythIconOf(def)} era={era ? def.era : undefined} scale={numberScale} dark={darkNumbers(def)} />
       {!!shade && <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.shade, { backgroundColor: `rgba(0,0,0,${shade})` }]} />}
     </View>
   );
@@ -123,6 +147,8 @@ function sameCard(a: Props, b: Props): boolean {
     a.shade === b.shade &&
     a.numberScale === b.numberScale &&
     a.era === b.era &&
+    a.orbColor === b.orbColor &&
+    a.orbUpright === b.orbUpright &&
     sameLive &&
     shallowEqual(StyleSheet.flatten(a.style) ?? {}, StyleSheet.flatten(b.style) ?? {})
   );

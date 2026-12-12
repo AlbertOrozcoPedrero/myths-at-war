@@ -66,6 +66,8 @@ function Float({ stat, delta, width, height, onDone }: { stat: FloatStat; delta:
         styles.float,
         { fontSize: font, color: delta > 0 ? COLORS.powerUp : COLORS.powerDown, top: font * (stat === 'maxPower' ? 1.5 : 0.3) },
         stat === 'attack' ? { left: 0 } : { right: 0 },
+        // With the fire orb, POWER floats up from it, in the middle of the card.
+        stat === 'power' && CONFIG.ui.powerOrb && { left: 0, right: 0, textAlign: 'center', top: height * CONFIG.ui.powerOrbY - font },
         {
           opacity: t.interpolate({ inputRange: [0, 0.1, 0.7, 1], outputRange: [0, 1, 1, 0] }),
           transform: [

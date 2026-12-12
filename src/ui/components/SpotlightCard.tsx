@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CONFIG } from '../../config';
 import type { CardDef } from '../../engine';
-import { cornersOf, mix, mythIconOf, typeColor, type LiveNumbers } from '../cardStyle';
+import { cornersOf, darkNumbers, mix, mythIconOf, typeColor, type LiveNumbers } from '../cardStyle';
 import { COLORS } from '../theme';
 import { Art } from './CardFace';
 import { EraChip } from './EraChip';
@@ -156,12 +156,12 @@ export function SpotlightCard({ def, width, live, uses, era }: { def: CardDef; w
         </View>
       </View>
       {/* Drawn over the frame, not inside it, so the badges sit close to the corners. */}
-      {(corners.attack !== undefined || mythIconOf(def)) && (
-        <NumberBadge value={corners.attack ?? ''} size={badge} color={color} icon={mythIconOf(def)} style={{ top: inset, left: inset }} />
+      {era && <EraChip era={def.era} color={color} dark={darkNumbers(def)} badge={badge} inset={inset} />}
+      {(corners.attack !== undefined || mythIconOf(def) || CONFIG.ui.cardBadgeAlways) && (
+        <NumberBadge value={corners.attack ?? ''} size={badge} color={color} icon={mythIconOf(def)} dark={darkNumbers(def)} style={{ top: inset, left: inset }} />
       )}
-      {corners.power !== undefined && <NumberBadge value={corners.power} size={badge} color={color} style={{ top: inset, right: inset }} />}
-      {corners.cost !== undefined && <NumberBadge value={corners.cost} size={badge} color={color} style={{ bottom: inset, left: inset }} />}
-      {era && <EraChip era={def.era} badge={badge} inset={inset} hasBadge={corners.attack !== undefined || !!mythIconOf(def)} />}
+      {corners.power !== undefined && <NumberBadge value={corners.power} size={badge} color={color} dark={darkNumbers(def)} style={{ top: inset, right: inset }} />}
+      {corners.cost !== undefined && <NumberBadge value={corners.cost} size={badge} color={color} dark={darkNumbers(def)} style={{ bottom: inset, left: inset }} />}
     </View>
   );
 }

@@ -6,7 +6,7 @@ import { useGame } from '../../store/gameStore';
 import { bannerKey } from '../phaseLabel';
 import { makePlay, playSpeed, playTimeline } from '../playShow';
 import { homeScene } from '../scenes';
-import { addCharacter, addOracleCharacter, addResource, atPhase, battleState, defsOf, resourceDefs, type CharacterSpec } from './stage';
+import { addCharacter, addOracleCharacter, addOracleResource, addResource, atPhase, battleState, defsOf, resourceDefs, type CharacterSpec } from './stage';
 
 /**
  * Test scenarios (the Test screen): each sets up a game state at the moment worth seeing, then (optionally) does
@@ -328,6 +328,18 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
+    id: 'oracle-resources',
+    group: 'Oracles',
+    name: 'Resources on the oracles',
+    about: 'Face-up resources on your oracles with 0, 1, 3 and 5 POWER, theirs with 2 and 0: the POWER they collected shows in a fire in the middle (spent and grey at 0), no badge in the corner.',
+    build: (g, me) => {
+      const s = atPhase(g, 'influence', me);
+      [0, 1, 3, 5].forEach((power, n) => n < s.players[me].oracles.length && addOracleResource(s, me, n, power));
+      [2, 0].forEach((power, n) => addOracleResource(s, other(me), n, power));
+      return s;
+    },
+  },
+  {
     id: 'oracle-distribute',
     group: 'Oracles',
     name: 'Distribution: POWER onto an oracle',
@@ -463,7 +475,7 @@ export const SCENARIOS: Scenario[] = [
     group: 'Equipment',
     name: 'Characters with 0 to 10 equipment',
     about:
-      'Your turn, 11 characters in your pantheon carrying 0, 1, 2 … 10 pieces each: weapons, armor, amulets, chariots, books, poison, cauldrons, other equipment and summons mixed (yours first, the rest from any mythology so every icon shows). The even ones (2, 4, 6, 8, 10) carry only equipment with an INFLUENCE ability, so several can be used at once. The characters have INFLUENCE abilities too: the even ones two (Greek hephaestus), the odd ones one; every third is tired (Meditate greyed). A Smithy sits face-up on each of your oracles (for the second ability of Hephaestus). Usable ones have the gold gem.',
+      'Your turn, 11 characters in your pantheon carrying 0, 1, 2 … 10 pieces each: weapons, armor, amulets, chariots, books, poison, cauldrons, other equipment and summons mixed (yours first, the rest from any mythology so every icon shows). The even ones (2, 4, 6, 8, 10) carry only equipment with an INFLUENCE ability, so several can be used at once. The characters have INFLUENCE abilities too: the even ones two (Greek hephaestus), the odd ones one; every third is tired (Meditate greyed); every fourth (3, 7) has 0 POWER (its fire nearly spent). A Smithy sits face-up on each of your oracles (for the second ability of Hephaestus). Usable ones have the gold gem.',
     build: (g, me) => {
       const s = atPhase(g, 'influence', me);
       const myth = s.players[me].mythology;
@@ -494,7 +506,7 @@ export const SCENARIOS: Scenario[] = [
         });
         const who = n % 2 === 0 && two.length > 0 ? two[0] : one[n % one.length];
         s.defs[who.id] = who;
-        addCharacter(s, me, 'pantheon', { def: who.id, power: 1 + (n % 3), attack: 1 + (n % 4), gear, tired: n % 3 === 2 });
+        addCharacter(s, me, 'pantheon', { def: who.id, power: n % 4 === 3 ? 0 : 1 + (n % 3), attack: 1 + (n % 4), gear, tired: n % 3 === 2 });
       }
       // A Smithy face-up on every one of your oracles, for Hephaestus's second ability (gain 1 POWER on a Smithy).
       const smithy = CATALOG.smithy;

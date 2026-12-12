@@ -1,5 +1,5 @@
 import { CONFIG } from '../config';
-import { attackOf, type GameState, type LogCard, type PlayerId } from '../engine';
+import { ownAttack, type GameState, type LogCard, type PlayerId } from '../engine';
 import type { SceneId } from './scenes';
 
 /** Where a target is shown: on one of the board's scenes, or off the board (a hand, a discard pile, a deck). */
@@ -46,8 +46,8 @@ export function makePlay(before: GameState, after: GameState, player: PlayerId, 
   const held: Play['held'] = {};
   for (const t of targets) {
     if (zoneOf(before, t.id) === 'off' || zoneOf(after, t.id) === 'off') continue;
-    const was = { power: before.cards[t.id].power, attack: attackOf(before, t.id) };
-    if (was.power !== after.cards[t.id].power || was.attack !== attackOf(after, t.id)) held[t.id] = was;
+    const was = { power: before.cards[t.id].power, attack: ownAttack(before, t.id) };
+    if (was.power !== after.cards[t.id].power || was.attack !== ownAttack(after, t.id)) held[t.id] = was;
   }
   return { player, source, targets, held };
 }

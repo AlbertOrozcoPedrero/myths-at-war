@@ -2,12 +2,13 @@ import { lastSeen, markSeen } from '../lastSeen';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, StyleSheet, Text, View, type HostInstance } from 'react-native';
 import { CONFIG } from '../../config';
-import { attackOf, maxPowerOf, type GameState } from '../../engine';
+import { controllerOf, gearBonus, ownAttack, ownMaxPower, type GameState } from '../../engine';
 import { heldNumbers, useGame } from '../../store/gameStore';
 import { useSettings } from '../../store/settingsStore';
 import { textOn, typeColor } from '../cardStyle';
 import { COLORS, MYTHOLOGY_COLORS } from '../theme';
 import { CardFace, chipFont } from './CardFace';
+import { NumberBadge } from './NumberBadge';
 import { BattleMark } from './BattleMark';
 import { PowerFloats } from './PowerFloats';
 import { burst } from '../fx/registry';
@@ -62,7 +63,10 @@ export function CardToken({ state, id, width, height, highlight, uses, ready, pi
   // A card a play is about to change keeps its old numbers until the play's beam reaches it (see PlayShow).
   const held = useGame((s) => heldNumbers(s, id));
   const power = held?.power ?? c.power;
-  const live = def.kind === 'character' ? { attack: held?.attack ?? attackOf(state, id), power, maxPower: maxPowerOf(state, id) } : undefined;
+  // Its own numbers (printed + effects); what its equipment and summons add shows on a blank card behind it.
+  const live = def.kind === 'character' ? { attack: held?.attack ?? ownAttack(state, id), power, maxPower: ownMaxPower(state, id) } : undefined;
+  const gear = live ? gearBonus(state, id) : undefined;
+  const showGear = !!gear && (gear.attack !== 0 || gear.maxPower !== 0);
   const { cardAspect } = CONFIG.ui;
 
   // The character always gets its full size; its equipment shows as small badges on its bottom edge.
@@ -85,7 +89,7 @@ export function CardToken({ state, id, width, height, highlight, uses, ready, pi
   const was = useRef(lastSeen(id) ?? { tired: c.tired, power: c.power });
   useEffect(() => {
     for (const m of members ?? [id])
-      markSeen(m, { tired: state.cards[m].tired, power: state.cards[m].power, ...(live && { attack: attackOf(state, m), maxPower: maxPowerOf(state, m) }) });
+      markSeen(m, { tired: state.cards[m].tired, power: state.cards[m].power, ...(live && { attack: ownAttack(state, m), maxPower: ownMaxPower(state, m) }) });
   });
   useEffect(() => {
     const before = was.current;
@@ -124,6 +128,8 @@ export function CardToken({ state, id, width, height, highlight, uses, ready, pi
             <TargetCorners width={faceW} height={faceW * cardAspect} color={hoverColor ?? COLORS.gold} />
           </View>
         )}
+        {/* The equipment's sum: a blank card behind, sticking out above (the user's design, 2026-12-11). */}
+        {showGear && gear && <GearCard width={faceW} cardH={cardH} cardW={cardW} gear={gear} numberScale={numberScale} tiredStyle={tiredStyle} />}
         {count > 1 && <View pointerEvents="none" style={[styles.behind, { width: faceW, height: Math.round(faceW * cardAspect), borderColor: sideColor }, tiredStyle]} />}
         <View style={[styles.face, { width: cardW, height: cardH }, tiredStyle]}>
           <View style={lifted && { borderRadius: 3, boxShadow: CONFIG.ui.heldShadow }}>
@@ -136,6 +142,8 @@ export function CardToken({ state, id, width, height, highlight, uses, ready, pi
               uses={uses}
               outline={ready && !picked && !assigned ? COLORS.gold : undefined}
               numberScale={numberScale}
+              orbColor={MYTHOLOGY_COLORS[state.players[controllerOf(state, id)].mythology]}
+              orbUpright={tired ? tiredTiltDeg : undefined}
             />
           </View>
           {/* Going to battle: big crossed swords over the art, in its mythology's color. */}
@@ -193,6 +201,30 @@ export function CardToken({ state, id, width, height, highlight, uses, ready, pi
           </View>
         )}
       </Animated.View>
+    </View>
+  );
+}
+
+const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '');
+
+/**
+ * The blank card behind an equipped character: no art, just the sum of its equipment's and summons' STRENGTH (top
+ * left) and MAX POWER (top right), green when they add, red when they take away; a corner with 0 stays empty.
+ */
+function GearCard({ width, cardW, cardH, gear, numberScale, tiredStyle }: { width: number; cardW: number; cardH: number; gear: { attack: number; maxPower: number }; numberScale: number; tiredStyle: object | null }) {
+  const { cardAspect, gearCardPeek, gearCardShift, gearCardBadge, gearCardText, cardBadgeInset, boardNumberMaxShare } = CONFIG.ui;
+  const h = Math.round(width * cardAspect);
+  const normal = Math.round(chipFont(width) * 1.9);
+  const size = Math.round(gearCardBadge * Math.max(normal, Math.min(normal * numberScale, width * boardNumberMaxShare)));
+  const m = Math.max(1, Math.round(width * cardBadgeInset));
+  const color = (n: number) => (n > 0 ? COLORS.gearUp : COLORS.gearDown);
+  return (
+    // Same box as the face (so it leans with a tired card), moved up and right; drawn first, so the face covers it.
+    <View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: cardW, height: cardH, alignItems: 'center', justifyContent: 'center' }, tiredStyle]}>
+      <View style={[styles.gearCard, { width, height: h, transform: [{ translateX: Math.round(width * gearCardShift) }, { translateY: -Math.round(h * gearCardPeek) }] }]}>
+        {gear.attack !== 0 && <NumberBadge value={signed(gear.attack)} size={size} color={color(gear.attack)} textScale={gearCardText} style={{ top: m, left: m }} />}
+        {gear.maxPower !== 0 && <NumberBadge value={signed(gear.maxPower)} size={size} color={color(gear.maxPower)} textScale={gearCardText} style={{ top: m, right: m }} />}
+      </View>
     </View>
   );
 }
@@ -272,4 +304,5 @@ const styles = StyleSheet.create({
   gearCol: { position: 'absolute', alignItems: 'stretch', zIndex: 32 },
   gear: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(0,0,0,0.5)', boxShadow: '0px 1px 3px rgba(0,0,0,0.8)' },
   gearText: { fontWeight: 'bold' },
+  gearCard: { borderRadius: 3, borderWidth: 2, borderColor: '#e9dfc9', backgroundColor: '#3a3129', boxShadow: '0px 1px 4px rgba(0,0,0,0.7)' },
 });

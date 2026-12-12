@@ -1,12 +1,18 @@
 import { cardType } from '../data/catalog';
 import type { CardDef } from '../engine';
-import { COLORS, MYTHOLOGY_COLORS, TYPE_COLORS } from './theme';
+import { COLORS, DARK_NUMBER_MYTHOLOGIES, MYTHOLOGY_COLORS, TYPE_COLORS } from './theme';
 
 /** The frame color that tells a card's type at a glance. */
 export function typeColor(def: CardDef): string {
   const type = cardType(def);
   if (type === 'character' || type === 'pantheon') return MYTHOLOGY_COLORS[def.mythology];
   return TYPE_COLORS[type];
+}
+
+/** Its badges show black digits: a character (or pantheon) of a mythology in `DARK_NUMBER_MYTHOLOGIES`. */
+export function darkNumbers(def: CardDef): boolean {
+  const type = cardType(def);
+  return (type === 'character' || type === 'pantheon') && DARK_NUMBER_MYTHOLOGIES.includes(def.mythology);
 }
 
 /** Dark or light text, whichever reads better on a background color. */

@@ -335,6 +335,11 @@ export interface GameState {
   /** Ability uses this turn, by "cardId:abilityIndex". */
   used: Record<string, number>;
   modifiers: Modifier[];
+  /**
+   * A character's own STRENGTH and MAX POWER (printed + effects) just before it left play, kept until the end of the
+   * turn, so a card that compares with it afterwards (Death of the Firstborn, destroying it as a cost) still sees them.
+   */
+  lastKnown?: Record<string, { attack: number; maxPower: number }>;
   resolving: Resolving | null;
   pending: PendingChoice | null;
   /** Counter for ids of created cards (tokens). */

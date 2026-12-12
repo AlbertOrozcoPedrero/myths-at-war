@@ -5,7 +5,7 @@ import { hitReserve, measureReserve, shake, shakeX } from '../fx/impact';
 import { measureTargets } from '../dropTargets';
 import { CONFIG } from '../../config';
 import { attackOf, other, type GameState, type Mythology, type PlayerId } from '../../engine';
-import { mythIconOf, typeColor } from '../cardStyle';
+import { darkNumbers, mythIconOf, typeColor } from '../cardStyle';
 import { chipFont } from './CardFace';
 import { NumberBadge } from './NumberBadge';
 import { clashGatherMs, useGame } from '../../store/gameStore';
@@ -37,6 +37,8 @@ interface Flyer {
   size: number;
   color: string;
   icon?: Mythology;
+  /** Black digits (a Greek character's STRENGTH, `darkNumbers()`). */
+  dark?: boolean;
   delay: number;
 }
 
@@ -134,6 +136,7 @@ export function TurnEndShow() {
                 size: Math.round(chipFont(cardW) * 1.9),
                 color: typeColor(def),
                 icon: mythIconOf(def),
+                dark: darkNumbers(def),
                 delay: Math.max(0, u.clashInMs + i * u.clashStepMs - late),
               });
             });
@@ -404,7 +407,7 @@ function FlyingBadge({ flyer, to, onLand }: { flyer: Flyer; to: { x: number; y: 
         },
       ]}
     >
-      <NumberBadge value={String(flyer.value)} size={size} color={flyer.color} icon={flyer.icon} />
+      <NumberBadge value={String(flyer.value)} size={size} color={flyer.color} icon={flyer.icon} dark={flyer.dark} />
     </Animated.View>
   );
 }

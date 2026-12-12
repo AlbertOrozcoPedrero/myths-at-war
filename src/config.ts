@@ -136,14 +136,54 @@ export const CONFIG = {
      */
     boardNumberScale: { normal: 1, large: 1.3, larger: 1.6, huge: 1.9 },
     boardNumberMaxShare: 0.47,
+    /**
+     * POWER / MAX POWER in one badge: split by a "/" line, each number centered in its half, this far from the middle
+     * (share of the badge) along the diagonal, at this font size (share of the badge; one digit, then two).
+     */
+    badgeSplitOffset: 0.17,
+    badgeSplitFont: 0.5,
+    badgeSplitFont2: 0.37,
+    /** The "/" line's thickness (share of the badge): thin. */
+    badgeSplitLine: 0.02,
+    /**
+     * Trying out (the user's idea, 2026-12-11): a character's POWER as a ball of fire in the middle of its card
+     * (`PowerOrb`, `powerOrbShare` of the card's width, its center `powerOrbY` down the card), the top right badge
+     * showing MAX POWER alone. Off: POWER/MAX POWER split in the top right badge.
+     */
+    powerOrb: true,
+    powerOrbShare: 0.3,
+    powerOrbY: 0.5,
+    /**
+     * The soul fire around it (`assets/ui/soulfire.png`, `soulFireFrames` frames drawn by
+     * `scripts/ui-art/soulfire.mjs`; keep the two in step): `soulFireWidth` times the orb wide, the orb in its round
+     * base (`soulFireOrbY` of the frame from the top). It loops once every `powerOrbFlameMs` on one shared clock for
+     * every orb; `powerOrbAnimated` off shows the first frame, still.
+     */
+    soulFireFrames: 12,
+    soulFireWidth: 2.2,
+    soulFireOrbY: 0.66,
+    /** At 0 POWER the fire is nearly spent: grey, this much smaller, this faded. */
+    soulFireSpent: 0.75,
+    soulFireSpentOpacity: 0.7,
+    /** The POWER number in the fire: font size as a share of `powerOrbShare` (one digit, two). */
+    soulFireDigits: 0.95,
+    soulFireDigits2: 0.75,
+    powerOrbAnimated: true,
+    powerOrbFlameMs: 1000,
     /** Largest width of a card in the spotlight. */
     spotlightMaxWidth: 340,
     /** Spotlight card, as fractions of its width: the name band, the corner badges and how far they sit in from the edges. The frame is as thick as the badges need to hide the inner corners. */
     spotlightNameBand: 0.075,
     spotlightBadge: 0.133,
     spotlightBadgeInset: 0.013,
-    /** The ERA chip under a card's top-left badge (collection, deck builder and their spotlights), as a fraction of that badge's size. */
-    eraChipHeight: 0.48,
+    /** The ERA tab under a card's top-left badge (collection, deck builder and their spotlights): width and height as shares of that badge's size. */
+    eraTabWidth: 1,
+    eraTabHeight: 0.48,
+    /**
+     * Every card has a top-left badge, so all cards share one layout (the ERA always sits under it): cards with nothing
+     * there (summons, equipment without STRENGTH, resources, events, actions) get an empty one in the card's color.
+     */
+    cardBadgeAlways: true,
     /** Share of the spotlight card's height (inside the frame, without the name band) given to the art; the effect box gets the rest. */
     spotlightArtShare: 0.65,
     /** Smallest size (fraction of normal) ability text shrinks to when a card's abilities don't fit its effect box. */
@@ -193,6 +233,8 @@ export const CONFIG = {
     deployRise: 1.6,
     tiredTiltDeg: -20,
     tiredScale: 0.86,
+    /** A tired character's POWER fire doesn't lean: it stays upright, the flame this much smaller (the number keeps its size). */
+    tiredOrbScale: 0.85,
     /** A crowded pantheon with at least this many characters moves its tired ones to a small back row at the far edge (0 = off). */
     tiredRowFrom: 0,
     /** A pantheon with at least this many characters is crowded: identical ones stack into one card with ×N. 16 is where, on a 390×844 phone, the cards would start shrinking (67 → 56 px wide). */
@@ -327,6 +369,16 @@ export const CONFIG = {
      */
     gearChipsBottom: 0.1,
     gearChipsGap: 0.25,
+    /**
+     * A character with equipment or summons that change its numbers: a blank card sticks out behind it, above it
+     * (`gearCardPeek` of the card's height), lined up with it (`gearCardShift` of its width to the right: 0, the user's call 2026-12-11, it saves room), with the sum
+     * of their STRENGTH (left) and MAX POWER (right) in badges `gearCardBadge` the size of the card's own.
+     */
+    gearCardPeek: 0.17,
+    gearCardShift: 0,
+    gearCardBadge: 0.72,
+    /** The digits in those badges, bigger than usual for their ring (the user's call, 2026-12-11). */
+    gearCardText: 1.3,
     /**
      * Tapping a character fans its unit out over the board (`UnitFan`): its equipment and summons as cards
      * (`unitFanCardShare` of the character's width, at least `unitFanCardMin` px, at most `unitFanCardMax`), on an

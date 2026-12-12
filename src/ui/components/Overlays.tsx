@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { CONFIG } from '../../config';
-import { attackOf, characterDef, locate, maxPowerOf, phaseOfLine, type Action, type GameState, type PlayerId } from '../../engine';
+import { ownAttack, characterDef, locate, ownMaxPower, phaseOfLine, type Action, type GameState, type PlayerId } from '../../engine';
 import { useGame } from '../../store/gameStore';
 import { actionLabel, cardActions, cardButtons, isHandPick, type CardButton, isMultiPick, offBoardOptions } from '../interactions';
 import { COLORS, PIXEL_BORDER } from '../theme';
@@ -65,7 +65,7 @@ export function CardView() {
       .filter((c) => state.defs[c.def])
       .map((c) => {
         const inPlay = state.players.some((pl) => pl.pantheon.includes(c.id) || pl.battlefield.includes(c.id)) && state.cards[c.id]?.defId === c.def;
-        const live = inPlay && characterDef(state, c.id) ? { attack: attackOf(state, c.id), power: state.cards[c.id].power, maxPower: maxPowerOf(state, c.id) } : undefined;
+        const live = inPlay && characterDef(state, c.id) ? { attack: ownAttack(state, c.id), power: state.cards[c.id].power, maxPower: ownMaxPower(state, c.id) } : undefined;
         return { def: state.defs[c.def], live };
       });
     if (pages.length === 0) return null;
@@ -76,7 +76,7 @@ export function CardView() {
   const c = state.cards[id];
   const def = state.defs[c.defId];
   const isCharacter = def.kind === 'character';
-  const live = isCharacter ? { attack: attackOf(state, id), power: c.power, maxPower: maxPowerOf(state, id) } : undefined;
+  const live = isCharacter ? { attack: ownAttack(state, id), power: c.power, maxPower: ownMaxPower(state, id) } : undefined;
   const choosing = !!state.pending;
   const unitActions = choosing ? [] : cardActions(state, me, id);
   const go = (a: Action) => {
